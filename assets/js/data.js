@@ -160,14 +160,15 @@ window.ACEO_MODULES = [
     icon: "dispatch",
     tone: "teal",
     status: "live",
-    name: "Văn bản đến – đi",
+    name: "Xử lý văn bản",
+    shortLabel: "Xử lý văn bản",
     replaces: "Sổ công văn giấy · PDF chat",
     shortDesc: "Vào sổ điện tử, trình lãnh đạo bút phê trực tuyến và giao xử lý có hạn.",
-    title: "Quản lý Văn bản đến – đi",
+    title: "Phân hệ Xử lý văn bản",
     lead: "Số hóa trọn quy trình tiếp nhận công văn, bút phê chỉ đạo từ xa và lưu sổ văn bản phát hành.",
     managementValue: "Lãnh đạo phê duyệt mọi lúc trên điện thoại, không tồn đọng công văn.",
     bullets: [
-      "Vào sổ, đánh số hiệu tự động và lưu bản mềm công văn đến – đi.",
+      "Vào sổ, đánh số hiệu tự động và lưu bản mềm hồ sơ văn bản.",
       "Lãnh đạo bút phê trực tuyến, gắn hạn xử lý tới đúng phòng ban.",
       "Tra cứu tức thì toàn bộ lịch sử luân chuyển văn bản."
     ],
@@ -515,6 +516,6 @@ window.ACEO_FAQS = [
   },
   {
     question: "Hệ sinh thái ACEO gồm đủ 15 phân hệ nào?",
-    answer: "Gồm 15 phân hệ: Email ACEO, Lịch làm việc, Tủ tài liệu, Văn bản đến – đi, Quản lý người ra vào, Quản lý chấm công (đang hoàn thiện), Chăm sóc khách hàng, Quản lý báo giá, Quản lý đơn đặt hàng, Quản lý hợp đồng, Triển khai công việc, Quản lý kho hàng, Sổ thu chi, Quản lý báo cáo công việc và Quản lý mua sắm (đang phân tích nghiệp vụ)."
+    answer: "Gồm 15 phân hệ: Email ACEO, Lịch làm việc, Tủ tài liệu, Xử lý văn bản, Quản lý người ra vào, Quản lý chấm công (đang hoàn thiện), Chăm sóc khách hàng, Quản lý báo giá, Quản lý đơn đặt hàng, Quản lý hợp đồng, Triển khai công việc, Quản lý kho hàng, Sổ thu chi, Quản lý báo cáo công việc và Quản lý mua sắm (đang phân tích nghiệp vụ)."
   }
 ];
