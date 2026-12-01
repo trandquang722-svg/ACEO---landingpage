@@ -1,12 +1,11 @@
 /* ==========================================================================
-   ACEO v7.0 Motion & Interactive Engine:
-   - Hero Illustrated Stage Parallax & Living Orbit Badges
-   - Interactive 7-Stage Animated Management Data Flow
-   - Lark AnyCross 15-Module Circuit Hub + Live Replacement Spotlight Card
-   - Ecosystem Replacement Comparison Matrix (Google Workspace / Zalo / Excel -> ACEO)
-   - Filterable 15-Module Directory with Explicit "Thay thế" Mapping
-   - Illustrated Workflow Blueprints for tinh-nang.html (Zero real screenshots!)
-   - Transparent Cost Calculator (70.000đ/user/tháng · 10 GB/user) & Forms
+   ACEO v8.0 Story-Guided Motion & Interactive Engine:
+   - Floating Right-Side Story Chapter Progress Rail (Guides reading flow!)
+   - Hero Illustrated Stage Parallax & Living Motion
+   - Interactive 7-Step Animated Data Flow
+   - Single Dedicated Ecosystem Replacement Strip (Google Workspace / Excel / Zalo -> ACEO)
+   - Lark AnyCross 15-Module Animated Hub + Concise Spotlight + Clean 15-Module Grid
+   - Illustrated Workflow Blueprints for tinh-nang.html & Cost Estimator
    ========================================================================== */
 
 (function () {
@@ -14,7 +13,6 @@
 
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const CHECK_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
-  const SWAP_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`;
 
   function getIcon(name) {
     return (window.ACEO_ICONS && window.ACEO_ICONS[name]) || "";
@@ -38,7 +36,32 @@
     return "";
   }
 
-  /* 1. Partner Marquee */
+  /* 1. Story Chapter Progress Rail (ScrollSpy Guided Reading) */
+  function initStoryRail() {
+    const rail = document.querySelector("[data-story-rail]");
+    if (!rail) return;
+    const links = Array.from(rail.querySelectorAll("a[href^='#']"));
+    const sections = links
+      .map((a) => ({ link: a, el: document.querySelector(a.getAttribute("href")) }))
+      .filter((x) => x.el);
+    if (!sections.length) return;
+
+    const update = () => {
+      const y = window.scrollY + window.innerHeight * 0.34;
+      let active = sections[0];
+      for (const s of sections) {
+        if (s.el.offsetTop <= y) active = s;
+      }
+      links.forEach((l) => l.classList.toggle("is-active", l === active.link));
+      rail.classList.toggle("is-visible", window.scrollY > 280);
+    };
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+  }
+
+  /* 2. Partner Marquee */
   function initPartnerMarquee() {
     const tracks = document.querySelectorAll("[data-partners-marquee]");
     if (!tracks.length || !window.ACEO_PARTNERS) return;
@@ -48,25 +71,19 @@
     tracks.forEach((t) => { t.innerHTML = single + single; });
   }
 
-  /* 2. Hero Illustrated Stage — Smooth Mouse Depth Parallax */
+  /* 3. Hero Illustrated Stage — Smooth Mouse Depth Parallax */
   function initHeroParallax() {
     if (reducedMotion) return;
     const stage = document.querySelector("[data-hero-stage]");
     if (!stage) return;
     const art = stage.querySelector(".hero-art__img");
     const badges = stage.querySelectorAll(".hero-float");
-    let targetX = 0;
-    let targetY = 0;
-    let curX = 0;
-    let curY = 0;
-    let rafId = 0;
+    let targetX = 0, targetY = 0, curX = 0, curY = 0, rafId = 0;
 
     const animate = () => {
       curX += (targetX - curX) * 0.1;
       curY += (targetY - curY) * 0.1;
-      if (art) {
-        art.style.transform = `translate3d(${curX * -8}px, ${curY * -6}px, 0) scale(1.02)`;
-      }
+      if (art) art.style.transform = `translate3d(${curX * -8}px, ${curY * -6}px, 0) scale(1.02)`;
       badges.forEach((b, i) => {
         const depth = (i % 2 === 0 ? 1 : -1) * (10 + i * 3);
         b.style.setProperty("--px", `${(curX * depth).toFixed(2)}px`);
@@ -85,22 +102,20 @@
       targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
       if (!rafId) rafId = window.requestAnimationFrame(animate);
     });
-
     stage.addEventListener("pointerleave", () => {
-      targetX = 0;
-      targetY = 0;
+      targetX = 0; targetY = 0;
       if (!rafId) rafId = window.requestAnimationFrame(animate);
     });
   }
 
-  /* 3. Interactive Animated 7-Step Management Data Flow */
+  /* 4. Interactive Animated 7-Step Management Data Flow */
   function initDataFlowShowcase() {
     const root = document.querySelector("[data-flow-showcase]");
     if (!root) return;
     const steps = Array.from(root.querySelectorAll("[data-flow-step]"));
     const panelTitle = root.querySelector("[data-flow-title]");
     const panelDesc = root.querySelector("[data-flow-desc]");
-    const panelReplace = root.querySelector("[data-flow-replace]");
+    const panelOutcome = root.querySelector("[data-flow-outcome]");
     const progressBar = root.querySelector("[data-flow-progress]");
     if (!steps.length) return;
 
@@ -114,10 +129,10 @@
         el.classList.toggle("is-active", i === idx);
         el.classList.toggle("is-passed", i < idx);
       });
-      const current = steps[idx];
-      if (panelTitle) panelTitle.textContent = current.dataset.title || "";
-      if (panelDesc) panelDesc.textContent = current.dataset.desc || "";
-      if (panelReplace) panelReplace.textContent = current.dataset.replace || "";
+      const cur = steps[idx];
+      if (panelTitle) panelTitle.textContent = cur.dataset.title || "";
+      if (panelDesc) panelDesc.textContent = cur.dataset.desc || "";
+      if (panelOutcome) panelOutcome.textContent = cur.dataset.outcome || "";
       if (progressBar) {
         const pct = steps.length > 1 ? (idx / (steps.length - 1)) * 100 : 100;
         progressBar.style.width = `${pct}%`;
@@ -125,16 +140,9 @@
     };
 
     steps.forEach((btn, idx) => {
-      btn.addEventListener("click", () => {
-        paused = true;
-        activate(idx);
-      });
-      btn.addEventListener("mouseenter", () => {
-        paused = true;
-        activate(idx);
-      });
+      btn.addEventListener("click", () => { paused = true; activate(idx); });
+      btn.addEventListener("mouseenter", () => { paused = true; activate(idx); });
     });
-
     root.addEventListener("mouseleave", () => { paused = false; });
 
     activate(0);
@@ -146,41 +154,30 @@
     }
   }
 
-  /* 4. Ecosystem Replacement Matrix + Lark AnyCross 15-Module Hub + Spotlight + Grid */
+  /* 5. Single Dedicated Ecosystem Replacement Strip + AnyCross Hub + Clean 15-Module Grid */
   function initAnyCrossAnd15Suite() {
-    const replaceWrap = document.querySelector("[data-ecosystem-replaces]");
+    const replaceStrip = document.querySelector("[data-replace-1to1]");
     const leftWing = document.querySelector("[data-anycross-left]");
     const rightWing = document.querySelector("[data-anycross-right]");
     const spotlightEl = document.querySelector("[data-module-spotlight]");
     const filterWrap = document.querySelector("[data-modules-filter]");
     const grid = document.querySelector("[data-modules-15]");
 
-    // 4a. Render Ecosystem Replacement Comparison Cards
-    if (replaceWrap && window.ACEO_ECOSYSTEM_REPLACES) {
-      replaceWrap.innerHTML = window.ACEO_ECOSYSTEM_REPLACES.map(
-        (item, idx) => `
-        <article class="replace-card reveal" style="--stagger:${idx}">
-          <div class="replace-card__top">
-            <span class="replace-card__badge">${escapeHtml(item.category)}</span>
-            <div class="replace-pills">
-              ${item.legacyTools.map((t) => `<span class="legacy-pill"><span class="legacy-pill__x" aria-hidden="true">×</span>${escapeHtml(t)}</span>`).join("")}
-            </div>
+    // 5a. One-to-One Clean Visual Mapping Strip (ONLY PLACE Google/Excel replacement is highlighted!)
+    if (replaceStrip && window.ACEO_ONE_TO_ONE_REPLACE) {
+      replaceStrip.innerHTML = window.ACEO_ONE_TO_ONE_REPLACE.map(
+        (r) => `
+        <div class="map-pair">
+          <span class="icon-tile icon-tile--sm icon-tile--${r.tone}">${getIcon(r.icon)}</span>
+          <div class="map-pair__body">
+            <strong>${escapeHtml(r.aceo)}</strong>
+            <span class="map-pair__eq"><span class="map-pair__tag">Thay</span> ${escapeHtml(r.legacy)}</span>
           </div>
-          <div class="replace-card__arrow" aria-hidden="true">
-            <span class="replace-beam"></span>
-            <span class="replace-arrow-chip">Hợp nhất trên ACEO</span>
-            <span class="replace-beam"></span>
-          </div>
-          <div class="replace-card__bottom">
-            <strong>${escapeHtml(item.aceoModules)}</strong>
-            <p>${escapeHtml(item.benefit)}</p>
-          </div>
-        </article>`
+        </div>`
       ).join("");
-      if (typeof window.ACEO_OBSERVE_REVEALS === "function") window.ACEO_OBSERVE_REVEALS(replaceWrap);
     }
 
-    // 4b. Module Spotlight Renderer (Replaces Product Simulator on Hub/Card click)
+    // 5b. Concise Module Spotlight Card (clean, scannable, non-repetitive!)
     let activeModId = (window.ACEO_MODULES && window.ACEO_MODULES[0] && window.ACEO_MODULES[0].id) || "email-aceo";
 
     const renderSpotlight = (modId, shouldScroll) => {
@@ -194,23 +191,16 @@
 
       if (!spotlightEl) return;
       spotlightEl.innerHTML = `
-        <div class="spotlight-card is-entering">
+        <div class="spotlight-card">
           <div class="spotlight-card__left">
             <div class="spotlight-card__head">
               <span class="icon-tile icon-tile--${mod.tone}">${getIcon(mod.icon)}</span>
               <div>
                 <div class="spotlight-card__meta">
-                  <span class="spotlight-kicker">${escapeHtml(mod.replacesCategory || "Phân hệ ACEO")}</span>
+                  <span class="spotlight-kicker">Phân hệ ACEO</span>
                   ${statusTagHtml(mod)}
                 </div>
                 <h3 class="spotlight-card__title">${escapeHtml(mod.name)}</h3>
-              </div>
-            </div>
-            <div class="spotlight-replace-banner">
-              ${SWAP_ICON}
-              <div>
-                <span class="spotlight-replace-banner__lbl">Thay thế trực tiếp cho công cụ cũ:</span>
-                <strong>${escapeHtml(mod.replacesFull || mod.replaces)}</strong>
               </div>
             </div>
             <p class="spotlight-card__lead">${escapeHtml(mod.lead)}</p>
@@ -220,7 +210,7 @@
           </div>
 
           <div class="spotlight-card__right">
-            <div class="spotlight-flow__title">Luồng vận hành trên ACEO</div>
+            <div class="spotlight-flow__title">Quy trình vận hành 4 bước</div>
             <div class="spotlight-flow">
               ${(mod.workflowSteps || [])
                 .map(
@@ -236,27 +226,25 @@
                 .join("")}
             </div>
             <div class="spotlight-card__foot">
-              <a href="tinh-nang.html#${mod.id}" class="btn btn--secondary btn--sm">Xem phân tích chi tiết →</a>
-              <a href="#dang-ky" class="btn btn--primary btn--sm">Tư vấn triển khai phân hệ này</a>
+              <a href="tinh-nang.html#${mod.id}" class="btn btn--secondary btn--sm">Xem chi tiết phân hệ →</a>
+              <a href="#dang-ky" class="btn btn--primary btn--sm">Tư vấn triển khai</a>
             </div>
           </div>
         </div>
       `;
 
-      if (shouldScroll) {
-        spotlightEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
+      if (shouldScroll) spotlightEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
 
-    // 4c. Lark AnyCross Circuit Hub (15 Modules around Glowing Core)
+    // 5c. Lark AnyCross Circuit Hub (15 Glowing Animated Nodes)
     if (leftWing && rightWing && window.ACEO_MODULES) {
       const leftMods = window.ACEO_MODULES.slice(0, 7);
       const rightMods = window.ACEO_MODULES.slice(7, 15);
 
       const nodeHtml = (m, idx) => `
-        <button type="button" class="hub-node icon-tile--${m.tone}${m.id === activeModId ? " is-active" : ""}" data-select-mod="${m.id}" aria-label="${escapeHtml(m.name)} — Thay thế ${escapeHtml(m.replaces)}" style="background:#ffffff;--float-delay:${(idx * 0.35).toFixed(2)}s">
+        <button type="button" class="hub-node icon-tile--${m.tone}${m.id === activeModId ? " is-active" : ""}" data-select-mod="${m.id}" aria-label="${escapeHtml(m.name)}" style="background:#ffffff;--float-delay:${(idx * 0.35).toFixed(2)}s">
           ${getIcon(m.icon)}
-          <span class="hub-node__tip"><strong>${escapeHtml(m.name)}</strong><br/>Thay: ${escapeHtml(m.replaces)}</span>
+          <span class="hub-node__tip">${escapeHtml(m.name)}</span>
         </button>`;
 
       leftWing.innerHTML = `
@@ -274,7 +262,7 @@
       renderSpotlight(activeModId, false);
     }
 
-    // 4d. Filterable 15-Module Directory with Prominent "Thay thế:" Tags
+    // 5d. Clean, Airy 15-Module Grid (Short 1-line summary — zero cluttered red banners!)
     if (grid && window.ACEO_MODULES && window.ACEO_MODULE_GROUPS) {
       let activeGroup = "all";
       if (filterWrap) {
@@ -290,17 +278,13 @@
             (m) => `
             <button type="button" class="mod-card${m.id === activeModId ? " is-selected" : ""}" data-select-mod="${m.id}" data-scroll-spot="true">
               <div class="mod-card__top">
-                <span class="icon-tile icon-tile--${m.tone}">${getIcon(m.icon)}</span>
+                <span class="icon-tile icon-tile--sm icon-tile--${m.tone}">${getIcon(m.icon)}</span>
                 ${statusTagHtml(m)}
               </div>
               <div class="mod-card__name">${escapeHtml(m.name)}</div>
-              <div class="mod-card__replaces">
-                <span class="mod-card__replaces-k">Thay thế:</span>
-                <span>${escapeHtml(m.replaces)}</span>
-              </div>
               <div class="mod-card__desc">${escapeHtml(m.shortDesc)}</div>
               <div class="mod-card__foot">
-                <span>Xem luồng giải pháp</span>
+                <span>Xem quy trình</span>
                 <span aria-hidden="true">→</span>
               </div>
             </button>`
@@ -320,20 +304,18 @@
       renderGrid();
     }
 
-    // Delegate click on ANY [data-select-mod]
     document.addEventListener("click", (e) => {
       const trigger = e.target.closest("[data-select-mod]");
       if (!trigger) return;
       const modId = trigger.dataset.selectMod;
-      const shouldScroll = trigger.dataset.scrollSpot === "true";
-      renderSpotlight(modId, shouldScroll);
+      renderSpotlight(modId, trigger.dataset.scrollSpot === "true");
       document.querySelectorAll(".mod-card").forEach((c) => {
         c.classList.toggle("is-selected", c.dataset.selectMod === modId);
       });
     });
   }
 
-  /* 5. Verified Press & Articles Renderer */
+  /* 6. Verified Press & Articles */
   function initPressArticles() {
     const grid = document.querySelector("[data-press-grid]");
     if (!grid || !window.ACEO_PRESS_ARTICLES) return;
@@ -354,7 +336,7 @@
     if (typeof window.ACEO_OBSERVE_REVEALS === "function") window.ACEO_OBSERVE_REVEALS(grid);
   }
 
-  /* 6. Subpage tinh-nang.html Full 15-Module Illustrated Blueprint List (ZERO real screenshots!) */
+  /* 7. Subpage tinh-nang.html Illustrated Blueprints */
   function initModulesDetailList() {
     const container = document.querySelector("[data-modules-detail]");
     const filterWrap = document.querySelector("[data-detail-filter]");
@@ -376,7 +358,7 @@
             <div>
               <div class="detail-row__head">
                 <span class="icon-tile icon-tile--${m.tone}">${getIcon(m.icon)}</span>
-                <span class="mod-replace-chip">Thay thế: ${escapeHtml(m.replaces)}</span>
+                <span class="mod-replace-chip">Thay: ${escapeHtml(m.replaces)}</span>
                 ${statusTagHtml(m)}
               </div>
               <h2 class="detail-row__title">${escapeHtml(m.title)}</h2>
@@ -389,18 +371,12 @@
             <div>
               <div class="blueprint-card">
                 <div class="blueprint-card__head">
-                  <span class="blueprint-card__badge">Chuyển đổi từ công cụ rời rạc</span>
+                  <span class="blueprint-card__badge">Giá trị &amp; Luồng vận hành</span>
                   <span class="blueprint-card__dot" aria-hidden="true"></span>
                 </div>
-                <div class="blueprint-compare">
-                  <div class="blueprint-old">
-                    <span class="blueprint-old__k">× Trước đây</span>
-                    <p>${escapeHtml(m.replacesFull)}</p>
-                  </div>
-                  <div class="blueprint-new">
-                    <span class="blueprint-new__k">✓ Trên nền tảng ACEO</span>
-                    <p>${escapeHtml(m.managementValue)}</p>
-                  </div>
+                <div class="blueprint-new" style="margin:0">
+                  <span class="blueprint-new__k">✓ Giá trị quản trị mang lại</span>
+                  <p>${escapeHtml(m.managementValue)}</p>
                 </div>
                 <div class="blueprint-steps">
                   ${(m.workflowSteps || [])
@@ -435,7 +411,7 @@
     renderList();
   }
 
-  /* 7. Transparent Cost Calculator (70.000đ/user/tháng · 10 GB/user) */
+  /* 8. Cost Estimator */
   function initPricingEstimator() {
     const range = document.querySelector("[data-user-range]");
     const countEl = document.querySelector("[data-user-count]");
@@ -490,7 +466,7 @@
     update();
   }
 
-  /* 8. FAQ, Policy Tabs & Forms */
+  /* 9. FAQ, Policy Tabs & Forms */
   function initFaq() {
     const list = document.querySelector("[data-faq-list]");
     if (!list || !window.ACEO_FAQS) return;
@@ -555,7 +531,6 @@
     if (select && intent && Array.from(select.options).some((o) => o.value === intent)) {
       select.value = intent;
     }
-
     const refCode = params.get("ref") || params.get("partner") || "";
     const utmSource = params.get("utm_source") || "";
     if (refCode) {
@@ -615,6 +590,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    initStoryRail();
     initPartnerMarquee();
     initHeroParallax();
     initDataFlowShowcase();

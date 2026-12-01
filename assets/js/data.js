@@ -1,10 +1,6 @@
 /* ==========================================================================
-   ACEO v7.0 Master Data:
-   - Exact 15 Official Modules with Explicit Legacy Tool Replacement Mapping
-     (Google Workspace: Gmail, Drive, Calendar, Docs/Sheets/Forms + Trello/Zalo + Excel)
-   - Detailed Operational Workflow Steps per Module (No real product screenshots / no simulator)
-   - Verified Press/Article Links (Illustrated/Event media only) & 19 Partners
-   - Transparent 3 Pricing Plans & FAQs
+   ACEO v8.0 Master Data — Concise Story-Guided Copy, Zero Repetition,
+   Single Dedicated Ecosystem Replacement Showcase, 15 Official Modules
    ========================================================================== */
 
 window.ACEO_CONFIG = {
@@ -74,7 +70,17 @@ window.ACEO_MODULE_GROUPS = [
   { id: "admin", label: "Hành chính & Mở rộng (3)" }
 ];
 
-/* Exact 15 Official ACEO Modules — Explicitly Mapped to What They Replace */
+/* Single Dedicated Ecosystem Replacement Visual Table (Shown ONCE in Section 3!) */
+window.ACEO_ONE_TO_ONE_REPLACE = [
+  { icon: "mail", tone: "blue", aceo: "Email ACEO", legacy: "Gmail · Outlook · Webmail" },
+  { icon: "folder", tone: "indigo", aceo: "Tủ tài liệu (10 GB/user)", legacy: "Google Drive · Dropbox · OneDrive" },
+  { icon: "calendar", tone: "sky", aceo: "Lịch làm việc", legacy: "Google Calendar · Lịch giấy" },
+  { icon: "tasks", tone: "blue", aceo: "Công việc & Báo cáo", legacy: "Trello · Zalo · Google Forms" },
+  { icon: "contract", tone: "marine", aceo: "CRM · Báo giá · Hợp đồng", legacy: "Google Docs · Sheets · Excel bán hàng" },
+  { icon: "ledger", tone: "emerald", aceo: "Kho hàng & Sổ thu chi", legacy: "Sổ kho giấy · Excel tồn kho & dòng tiền" }
+];
+
+/* Exact 15 Official ACEO Modules — Ultra-Concise Scannable Descriptions */
 window.ACEO_MODULES = [
   {
     id: "email-aceo",
@@ -83,23 +89,21 @@ window.ACEO_MODULES = [
     tone: "blue",
     status: "live",
     name: "Email ACEO",
-    replaces: "Gmail · Outlook · Webmail rời",
-    replacesCategory: "Hệ sinh thái Google Mail",
-    replacesFull: "Thay thế Gmail / Google Workspace Mail, Outlook và hòm thư cá nhân dùng chung thiếu kiểm soát.",
-    shortDesc: "Email tên miền thương hiệu miễn phí, gắn trực tiếp thư trao đổi vào đầu việc & văn bản nội bộ.",
-    title: "Email ACEO — Thay thế Gmail & Webmail doanh nghiệp",
-    lead: "Cấp miễn phí hòm thư mang tên miền riêng của doanh nghiệp, giao dịch thông suốt với Gmail, Outlook bên ngoài đồng thời chuyển thẳng thư thành công việc cần xử lý.",
-    managementValue: "Chuẩn hóa hình ảnh thương hiệu, giữ trọn dữ liệu thư từ công ty và tránh sót việc trong hộp thư đến.",
+    replaces: "Gmail · Outlook",
+    shortDesc: "Email tên miền riêng miễn phí, chuyển thẳng thư thành việc cần xử lý.",
+    title: "Email ACEO tên miền thương hiệu",
+    lead: "Cấp miễn phí hòm thư theo tên miền doanh nghiệp, giao dịch mượt với Gmail, Outlook và gắn trực tiếp đầu việc nội bộ.",
+    managementValue: "Chuẩn hóa thương hiệu, bảo toàn lịch sử trao đổi khi bàn giao nhân sự.",
     bullets: [
-      "Miễn phí email tên miền riêng (ten@doanhnghiep.vn), giao dịch bình thường với Gmail, Outlook.",
-      "Gắn hạn xử lý, phân loại trạng thái Đang xử lý, Quá hạn, Hoàn thành ngay trên luồng thư.",
-      "Chuyển thẳng email quan trọng thành đầu việc hoặc lưu đính kèm về Tủ tài liệu tập trung."
+      "Miễn phí email tên miền riêng, gửi nhận thông suốt với Gmail & Outlook.",
+      "Gắn hạn xử lý và theo dõi trạng thái ngay trên từng luồng thư.",
+      "Lưu tập trung tệp đính kèm về Tủ tài liệu doanh nghiệp."
     ],
     workflowSteps: [
-      { step: "01", title: "Nhận thư tên miền", desc: "Tập trung toàn bộ giao dịch đối tác & nội bộ về tên miền công ty." },
-      { step: "02", title: "Phân loại & gắn hạn", desc: "Chuyển thư cần hành động thành nhiệm vụ có người phụ trách." },
-      { step: "03", title: "Phối hợp xử lý", desc: "Trao đổi ngay trên luồng email mà không phải chụp ảnh gửi qua Zalo." },
-      { step: "04", title: "Lưu trữ tập trung", desc: "Bảo toàn lịch sử thư từ và tệp đính kèm khi nhân sự bàn giao." }
+      { step: "01", title: "Nhận thư tên miền", desc: "Tập trung toàn bộ thư đối tác & nội bộ." },
+      { step: "02", title: "Gắn hạn xử lý", desc: "Chuyển thư quan trọng thành đầu việc." },
+      { step: "03", title: "Phối hợp tức thì", desc: "Trao đổi ngay trên luồng email." },
+      { step: "04", title: "Lưu trữ an toàn", desc: "Dữ liệu thuộc về công ty lâu dài." }
     ]
   },
   {
@@ -109,23 +113,21 @@ window.ACEO_MODULES = [
     tone: "sky",
     status: "live",
     name: "Lịch làm việc",
-    replaces: "Google Calendar · Lịch giấy · Nhắc lịch Zalo",
-    replacesCategory: "Hệ sinh thái Google Calendar",
-    replacesFull: "Thay thế Google Calendar rời rạc, bảng lịch công tác giấy và tin nhắn nhắc họp dễ trôi trên nhóm chat.",
-    shortDesc: "Điều phối lịch công tác Ban Giám đốc, lịch họp phòng ban và nhắc lịch tự động trên điện thoại.",
-    title: "Lịch làm việc — Thay thế Google Calendar & Lịch công tác giấy",
-    lead: "Lập, duyệt và công bố lịch công tác tuần/tháng của Ban Giám đốc, lịch họp đơn vị và lịch cá nhân đồng bộ tức thời giữa trình duyệt Web và ứng dụng di động.",
-    managementValue: "Xóa bỏ tình trạng trùng lịch họp, quên lịch tiếp khách và giúp mọi phòng ban chủ động phối hợp theo nhịp điều hành.",
+    replaces: "Google Calendar · Lịch giấy",
+    shortDesc: "Điều phối lịch công tác tuần lãnh đạo, phòng ban và nhắc hẹn qua app.",
+    title: "Lịch làm việc đồng bộ",
+    lead: "Lập, duyệt và công bố lịch công tác Ban Giám đốc, lịch họp đơn vị đồng bộ giữa Web và di động.",
+    managementValue: "Chủ động điều phối thời gian, không trùng lịch họp hay quên hẹn.",
     bullets: [
-      "Hiển thị trực quan lịch tuần của lãnh đạo, phòng ban và cá nhân trên một màn hình thống nhất.",
-      "Phân quyền thư ký/văn phòng đăng ký lịch công tác và trình lãnh đạo phê duyệt trực tuyến.",
-      "Tự động gửi thông báo nhắc lịch họp, lịch công tác qua ứng dụng iOS & Android."
+      "Trình bày lịch tuần trực quan theo lãnh đạo, phòng ban và cá nhân.",
+      "Phân quyền đăng ký lịch hộ và trình phê duyệt trực tuyến.",
+      "Tự động nhắc lịch họp, công tác qua ứng dụng iOS & Android."
     ],
     workflowSteps: [
-      { step: "01", title: "Đăng ký lịch tuần", desc: "Phòng ban hoặc trợ lý nhập lịch họp, lịch tiếp khách và công tác." },
-      { step: "02", title: "Phê duyệt & công bố", desc: "Lãnh đạo duyệt lịch trực tuyến, công bố đồng bộ toàn công ty." },
-      { step: "03", title: "Tự động nhắc lịch", desc: "Đẩy thông báo trước giờ họp tới đúng thành phần tham dự." },
-      { step: "04", title: "Tra cứu đối chiếu", desc: "Lưu lịch sử công tác phục vụ tổng kết và đối chiếu chấm công." }
+      { step: "01", title: "Đăng ký lịch tuần", desc: "Nhập lịch họp, tiếp khách, công tác." },
+      { step: "02", title: "Duyệt & công bố", desc: "Phê duyệt và đồng bộ toàn đơn vị." },
+      { step: "03", title: "Nhắc lịch tự động", desc: "Gửi thông báo trước giờ hẹn." },
+      { step: "04", title: "Lưu vết công tác", desc: "Dễ dàng tra cứu, đối chiếu." }
     ]
   },
   {
@@ -135,23 +137,21 @@ window.ACEO_MODULES = [
     tone: "indigo",
     status: "live",
     name: "Tủ tài liệu",
-    replaces: "Google Drive · Dropbox · OneDrive · Ổ đĩa rời",
-    replacesCategory: "Hệ sinh thái Google Drive",
-    replacesFull: "Thay thế Google Drive cá nhân, Dropbox, OneDrive, USB và các thư mục lưu rời rạc trên máy tính nhân viên.",
-    shortDesc: "Kho lưu trữ điện tử tập trung 10 GB/user, phân quyền theo phòng ban và chống thất lạc hồ sơ.",
-    title: "Tủ tài liệu — Thay thế Google Drive & Ổ đĩa lưu trữ rời",
-    lead: "Số hóa trọn bộ quy trình nội bộ, biểu mẫu, hồ sơ dự án và tài liệu đào tạo trên kho lưu trữ đám mây riêng của doanh nghiệp (10 GB/user) với phân quyền chặt chẽ.",
-    managementValue: "Tài liệu trở thành tài sản số tập trung của doanh nghiệp — tìm đúng bản chuẩn trong 5 giây và bàn giao tức thì khi đổi nhân sự.",
+    replaces: "Google Drive · Dropbox",
+    shortDesc: "Kho lưu trữ điện tử phân quyền chặt chẽ với 10 GB mỗi người dùng.",
+    title: "Tủ tài liệu điện tử tập trung",
+    lead: "Lưu trữ tập trung quy trình, biểu mẫu và hồ sơ dự án với phân quyền bảo mật theo phòng ban.",
+    managementValue: "Tìm đúng tài liệu chuẩn trong 5 giây, không thất lạc khi đổi nhân sự.",
     bullets: [
-      "Phân tách khoa học Tủ tài liệu cơ quan, Tủ phòng ban, Tủ cá nhân và Tài liệu chia sẻ.",
-      "Phân quyền chi tiết ai được xem, tải xuống hay chỉnh sửa; lưu thùng rác an toàn 30 ngày.",
-      "Xem trước tài liệu ngay trên trình duyệt, tìm nhanh theo từ khóa và cấp sẵn 10 GB/user."
+      "Tách bạch Tủ cơ quan, Tủ phòng ban, Tủ cá nhân và mục chia sẻ.",
+      "Phân quyền chi tiết xem/tải/sửa, có thùng rác khôi phục 30 ngày.",
+      "Cấp sẵn 10 GB/user, xem trước tài liệu trực tiếp trên trình duyệt."
     ],
     workflowSteps: [
-      { step: "01", title: "Chuẩn hóa cây thư mục", desc: "Phân loại hồ sơ theo phòng ban, dự án, quy trình và loại tài liệu." },
-      { step: "02", title: "Phân quyền bảo mật", desc: "Cấp quyền xem/sửa theo đúng vai trò, tránh rò rỉ dữ liệu nhạy cảm." },
-      { step: "03", title: "Chia sẻ tức thời", desc: "Đính kèm trực tiếp vào công việc, văn bản, hợp đồng mà không gửi trùng file." },
-      { step: "04", title: "Lưu trữ & khôi phục", desc: "Sao lưu tập trung trên đám mây, bảo toàn tri thức lâu dài." }
+      { step: "01", title: "Phân loại thư mục", desc: "Sắp xếp chuẩn theo phòng ban & dự án." },
+      { step: "02", title: "Phân quyền xem/sửa", desc: "Bảo vệ tài liệu mật theo vai trò." },
+      { step: "03", title: "Đính kèm liên thông", desc: "Gắn thẳng vào việc, văn bản, hợp đồng." },
+      { step: "04", title: "Lưu trữ dài hạn", desc: "Sao lưu tập trung trên đám mây." }
     ]
   },
   {
@@ -161,23 +161,21 @@ window.ACEO_MODULES = [
     tone: "teal",
     status: "live",
     name: "Văn bản đến – đi",
-    replaces: "Sổ công văn giấy · Gửi file PDF qua Zalo/Email",
-    replacesCategory: "Hành chính văn thư giấy",
-    replacesFull: "Thay thế sổ đăng ký công văn giấy, việc đi xin chữ ký tay lòng vòng và chuyển bản scan PDF rời rạc qua nhóm chat.",
-    shortDesc: "Vào sổ điện tử, trình lãnh đạo bút phê trực tuyến, giao xử lý có hạn và lưu trữ toàn bộ công văn.",
-    title: "Văn bản đến – đi — Thay thế Sổ công văn & Luân chuyển giấy",
-    lead: "Số hóa trọn vẹn vòng đời tiếp nhận công văn đến, trình Ban Giám đốc bút phê chỉ đạo, phân công phòng ban xử lý đúng hạn và phát hành văn bản đi.",
-    managementValue: "Lãnh đạo phê duyệt và chỉ đạo xử lý văn bản ngay trên điện thoại, theo dõi chặt tiến độ phản hồi không để tồn đọng hồ sơ.",
+    replaces: "Sổ công văn giấy · PDF chat",
+    shortDesc: "Vào sổ điện tử, trình lãnh đạo bút phê trực tuyến và giao xử lý có hạn.",
+    title: "Quản lý Văn bản đến – đi",
+    lead: "Số hóa trọn quy trình tiếp nhận công văn, bút phê chỉ đạo từ xa và lưu sổ văn bản phát hành.",
+    managementValue: "Lãnh đạo phê duyệt mọi lúc trên điện thoại, không tồn đọng công văn.",
     bullets: [
-      "Đánh số ký hiệu tự động, phân loại độ khẩn và đính kèm bản mềm văn bản đến – đi.",
-      "Trình lãnh đạo bút phê trực tuyến và tự động chuyển thành nhiệm vụ cho bộ phận xử lý.",
-      "Lưu lịch sử luân chuyển minh bạch, tra cứu tức thì theo số hiệu, trích yếu hoặc ngày ban hành."
+      "Vào sổ, đánh số hiệu tự động và lưu bản mềm công văn đến – đi.",
+      "Lãnh đạo bút phê trực tuyến, gắn hạn xử lý tới đúng phòng ban.",
+      "Tra cứu tức thì toàn bộ lịch sử luân chuyển văn bản."
     ],
     workflowSteps: [
-      { step: "01", title: "Tiếp nhận & vào sổ", desc: "Văn thư nhập số hiệu, trích yếu, cơ quan ban hành và bản scan." },
-      { step: "02", title: "Bút phê lãnh đạo", desc: "Lãnh đạo đọc và ghi ý kiến chỉ đạo trực tuyến trên Web hoặc app." },
-      { step: "03", title: "Phân xử lý có hạn", desc: "Chuyển đúng đơn vị chủ trì kèm hạn hoàn thành và theo dõi kết quả." },
-      { step: "04", title: "Phát hành & lưu hồ sơ", desc: "Ban hành văn bản đi và lưu đồng bộ vào Tủ tài liệu doanh nghiệp." }
+      { step: "01", title: "Tiếp nhận & vào sổ", desc: "Nhập số hiệu, trích yếu và tệp scan." },
+      { step: "02", title: "Bút phê lãnh đạo", desc: "Ghi chỉ đạo trực tuyến trên Web/App." },
+      { step: "03", title: "Giao xử lý có hạn", desc: "Theo sát phòng ban chủ trì thực hiện." },
+      { step: "04", title: "Phát hành & lưu hồ sơ", desc: "Đồng bộ sổ công văn và Tủ tài liệu." }
     ]
   },
   {
@@ -187,23 +185,21 @@ window.ACEO_MODULES = [
     tone: "blue",
     status: "live",
     name: "Triển khai công việc",
-    replaces: "Trello · Asana · Google Tasks · Giao việc Zalo",
-    replacesCategory: "Công cụ quản lý công việc & Chat",
-    replacesFull: "Thay thế Trello, Asana, Jira đơn giản, Google Tasks, file Excel theo dõi đầu việc và thói quen giao việc dễ trôi trên Zalo.",
-    shortDesc: "Giao việc theo cây dự án, rõ người chủ trì – hạn chót – % tiến độ và cảnh báo quá hạn tự động.",
-    title: "Triển khai công việc — Thay thế Trello, Google Tasks & Giao việc Zalo",
-    lead: "Tổ chức công việc bài bản từ mục tiêu công ty xuống dự án, hợp đồng và đầu việc chi tiết; minh bạch ai làm gì, hoàn thành bao nhiêu phần trăm và vướng ở khâu nào.",
-    managementValue: "Chấm dứt cảnh giao việc xong bị quên hoặc trôi tin nhắn; CEO nhìn thấy ngay điểm nghẽn để tháo gỡ trước khi trễ tiến độ.",
+    replaces: "Trello · Asana · Zalo việc",
+    shortDesc: "Giao việc rõ người – rõ hạn – rõ % tiến độ và cảnh báo quá hạn sớm.",
+    title: "Triển khai công việc & Dự án",
+    lead: "Phân rã mục tiêu xuống từng đầu việc theo dự án, hợp đồng; tự động cảnh báo các hạng mục chậm tiến độ.",
+    managementValue: "Chấm dứt cảnh trôi việc trên nhóm chat, minh bạch trách nhiệm từng người.",
     bullets: [
-      "Phân rã công việc theo dự án, hợp đồng; gắn rõ 1 người chủ trì, người phối hợp và hạn chót.",
-      "Tự động gom trạng thái Chưa thực hiện, Đang thực hiện, Quá hạn, Hoàn thành theo thời gian thực.",
-      "Cập nhật tiến độ %, trao đổi trực tiếp trong thẻ việc và liên thông sang Báo cáo công việc."
+      "Gắn rõ 1 người chủ trì, người phối hợp, mốc bắt đầu và hạn chót.",
+      "Phân loại tự động Đang thực hiện, Chưa thực hiện, Quá hạn, Hoàn thành.",
+      "Cập nhật % tiến độ trực tiếp và liên thông sang Báo cáo công việc."
     ],
     workflowSteps: [
-      { step: "01", title: "Khởi tạo & phân rã", desc: "Chia dự án hoặc mục tiêu tháng thành đầu việc cụ thể có deadline." },
-      { step: "02", title: "Giao đúng người", desc: "Xác định rõ người chịu trách nhiệm chính và các phòng ban phối hợp." },
-      { step: "03", title: "Cập nhật & cảnh báo", desc: "Ghi nhận % tiến độ thực tế, tự động báo đỏ đầu việc sắp/đã quá hạn." },
-      { step: "04", title: "Nghiệm thu kết quả", desc: "Đánh giá chất lượng hoàn thành và đổ thẳng dữ liệu về báo cáo CEO." }
+      { step: "01", title: "Phân rã đầu việc", desc: "Chia mục tiêu, dự án thành việc cụ thể." },
+      { step: "02", title: "Giao đúng người", desc: "Xác định rõ chủ trì và thời hạn." },
+      { step: "03", title: "Cảnh báo quá hạn", desc: "Nhận diện ngay khâu bị tắc nghẽn." },
+      { step: "04", title: "Nghiệm thu kết quả", desc: "Đổ số liệu thẳng về báo cáo CEO." }
     ]
   },
   {
@@ -213,23 +209,21 @@ window.ACEO_MODULES = [
     tone: "sky",
     status: "live",
     name: "Quản lý báo cáo công việc",
-    replaces: "Google Forms · Báo cáo Word/PowerPoint · Gửi Zalo",
-    replacesCategory: "Tổng hợp báo cáo thủ công",
-    replacesFull: "Thay thế Google Forms, các mẫu báo cáo Word/Excel/PowerPoint gửi rời rạc qua email hoặc chat trước mỗi kỳ họp giao ban.",
-    shortDesc: "Tự động tổng hợp báo cáo ngày/tuần/tháng theo phòng ban, dự án phục vụ điều hành của Ban Giám đốc.",
-    title: "Quản lý báo cáo công việc — Thay thế Google Forms & Báo cáo Word/Excel",
-    lead: "Chuẩn hóa nhịp báo cáo định kỳ trên cùng một hệ thống, liên kết trực tiếp dữ liệu từ các đầu việc đang triển khai để lãnh đạo không còn phải chờ tổng hợp thủ công.",
-    managementValue: "Tiết kiệm hàng giờ họp giao ban mỗi tuần; quyết định của Ban Giám đốc dựa trên số liệu thực thi cập nhật thay vì cảm tính.",
+    replaces: "Google Forms · Báo cáo Word",
+    shortDesc: "Tự động tổng hợp báo cáo ngày/tuần/tháng phục vụ điều hành Ban Giám đốc.",
+    title: "Quản lý Báo cáo công việc",
+    lead: "Chuẩn hóa báo cáo định kỳ gắn thẳng với tiến độ công việc thực tế, giúp lãnh đạo giảm họp rà soát sự vụ.",
+    managementValue: "Có ngay bức tranh hiệu suất phòng ban trước mỗi kỳ giao ban.",
     bullets: [
-      "Nhân sự và trưởng phòng lập báo cáo ngày/tuần/tháng nhanh theo mẫu chuẩn thống nhất.",
-      "Tự động tổng hợp tỷ lệ hoàn thành, khối lượng tồn đọng và kiến nghị vướng mắc theo đơn vị.",
-      "Hỗ trợ lãnh đạo nắm toàn cảnh vận hành và đánh giá hiệu suất công bằng, minh bạch."
+      "Lập báo cáo ngày/tuần/tháng theo mẫu chuẩn thống nhất toàn công ty.",
+      "Tổng hợp tự động khối lượng hoàn thành và tồn đọng theo đơn vị.",
+      "Làm cơ sở minh bạch cho Ban Giám đốc ra quyết định nhanh."
     ],
     workflowSteps: [
-      { step: "01", title: "Liên kết đầu việc", desc: "Tự động kéo danh sách công việc đã làm và đang xử lý trong kỳ." },
-      { step: "02", title: "Nộp báo cáo định kỳ", desc: "Nhân sự cập nhật kết quả, đề xuất tháo gỡ vướng mắc đúng hạn." },
-      { step: "03", title: "Tổng hợp cấp phòng", desc: "Trưởng bộ phận rà soát và trình tổng hợp lên Ban Giám đốc." },
-      { step: "04", title: "Điều hành ra quyết định", desc: "CEO nhìn rõ bức tranh hiệu suất để chỉ đạo kịp thời." }
+      { step: "01", title: "Kéo dữ liệu việc", desc: "Liên kết thẳng đầu việc đang chạy." },
+      { step: "02", title: "Nộp báo cáo chuẩn", desc: "Cập nhật kết quả và đề xuất vướng mắc." },
+      { step: "03", title: "Tổng hợp cấp phòng", desc: "Trưởng bộ phận rà soát nhanh." },
+      { step: "04", title: "Trình Ban Giám đốc", desc: "Nắm toàn cảnh vận hành trong 30 giây." }
     ]
   },
   {
@@ -239,23 +233,21 @@ window.ACEO_MODULES = [
     tone: "red",
     status: "live",
     name: "Chăm sóc khách hàng",
-    replaces: "Excel danh sách khách · Sổ danh bạ · Ghi chú cá nhân",
-    replacesCategory: "Quản lý khách hàng rời rạc",
-    replacesFull: "Thay thế các file Excel danh sách khách hàng lưu riêng trên máy từng nhân viên kinh doanh, danh bạ điện thoại và ghi chú giấy.",
-    shortDesc: "Lưu tập trung hồ sơ khách hàng, phân hạng tiềm năng và toàn bộ lịch sử chăm sóc – giao dịch.",
-    title: "Chăm sóc khách hàng (CRM) — Thay thế Excel khách hàng & Sổ ghi chú",
-    lead: "Xây dựng tài sản dữ liệu khách hàng dùng chung toàn công ty, theo dõi sát hành trình từ khách hàng mới, đang chăm sóc đến đã ký hợp đồng và tái mua.",
-    managementValue: "Không mất dữ liệu khách hàng khi nhân sự kinh doanh nghỉ việc; tăng tỷ lệ chốt đơn và giữ chân khách hàng lâu dài.",
+    replaces: "Excel khách hàng · Danh bạ",
+    shortDesc: "Quản lý tập trung hồ sơ khách hàng, phân hạng và lịch sử chăm sóc.",
+    title: "Chăm sóc khách hàng (CRM)",
+    lead: "Lưu trữ dữ liệu khách hàng dùng chung của doanh nghiệp xuyên suốt từ tiếp cận ban đầu đến chăm sóc sau bán.",
+    managementValue: "Giữ trọn tài sản khách hàng cho công ty, tăng tỷ lệ chốt đơn và tái mua.",
     bullets: [
-      "Quản lý hồ sơ doanh nghiệp, người liên hệ, nguồn khách hàng và phân hạng mức độ ưu tiên.",
-      "Lưu xuyên suốt lịch sử gọi điện, gặp gỡ, báo giá, đơn hàng và hợp đồng trên 1 trang hồ sơ.",
-      "Liên thông một chạm sang phân hệ Báo giá, Đơn đặt hàng và Hợp đồng."
+      "Phân nhóm khách hàng tiềm năng, đang chăm sóc và đã ký hợp đồng.",
+      "Ghi nhận đầy đủ lịch sử liên hệ, báo giá, đơn hàng và hợp đồng.",
+      "Liên thông một chạm sang Báo giá, Đơn đặt hàng và Hợp đồng."
     ],
     workflowSteps: [
-      { step: "01", title: "Thu thập & phân loại", desc: "Lưu tập trung thông tin khách mới, phân nhóm theo ngành và tiềm năng." },
-      { step: "02", title: "Ghi nhận chăm sóc", desc: "Cập nhật lịch sử trao đổi, nhu cầu thực tế và lịch hẹn chăm sóc tiếp." },
-      { step: "03", title: "Chuyển cơ hội bán", desc: "Đẩy thẳng sang lập Báo giá hoặc Đơn hàng mà không nhập lại thông tin." },
-      { step: "04", title: "Chăm sóc sau bán", desc: "Theo dõi chu kỳ bảo hành, gia hạn và cơ hội bán chéo bền vững." }
+      { step: "01", title: "Lưu hồ sơ khách", desc: "Gom dữ liệu khách từ mọi nguồn về 1 nơi." },
+      { step: "02", title: "Theo dõi chăm sóc", desc: "Lưu trọn lịch sử trao đổi & lịch hẹn." },
+      { step: "03", title: "Chuyển lập báo giá", desc: "Kế thừa thông tin không cần nhập lại." },
+      { step: "04", title: "Chăm sóc tái mua", desc: "Theo sát chu kỳ gia hạn & bảo hành." }
     ]
   },
   {
@@ -265,23 +257,21 @@ window.ACEO_MODULES = [
     tone: "blue",
     status: "live",
     name: "Quản lý báo giá",
-    replaces: "Google Docs · Word · Excel lập báo giá thủ công",
-    replacesCategory: "Soạn thảo báo giá rời rạc",
-    replacesFull: "Thay thế việc sao chép sửa tay các file Word, Google Docs, Excel báo giá dễ sai đơn giá, lệch chiết khấu và khó kiểm soát phiên bản.",
-    shortDesc: "Lập phiếu báo giá chuẩn mẫu lấy sẵn danh mục hàng hóa, duyệt chiết khấu và theo dõi chốt đơn.",
-    title: "Quản lý báo giá — Thay thế Word, Google Docs & Excel báo giá",
-    lead: "Tạo nhanh phiếu báo giá chuyên nghiệp lấy trực tiếp từ danh mục sản phẩm/vật tư và bảng giá chuẩn, kiểm soát chặt tỷ lệ chiết khấu và lịch sử sửa đổi.",
-    managementValue: "Rút ngắn thời gian gửi báo giá cho khách, chặn sai sót nhầm giá và đo lường chính xác tỷ lệ chuyển đổi của đội kinh doanh.",
+    replaces: "Word · Google Docs · Excel giá",
+    shortDesc: "Tạo nhanh phiếu báo giá chuẩn mẫu, duyệt chiết khấu và bám sát chốt đơn.",
+    title: "Quản lý Báo giá bán hàng",
+    lead: "Khởi tạo báo giá lấy sẵn bảng giá hàng hóa chuẩn, kiểm soát chặt chiết khấu và chuyển nhanh sang đơn hàng.",
+    managementValue: "Gửi báo giá nhanh, không nhầm đơn giá và đo lường tỷ lệ chuyển đổi.",
     bullets: [
-      "Tự động lấy thông tin khách hàng, mã hàng, đơn vị tính, đơn giá và thuế VAT chuẩn.",
-      "Quản lý luồng duyệt báo giá, chiết khấu đặc biệt và theo dõi tình trạng đã gửi / đã duyệt.",
-      "Chuyển thẳng báo giá đã chốt sang Đơn đặt hàng hoặc Hợp đồng chỉ bằng một thao tác."
+      "Tự động lấy danh mục vật tư, đơn giá và thuế chuẩn thương hiệu.",
+      "Quản lý duyệt giá, mức chiết khấu và theo dõi phản hồi khách.",
+      "Chuyển thẳng báo giá đã chốt sang Đơn đặt hàng hoặc Hợp đồng."
     ],
     workflowSteps: [
-      { step: "01", title: "Chọn khách & hàng hóa", desc: "Lấy sẵn dữ liệu từ CRM và danh mục vật tư chuẩn của công ty." },
-      { step: "02", title: "Áp chiết khấu & duyệt", desc: "Kiểm soát hạn mức giá và trình quản lý phê duyệt trực tuyến." },
-      { step: "03", title: "Gửi khách & theo dõi", desc: "Xuất mẫu báo giá chuẩn thương hiệu và bám sát phản hồi khách." },
-      { step: "04", title: "Chuyển sang Đơn hàng", desc: "Kế thừa toàn bộ danh mục sang Đơn đặt hàng hoặc Hợp đồng." }
+      { step: "01", title: "Chọn khách & mã hàng", desc: "Lấy sẵn dữ liệu từ CRM và danh mục." },
+      { step: "02", title: "Duyệt chiết khấu", desc: "Kiểm soát giá bán đúng hạn mức." },
+      { step: "03", title: "Gửi & theo dõi", desc: "Xuất mẫu chuẩn, bám sát đàm phán." },
+      { step: "04", title: "Chốt sang đơn hàng", desc: "Kế thừa tự động không phải gõ lại." }
     ]
   },
   {
@@ -291,23 +281,21 @@ window.ACEO_MODULES = [
     tone: "sky",
     status: "live",
     name: "Quản lý đơn đặt hàng",
-    replaces: "Google Sheets đơn hàng · Chốt đơn qua tin nhắn Zalo",
-    replacesCategory: "Theo dõi đơn hàng rời rạc",
-    replacesFull: "Thay thế bảng Google Sheets theo dõi đơn hàng dễ ghi đè sai sót và cách báo đơn rời rạc qua tin nhắn cho bộ phận kho – giao vận.",
-    shortDesc: "Kiểm soát trọn vòng đời đơn đặt hàng từ chốt đơn, đối chiếu tồn kho đến giao hàng & ghi nhận doanh thu.",
-    title: "Quản lý đơn đặt hàng — Thay thế Google Sheets & Nhắn tin báo đơn",
-    lead: "Số hóa toàn bộ đơn đặt hàng từ lúc khách xác nhận cho đến khi tạo phiếu xuất kho, bàn giao hàng hóa và chuyển sang theo dõi công nợ – thu tiền.",
-    managementValue: "Kinh doanh, kho vận và kế toán cùng nhìn một trạng thái đơn hàng — không bỏ sót đơn, không giao nhầm hàng.",
+    replaces: "Google Sheets · Nhắn tin đơn",
+    shortDesc: "Theo dõi trọn đơn hàng từ xác nhận, đối chiếu tồn kho đến bàn giao.",
+    title: "Quản lý Đơn đặt hàng",
+    lead: "Đồng bộ đơn đặt hàng giữa Kinh doanh, Kho vận và Kế toán để không sót đơn hay giao nhầm hàng.",
+    managementValue: "Kiểm soát tiến độ giao nhận và doanh thu đơn hàng tức thời.",
     bullets: [
-      "Cấp mã đơn tự động, ghi rõ thông tin khách hàng, mặt hàng, giá trị và tiến độ giao nhận.",
-      "Đối chiếu ngay lượng tồn khả dụng trong Kho hàng để cam kết lịch giao chính xác.",
-      "Đồng bộ dữ liệu đơn đặt hàng sang Hợp đồng, Phiếu xuất kho và Sổ thu chi."
+      "Cấp mã đơn tự động, theo dõi mặt hàng, giá trị và trạng thái giao.",
+      "Kiểm tra tức thì lượng tồn khả dụng trong Kho hàng trước khi cam kết.",
+      "Đồng bộ dữ liệu sang Hợp đồng, Phiếu xuất kho và Sổ thu chi."
     ],
     workflowSteps: [
-      { step: "01", title: "Khởi tạo đơn hàng", desc: "Tạo trực tiếp từ báo giá đã chốt hoặc nhập mới theo yêu cầu khách." },
-      { step: "02", title: "Kiểm tra & giữ kho", desc: "Đối chiếu tồn khả dụng và gửi yêu cầu xuất kho tự động." },
-      { step: "03", title: "Theo dõi giao nhận", desc: "Cập nhật trạng thái đang giao, đã giao một phần hoặc hoàn tất." },
-      { step: "04", title: "Chuyển đối soát thu", desc: "Đồng bộ giá trị đơn sang kế toán theo dõi thanh toán." }
+      { step: "01", title: "Tạo đơn đặt hàng", desc: "Chuyển trực tiếp từ báo giá đã duyệt." },
+      { step: "02", title: "Đối chiếu tồn kho", desc: "Giữ hàng và lập yêu cầu xuất kho." },
+      { step: "03", title: "Theo dõi giao hàng", desc: "Cập nhật tiến độ bàn giao thực tế." },
+      { step: "04", title: "Chuyển đối soát thu", desc: "Liên thông sang công nợ kế toán." }
     ]
   },
   {
@@ -317,23 +305,21 @@ window.ACEO_MODULES = [
     tone: "marine",
     status: "live",
     name: "Quản lý hợp đồng",
-    replaces: "Tủ hồ sơ hợp đồng giấy · Excel theo dõi hạn & công nợ",
-    replacesCategory: "Quản lý hợp đồng thủ công",
-    replacesFull: "Thay thế việc lưu hợp đồng giấy trong tủ khóa khó tra cứu và các bảng Excel theo dõi đợt nghiệm thu, hạn thanh toán hay bị quên.",
-    shortDesc: "Quản trị hợp đồng mua/bán, phụ lục, mốc nghiệm thu thanh toán và gắn thẳng đầu việc triển khai.",
-    title: "Quản lý hợp đồng — Thay thế Tủ hợp đồng giấy & Excel công nợ",
-    lead: "Kiểm soát toàn bộ vòng đời hợp đồng mua – bán, giá trị ký kết, phụ lục điều chỉnh, tiến độ thực thi công việc và lịch sử từng đợt nghiệm thu thanh toán.",
-    managementValue: "Kiểm soát chặt cam kết với đối tác, không bỏ lỡ mốc thu tiền hoặc gia hạn hợp đồng quan trọng.",
+    replaces: "Tủ hợp đồng giấy · Excel hạn",
+    shortDesc: "Kiểm soát hợp đồng mua/bán, phụ lục, nghiệm thu và công nợ từng đợt.",
+    title: "Quản lý Hợp đồng mua & bán",
+    lead: "Theo dõi xuyên suốt giá trị ký kết, tiến độ thực hiện công việc, phụ lục và lịch sử thanh toán từng hợp đồng.",
+    managementValue: "Kiểm soát cam kết đối tác, nhắc hạn thanh toán và gia hạn đúng lúc.",
     bullets: [
-      "Quản lý tách bạch Hợp đồng bán, Hợp đồng mua, phụ lục và đính kèm bản scan đầy đủ.",
-      "Theo dõi tổng giá trị hợp đồng, đã thanh toán, còn phải thu và cảnh báo sắp hết hạn.",
-      "Gắn trực tiếp đầu việc triển khai và phiếu thu chi vào từng mã hợp đồng."
+      "Quản lý tách bạch Hợp đồng bán, Hợp đồng mua, phụ lục và bản scan.",
+      "Gắn trực tiếp đầu việc triển khai và phiếu thu chi vào từng hợp đồng.",
+      "Cảnh báo sắp hết hạn và theo dõi sát công nợ còn phải thu."
     ],
     workflowSteps: [
-      { step: "01", title: "Lưu hồ sơ hợp đồng", desc: "Ghi nhận giá trị, thời hạn, điều khoản thanh toán và bản scan." },
-      { step: "02", title: "Gắn đầu việc thực thi", desc: "Liên kết trực tiếp các hạng mục triển khai với từng hợp đồng." },
-      { step: "03", title: "Theo dõi nghiệm thu", desc: "Cập nhật tiến độ từng đợt bàn giao và phụ lục phát sinh." },
-      { step: "04", title: "Đối soát thanh toán", desc: "Khớp tự động với Sổ thu chi để nhìn rõ công nợ còn lại." }
+      { step: "01", title: "Lưu hồ sơ hợp đồng", desc: "Ghi nhận giá trị, thời hạn và bản scan." },
+      { step: "02", title: "Gắn đầu việc", desc: "Theo dõi tiến độ thực thi cam kết." },
+      { step: "03", title: "Cập nhật nghiệm thu", desc: "Ghi nhận từng đợt bàn giao, phụ lục." },
+      { step: "04", title: "Khớp công nợ thu", desc: "Đối chiếu tự động với Sổ thu chi." }
     ]
   },
   {
@@ -343,23 +329,21 @@ window.ACEO_MODULES = [
     tone: "indigo",
     status: "live",
     name: "Quản lý kho hàng",
-    replaces: "Sổ kho giấy · Excel nhập – xuất – tồn lệch số liệu",
-    replacesCategory: "Quản lý kho thủ công",
-    replacesFull: "Thay thế sổ sách ghi tay của thủ kho và các file Excel nhập – xuất – tồn thường xuyên lệch số liệu giữa kho với kế toán, kinh doanh.",
-    shortDesc: "Kiểm soát tồn khả dụng và tồn thực tế theo mã vật tư, số lô, hạn dùng gắn liền đơn đặt hàng.",
-    title: "Quản lý kho hàng — Thay thế Sổ kho giấy & Excel nhập xuất tồn",
-    lead: "Nắm chính xác tình trạng hàng hóa, vật tư toàn hệ thống theo từng kho, mã hàng, số lô và ngày sản xuất; liên kết trực tiếp phiếu nhập – xuất với đơn hàng và dự án.",
-    managementValue: "Giảm thất thoát vật tư, tránh tồn kho ứ đọng và đảm bảo hàng luôn sẵn sàng cho thi công, giao bán.",
+    replaces: "Sổ kho giấy · Excel nhập xuất",
+    shortDesc: "Tách bạch tồn khả dụng và tồn thực tế theo mã hàng, số lô và kho.",
+    title: "Quản lý Kho hàng toàn hệ thống",
+    lead: "Kiểm soát chính xác vật tư, hàng hóa theo mã hàng, số lô và gắn liền phiếu nhập – xuất với đơn hàng, dự án.",
+    managementValue: "Giảm thất thoát vật tư, chấm dứt lệch số liệu giữa kho và kế toán.",
     bullets: [
-      "Tách bạch rõ số lượng tồn thực tế trong kho và số lượng khả dụng sau khi đã giữ cho đơn hàng.",
-      "Quản lý chi tiết theo mã hàng hóa, đơn vị tính, số lô, hạn sử dụng và kho chứa.",
-      "Đồng bộ phiếu yêu cầu xuất kho, nhập kho với Đơn đặt hàng và Sổ thu chi."
+      "Hiển thị rõ tồn thực tế và tồn khả dụng sau khi giữ hàng cho đơn đặt.",
+      "Theo dõi chi tiết mã hàng, đơn vị tính, số lô và hạn sử dụng.",
+      "Liên thông phiếu nhập kho, xuất kho trực tiếp với Đơn đặt hàng."
     ],
     workflowSteps: [
-      { step: "01", title: "Chuẩn hóa danh mục", desc: "Thiết lập mã hàng, nhóm vật tư, đơn vị tính và sơ đồ kho." },
-      { step: "02", title: "Nhập – xuất theo phiếu", desc: "Ghi nhận tức thời mọi giao dịch nhập kho, xuất kho gắn chứng từ." },
-      { step: "03", title: "Cập nhật tồn tức thì", desc: "Tự động cộng trừ tồn khả dụng và tồn thực tế theo số lô." },
-      { step: "04", title: "Kiểm kê & cảnh báo", desc: "Đối soát chênh lệch và cảnh báo mặt hàng chạm ngưỡng tồn tối thiểu." }
+      { step: "01", title: "Chuẩn hóa mã hàng", desc: "Thiết lập danh mục vật tư và sơ đồ kho." },
+      { step: "02", title: "Nhập – xuất theo phiếu", desc: "Ghi nhận tức thời mọi luồng hàng." },
+      { step: "03", title: "Cập nhật tồn tự động", desc: "Phân tách tồn thực tế & khả dụng." },
+      { step: "04", title: "Kiểm kê & cảnh báo", desc: "Báo sớm mặt hàng sắp chạm ngưỡng." }
     ]
   },
   {
@@ -369,23 +353,21 @@ window.ACEO_MODULES = [
     tone: "emerald",
     status: "live",
     name: "Sổ thu chi",
-    replaces: "Sổ quỹ giấy · Google Sheets / Excel thu chi rời rạc",
-    replacesCategory: "Theo dõi dòng tiền thủ công",
-    replacesFull: "Thay thế sổ quỹ tiền mặt ghi tay và các file Excel thu – chi kế toán nội bộ khiến CEO phải chờ cuối tháng mới biết dòng tiền.",
-    shortDesc: "Ghi nhận phiếu thu – chi, tạm ứng, công nợ hợp đồng và kiểm soát dòng tiền nội bộ tức thời.",
-    title: "Sổ thu chi — Thay thế Sổ quỹ giấy & Excel dòng tiền rời rạc",
-    lead: "Số hóa toàn bộ phiếu thu, phiếu chi, đề nghị tạm ứng và đối soát chặt chẽ giữa kế hoạch tài chính với thực thu – thực chi theo từng dự án, hợp đồng.",
-    managementValue: "CEO nắm bức tranh dòng tiền vận hành từng ngày, kiểm soát chi phí phát sinh và quyết định phân bổ ngân sách kịp thời.",
+    replaces: "Sổ quỹ giấy · Excel thu chi",
+    shortDesc: "Quản lý phiếu thu – chi, tạm ứng và đối soát dòng tiền nội bộ tức thời.",
+    title: "Quản lý Sổ thu chi & Dòng tiền",
+    lead: "Ghi nhận thu chi, tạm ứng gắn thẳng mã hợp đồng/dự án, so sánh kế hoạch và thực tế để CEO nắm rõ dòng tiền.",
+    managementValue: "Minh bạch từng khoản thu chi, kiểm soát ngân sách theo thời gian thực.",
     bullets: [
-      "Quản lý đầy đủ phiếu thu, phiếu chi, tạm ứng – hoàn ứng gắn trực tiếp mã hợp đồng/dự án.",
-      "So sánh trực quan ngân sách kế hoạch và số liệu thực tế phát sinh theo từng khoản mục.",
-      "Xuất bảng kê thu chi rõ ràng phục vụ đối chiếu kế toán và báo cáo Ban Giám đốc."
+      "Quản lý phiếu thu, phiếu chi và đề nghị tạm ứng gắn mã hợp đồng.",
+      "Đối chiếu trực quan ngân sách kế hoạch và chi phí thực tế phát sinh.",
+      "Xuất bảng kê thu chi gọn gàng cho kế toán và Ban Giám đốc."
     ],
     workflowSteps: [
-      { step: "01", title: "Lập phiếu thu / chi", desc: "Ghi nhận khoản thu, đề nghị chi hoặc tạm ứng gắn chứng từ." },
-      { step: "02", title: "Phê duyệt trực tuyến", desc: "Kế toán trưởng và Ban Giám đốc duyệt chi minh bạch theo hạn mức." },
-      { step: "03", title: "Gắn hợp đồng & dự án", desc: "Tự động cập nhật công nợ phải thu và chi phí thực hiện từng dự án." },
-      { step: "04", title: "Báo cáo dòng tiền", desc: "Tổng hợp tồn quỹ và cân đối thu – chi tức thời cho lãnh đạo." }
+      { step: "01", title: "Lập phiếu thu/chi", desc: "Ghi nhận khoản thu, chi kèm chứng từ." },
+      { step: "02", title: "Duyệt trực tuyến", desc: "Phê duyệt minh bạch theo hạn mức." },
+      { step: "03", title: "Gắn hợp đồng/dự án", desc: "Cập nhật tự động công nợ & chi phí." },
+      { step: "04", title: "Nắm dòng tiền ngay", desc: "Tổng hợp tồn quỹ và cân đối thu chi." }
     ]
   },
   {
@@ -395,23 +377,21 @@ window.ACEO_MODULES = [
     tone: "teal",
     status: "live",
     name: "Quản lý người ra vào",
-    replaces: "Sổ ghi chép bảo vệ · Thẻ giấy · Excel khách đến",
-    replacesCategory: "Kiểm soát cổng & hành chính",
-    replacesFull: "Thay thế sổ tay ghi chép tên khách ở cổng bảo vệ, thẻ giấy dễ thất lạc và báo cáo an ninh hành chính làm thủ công.",
-    shortDesc: "Check-in/out bằng mã QR cho nhân sự và khách đối tác, tra cứu lịch sử ra vào minh bạch.",
-    title: "Quản lý người ra vào — Thay thế Sổ bảo vệ & Đăng ký khách giấy",
-    lead: "Ghi nhận chính xác thời gian vào – ra trụ sở của nhân sự, khách đối tác và đơn vị đến làm việc thông qua mã QR và ứng dụng di động ACEO.",
-    managementValue: "Nâng cao tính chuyên nghiệp khi đón tiếp đối tác, tăng cường an ninh nội bộ và hỗ trợ đối chiếu công tác hành chính.",
+    replaces: "Sổ bảo vệ giấy · Thẻ giấy",
+    shortDesc: "Check-in/out bằng mã QR cho nhân sự và khách đối tác, lưu lịch sử rõ ràng.",
+    title: "Quản lý Người ra vào bằng QR",
+    lead: "Ghi nhận chính xác giờ ra vào của nhân sự và khách đến làm việc qua mã QR và ứng dụng di động ACEO.",
+    managementValue: "Nâng cao an ninh trụ sở và tính chuyên nghiệp khi đón tiếp đối tác.",
     bullets: [
-      "Quét mã QR check-in, check-out nhanh chóng tại cổng hoặc ngay trên app di động.",
-      "Phân tách lịch sử ra vào của nhân sự nội bộ và khách đối tác theo từng phòng ban liên hệ.",
-      "Tra cứu nhanh danh sách người đang có mặt tại trụ sở và xuất báo cáo theo ngày/tháng."
+      "Quét mã QR check-in/out nhanh ngay tại cổng hoặc trên app di động.",
+      "Phân tách lịch sử nhân sự nội bộ và khách đối tác theo phòng ban.",
+      "Tra cứu tức thì người đang có mặt tại trụ sở."
     ],
     workflowSteps: [
-      { step: "01", title: "Đăng ký / Quét mã QR", desc: "Nhân sự và khách đối tác check-in nhanh tại cổng trụ sở." },
-      { step: "02", title: "Ghi nhận thời gian thực", desc: "Tự động lưu giờ vào, giờ ra và bộ phận tiếp đón." },
-      { step: "03", title: "Theo dõi hiện diện", desc: "Hành chính kiểm tra tức thì danh sách nhân sự, khách đang làm việc." },
-      { step: "04", title: "Lưu lịch sử an ninh", desc: "Xuất báo cáo tổng hợp phục vụ quản trị hành chính nội bộ." }
+      { step: "01", title: "Quét QR check-in", desc: "Nhân sự và khách ghi nhận tại cổng." },
+      { step: "02", title: "Lưu giờ thực tế", desc: "Ghi rõ bộ phận tiếp đón & thời gian." },
+      { step: "03", title: "Theo dõi hiện diện", desc: "Nắm danh sách đang làm việc tại trụ sở." },
+      { step: "04", title: "Xuất lịch sử hành chính", desc: "Phục vụ đối chiếu & an ninh nội bộ." }
     ]
   },
   {
@@ -422,23 +402,21 @@ window.ACEO_MODULES = [
     status: "wip",
     statusLabel: "Đang hoàn thiện",
     name: "Quản lý chấm công",
-    replaces: "Bảng công Excel cuối tháng · Đơn xin nghỉ giấy",
-    replacesCategory: "Hành chính nhân sự thủ công",
-    replacesFull: "Định hướng thay thế việc tổng hợp bảng công Excel thủ công cuối tháng, đơn xin nghỉ phép giấy và giải trình qua nhóm chat.",
-    shortDesc: "Thiết lập ca làm việc, đơn nghỉ phép, giải trình công và tổng hợp bảng công (đang hoàn thiện).",
-    title: "Quản lý chấm công (Đang hoàn thiện) — Thay thế Bảng công Excel",
-    lead: "Phân hệ quản lý ca làm việc, danh mục ngày nghỉ, đơn xin nghỉ phép – công tác và giải trình chấm công hiện đang được ACEO tiếp tục hoàn thiện đồng bộ.",
-    managementValue: "Giảm thời gian tính công cuối tháng cho hành chính – nhân sự và minh bạch ngày công với từng nhân viên.",
+    replaces: "Bảng công Excel · Đơn giấy",
+    shortDesc: "Ca làm việc, đơn nghỉ phép, giải trình công và bảng công (đang hoàn thiện).",
+    title: "Quản lý Chấm công (Đang hoàn thiện)",
+    lead: "Thiết lập ca làm việc, gửi duyệt đơn phép/công tác trực tuyến và tổng hợp bảng công — đang tiếp tục hoàn thiện.",
+    managementValue: "Giảm thời gian tính công cuối tháng, minh bạch ngày công nhân sự.",
     bullets: [
-      "Thiết lập linh hoạt danh mục ca làm việc, phân ca theo bộ phận và lịch ngày nghỉ lễ.",
-      "Gửi và phê duyệt trực tuyến đơn xin nghỉ phép, đi công tác, giải trình chấm công.",
-      "Hiện đang trong quá trình hoàn thiện và chuẩn hóa liên thông cùng nhóm phân hệ nhân sự."
+      "Thiết lập ca làm việc, phân ca và danh mục ngày nghỉ linh hoạt.",
+      "Gửi duyệt trực tuyến đơn nghỉ phép, công tác và giải trình công.",
+      "Đang hoàn thiện đồng bộ cùng nhóm phân hệ quản trị nhân sự."
     ],
     workflowSteps: [
-      { step: "01", title: "Thiết lập ca làm việc", desc: "Cấu hình giờ chuẩn, ca hành chính và danh mục ngày nghỉ." },
-      { step: "02", title: "Ghi nhận công & đơn từ", desc: "Nhân sự nộp đơn phép, công tác, giải trình trực tuyến." },
-      { step: "03", title: "Phê duyệt cấp quản lý", desc: "Trưởng phòng duyệt nhanh ngay trên Web hoặc điện thoại." },
-      { step: "04", title: "Tổng hợp bảng công", desc: "Xuất bảng công minh bạch phục vụ đối chiếu nhân sự cuối tháng." }
+      { step: "01", title: "Cấu hình ca làm", desc: "Thiết lập giờ chuẩn và ngày nghỉ lễ." },
+      { step: "02", title: "Gửi đơn trực tuyến", desc: "Đơn phép, công tác, giải trình công." },
+      { step: "03", title: "Quản lý phê duyệt", desc: "Duyệt nhanh trên Web hoặc app." },
+      { step: "04", title: "Tổng hợp bảng công", desc: "Xuất bảng công minh bạch cuối tháng." }
     ]
   },
   {
@@ -449,50 +427,26 @@ window.ACEO_MODULES = [
     status: "analysis",
     statusLabel: "Đang phân tích nghiệp vụ",
     name: "Quản lý mua sắm",
-    replaces: "Phiếu đề xuất mua giấy · Excel so sánh nhà cung cấp",
-    replacesCategory: "Mua sắm vật tư thủ công",
-    replacesFull: "Định hướng thay thế tờ trình đề xuất mua hàng giấy, bảng Excel so sánh báo giá nhà cung cấp rời rạc và quy trình duyệt chi thủ công.",
-    shortDesc: "Chuẩn hóa đề xuất mua hàng, so sánh báo giá nhà cung cấp và duyệt theo ngân sách (đang phân tích).",
-    title: "Quản lý mua sắm (Đang phân tích nghiệp vụ) — Thay thế Đề xuất mua giấy",
-    lead: "Phân hệ Quản lý mua sắm hiện đang trong giai đoạn phân tích nghiệp vụ nhằm khép kín chuỗi từ đề xuất mua vật tư, chọn nhà cung cấp đến nhập kho và thanh toán.",
-    managementValue: "Kiểm soát chặt chi phí đầu vào, minh bạch lựa chọn nhà cung cấp và đồng bộ tự động với Kho hàng & Sổ thu chi.",
+    replaces: "Đề xuất giấy · Excel NCC",
+    shortDesc: "Đề xuất mua hàng, so sánh báo giá nhà cung cấp và duyệt chi (đang phân tích).",
+    title: "Quản lý Mua sắm (Đang phân tích nghiệp vụ)",
+    lead: "Đang trong giai đoạn phân tích nghiệp vụ nhằm khép kín chuỗi từ đề xuất mua hàng, chọn nhà cung cấp đến nhập kho.",
+    managementValue: "Kiểm soát chi phí đầu vào và minh bạch lựa chọn nhà cung cấp.",
     bullets: [
-      "Chuẩn hóa phiếu đề xuất mua sắm từ các phòng ban, tự động kiểm tra tồn kho trước khi mua.",
-      "Thu thập, so sánh báo giá nhiều nhà cung cấp và phê duyệt theo hạn mức ngân sách.",
-      "Định hướng liên thông trực tiếp với Quản lý kho hàng, Hợp đồng mua và Sổ thu chi."
+      "Lập phiếu đề xuất mua sắm tự động đối chiếu tồn kho hiện có.",
+      "So sánh báo giá nhiều nhà cung cấp và duyệt theo hạn mức ngân sách.",
+      "Định hướng liên thông thẳng với Kho hàng, Hợp đồng mua và Sổ thu chi."
     ],
     workflowSteps: [
-      { step: "01", title: "Đề xuất mua sắm", desc: "Phòng ban lập phiếu yêu cầu vật tư và kiểm tra tồn kho sẵn có." },
-      { step: "02", title: "So sánh nhà cung cấp", desc: "Đối chiếu đơn giá, tiến độ giao và điều khoản nhiều NCC." },
-      { step: "03", title: "Duyệt theo hạn mức", desc: "Trình phê duyệt trực tuyến đúng ngân sách đã hoạch định." },
-      { step: "04", title: "Nhập kho & thanh toán", desc: "Liên thông Hợp đồng mua, Nhập kho và Sổ thu chi." }
+      { step: "01", title: "Đề xuất mua hàng", desc: "Tạo yêu cầu từ phòng ban, kiểm kho." },
+      { step: "02", title: "So sánh nhà cung cấp", desc: "Đối chiếu đơn giá & điều khoản NCC." },
+      { step: "03", title: "Duyệt ngân sách", desc: "Trình phê duyệt theo hạn mức." },
+      { step: "04", title: "Nhập kho & chi tiền", desc: "Đồng bộ Hợp đồng, Kho và Thu chi." }
     ]
   }
 ];
 
-/* Consolidated Ecosystem Replacement Summary (Lark-style Comparison) */
-window.ACEO_ECOSYSTEM_REPLACES = [
-  {
-    category: "Thay trọn bộ Google Workspace",
-    legacyTools: ["Gmail", "Google Drive", "Google Calendar", "Google Docs / Sheets / Forms"],
-    aceoModules: "Email ACEO · Tủ tài liệu (10 GB/user) · Lịch làm việc · Báo giá · Báo cáo công việc",
-    benefit: "Đồng bộ hòm thư tên miền, kho lưu trữ, lịch họp và biểu mẫu báo cáo ngay trên cùng 1 tài khoản doanh nghiệp."
-  },
-  {
-    category: "Thay công cụ giao việc & nhóm chat rời",
-    legacyTools: ["Giao việc qua Zalo", "Trello / Asana", "Google Tasks", "Sổ công văn giấy"],
-    aceoModules: "Triển khai công việc · Văn bản đến – đi · Quản lý báo cáo công việc",
-    benefit: "Không còn trôi việc trong nhóm chat; mọi công văn và đầu việc đều gắn rõ người chủ trì, hạn chót và % tiến độ."
-  },
-  {
-    category: "Thay chuỗi file Excel kinh doanh & vận hành",
-    legacyTools: ["Excel Khách hàng", "Excel Đơn hàng", "Excel Hợp đồng", "Excel Kho & Sổ quỹ"],
-    aceoModules: "CRM · Báo giá · Đơn đặt hàng · Hợp đồng · Kho hàng · Sổ thu chi · Ra vào · Chấm công",
-    benefit: "Nhập dữ liệu một lần, chảy xuyên suốt từ khách hàng đến hợp đồng, kho vận và dòng tiền — xóa bỏ sai lệch số liệu."
-  }
-];
-
-/* Verified Real Press, Customer Story & Media Links about ACEO (Zero product screenshots!) */
+/* Verified Real Press, Customer Story & Media Links (Zero product screenshots!) */
 window.ACEO_PRESS_ARTICLES = [
   {
     source: "Triển khai thực tế · Viện KHTL Việt Nam",
@@ -504,7 +458,7 @@ window.ACEO_PRESS_ARTICLES = [
   {
     source: "Câu chuyện khách hàng · Ngành Xây dựng",
     title: "Công ty Thiết kế & Đầu tư Xây dựng Tân Hoàng Phát ứng dụng phần mềm quản trị ACEO",
-    excerpt: "Kiểm soát tiến độ công trình, hợp đồng thi công và tài liệu thiết kế tập trung giúp Ban Giám đốc giảm áp lực điều hành trực tiếp.",
+    excerpt: "Kiểm soát tiến độ công trình, hợp đồng thi công và tài liệu thiết kế tập trung giúp Ban Giám đốc giảm áp lực điều hành.",
     image: "assets/images/media/client-tan-hoang-phat.png",
     url: "https://aceo.com.vn/tin-tuc/tin-hoat-dong/cong-ty-tnhh-thiet-ke-va-dau-tu-xay-dung-tan-hoang-phat-ung-dung-phan-mem-quan-tri-doanh-nghiep-thong-minh-aceo"
   },
@@ -525,7 +479,7 @@ window.ACEO_PRESS_ARTICLES = [
   {
     source: "Kiến thức quản trị · ACEO Blog",
     title: "Tại sao Email theo tên miền thương hiệu lại quan trọng đối với doanh nghiệp?",
-    excerpt: "Phân tích lợi ích về uy tín thương hiệu, bảo mật thông tin nội bộ và quản lý tập trung khi sử dụng Email tên miền doanh nghiệp.",
+    excerpt: "Phân tích lợi ích về uy tín thương hiệu, bảo mật thông tin nội bộ và quản lý tập trung khi dùng Email tên miền riêng.",
     image: "assets/images/illustrations/hero-unified-platform.jpg",
     url: "https://aceo.com.vn/tin-tuc/kien-thuc-quan-tri/tai-sao-email-theo-ten-mien-thuong-hieu-lai-quan-trong-doi-voi-doanh-nghiep"
   },
@@ -540,31 +494,27 @@ window.ACEO_PRESS_ARTICLES = [
 
 window.ACEO_FAQS = [
   {
-    question: "ACEO có thể thay thế những công cụ rời rạc nào doanh nghiệp đang sử dụng?",
-    answer: "ACEO hợp nhất 15 phân hệ thay thế gần như trọn bộ công cụ văn phòng và bảng tính rời rạc: Email ACEO thay Gmail/Outlook, Lịch làm việc thay Google Calendar, Tủ tài liệu (10 GB/user) thay Google Drive/Dropbox, Triển khai & Báo cáo công việc thay Trello/Zalo/Google Forms, cùng chuỗi CRM – Báo giá – Đơn đặt hàng – Hợp đồng – Kho hàng – Sổ thu chi thay toàn bộ file Word/Excel rời rạc."
+    question: "ACEO có thể thay thế những công cụ rời rạc nào doanh nghiệp đang dùng?",
+    answer: "ACEO hợp nhất 15 phân hệ thay thế gần như trọn bộ công cụ văn phòng và bảng tính rời rạc: Email ACEO thay Gmail/Outlook, Lịch làm việc thay Google Calendar, Tủ tài liệu (10 GB/user) thay Google Drive/Dropbox, Công việc & Báo cáo thay Trello/Zalo/Google Forms, cùng chuỗi CRM – Báo giá – Đơn hàng – Hợp đồng – Kho – Sổ thu chi thay file Word/Excel rời rạc."
   },
   {
     question: "ACEO hiện có những gói dịch vụ nào và chính sách Gói Khởi đầu ra sao?",
-    answer: "ACEO có 3 gói rõ ràng: (1) Gói Khởi đầu miễn phí trong 01 tháng, cho phép tạo nhiều user với dung lượng 10 GB/user, sau khi kết thúc 01 tháng sẽ tư vấn chuyển sang gói thu phí; (2) Gói Tiêu chuẩn 70.000 đồng/user/tháng, 10 GB/user và hưởng trọn bộ 15 phân hệ; (3) Gói Tùy chỉnh nâng cấp theo nhu cầu riêng của doanh nghiệp."
+    answer: "ACEO có 3 gói rõ ràng: (1) Gói Khởi đầu miễn phí 01 tháng, tạo nhiều user với 10 GB/user, hết 01 tháng tư vấn chuyển gói trả phí; (2) Gói Tiêu chuẩn 70.000 đồng/user/tháng, 10 GB/user, trọn bộ 15 phân hệ; (3) Gói Tùy chỉnh nâng cấp theo nhu cầu doanh nghiệp."
   },
   {
     question: "Sau 01 tháng dùng Gói Khởi đầu miễn phí thì dữ liệu có bị mất không?",
-    answer: "Không. Khi kết thúc 01 tháng miễn phí của Gói Khởi đầu, nếu doanh nghiệp tiếp tục sử dụng và ký phụ lục hợp đồng chính thức (Gói Tiêu chuẩn 70.000 đồng/user/tháng hoặc Gói Tùy chỉnh), toàn bộ dữ liệu đã nhập được giữ nguyên vẹn để vận hành liên tục."
+    answer: "Không. Toàn bộ dữ liệu đã nhập được giữ nguyên vẹn khi doanh nghiệp ký phụ lục chuyển tiếp sang Gói Tiêu chuẩn hoặc Gói Tùy chỉnh."
   },
   {
     question: "Mỗi người dùng trên ACEO được cấp bao nhiêu dung lượng lưu trữ?",
-    answer: "Cả Gói Khởi đầu (miễn phí 01 tháng) và Gói Tiêu chuẩn (70.000 đồng/user/tháng) đều cấp 10 GB dung lượng lưu trữ cho mỗi 1 người dùng (user). Doanh nghiệp cần dung lượng lớn hơn có thể nâng cấp linh hoạt qua Gói Tùy chỉnh."
+    answer: "Cả Gói Khởi đầu (01 tháng miễn phí) và Gói Tiêu chuẩn (70.000 đồng/user/tháng) đều cấp sẵn 10 GB dung lượng cho mỗi 1 người dùng. Doanh nghiệp cần lớn hơn có thể nâng cấp qua Gói Tùy chỉnh."
   },
   {
     question: "Phần mềm ACEO có tích hợp gọi điện hay họp video trực tuyến không?",
-    answer: "Hiện tại ACEO tập trung tối ưu cho quản trị công việc, văn phòng số và nghiệp vụ doanh nghiệp; phần mềm chưa tích hợp tính năng gọi điện hay họp video trực tuyến."
+    answer: "Hiện tại ACEO tập trung vào quản trị công việc, văn phòng số và nghiệp vụ doanh nghiệp; chưa tích hợp tính năng gọi điện hay họp video trực tuyến."
   },
   {
     question: "Hệ sinh thái ACEO gồm đủ 15 phân hệ nào?",
     answer: "Gồm 15 phân hệ: Email ACEO, Lịch làm việc, Tủ tài liệu, Văn bản đến – đi, Quản lý người ra vào, Quản lý chấm công (đang hoàn thiện), Chăm sóc khách hàng, Quản lý báo giá, Quản lý đơn đặt hàng, Quản lý hợp đồng, Triển khai công việc, Quản lý kho hàng, Sổ thu chi, Quản lý báo cáo công việc và Quản lý mua sắm (đang phân tích nghiệp vụ)."
-  },
-  {
-    question: "Email ACEO có gửi và nhận thư với Gmail, Outlook bên ngoài được không?",
-    answer: "Có. Tài khoản Email mang tên miền riêng của doanh nghiệp trên ACEO giao dịch hoàn toàn bình thường với cả nội bộ lẫn Gmail, Outlook và các máy chủ email bên ngoài."
   }
 ];
