@@ -630,9 +630,63 @@
   }
 
   function initForms() {
-    document.querySelectorAll("[data-aceo-form]").forEach((form) => {
+    document.querySelectorAll("[data-aceo-form]").forEach((form, index) => {
       const feedback = form.querySelector("[data-form-feedback]");
       const submitBtn = form.querySelector('button[type="submit"]');
+      const config = window.ACEO_CONFIG || {};
+      const usesLegacyForm = config.formAdapter === "aspnet-mvc";
+      const setFeedback = (ok, msg) => {
+        if (!feedback) return;
+        feedback.className = `form-feedback ${ok ? "is-success" : "is-error"}`;
+        feedback.textContent = msg;
+      };
+      let captchaInput = null;
+      let refreshCaptcha = async () => {};
+
+      if (usesLegacyForm) {
+        const field = document.createElement("div");
+        const captchaId = `aceo-captcha-${index}`;
+        field.className = "form-field form-captcha";
+        field.innerHTML = `
+          <label class="form-label" for="${captchaId}">Mã xác nhận <span class="req">*</span></label>
+          <div class="form-captcha__controls">
+            <input id="${captchaId}" name="ma_xac_nhan" class="form-input" type="text" autocomplete="off" required />
+            <img alt="Mã xác nhận đăng ký" width="150" height="35" />
+            <button type="button" class="btn btn--secondary btn--sm">Lấy mã mới</button>
+          </div>`;
+        const grid = form.querySelector(".form-grid");
+        if (grid) grid.after(field);
+        else form.prepend(field);
+        captchaInput = field.querySelector("input");
+        const image = field.querySelector("img");
+        const refreshButton = field.querySelector("button");
+        let refreshing = false;
+        refreshCaptcha = async () => {
+          if (refreshing) return;
+          refreshing = true;
+          refreshButton.disabled = true;
+          if (submitBtn) submitBtn.disabled = true;
+          captchaInput.value = "";
+          try {
+            const response = await fetch(config.captchaEndpoint || "/Captcha/generateCaptchaLienHe", {
+              credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" }
+            });
+            if (!response.ok) throw new Error("Captcha request failed");
+            const filename = await response.json();
+            if (typeof filename !== "string" || !filename || filename.length > 200) throw new Error("Invalid captcha image");
+            image.src = "/Images_Data/SanPham/" + encodeURIComponent(filename);
+          } catch (_err) {
+            image.removeAttribute("src");
+            setFeedback(false, "Chưa tải được mã xác nhận. Vui lòng chọn Lấy mã mới hoặc gọi Hotline 0981 610 303.");
+          } finally {
+            refreshing = false;
+            refreshButton.disabled = false;
+            if (submitBtn) submitBtn.disabled = false;
+          }
+        };
+        refreshButton.addEventListener("click", () => refreshCaptcha());
+        refreshCaptcha();
+      }
 
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -641,22 +695,41 @@
         const phone = (data.dien_thoai || "").trim();
         const email = (data.email || "").trim();
 
-        const setFeedback = (ok, msg) => {
-          if (!feedback) return;
-          feedback.className = `form-feedback ${ok ? "is-success" : "is-error"}`;
-          feedback.textContent = msg;
-        };
-
         if (name.length < 2) return setFeedback(false, "Vui lòng nhập họ và tên người liên hệ.");
         if (!/^(\+?84|0)[0-9\s.-]{8,14}$/.test(phone)) return setFeedback(false, "Số điện thoại chưa đúng định dạng.");
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setFeedback(false, "Vui lòng nhập địa chỉ email hợp lệ.");
+        if (usesLegacyForm && !captchaInput.value.trim()) return setFeedback(false, "Vui lòng nhập mã xác nhận trong hình.");
 
         const original = submitBtn ? submitBtn.textContent : "";
         if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Đang gửi yêu cầu..."; }
 
         try {
-          const endpoint = window.ACEO_CONFIG && window.ACEO_CONFIG.formEndpoint;
-          if (endpoint) {
+          const endpoint = config.formEndpoint;
+          if (!endpoint) throw new Error("No form endpoint configured");
+          if (usesLegacyForm) {
+            const details = Object.entries(data)
+              .filter(([key, value]) => !["ho_ten", "dien_thoai", "email", "ten_don_vi", "ma_xac_nhan"].includes(key) && value)
+              .map(([key, value]) => `${key}: ${value}`).join("\n");
+            const postData = [{
+              ho_ten: name, email, dien_thoai: phone, dia_chi: data.ten_don_vi || "",
+              noi_dung: details, website: data.website || "",
+              so_tien: data.nhu_cau === "hop-tac" ? 1 : 0
+            }];
+            const body = new URLSearchParams({ PostData: JSON.stringify(postData), cap: captchaInput.value.trim() });
+            const res = await fetch(endpoint, {
+              method: "POST", credentials: "same-origin",
+              headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", Accept: "application/json" }, body
+            });
+            if (!res.ok) throw new Error("Registration request failed");
+            const result = await res.json();
+            if (Number(result) === -1) {
+              setFeedback(false, "Mã xác nhận chưa đúng. Vui lòng nhập mã mới trong hình.");
+              await refreshCaptcha();
+              captchaInput.focus();
+              return;
+            }
+            if (Number(result) !== 1) throw new Error("Registration was not accepted");
+          } else {
             const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data) });
             if (!res.ok) throw new Error("Failed");
           }
@@ -664,6 +737,7 @@
           const partnerMsg = partnerCode ? ` (Ghi nhận mã giới thiệu Sales Partner: ${partnerCode})` : "";
           setFeedback(true, `Cảm ơn ${name}. ACEO đã tiếp nhận thông tin${partnerMsg} và sẽ liên hệ tư vấn trực tiếp qua số ${phone} trong giờ hành chính.`);
           form.reset();
+          if (usesLegacyForm) await refreshCaptcha();
         } catch (_err) {
           setFeedback(false, "Không thể gửi trực tuyến lúc này. Vui lòng gọi Hotline 0981 610 303 để được hỗ trợ ngay.");
         } finally {

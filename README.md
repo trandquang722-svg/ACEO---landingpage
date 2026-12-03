@@ -25,3 +25,21 @@ Mở `http://127.0.0.1:5173`. Website dùng HTML/CSS/JavaScript thuần, không 
 
 - **Root Directory / Publish Directory:** `.` (thư mục gốc repo chứa `index.html`)
 - **Build Command:** để trống (website tĩnh thuần HTML/CSS/JS, tải nhanh, không cần build step).
+
+## Triển khai vào website ASP.NET qua SVN
+
+Trang chủ ASP.NET dùng `Views/Home/Index.cshtml`. Helper `deploy/prepare_svn.py` tạo view độc lập với `Layout = null`, kèm 7 trang HTML và tài nguyên. Helper chỉ chuẩn bị working copy trên máy, không đăng nhập hoặc commit SVN. Cấu hình `Web.config`, layout dùng chung, bộ điều khiển và các trang cũ được giữ nguyên.
+
+```sh
+python3 deploy/prepare_svn.py --working-copy /path/to/svn-working-copy --backup /path/to/deployment-backup
+```
+
+Thư mục backup cần có `deployment.json`, `root-listing.json` và bản gốc `Views/Home/Index.cshtml`. Helper lưu danh sách tệp và SHA-256 trong `manifest.json` để kiểm tra trước commit. Bản triển khai thêm cấu hình kết nối biểu mẫu tới `/Home/SendLienHe`, dùng mã xác nhận từ `/Captcha/generateCaptchaLienHe`. Chỉ báo gửi thành công khi máy chủ xác nhận đã nhận thông tin.
+
+Sau khi ghi revision triển khai vào `deployment.json`, có thể xem trước thao tác khôi phục:
+
+```sh
+python3 deploy/rollback_svn.py --deployment /path/to/deployment-backup/deployment.json
+```
+
+Thêm `--commit` để thực hiện khôi phục bằng một commit SVN mới. Script đảo riêng revision triển khai và dừng khi có thay đổi chưa commit hoặc xung đột. Sau commit triển khai hoặc khôi phục, cần kiểm tra website thực tế để xác nhận máy chủ đã cập nhật.

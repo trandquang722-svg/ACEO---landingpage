@@ -565,3 +565,24 @@
     gap: 2rem;
   }
 }
+/* Captcha for the existing ASP.NET registration service. */
+.form-captcha {
+  margin-block: 1rem;
+}
+
+.form-captcha__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.form-captcha__controls .form-input {
+  width: 150px;
+  max-width: 100%;
+}
+
+.form-captcha__controls img {
+  object-fit: contain;
+  background: #fff;
+}
