@@ -140,6 +140,166 @@
     }
   }
 
+  /* 3b. HERO 4-BEAT B2B COLLABORATION STORYBOARD ([data-b2b-story]) */
+  function initHeroB2BStory() {
+    const root = document.querySelector("[data-b2b-story]");
+    if (!root) return;
+    const stepBtns = Array.from(root.querySelectorAll("[data-story-step]"));
+    const progressEl = root.querySelector("[data-story-progress]");
+    const packetEl = root.querySelector("[data-story-packet]");
+    if (!stepBtns.length) return;
+
+    const total = stepBtns.length;
+    let activeIdx = 0;
+    let paused = false;
+    let timerId = 0;
+
+    const activate = (idx, manual) => {
+      activeIdx = ((idx % total) + total) % total;
+      root.setAttribute("data-active-step", String(activeIdx));
+      stepBtns.forEach((btn, i) => {
+        const isActive = i === activeIdx;
+        btn.classList.toggle("is-active", isActive);
+        btn.classList.toggle("is-passed", i < activeIdx);
+        btn.setAttribute("aria-selected", String(isActive));
+      });
+      if (progressEl) {
+        const pct = ((activeIdx + 1) / total) * 100;
+        progressEl.style.width = `${pct.toFixed(1)}%`;
+      }
+      if (packetEl) {
+        const activeBtn = stepBtns[activeIdx];
+        const packetLabel = (activeBtn && activeBtn.dataset.packet) || "";
+        if (packetLabel) packetEl.textContent = packetLabel;
+        if (!reducedMotion) {
+          packetEl.classList.remove("is-gliding");
+          void packetEl.offsetWidth;
+          packetEl.classList.add("is-gliding");
+        }
+      }
+      if (manual) paused = true;
+    };
+
+    stepBtns.forEach((btn, idx) => {
+      btn.addEventListener("click", () => activate(idx, true));
+    });
+
+    root.addEventListener("mouseenter", () => { paused = true; });
+    root.addEventListener("mouseleave", () => { paused = false; });
+    root.addEventListener("focusin", () => { paused = true; });
+    root.addEventListener("focusout", (e) => {
+      if (!root.contains(e.relatedTarget)) paused = false;
+    });
+
+    activate(0, false);
+    if (!reducedMotion) {
+      timerId = window.setInterval(() => {
+        if (!paused) activate(activeIdx + 1, false);
+      }, 3600);
+      window.addEventListener("beforeunload", () => window.clearInterval(timerId));
+    }
+  }
+
+  /* 3c. VALUE-FIRST 4-TAB ACCORDION + SWAPPING MOTION STAGE ([data-value-showcase]) */
+  function initValueShowcase() {
+    const root = document.querySelector("[data-value-showcase]");
+    if (!root) return;
+    const tabs = Array.from(root.querySelectorAll("[data-value-tab]"));
+    const panels = Array.from(root.querySelectorAll("[data-value-panel]"));
+    if (!tabs.length || !panels.length) return;
+
+    let activeIdx = 0;
+    let paused = false;
+    let timerId = 0;
+
+    const activate = (idx, manual) => {
+      activeIdx = ((idx % tabs.length) + tabs.length) % tabs.length;
+      tabs.forEach((tab, i) => {
+        const open = i === activeIdx;
+        tab.classList.toggle("is-active", open);
+        const btn = tab.querySelector("[data-value-trigger]") || tab;
+        btn.setAttribute("aria-expanded", String(open));
+      });
+      panels.forEach((panel, i) => {
+        const open = i === activeIdx;
+        panel.classList.toggle("is-active", open);
+        panel.setAttribute("aria-hidden", String(!open));
+      });
+      if (manual) paused = true;
+    };
+
+    tabs.forEach((tab, idx) => {
+      const trigger = tab.querySelector("[data-value-trigger]") || tab;
+      trigger.addEventListener("click", () => activate(idx, true));
+    });
+
+    root.addEventListener("mouseenter", () => { paused = true; });
+    root.addEventListener("mouseleave", () => { paused = false; });
+
+    activate(0, false);
+    if (!reducedMotion) {
+      timerId = window.setInterval(() => {
+        if (!paused) activate(activeIdx + 1, false);
+      }, 5500);
+      window.addEventListener("beforeunload", () => window.clearInterval(timerId));
+    }
+  }
+
+  /* 3d. SCROLL COUNT-UP ANIMATION ([data-count-up]) */
+  function initCountUps() {
+    const els = Array.from(document.querySelectorAll("[data-count-up]"));
+    if (!els.length) return;
+
+    const renderFinal = (el) => {
+      const target = Number(el.dataset.countUp || "0");
+      const decimals = Number(el.dataset.decimals || "0");
+      const prefix = el.dataset.prefix || "";
+      const suffix = el.dataset.suffix || "";
+      const numText = decimals > 0 ? target.toFixed(decimals).replace(".", ",") : String(Math.round(target));
+      el.textContent = `${prefix}${numText}${suffix}`;
+    };
+
+    if (reducedMotion || !("IntersectionObserver" in window)) {
+      els.forEach(renderFinal);
+      return;
+    }
+
+    const animateEl = (el) => {
+      if (el.dataset.counted === "1") return;
+      el.dataset.counted = "1";
+      const target = Number(el.dataset.countUp || "0");
+      const decimals = Number(el.dataset.decimals || "0");
+      const prefix = el.dataset.prefix || "";
+      const suffix = el.dataset.suffix || "";
+      const duration = 1200;
+      const start = performance.now();
+
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const current = target * eased;
+        const formatted = decimals > 0 ? current.toFixed(decimals).replace(".", ",") : String(Math.round(current));
+        el.textContent = `${prefix}${formatted}${suffix}`;
+        if (t < 1) window.requestAnimationFrame(step);
+        else renderFinal(el);
+      };
+      window.requestAnimationFrame(step);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            animateEl(entry.target);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+    els.forEach((el) => observer.observe(el));
+  }
+
   /* 4. Interactive Animated 7-Step Management Data Flow */
   function initDataFlowShowcase() {
     const root = document.querySelector("[data-flow-showcase]");
@@ -197,15 +357,16 @@
     // 5a. Single Dedicated 1-to-1 Visual Replacement Strip (ONLY place highlighting legacy tool consolidation)
     const replaceItems = window.ACEO_REPLACE_MAP || window.ACEO_ONE_TO_ONE_REPLACE;
     if (replaceStrip && replaceItems) {
+      const compactMode = replaceStrip.hasAttribute("data-compact");
       replaceStrip.innerHTML = replaceItems
         .map(
           (r) => `
-          <div class="map-pair" style="align-items:flex-start">
+          <div class="map-pair${compactMode ? " map-pair--compact" : ""}" style="align-items:flex-start">
             <span class="icon-tile icon-tile--sm icon-tile--${r.tone}">${getIcon(r.icon)}</span>
             <div class="map-pair__body">
               <strong>${escapeHtml(r.aceo)}</strong>
               <span class="map-pair__eq"><span class="map-pair__tag" style="white-space:nowrap">Thay</span> ${escapeHtml(r.legacy)}</span>
-              ${r.summary ? `<p class="map-pair__desc" style="margin:0.32rem 0 0;font-size:0.8rem;color:var(--text-secondary);line-height:1.48">${escapeHtml(r.summary)}</p>` : ""}
+              ${!compactMode && r.summary ? `<p class="map-pair__desc" style="margin:0.32rem 0 0;font-size:0.8rem;color:var(--text-secondary);line-height:1.48">${escapeHtml(r.summary)}</p>` : ""}
             </div>
           </div>`
         )
@@ -266,8 +427,8 @@
                   .join("")}
               </div>
               <div class="spotlight-card__foot">
-                <a href="tinh-nang.html#${mod.id}" class="btn btn--secondary btn--sm">Xem chi tiết phân hệ →</a>
-                <a href="#dang-ky" class="btn btn--primary btn--sm">Tư vấn triển khai</a>
+                <a href="${document.querySelector("[data-modules-detail]") ? `#${mod.id}` : `tinh-nang.html#${mod.id}`}" class="btn btn--secondary btn--sm" data-spotlight-detail="${mod.id}">Xem chi tiết phân hệ ${document.querySelector("[data-modules-detail]") ? "↓" : "→"}</a>
+                <a href="${document.querySelector("[data-aceo-form]") ? "#dang-ky" : "lien-he.html#form-lien-he"}" class="btn btn--primary btn--sm">Tư vấn triển khai</a>
               </div>
             </div>
           </div>
@@ -472,6 +633,45 @@
       if (typeof window.ACEO_OBSERVE_REVEALS === "function") window.ACEO_OBSERVE_REVEALS(container);
     };
 
+    // Support group anchor shortcuts (e.g. tinh-nang.html#van-phong / #cong-viec / #kinh-doanh / #hanh-chinh)
+    const GROUP_HASH_MAP = {
+      "van-phong": "office",
+      "cong-viec": "work",
+      "kinh-doanh": "business",
+      "hanh-chinh": "admin"
+    };
+
+    const applyHashRoute = () => {
+      const hash = (window.location.hash || "").replace(/^#/, "");
+      if (!hash) return;
+      if (GROUP_HASH_MAP[hash]) {
+        activeGroup = GROUP_HASH_MAP[hash];
+        if (filterWrap) {
+          filterWrap.querySelectorAll("[data-dgroup]").forEach((b) => b.classList.toggle("is-active", b.dataset.dgroup === activeGroup));
+        }
+        renderList();
+        const anchorEl = document.getElementById("danh-muc-chi-tiet") || filterWrap || container;
+        if (anchorEl) {
+          window.requestAnimationFrame(() => anchorEl.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" }));
+        }
+        return;
+      }
+      let targetEl = document.getElementById(hash);
+      if (!targetEl && activeGroup !== "all") {
+        activeGroup = "all";
+        if (filterWrap) {
+          filterWrap.querySelectorAll("[data-dgroup]").forEach((b) => b.classList.toggle("is-active", b.dataset.dgroup === "all"));
+        }
+        renderList();
+        targetEl = document.getElementById(hash);
+      }
+      if (targetEl) {
+        window.requestAnimationFrame(() => {
+          targetEl.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+        });
+      }
+    };
+
     if (filterWrap) {
       filterWrap.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-dgroup]");
@@ -482,17 +682,28 @@
       });
     }
     renderList();
+    applyHashRoute();
+    window.addEventListener("hashchange", applyHashRoute);
 
-    // Ensure deep-link anchors (e.g. tinh-nang.html#van-ban-den-di) scroll accurately after render
-    if (window.location.hash) {
-      const targetId = window.location.hash.slice(1);
-      const targetEl = document.getElementById(targetId);
-      if (targetEl) {
-        window.requestAnimationFrame(() => {
-          targetEl.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
-        });
+    // Ensure Spotlight "Xem chi tiết phân hệ" switches filter to "all" if needed before scrolling
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-spotlight-detail]");
+      if (!btn) return;
+      const modId = btn.dataset.spotlightDetail;
+      if (activeGroup !== "all") {
+        activeGroup = "all";
+        if (filterWrap) {
+          filterWrap.querySelectorAll("[data-dgroup]").forEach((b) => b.classList.toggle("is-active", b.dataset.dgroup === "all"));
+        }
+        renderList();
       }
-    }
+      const targetEl = document.getElementById(modId);
+      if (targetEl) {
+        e.preventDefault();
+        window.history.replaceState(null, "", "#" + modId);
+        targetEl.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+      }
+    });
   }
 
   /* 8. Cost Estimator */
@@ -615,6 +826,14 @@
     if (select && intent && Array.from(select.options).some((o) => o.value === intent)) {
       select.value = intent;
     }
+    document.addEventListener("click", (e) => {
+      const picker = e.target.closest("[data-pick-intent]");
+      if (!picker || !select) return;
+      const val = picker.dataset.pickIntent;
+      if (val && Array.from(select.options).some((o) => o.value === val)) {
+        select.value = val;
+      }
+    });
     const refCode = params.get("ref") || params.get("partner") || "";
     const utmSource = params.get("utm_source") || "";
     if (refCode) {
@@ -751,6 +970,9 @@
     initStoryRail();
     initPartnerMarquee();
     initHero15Orbit();
+    initHeroB2BStory();
+    initValueShowcase();
+    initCountUps();
     initDataFlowShowcase();
     initRadial15Suite();
     initPressArticles();
