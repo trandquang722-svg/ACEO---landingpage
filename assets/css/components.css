@@ -1,16 +1,17 @@
 /* ==========================================================================
-   ACEO v6.0 Shared Components — High-Impact Vibrant Button Hovers & Navbar
+   ACEO v10.0 Shared Components — Ocean Executive Header, Buttons, Subpages & Footer
    ========================================================================== */
 
-/* Buttons — Sharp Corporate 5px Corners with Vivid Pop-Color Hover Feedback */
+/* Buttons — Crisp Executive Corners with High-Contrast Hover Feedback */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  font-family: var(--font-sans);
   font-size: var(--text-body);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.25;
   padding: 0.84rem 1.48rem;
   border-radius: var(--radius-btn);
   border: 1.5px solid transparent;
@@ -26,7 +27,6 @@
     box-shadow var(--dur-fast) var(--ease-out);
 }
 
-/* Shimmer highlight sweep on hover */
 .btn::after {
   content: "";
   position: absolute;
@@ -34,7 +34,7 @@
   left: -120%;
   width: 80%;
   height: 100%;
-  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.32) 50%, transparent 80%);
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.28) 50%, transparent 80%);
   transition: left 480ms var(--ease-out);
   pointer-events: none;
 }
@@ -56,46 +56,47 @@
   padding: 0.56rem 1.05rem;
 }
 
-/* Primary Vivid Red CTA -> Bright Luminous Coral-Red Pop on Hover */
+/* Primary Vivid Red CTA (WCAG AA white on #E11D38) */
 .btn--accent {
   background: var(--aceo-red-600);
   color: #ffffff;
   border-color: var(--aceo-red-600);
-  box-shadow: 0 6px 18px -6px rgba(225, 29, 56, 0.42);
+  box-shadow: 0 8px 20px -6px rgba(225, 29, 56, 0.44);
 }
 
 .btn--accent:hover {
-  background: var(--aceo-red-500);
-  border-color: var(--aceo-red-500);
-  box-shadow: 0 14px 30px -6px rgba(255, 46, 77, 0.62);
+  background: var(--aceo-red-700);
+  border-color: var(--aceo-red-700);
+  box-shadow: 0 14px 30px -6px rgba(185, 16, 38, 0.52);
 }
 
-/* Primary Vibrant Ocean Blue CTA -> Electric Sky-Cyan Glow on Hover */
+/* Primary Executive Ocean Blue CTA (WCAG AA white on #0066CC) */
 .btn--primary {
-  background: var(--aceo-ocean-600);
+  background: var(--aceo-ocean-700);
   color: #ffffff;
-  border-color: var(--aceo-ocean-600);
-  box-shadow: 0 6px 18px -6px rgba(0, 149, 255, 0.42);
+  border-color: var(--aceo-ocean-700);
+  box-shadow: 0 8px 20px -6px rgba(0, 102, 204, 0.42);
 }
 
 .btn--primary:hover {
-  background: #0073E6;
-  border-color: #0073E6;
-  box-shadow: 0 14px 30px -6px rgba(0, 149, 255, 0.62);
+  background: var(--aceo-ocean-800);
+  border-color: var(--aceo-ocean-800);
+  box-shadow: 0 14px 30px -6px rgba(0, 78, 158, 0.52);
 }
 
-/* Secondary Crisp Button -> FILLS WITH VIBRANT OCEAN BLUE ON HOVER! */
+/* Secondary Crisp Surface Button -> Executive Ocean Fill on Hover */
 .btn--secondary {
   background: #ffffff;
   color: var(--aceo-ink-900);
   border-color: var(--line-strong);
+  box-shadow: 0 2px 8px -3px rgba(6, 24, 48, 0.08);
 }
 
 .btn--secondary:hover {
-  background: var(--aceo-ocean-600);
-  border-color: var(--aceo-ocean-600);
+  background: var(--aceo-ocean-700);
+  border-color: var(--aceo-ocean-700);
   color: #ffffff;
-  box-shadow: 0 12px 26px -8px rgba(0, 149, 255, 0.52);
+  box-shadow: 0 12px 26px -8px rgba(0, 102, 204, 0.48);
 }
 
 .btn--full {
@@ -113,7 +114,7 @@
   transform: translateX(4px);
 }
 
-/* Header */
+/* Header — Mẫu 1 Ice-Tinted Frosted Glass with Scrolled Elevation */
 .site-header {
   position: fixed;
   top: 0;
@@ -121,24 +122,28 @@
   right: 0;
   z-index: 140;
   height: var(--header-height);
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(235, 246, 255, 0.90);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(210, 232, 250, 0.7);
+  border-bottom: 1px solid #b8dcff;
   transition:
     background-color var(--dur-base) var(--ease-out),
     border-color var(--dur-base) var(--ease-out),
     box-shadow var(--dur-base) var(--ease-out);
 }
 
-.site-header.is-solid,
-.site-header.is-scrolled {
-  background: rgba(255, 255, 255, 0.97);
-  border-bottom-color: var(--line-subtle);
+.site-header.is-solid {
+  background: rgba(235, 246, 255, 0.94);
+  border-bottom-color: #b8dcff;
 }
 
-.site-header.is-scrolled {
-  box-shadow: 0 8px 28px -14px rgba(0, 119, 230, 0.16);
+.site-header.is-scrolled,
+.site-header.nav-scrolled {
+  background: rgba(246, 251, 255, 0.97);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom-color: #a6d1fa;
+  box-shadow: 0 10px 30px -14px rgba(6, 24, 48, 0.18), 0 2px 8px -2px rgba(0, 102, 204, 0.1);
 }
 
 .header-inner {
@@ -146,7 +151,7 @@
   align-items: center;
   justify-content: space-between;
   height: 100%;
-  gap: 0.9rem;
+  gap: 1rem;
 }
 
 .brand {
@@ -164,23 +169,25 @@
 }
 
 .brand__name {
-  font-size: 1.28rem;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
   font-weight: 800;
-  letter-spacing: -0.03em;
-  color: var(--aceo-ink-900);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--aceo-ink-950);
 }
 
 .main-nav {
   display: flex;
   align-items: center;
-  gap: 0.12rem;
+  gap: 0.3rem;
   flex-shrink: 0;
 }
 
 .nav-link {
   display: inline-flex;
   align-items: center;
-  padding: 0.46rem 0.72rem;
+  padding: 0.48rem 0.82rem;
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--text-secondary);
@@ -191,15 +198,15 @@
 
 .nav-link:hover,
 .nav-link.is-active {
-  color: var(--aceo-ocean-600);
-  background: var(--aceo-ocean-50);
+  color: var(--aceo-ocean-700);
+  background: rgba(0, 149, 255, 0.11);
   font-weight: 600;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   flex-shrink: 0;
 }
 
@@ -210,7 +217,7 @@
   font-size: var(--text-sm);
   font-weight: 700;
   color: var(--aceo-ink-900);
-  padding: 0.45rem 0.65rem;
+  padding: 0.45rem 0.68rem;
   border-radius: var(--radius-btn);
   white-space: nowrap;
   transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
@@ -219,19 +226,19 @@
 .header-phone svg {
   width: 15px;
   height: 15px;
-  color: var(--aceo-ocean-600);
+  color: var(--aceo-ocean-700);
 }
 
 .header-phone:hover {
-  color: var(--aceo-ocean-600);
-  background: var(--aceo-ocean-50);
+  color: var(--aceo-ocean-700);
+  background: rgba(0, 149, 255, 0.11);
 }
 
 .header-login {
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--text-secondary);
-  padding: 0.48rem 0.72rem;
+  color: var(--aceo-ink-900);
+  padding: 0.48rem 0.78rem;
   border-radius: var(--radius-btn);
   white-space: nowrap;
   transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
@@ -239,7 +246,7 @@
 
 .header-login:hover {
   color: #ffffff;
-  background: var(--aceo-ocean-600);
+  background: var(--aceo-ocean-700);
 }
 
 /* Mobile Toggle & Drawer */
@@ -259,7 +266,9 @@
 .mobile-drawer {
   position: fixed;
   inset: var(--header-height) 0 0 0;
-  background: rgba(9, 32, 56, 0.48);
+  background: rgba(6, 24, 48, 0.52);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   z-index: 135;
   opacity: 0;
   pointer-events: none;
@@ -274,12 +283,13 @@
 .mobile-drawer__panel {
   background: #ffffff;
   padding: 1.15rem 1.25rem 1.5rem;
-  border-bottom: 3px solid var(--aceo-ocean-600);
+  border-bottom: 3px solid var(--aceo-ocean-700);
   transform: translateY(-8px);
   transition: transform var(--dur-base) var(--ease-out);
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
+  box-shadow: var(--shadow-card);
 }
 
 .mobile-drawer.is-open .mobile-drawer__panel {
@@ -295,7 +305,7 @@
 }
 
 .mobile-drawer__link.is-active {
-  color: var(--aceo-ocean-600);
+  color: var(--aceo-ocean-700);
 }
 
 .mobile-drawer__actions {
@@ -336,7 +346,7 @@
 .form-select,
 .form-textarea {
   width: 100%;
-  padding: 0.72rem 0.9rem;
+  padding: 0.74rem 0.92rem;
   border-radius: var(--radius-btn);
   border: 1.5px solid var(--line-strong);
   background: #ffffff;
@@ -380,36 +390,52 @@
   border-left: 3px solid var(--aceo-red-600);
 }
 
-/* Subpage Masthead */
-.page-masthead {
-  padding-top: calc(var(--header-height) + clamp(2.5rem, 5vw, 3.75rem));
-  padding-bottom: clamp(2.25rem, 4vw, 3.25rem);
-  background:
-    radial-gradient(65% 75% at 88% 0%, rgba(0, 149, 255, 0.16), transparent 70%),
-    linear-gradient(180deg, #ecf7ff 0%, #ffffff 100%);
+/* Subpage Masthead / Page Hero — Cohesive Ocean Atmospheric Backdrop */
+.page-masthead,
+.page-hero {
+  padding-top: calc(var(--header-height) + clamp(2.4rem, 4.6vw, 3.6rem));
+  padding-bottom: clamp(2.2rem, 4vw, 3.15rem);
+  background-color: #dceeff;
+  background-image:
+    linear-gradient(180deg, rgba(184, 225, 255, 0.36) 0%, rgba(221, 241, 255, 0.30) 55%, rgba(244, 250, 255, 0.88) 100%),
+    url("../images/backgrounds/bg-section-ocean.jpg");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
   border-bottom: 1px solid var(--line-subtle);
 }
 
-.page-masthead__title {
-  font-size: clamp(1.95rem, 3.8vw, 3rem);
+.page-masthead__title,
+.page-hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.95rem, 3.6vw, 2.9rem);
   font-weight: 800;
-  line-height: 1.14;
-  letter-spacing: -0.03em;
-  color: var(--aceo-ink-900);
-  margin-bottom: 0.75rem;
-  max-width: 22ch;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  color: var(--aceo-ink-950);
+  margin-bottom: 0.8rem;
+  max-width: 24ch;
 }
 
-.page-masthead__desc {
+.page-masthead__desc,
+.page-hero__desc {
   font-size: var(--text-body);
+  line-height: 1.68;
   color: var(--text-secondary);
-  max-width: 62ch;
+  max-width: 65ch;
 }
 
-/* Footer */
+/* Footer — Harmonized Ocean Executive Navy with Atmospheric Fiber-Optic Arcs */
 .site-footer {
-  background: linear-gradient(180deg, #0b2642 0%, #07192c 100%);
+  background-color: #051326;
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(5, 19, 38, 0.44) 0%, rgba(6, 22, 45, 0.32) 70%, rgba(5, 19, 38, 0.58) 100%),
+    url("../images/backgrounds/bg-dark-ocean.jpg");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
   color: var(--text-inverse-muted);
+  border-top: 1px solid rgba(56, 189, 248, 0.28);
   padding-top: clamp(3.5rem, 6vw, 4.75rem);
 }
 
@@ -436,22 +462,27 @@
 }
 
 .footer-brand__name {
-  font-size: var(--text-body);
+  font-family: var(--font-display);
+  font-size: 1.04rem;
   font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
   color: #ffffff;
 }
 
 .footer-meta {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.42rem;
   font-size: var(--text-sm);
   color: var(--text-inverse-muted);
 }
 
 .footer-col__title {
+  font-family: var(--font-display);
   font-size: var(--text-sm);
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: #ffffff;
   margin-bottom: 1rem;
 }
@@ -469,7 +500,7 @@
 }
 
 .footer-links a:hover {
-  color: var(--aceo-ocean-400);
+  color: #ffffff;
 }
 
 .footer-apps {
@@ -493,7 +524,7 @@
   gap: 1rem;
   padding-block: 1.35rem;
   font-size: var(--text-sm);
-  color: #8cb2d4;
+  color: #a8cef0;
 }
 
 .footer-bottom__links {

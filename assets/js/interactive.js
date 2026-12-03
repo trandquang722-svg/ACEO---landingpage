@@ -1,10 +1,10 @@
 /* ==========================================================================
-   ACEO v9.0 Motion & Interactive Engine:
-   - Hero 15-Module Dual-Orbit Interactive System (All 15 modules orbiting ACEO!)
+   ACEO v10.0 Motion & Interactive Engine:
+   - Hero 15-Module Dual-Orbit Interactive System (All 15 modules orbiting ACEO)
    - 360° Radial Circle Hub (ACEO core center with 15 animated spokes radiating out)
    - Floating Right-Side Story Chapter Progress Rail
    - Interactive 7-Step Animated Data Flow
-   - Single Dedicated Ecosystem Replacement Strip & Clean 15-Module Grid
+   - Single Dedicated Ecosystem Replacement Strip & Clean 15-Module Directory
    ========================================================================== */
 
 (function () {
@@ -52,8 +52,12 @@
   }
 
   function statusTagHtml(mod) {
-    if (mod.status === "wip") return `<span class="status-note status-note--wip">${mod.statusLabel || "Đang hoàn thiện"}</span>`;
-    if (mod.status === "analysis") return `<span class="status-note status-note--analysis">${mod.statusLabel || "Đang phân tích nghiệp vụ"}</span>`;
+    if (mod.status === "wip") {
+      return `<span class="status-note status-note--wip" style="white-space:nowrap">${escapeHtml(mod.statusLabel || "Đang hoàn thiện")}</span>`;
+    }
+    if (mod.status === "analysis") {
+      return `<span class="status-note status-note--analysis" style="white-space:nowrap">${escapeHtml(mod.statusLabel || "Đang phân tích nghiệp vụ")}</span>`;
+    }
     return "";
   }
 
@@ -92,7 +96,7 @@
     tracks.forEach((t) => { t.innerHTML = single + single; });
   }
 
-  /* 3. HERO 15-MODULE DUAL-ORBIT INTERACTIVE SYSTEM (ALL 15 MODULES ORBITING ACEO!) */
+  /* 3. HERO 15-MODULE DUAL-ORBIT INTERACTIVE SYSTEM (ALL 15 MODULES ORBITING ACEO) */
   function initHero15Orbit() {
     const root = document.querySelector("[data-hero-orbit]");
     if (!root || !window.ACEO_MODULES) return;
@@ -190,18 +194,22 @@
     const filterWrap = document.querySelector("[data-modules-filter]");
     const grid = document.querySelector("[data-modules-15]");
 
-    // 5a. Single 1-to-1 Visual Replacement Strip
-    if (replaceStrip && window.ACEO_ONE_TO_ONE_REPLACE) {
-      replaceStrip.innerHTML = window.ACEO_ONE_TO_ONE_REPLACE.map(
-        (r) => `
-        <div class="map-pair">
-          <span class="icon-tile icon-tile--sm icon-tile--${r.tone}">${getIcon(r.icon)}</span>
-          <div class="map-pair__body">
-            <strong>${escapeHtml(r.aceo)}</strong>
-            <span class="map-pair__eq"><span class="map-pair__tag">Thay</span> ${escapeHtml(r.legacy)}</span>
-          </div>
-        </div>`
-      ).join("");
+    // 5a. Single Dedicated 1-to-1 Visual Replacement Strip (ONLY place highlighting legacy tool consolidation)
+    const replaceItems = window.ACEO_REPLACE_MAP || window.ACEO_ONE_TO_ONE_REPLACE;
+    if (replaceStrip && replaceItems) {
+      replaceStrip.innerHTML = replaceItems
+        .map(
+          (r) => `
+          <div class="map-pair" style="align-items:flex-start">
+            <span class="icon-tile icon-tile--sm icon-tile--${r.tone}">${getIcon(r.icon)}</span>
+            <div class="map-pair__body">
+              <strong>${escapeHtml(r.aceo)}</strong>
+              <span class="map-pair__eq"><span class="map-pair__tag" style="white-space:nowrap">Thay</span> ${escapeHtml(r.legacy)}</span>
+              ${r.summary ? `<p class="map-pair__desc" style="margin:0.32rem 0 0;font-size:0.8rem;color:var(--text-secondary);line-height:1.48">${escapeHtml(r.summary)}</p>` : ""}
+            </div>
+          </div>`
+        )
+        .join("");
     }
 
     let activeModId = (window.ACEO_MODULES && window.ACEO_MODULES[0] && window.ACEO_MODULES[0].id) || "email-aceo";
@@ -229,7 +237,7 @@
                 <span class="icon-tile icon-tile--${mod.tone}">${getIcon(mod.icon)}</span>
                 <div>
                   <div class="spotlight-card__meta">
-                    <span class="spotlight-kicker">Phân hệ ACEO</span>
+                    <span class="spotlight-kicker" style="white-space:nowrap">${escapeHtml(mod.groupLabel || "Phân hệ ACEO")}</span>
                     ${statusTagHtml(mod)}
                   </div>
                   <h3 class="spotlight-card__title">${escapeHtml(mod.name)}</h3>
@@ -273,7 +281,7 @@
       }
     };
 
-    // 5b. TRUE 360° RADIAL CIRCLE HUB (ACEO Logo in dead-center circle, 15 spokes radiating out!)
+    // 5b. TRUE 360° RADIAL CIRCLE HUB (ACEO Logo in dead-center circle, 15 spokes radiating out)
     if (radialHub && window.ACEO_MODULES) {
       const mods = window.ACEO_MODULES;
       const W = 900;
@@ -314,8 +322,8 @@
       radialHub.innerHTML = `
         <div class="radial-canvas">
           <svg class="radial-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-            <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="rgba(0, 149, 255, 0.16)" stroke-width="1.6" stroke-dasharray="6 8" />
-            <ellipse cx="${cx}" cy="${cy}" rx="${(rx * 0.56).toFixed(0)}" ry="${(ry * 0.56).toFixed(0)}" fill="none" stroke="rgba(0, 149, 255, 0.12)" stroke-width="1.2" />
+            <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="rgba(125, 211, 252, 0.26)" stroke-width="1.6" stroke-dasharray="6 8" />
+            <ellipse cx="${cx}" cy="${cy}" rx="${(rx * 0.56).toFixed(0)}" ry="${(ry * 0.56).toFixed(0)}" fill="none" stroke="rgba(125, 211, 252, 0.2)" stroke-width="1.2" />
             ${spokesSvg}
           </svg>
           <div class="radial-core" aria-label="Trung tâm nền tảng ACEO">
@@ -335,7 +343,7 @@
       let activeGroup = "all";
       if (filterWrap) {
         filterWrap.innerHTML = window.ACEO_MODULE_GROUPS.map(
-          (g) => `<button type="button" class="filter-btn${g.id === "all" ? " is-active" : ""}" data-group="${g.id}">${g.label}</button>`
+          (g) => `<button type="button" class="filter-btn${g.id === "all" ? " is-active" : ""}" data-group="${g.id}" style="white-space:nowrap">${escapeHtml(g.label)}</button>`
         ).join("");
       }
 
@@ -402,7 +410,7 @@
     if (typeof window.ACEO_OBSERVE_REVEALS === "function") window.ACEO_OBSERVE_REVEALS(grid);
   }
 
-  /* 7. Subpage tinh-nang.html Illustrated Blueprints */
+  /* 7. Subpage tinh-nang.html Illustrated Module Blueprints */
   function initModulesDetailList() {
     const container = document.querySelector("[data-modules-detail]");
     const filterWrap = document.querySelector("[data-detail-filter]");
@@ -411,7 +419,7 @@
     let activeGroup = "all";
     if (filterWrap && window.ACEO_MODULE_GROUPS) {
       filterWrap.innerHTML = window.ACEO_MODULE_GROUPS.map(
-        (g) => `<button type="button" class="filter-btn${g.id === "all" ? " is-active" : ""}" data-dgroup="${g.id}">${g.label}</button>`
+        (g) => `<button type="button" class="filter-btn${g.id === "all" ? " is-active" : ""}" data-dgroup="${g.id}" style="white-space:nowrap">${escapeHtml(g.label)}</button>`
       ).join("");
     }
 
@@ -424,7 +432,7 @@
             <div>
               <div class="detail-row__head">
                 <span class="icon-tile icon-tile--${m.tone}">${getIcon(m.icon)}</span>
-                <span class="mod-replace-chip">Thay: ${escapeHtml(m.replaces)}</span>
+                <span class="spotlight-kicker" style="white-space:nowrap">${escapeHtml(m.groupLabel || "Phân hệ ACEO")}</span>
                 ${statusTagHtml(m)}
               </div>
               <h2 class="detail-row__title">${escapeHtml(m.title)}</h2>
@@ -437,8 +445,7 @@
             <div>
               <div class="blueprint-card">
                 <div class="blueprint-card__head">
-                  <span class="blueprint-card__badge">Giá trị &amp; Luồng vận hành</span>
-                  <span class="blueprint-card__dot" aria-hidden="true"></span>
+                  <span class="blueprint-card__badge">Giá trị quản trị &amp; Quy trình 4 bước</span>
                 </div>
                 <div class="blueprint-new" style="margin:0">
                   <span class="blueprint-new__k">✓ Giá trị quản trị mang lại</span>
@@ -475,6 +482,17 @@
       });
     }
     renderList();
+
+    // Ensure deep-link anchors (e.g. tinh-nang.html#van-ban-den-di) scroll accurately after render
+    if (window.location.hash) {
+      const targetId = window.location.hash.slice(1);
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        window.requestAnimationFrame(() => {
+          targetEl.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+        });
+      }
+    }
   }
 
   /* 8. Cost Estimator */
@@ -542,7 +560,7 @@
       const q = (query || "").trim().toLowerCase();
       const items = window.ACEO_FAQS.filter((f) => !q || f.question.toLowerCase().includes(q) || f.answer.toLowerCase().includes(q));
       if (!items.length) {
-        list.innerHTML = `<p style="padding:1.5rem 0;color:var(--text-muted)">Không tìm thấy câu hỏi phù hợp. Vui lòng gọi 0981 610 303.</p>`;
+        list.innerHTML = `<p style="padding:1.5rem 0;color:var(--text-muted)">Không tìm thấy câu hỏi phù hợp. Vui lòng gọi 0981 610 303 để được chuyên gia ACEO giải đáp trực tiếp.</p>`;
         return;
       }
       list.innerHTML = items
@@ -644,10 +662,10 @@
           }
           const partnerCode = (data.ma_doi_tac || "").trim();
           const partnerMsg = partnerCode ? ` (Ghi nhận mã giới thiệu Sales Partner: ${partnerCode})` : "";
-          setFeedback(true, `Cảm ơn ${name}. ACEO đã tiếp nhận thông tin${partnerMsg} và sẽ liên hệ tư vấn qua số ${phone}.`);
+          setFeedback(true, `Cảm ơn ${name}. ACEO đã tiếp nhận thông tin${partnerMsg} và sẽ liên hệ tư vấn trực tiếp qua số ${phone} trong giờ hành chính.`);
           form.reset();
         } catch (_err) {
-          setFeedback(false, "Không thể gửi trực tuyến lúc này. Vui lòng gọi Hotline 0981 610 303.");
+          setFeedback(false, "Không thể gửi trực tuyến lúc này. Vui lòng gọi Hotline 0981 610 303 để được hỗ trợ ngay.");
         } finally {
           if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = original; }
         }
