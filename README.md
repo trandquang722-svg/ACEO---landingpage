@@ -4,7 +4,7 @@ Website giới thiệu chính thức của **Công ty Cổ phần Công nghệ A
 
 ## Nội dung và giao diện hiện tại
 
-- **Đầu trang ngắn gọn:** “Hợp nhất vận hành. Kết nối doanh nghiệp.”, một nút dùng thử chính và hai liên kết khám phá phân hệ, bảng giá.
+- **Tiêu đề đầu trang:** “ACEO với sự kết hợp 15 phân hệ và kết nối mở / giúp doanh nghiệp vận hành ‘đồng bộ bên trong, kết nối bên ngoài’”, trình bày hai dòng trên desktop, kèm một nút dùng thử chính và hai liên kết khám phá phân hệ, bảng giá.
 - **Cầu nối doanh nghiệp mở:** hai cánh Doanh nghiệp A ⇄ lõi ACEO ⇄ Doanh nghiệp B với luồng văn bản, báo giá, đơn hàng và công việc hai chiều. Đủ 15 phân hệ chuyển động trên hai quỹ đạo; trên điện thoại chuyển thành lưới nút có thể chọn để xem chi tiết.
 - **Ba điểm nghẽn và giải pháp:** phần chữ và khung minh họa chia đều hai cột, khớp chiều cao trên desktop; xếp dọc trên màn hình nhỏ và giữ nguyên tỷ lệ hình ảnh.
 - **Nền Ocean Contrast và hình minh họa riêng**, font Plus Jakarta Sans kết hợp Inter hỗ trợ tiếng Việt; hỗ trợ tùy chọn giảm chuyển động của thiết bị.
