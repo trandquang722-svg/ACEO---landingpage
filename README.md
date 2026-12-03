@@ -2,13 +2,26 @@
 
 Website giới thiệu chính thức của **Công ty Cổ phần Công nghệ ACEO** (`ACEO.,JSC` · MST: `0109927346`).
 
-## Điểm nổi bật phiên bản mới
-- **Định vị · Tầm nhìn · Sứ mệnh · Giá trị cốt lõi 2026** trình bày ngay đầu trang theo *Hồ sơ năng lực ACEO 2026*.
-- **Hình ảnh minh họa thiết kế riêng & hoạt họa chuyển động mượt** (không dùng ảnh chụp thật hay demo giả lập sản phẩm).
-- **Giải pháp quản trị chi tiết** theo 3 trụ cột nghiệp vụ + dòng chảy quản trị xuyên suốt 7 bước tương tác.
-- **Hệ sinh thái 15 phân hệ** trình bày rõ từng công cụ rời rạc được thay thế (*Gmail, Google Drive, Google Calendar, Trello, Zalo giao việc, file Excel CRM/Kho/Hợp đồng/Thu chi*).
-- **Bảng giá minh bạch 3 gói:** Gói Khởi đầu (miễn phí 01 tháng, nhiều user, 10 GB/user), Gói Tiêu chuẩn (`70.000 đồng/user/tháng`, 10 GB/user, trọn bộ 15 phân hệ), và Gói Tùy chỉnh.
+## Nội dung và giao diện hiện tại
+
+- **Đầu trang ngắn gọn:** “Hợp nhất vận hành. Kết nối doanh nghiệp.”, một nút dùng thử chính và hai liên kết khám phá phân hệ, bảng giá.
+- **Cầu nối doanh nghiệp mở:** hai cánh Doanh nghiệp A ⇄ lõi ACEO ⇄ Doanh nghiệp B với luồng văn bản, báo giá, đơn hàng và công việc hai chiều. Đủ 15 phân hệ chuyển động trên hai quỹ đạo; trên điện thoại chuyển thành lưới nút có thể chọn để xem chi tiết.
+- **Ba điểm nghẽn và giải pháp:** phần chữ và khung minh họa chia đều hai cột, khớp chiều cao trên desktop; xếp dọc trên màn hình nhỏ và giữ nguyên tỷ lệ hình ảnh.
+- **Nền Ocean Contrast và hình minh họa riêng**, font Plus Jakarta Sans kết hợp Inter hỗ trợ tiếng Việt; hỗ trợ tùy chọn giảm chuyển động của thiết bị.
+- **Định vị, Tầm nhìn và Sứ mệnh** theo *Hồ sơ năng lực ACEO 2026*, cùng hệ sinh thái 15 phân hệ và sơ đồ quản trị 360°.
+- **Bảng giá 3 gói:** Gói Khởi đầu miễn phí 01 tháng (10 GB/user), Gói Tiêu chuẩn `70.000 đồng/user/tháng` (10 GB/user, trọn bộ 15 phân hệ), và Gói Tùy chỉnh.
+
+## Xem trên máy
+
+Chạy trong thư mục chứa `index.html`:
+
+```sh
+python3 -m http.server 5173 --bind 127.0.0.1
+```
+
+Mở `http://127.0.0.1:5173`. Website dùng HTML/CSS/JavaScript thuần, không cần cài thư viện hoặc build.
 
 ## Triển khai trên Render (Static Site)
+
 - **Root Directory / Publish Directory:** `.` (thư mục gốc repo chứa `index.html`)
 - **Build Command:** để trống (website tĩnh thuần HTML/CSS/JS, tải nhanh, không cần build step).

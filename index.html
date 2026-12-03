@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="assets/css/tokens.css" />
   <link rel="stylesheet" href="assets/css/base.css" />
   <link rel="stylesheet" href="assets/css/components.css" />
-  <link rel="stylesheet" href="assets/css/sections.css" />
+  <link rel="stylesheet" href="assets/css/sections.css?v=b24c7e8428cd" />
 </head>
 <body>
   <header class="site-header">
@@ -80,42 +80,75 @@
   </div>
 
   <main>
-    <!-- MỞ ĐẦU: HERO + HOẠT HỌA QUỸ ĐẠO ĐỦ 15 PHÂN HỆ XOAY QUANH ACEO -->
+    <!-- MỞ ĐẦU: HERO + CẦU NỐI 2 CÁNH DOANH NGHIỆP NỐI THẲNG VÀO LÕI 15 PHÂN HỆ ACEO -->
     <section class="hero">
       <div class="container">
         <div class="hero__intro">
-          <div class="hero__eyebrow">Nền tảng quản trị doanh nghiệp mở · Hợp nhất 15 phân hệ</div>
-
-          <h1 class="hero__title">
-            Nền tảng quản trị doanh nghiệp mở<br />
-            giúp CEO
-            <span class="hero-rotator" aria-label="quản trị bằng dữ liệu, kiểm soát tiến độ rõ, giải phóng khỏi sự vụ">
+          <h1 class="hero__title" aria-label="Hợp nhất vận hành. Kết nối doanh nghiệp.">
+            Hợp nhất vận hành.
+            <span class="hero-rotator" aria-hidden="true">
               <span class="hero-rotator__track">
-                <span class="hero-rotator__item">quản trị bằng dữ liệu</span>
-                <span class="hero-rotator__item">kiểm soát tiến độ rõ</span>
-                <span class="hero-rotator__item">giải phóng khỏi sự vụ</span>
-                <span class="hero-rotator__item" aria-hidden="true">quản trị bằng dữ liệu</span>
+                <span class="hero-rotator__item">Kết nối doanh nghiệp.</span>
+                <span class="hero-rotator__item">Cộng tác cùng đối tác.</span>
+                <span class="hero-rotator__item">Đồng bộ 15 phân hệ.</span>
+                <span class="hero-rotator__item">Kết nối doanh nghiệp.</span>
               </span>
             </span>
           </h1>
 
           <p class="hero__lead">
-            Hợp nhất vận hành nội bộ với <strong>15 phân hệ đồng bộ</strong>, đồng thời <strong>kết nối trực tiếp</strong> các doanh nghiệp dùng ACEO trao đổi văn bản, đơn hàng.
+            <strong>15 phân hệ nội bộ.</strong> Trao đổi văn bản, đơn hàng cùng đối tác trên ACEO.
           </p>
 
           <div class="hero__actions">
             <a href="#dang-ky" class="btn btn--accent">
-              Đăng ký Gói Khởi đầu 01 tháng
-              <svg class="arrow-shift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              Dùng thử miễn phí 01 tháng
             </a>
-            <a href="#he-sinh-thai" class="btn btn--primary">Khám phá 15 phân hệ</a>
-            <a href="#bang-gia" class="btn btn--secondary">Xem bảng giá</a>
+            <a href="#he-sinh-thai" class="hero__link">Khám phá 15 phân hệ</a>
+            <a href="#bang-gia" class="hero__link">Bảng giá</a>
           </div>
         </div>
 
-        <!-- HOẠT HỌA QUỸ ĐẠO KÉP: ĐỦ 15 PHÂN HỆ XOAY QUANH TÂM ACEO -->
+        <!-- HOẠT HỌA QUỸ ĐẠO KÉP + CẦU NỐI 2 CÁNH DOANH NGHIỆP QUA LÕI 15 PHÂN HỆ ACEO -->
         <div class="hero-orbit-stage" data-hero-orbit data-scroll-depth="hero">
           <div class="hero-orbit-canvas">
+            <svg class="hero-bridge-svg" viewBox="0 0 1200 624" preserveAspectRatio="none" aria-hidden="true">
+              <line class="hero-bridge-rail" x1="200" y1="294" x2="554" y2="294" stroke="rgba(125,211,252,0.28)" stroke-width="2" />
+              <line class="hero-bridge-pulse" x1="200" y1="294" x2="554" y2="294" />
+              <line class="hero-bridge-rail" x1="200" y1="330" x2="554" y2="330" stroke="rgba(52,211,153,0.26)" stroke-width="2" />
+              <line class="hero-bridge-pulse hero-bridge-pulse--rev" x1="200" y1="330" x2="554" y2="330" />
+              <circle class="hero-bridge-dot hero-bridge-dot--blue" cx="200" cy="294" r="4.5" fill="#38bdf8" />
+              <circle class="hero-bridge-dot hero-bridge-dot--emerald" cx="200" cy="330" r="4.5" fill="#34d399" />
+
+              <line class="hero-bridge-rail" x1="646" y1="294" x2="1000" y2="294" stroke="rgba(125,211,252,0.28)" stroke-width="2" />
+              <line class="hero-bridge-pulse" x1="646" y1="294" x2="1000" y2="294" />
+              <line class="hero-bridge-rail" x1="646" y1="330" x2="1000" y2="330" stroke="rgba(52,211,153,0.26)" stroke-width="2" />
+              <line class="hero-bridge-pulse hero-bridge-pulse--rev" x1="646" y1="330" x2="1000" y2="330" />
+              <circle class="hero-bridge-dot hero-bridge-dot--blue" cx="1000" cy="294" r="4.5" fill="#38bdf8" />
+              <circle class="hero-bridge-dot hero-bridge-dot--emerald" cx="1000" cy="330" r="4.5" fill="#34d399" />
+            </svg>
+
+            <div class="hero-mobile-bridge" aria-label="Cầu nối giữa Doanh nghiệp A và Doanh nghiệp B qua ACEO">
+              <div class="hero-mobile-bridge__row">
+                <span class="hero-mobile-bridge__node hero-mobile-bridge__node--blue">Doanh nghiệp A</span>
+                <span class="hero-mobile-bridge__arrow" aria-hidden="true">⇄</span>
+                <span class="hero-mobile-bridge__node hero-mobile-bridge__node--core">ACEO</span>
+                <span class="hero-mobile-bridge__arrow" aria-hidden="true">⇄</span>
+                <span class="hero-mobile-bridge__node hero-mobile-bridge__node--emerald">Doanh nghiệp B</span>
+              </div>
+            </div>
+
+            <aside class="hero-b2b-wing hero-b2b-wing--left" aria-label="Doanh nghiệp A kết nối qua cầu ACEO">
+              <span class="hero-b2b-wing__icon hero-b2b-wing__icon--blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+              </span>
+              <strong class="hero-b2b-wing__title">Doanh nghiệp A</strong>
+              <div class="hero-b2b-wing__tags">
+                <span>Văn bản →</span>
+                <span>Đơn hàng ⇄</span>
+              </div>
+            </aside>
+
             <div class="orbit-core">
               <img src="assets/images/brand/logo-aceo.png" alt="Logo trung tâm ACEO" width="66" height="57" />
               <span>15 Phân hệ</span>
@@ -125,37 +158,16 @@
             <div class="orbit-ring orbit-ring--outer" data-orbit-outer aria-label="9 phân hệ kinh doanh, tài chính và hành chính"></div>
             <div class="orbit-mobile-grid" data-orbit-mobile></div>
 
-            <div class="hero-float hero-float--tl">
-              <span class="hero-float__dot hero-float__dot--blue" aria-hidden="true"></span>
-              <div>
-                <strong>Đủ 15 phân hệ xoay quanh lõi</strong>
-                <span>Di chuột để tạm dừng · Nhấn để xem chi tiết</span>
+            <aside class="hero-b2b-wing hero-b2b-wing--right" aria-label="Doanh nghiệp B kết nối qua cầu ACEO">
+              <span class="hero-b2b-wing__icon hero-b2b-wing__icon--emerald" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+              <strong class="hero-b2b-wing__title">Doanh nghiệp B</strong>
+              <div class="hero-b2b-wing__tags">
+                <span>← Báo giá</span>
+                <span>⇄ Công việc</span>
               </div>
-            </div>
-
-            <div class="hero-float hero-float--tr">
-              <span class="hero-float__dot hero-float__dot--emerald" aria-hidden="true"></span>
-              <div>
-                <strong>Doanh nghiệp mở · Kết nối B2B</strong>
-                <span>Các đơn vị dùng ACEO liên kết trao đổi trực tiếp</span>
-              </div>
-            </div>
-
-            <div class="hero-float hero-float--bl">
-              <span class="hero-float__dot hero-float__dot--sky" aria-hidden="true"></span>
-              <div>
-                <strong>Chuẩn hóa → Phát triển bền vững</strong>
-                <span>Tư vấn quy trình &amp; đồng hành triển khai thực tế</span>
-              </div>
-            </div>
-
-            <div class="hero-float hero-float--br">
-              <span class="hero-float__dot hero-float__dot--red" aria-hidden="true"></span>
-              <div>
-                <strong>70.000 đồng / user / tháng</strong>
-                <span>Gói Khởi đầu miễn phí 01 tháng · 10 GB / user</span>
-              </div>
-            </div>
+            </aside>
           </div>
         </div>
 
