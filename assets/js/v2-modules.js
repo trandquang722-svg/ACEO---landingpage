@@ -569,6 +569,51 @@ function renderDirectory() {
 
   let activeCat = 'all';
   let query = '';
+  let lockedDesktopHeight = 0;
+
+  const isDesktopLock = () => window.matchMedia('(min-width: 1024px)').matches;
+  const isUnfiltered = () => activeCat === 'all' && !query.trim();
+
+  const measureAndLockFullHeight = (forceReset = false) => {
+    if (!isDesktopLock()) {
+      grid.style.removeProperty('--dir-locked-h');
+      lockedDesktopHeight = 0;
+      return;
+    }
+    if (!isUnfiltered()) return;
+
+    if (forceReset) {
+      grid.style.removeProperty('--dir-locked-h');
+    }
+    const prevMinH = grid.style.minHeight;
+    grid.style.minHeight = '0px';
+    const naturalH = Math.ceil(grid.getBoundingClientRect().height);
+    grid.style.minHeight = prevMinH;
+
+    if (naturalH > 0) {
+      lockedDesktopHeight = Math.max(naturalH, 460);
+      grid.style.setProperty('--dir-locked-h', `${lockedDesktopHeight}px`);
+    }
+  };
+
+  const lockCurrentBeforeFilter = () => {
+    if (!isDesktopLock()) return;
+    if (isUnfiltered()) {
+      const currentH = grid.getBoundingClientRect().height;
+      if (currentH > 0) {
+        lockedDesktopHeight = Math.max(Math.round(currentH * 100) / 100, 460);
+        grid.style.setProperty('--dir-locked-h', `${lockedDesktopHeight}px`);
+      }
+    }
+  };
+
+  const syncFilterButtons = () => {
+    filterBtns.forEach(b => {
+      const on = (b.dataset.dirFilter || 'all') === activeCat;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  };
 
   const applyRender = () => {
     const q = query.trim().toLowerCase();
@@ -618,10 +663,21 @@ function renderDirectory() {
       `;
     }).join('');
 
-    grid.innerHTML = html;
+    if (totalShown === 0) {
+      grid.dataset.empty = 'true';
+      grid.innerHTML = `
+        <div class="v2-dir-empty-in">
+          <p>Không tìm thấy phân hệ phù hợp với “${escapeHtml(query.trim())}”.</p>
+          <button type="button" class="btn btn--secondary btn--sm" data-dir-reset>Hiển thị lại tất cả 15 phân hệ</button>
+        </div>
+      `;
+    } else {
+      delete grid.dataset.empty;
+      grid.innerHTML = html;
+    }
 
     if (emptyBox) {
-      emptyBox.hidden = totalShown > 0;
+      emptyBox.hidden = true;
     }
     if (countEl) {
       countEl.textContent = `Hiển thị ${totalShown} / 15 phân hệ`;
@@ -630,30 +686,71 @@ function renderDirectory() {
 
   filterBtns.forEach(btn => {
     btn.addEventListener('click', () => {
+      lockCurrentBeforeFilter();
       activeCat = btn.dataset.dirFilter || 'all';
-      filterBtns.forEach(b => {
-        const on = b === btn;
-        b.classList.toggle('is-active', on);
-        b.setAttribute('aria-pressed', String(on));
-      });
+      syncFilterButtons();
       applyRender();
+      if (isUnfiltered() && !lockedDesktopHeight) {
+        measureAndLockFullHeight(true);
+      }
     });
   });
 
   if (searchInput) {
     searchInput.addEventListener('input', () => {
+      lockCurrentBeforeFilter();
       query = searchInput.value;
       applyRender();
+      if (isUnfiltered() && !lockedDesktopHeight) {
+        measureAndLockFullHeight(true);
+      }
     });
   }
 
   grid.addEventListener('click', e => {
+    if (e.target.closest?.('[data-dir-reset]')) {
+      activeCat = 'all';
+      query = '';
+      if (searchInput) searchInput.value = '';
+      syncFilterButtons();
+      applyRender();
+      requestAnimationFrame(() => measureAndLockFullHeight(true));
+      return;
+    }
     const btn = e.target.closest?.('.v2-mod-item[data-module-id]');
     if (!btn) return;
     openModuleDrawer(btn.dataset.moduleId, btn);
   });
 
   applyRender();
+  requestAnimationFrame(() => measureAndLockFullHeight(true));
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (isUnfiltered()) {
+        requestAnimationFrame(() => measureAndLockFullHeight(true));
+      }
+    });
+  }
+
+  window.addEventListener('load', () => {
+    if (isUnfiltered()) {
+      requestAnimationFrame(() => measureAndLockFullHeight(true));
+    }
+  }, { once: true });
+
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (!isDesktopLock()) {
+        grid.style.removeProperty('--dir-locked-h');
+        lockedDesktopHeight = 0;
+      } else if (isUnfiltered()) {
+        measureAndLockFullHeight(true);
+      }
+    }, 120);
+  });
 }
 
 let lastTriggerBtn = null;

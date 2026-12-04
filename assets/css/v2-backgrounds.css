@@ -1,0 +1,405 @@
+/* ==========================================================================
+   ACEO Root Site — Bright Futuristic High-Tech Daylight Backgrounds
+   Owned exclusively by @bg-artist.
+   Strict rules:
+   - BRIGHT / LIGHT futuristic daylight only (ZERO dark bands, ZERO violet).
+   - Every image URL is relative to assets/css/ (`../images/backgrounds/...`).
+   - Preserves >= 7:1 contrast for #0a1628 ink (and >= 5.5:1 muted #3d4d63)
+     across all sections via directional/radial glacial-white veils
+     (rgba(245, 248, 255, 0.72–0.86) over text zones) while letting 3D tech
+     geometry, holographic telemetry grids, & fiber-optic accents breathe.
+   - Never alters section rhythm, widths, heights, or button/card motion.
+   ========================================================================== */
+
+:root {
+  --v2-bg-veil-strong: rgba(245, 248, 255, 0.86);
+  --v2-bg-veil-mid: rgba(245, 248, 255, 0.76);
+  --v2-bg-veil-soft: rgba(245, 248, 255, 0.42);
+  --v2-bg-veil-clear: rgba(245, 248, 255, 0.18);
+  --v2-bg-edge-fade: rgba(245, 248, 255, 0.72);
+}
+
+/* Shared positioning & crisp background composition baseline */
+main > section.hero,
+main > section#core-value,
+main > section#modules,
+main > section#open-b2b,
+main > section#pricing,
+main > section#plans,
+main > section#compare,
+main > section#faq,
+main > section#trial,
+main > section#consult,
+footer#contact.footer--statement {
+  background-color: #f5f8ff;
+  background-blend-mode: normal;
+  background-repeat: no-repeat;
+}
+
+/* ----------------------------------------------------------------
+   1. HERO (.hero) — index.html & bang-gia.html
+   3D Geodesic Holographic Core, Cyber-Terrain Mesh & Precision Grid
+   Left reading zone protected by luminous white-ice sanctuary;
+   right 3D stage & margins showcase sharp futuristic daylight tech.
+   ---------------------------------------------------------------- */
+main > section.hero {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(245, 248, 255, 0.48) 0%,
+      rgba(245, 248, 255, 0) 12%,
+      rgba(245, 248, 255, 0) 88%,
+      rgba(245, 248, 255, 0.72) 100%
+    ),
+    radial-gradient(
+      ellipse 48% 52% at 23% 35%,
+      rgba(245, 248, 255, 0.82) 0%,
+      rgba(245, 248, 255, 0.62) 56%,
+      rgba(245, 248, 255, 0.08) 100%
+    ),
+    linear-gradient(
+      96deg,
+      rgba(245, 248, 255, 0.52) 0%,
+      rgba(245, 248, 255, 0.28) 44%,
+      rgba(240, 247, 255, 0.08) 76%,
+      rgba(235, 246, 255, 0.14) 100%
+    ),
+    radial-gradient(
+      circle at 82% 24%,
+      rgba(0, 184, 255, 0.10) 0%,
+      rgba(0, 184, 255, 0) 48%
+    ),
+    url('../images/backgrounds/bg-hero-daylight.jpg');
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, cover;
+  background-position: center, center, center, center, right center;
+}
+
+/* ----------------------------------------------------------------
+   2. CORE VALUE (#core-value) — index.html
+   Isometric 3D Silicon-Glass Cloud Modules & Fiber-Optic Bus Traces
+   Overrides .bg-band blend mode so light veil stays crystal-clear
+   behind all 6 open hairline replacement cells.
+   ---------------------------------------------------------------- */
+main > section.section.bg-band#core-value {
+  background-color: #eef5ff;
+  background-blend-mode: normal;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(245, 248, 255, 0.78) 0%,
+      rgba(245, 248, 255, 0) 14%,
+      rgba(245, 248, 255, 0) 86%,
+      rgba(245, 248, 255, 0.78) 100%
+    ),
+    radial-gradient(
+      ellipse 72% 72% at 50% 52%,
+      rgba(245, 248, 255, 0.82) 0%,
+      rgba(245, 248, 255, 0.72) 56%,
+      rgba(235, 245, 255, 0.24) 100%
+    ),
+    radial-gradient(
+      circle at 12% 16%,
+      rgba(0, 102, 255, 0.08) 0%,
+      rgba(0, 102, 255, 0) 46%
+    ),
+    radial-gradient(
+      circle at 88% 84%,
+      rgba(0, 184, 255, 0.09) 0%,
+      rgba(0, 184, 255, 0) 48%
+    ),
+    url('../images/backgrounds/bg-core-prism.jpg');
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, cover;
+  background-position: center, center, center, center, center center;
+}
+
+/* ----------------------------------------------------------------
+   3. 15-MODULE DIRECTORY (#modules) — index.html
+   3D Enterprise Network Constellation + Precision Telemetry Frame
+   Reveals rich futuristic network artwork framing the widened,
+   rounded frosted-glass #v2-dir-grid card while keeping heading
+   and filter pills razor-sharp.
+   ---------------------------------------------------------------- */
+main > section.section.bg-halo#modules {
+  background-color: #f3f8ff;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(245, 248, 255, 0.80) 0%,
+      rgba(245, 248, 255, 0.16) 16%,
+      rgba(245, 248, 255, 0.08) 84%,
+      rgba(245, 248, 255, 0.78) 100%
+    ),
+    radial-gradient(
+      ellipse 76% 30% at 50% 14%,
+      rgba(245, 248, 255, 0.84) 0%,
+      rgba(245, 248, 255, 0.62) 64%,
+      rgba(245, 248, 255, 0.12) 100%
+    ),
+    radial-gradient(
+      ellipse 64% 58% at 50% 56%,
+      rgba(245, 248, 255, 0.44) 0%,
+      rgba(240, 247, 255, 0.16) 72%,
+      rgba(232, 245, 255, 0.06) 100%
+    ),
+    url('../images/backgrounds/bg-modules-crystal.jpg');
+  background-size: 100% 100%, 100% 100%, 100% 100%, cover;
+  background-position: center, center, center, center center;
+}
+
+main > section.section.bg-halo#modules::before {
+  opacity: 0.42;
+}
+
+/* ----------------------------------------------------------------
+   4. OPEN ENTERPRISE B2B (#open-b2b) — index.html
+   Constellation Mesh & Telemetry Nodes framing the B2B Radial Hub
+   Left copy sits on a clean luminous reading veil; right visual
+   panel floats over visible futuristic network links.
+   ---------------------------------------------------------------- */
+main > section.section#open-b2b {
+  background-color: #f5f8ff;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(245, 248, 255, 0.76) 0%,
+      rgba(245, 248, 255, 0) 14%,
+      rgba(245, 248, 255, 0) 86%,
+      rgba(245, 248, 255, 0.76) 100%
+    ),
+    linear-gradient(
+      95deg,
+      rgba(245, 248, 255, 0.86) 0%,
+      rgba(245, 248, 255, 0.78) 44%,
+      rgba(242, 248, 255, 0.34) 72%,
+      rgba(235, 246, 255, 0.18) 100%
+    ),
+    radial-gradient(
+      circle at 80% 52%,
+      rgba(0, 184, 255, 0.11) 0%,
+      rgba(0, 184, 255, 0) 48%
+    ),
+    url('../images/backgrounds/bg-modules-crystal.jpg');
+  background-size: 100% 100%, 100% 100%, 100% 100%, cover;
+  background-position: center, center, center, right center;
+}
+
+/* ----------------------------------------------------------------
+   5. PRICING PLANS (#pricing on index.html & #plans on bang-gia.html)
+   Isometric Tech Architecture & Optical Fiber Bus framing 3 crisp
+   white plan cards so they elevate cleanly with luminous contrast.
+   ---------------------------------------------------------------- */
+main > section.section#pricing,
+main > section.section#plans {
+  background-color: #eef5ff;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(245, 248, 255, 0.82) 0%,
+      rgba(245, 248, 255, 0.24) 18%,
+      rgba(245, 248, 255, 0.14) 84%,
+      rgba(245, 248, 255, 0.78) 100%
+    ),
+    radial-gradient(
+      ellipse 78% 32% at 50% 16%,
+      rgba(245, 248, 255, 0.86) 0%,
+      rgba(245, 248, 255, 0.64) 64%,
+      rgba(245, 248, 255, 0.16) 100%
+    ),
+    radial-gradient(
+      ellipse 68% 60% at 50% 60%,
+      rgba(245, 248, 255, 0.48) 0%,
+      rgba(238, 246, 255, 0.20) 76%,
+      rgba(232, 244, 255, 0.10) 100%
+    ),
+    url('../images/backgrounds/bg-core-prism.jpg');
+  background-size: 100% 100%, 100% 100%, 100% 100%, cover;
+  background-position: center, center, center, center center;
+}
+
+main > section.section#pricing .card.card--plan,
+main > section.section#plans .card.card--plan {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* ----------------------------------------------------------------
+   6. PRICING COMPARISON TABLE (#compare) & OPEN FAQ (#faq) — bang-gia.html
+   Clean central reading veils (>= 12:1 contrast) framed by bright
+   daylight tech network & silicon circuitry on outer margins.
+   ---------------------------------------------------------------- */
+main > section.section#compare {
+  background-color: #f5f8ff;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(245, 248, 255, 0.78) 0%,
+      rgba(245, 248, 255, 0) 14%,
+      rgba(245, 248, 255, 0) 86%,
+      rgba(245, 248, 255, 0.78) 100%
+    ),
+    radial-gradient(
+      ellipse 78% 76% at 50% 52%,
+      rgba(247, 250, 255, 0.86) 0%,
+      rgba(245, 248, 255, 0.76) 62%,
+      rgba(236, 246, 255, 0.24) 100%
+    ),
+    url('../images/backgrounds/bg-modules-crystal.jpg');
+  background-size: 100% 100%, 100% 100%, cover;
+  background-position: center, center, center center;
+}
+
+main > section.section.bg-halo#faq {
+  background-color: #f3f8ff;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(245, 248, 255, 0.80) 0%,
+      rgba(245, 248, 255, 0) 15%,
+      rgba(245, 248, 255, 0) 85%,
+      rgba(245, 248, 255, 0.80) 100%
+    ),
+    radial-gradient(
+      ellipse 72% 76% at 50% 50%,
+      rgba(247, 250, 255, 0.86) 0%,
+      rgba(245, 248, 255, 0.76) 60%,
+      rgba(236, 246, 255, 0.26) 100%
+    ),
+    url('../images/backgrounds/bg-core-prism.jpg');
+  background-size: 100% 100%, 100% 100%, cover;
+  background-position: center, center, center center;
+}
+
+main > section.section.bg-halo#faq::before {
+  opacity: 0.42;
+}
+
+/* ----------------------------------------------------------------
+   7. TRIAL & CONSULTATION (#trial on index.html, #consult on bang-gia.html)
+   Rising 3D Holographic Network Horizon + Telemetry Arcs
+   Balanced frosted glass contact & form cards float cleanly above
+   a luminous bright futuristic sky-horizon canvas.
+   ---------------------------------------------------------------- */
+main > section.section#trial,
+main > section.section#consult {
+  background-color: #eff6ff;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(245, 248, 255, 0.82) 0%,
+      rgba(245, 248, 255, 0.28) 20%,
+      rgba(240, 247, 255, 0.16) 76%,
+      rgba(232, 244, 255, 0.62) 100%
+    ),
+    radial-gradient(
+      ellipse 76% 62% at 50% 34%,
+      rgba(246, 250, 255, 0.68) 0%,
+      rgba(242, 248, 255, 0.34) 68%,
+      rgba(232, 245, 255, 0.12) 100%
+    ),
+    radial-gradient(
+      ellipse 68% 40% at 50% 100%,
+      rgba(0, 152, 255, 0.12) 0%,
+      rgba(0, 152, 255, 0) 68%
+    ),
+    url('../images/backgrounds/bg-horizon-daylight.jpg');
+  background-size: 100% 100%, 100% 100%, 100% 100%, cover;
+  background-position: center, center, center, center bottom;
+}
+
+/* ----------------------------------------------------------------
+   8. FOOTER STATEMENT (footer#contact) — index.html & bang-gia.html
+   Holographic Sky-Horizon Dome + Concentric Telemetry Arcs
+   Frames the closing CTA & oversized stylized ACEO watermark cleanly
+   while protecting footer links & legal copy at >= 10:1 contrast.
+   ---------------------------------------------------------------- */
+footer#contact.footer.closing.footer--statement {
+  background-color: #e4f0ff;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(245, 249, 255, 0.84) 0%,
+      rgba(242, 248, 255, 0.54) 24%,
+      rgba(235, 246, 255, 0.36) 54%,
+      rgba(238, 247, 255, 0.74) 80%,
+      rgba(232, 244, 255, 0.86) 100%
+    ),
+    radial-gradient(
+      ellipse 72% 46% at 50% 16%,
+      rgba(248, 251, 255, 0.78) 0%,
+      rgba(248, 251, 255, 0) 76%
+    ),
+    radial-gradient(
+      ellipse 74% 38% at 50% 94%,
+      rgba(240, 248, 255, 0.62) 0%,
+      rgba(240, 248, 255, 0) 78%
+    ),
+    url('../images/backgrounds/bg-horizon-daylight.jpg');
+  background-size: 100% 100%, 100% 100%, 100% 100%, cover;
+  background-position: center, center, center, center bottom;
+}
+
+/* ----------------------------------------------------------------
+   Responsive Tuning (Tablet & Phone)
+   Boost reading-zone veil slightly when columns stack vertically
+   so mobile legibility remains crisp (>= 10:1) with zero visual clutter.
+   ---------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  main > section.hero {
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(245, 248, 255, 0.84) 0%,
+        rgba(245, 248, 255, 0.74) 48%,
+        rgba(240, 247, 255, 0.36) 80%,
+        rgba(245, 248, 255, 0.72) 100%
+      ),
+      url('../images/backgrounds/bg-hero-daylight.jpg');
+    background-size: 100% 100%, cover;
+    background-position: center, center center;
+  }
+
+  main > section.section#open-b2b {
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(245, 248, 255, 0.86) 0%,
+        rgba(245, 248, 255, 0.78) 54%,
+        rgba(240, 247, 255, 0.42) 86%,
+        rgba(245, 248, 255, 0.80) 100%
+      ),
+      url('../images/backgrounds/bg-modules-crystal.jpg');
+    background-size: 100% 100%, cover;
+    background-position: center, center center;
+  }
+}
+
+@media (max-width: 639px) {
+  main > section.section.bg-band#core-value,
+  main > section.section#compare,
+  main > section.section.bg-halo#faq {
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(246, 250, 255, 0.86) 0%,
+        rgba(245, 248, 255, 0.80) 50%,
+        rgba(246, 250, 255, 0.86) 100%
+      ),
+      url('../images/backgrounds/bg-core-prism.jpg');
+    background-size: 100% 100%, cover;
+    background-position: center, center center;
+  }
+
+  footer#contact.footer.closing.footer--statement {
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(245, 249, 255, 0.84) 0%,
+        rgba(238, 246, 255, 0.68) 46%,
+        rgba(236, 245, 255, 0.86) 100%
+      ),
+      url('../images/backgrounds/bg-horizon-daylight.jpg');
+    background-size: 100% 100%, cover;
+    background-position: center, center bottom;
+  }
+}

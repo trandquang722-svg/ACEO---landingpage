@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="assets/css/v2-tokens.css">
 <link rel="stylesheet" href="assets/css/hero-three.css">
 <link rel="stylesheet" href="assets/css/v2-site.css">
+<link rel="stylesheet" href="assets/css/v2-backgrounds.css">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="assets/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
@@ -393,31 +394,60 @@
   <section class="section ground-base v2-contact-section" id="trial" aria-labelledby="trial-h">
     <div class="wrap">
       <div class="grid v2-trial-split">
-        <div class="span-5 v2-contact-card">
-          <div class="section-head">
+        <div class="span-6 v2-contact-card">
+          <div class="v2-trial-head">
+            <span class="v2-trial-kicker">Khảo sát thực tế &middot; Dùng thử miễn phí 01 tháng</span>
             <h2 id="trial-h">Đăng ký khảo sát và dùng thử 01 tháng</h2>
-            <p>Đội ngũ chuyên gia ACEO trực tiếp khảo sát cơ cấu phòng ban, thiết lập dữ liệu mẫu và đồng hành đào tạo từng bộ phận.</p>
+            <p class="v2-trial-lead">Đội ngũ chuyên gia ACEO trực tiếp khảo sát cơ cấu phòng ban, thiết lập dữ liệu mẫu và đồng hành đào tạo từng bộ phận.</p>
           </div>
+
+          <ol class="v2-trial-steps" aria-label="Quy trình khảo sát và dùng thử">
+            <li class="v2-trial-step">
+              <span class="v2-trial-step__num mono">01</span>
+              <strong>Khảo sát quy trình</strong>
+              <span>Rà soát cơ cấu phòng ban &amp; phân quyền</span>
+            </li>
+            <li class="v2-trial-step">
+              <span class="v2-trial-step__num mono">02</span>
+              <strong>Dựng không gian mẫu</strong>
+              <span>Mở trọn 15 phân hệ &amp; 10 GB/user</span>
+            </li>
+            <li class="v2-trial-step">
+              <span class="v2-trial-step__num mono">03</span>
+              <strong>Đào tạo trực tiếp</strong>
+              <span>Đồng hành vận hành 01 tháng miễn phí</span>
+            </li>
+          </ol>
+
           <div class="frame frame--photo v2-trial-photo">
             <img class="frame__img" src="assets/images/media/team-aceo.png" alt="Đội ngũ chuyên gia ACEO trực tiếp khảo sát và đồng hành triển khai" loading="lazy">
           </div>
+
           <dl class="v2-contact-meta">
             <div class="v2-contact-row">
-              <dt>Hotline tư vấn trực tiếp</dt>
+              <dt>Hotline trực tiếp</dt>
               <dd><a class="link" href="tel:0981610303">0981 610 303</a></dd>
             </div>
             <div class="v2-contact-row">
-              <dt>Hòm thư doanh nghiệp</dt>
+              <dt>Email doanh nghiệp</dt>
               <dd><a class="link" href="mailto:contact@aceo.com.vn">contact@aceo.com.vn</a></dd>
             </div>
             <div class="v2-contact-row">
               <dt>Văn phòng đại diện</dt>
-              <dd>Số 269 phố Chùa Bộc, TP. Hà Nội</dd>
+              <dd>269 phố Chùa Bộc, Hà Nội</dd>
             </div>
           </dl>
         </div>
 
-        <div class="span-6 start-7 v2-form-card">
+        <div class="span-6 v2-form-card">
+          <div class="v2-form-head">
+            <div>
+              <h3>Nhận tài khoản dùng thử &amp; lịch khảo sát</h3>
+              <p>Chuyên viên ACEO liên hệ xếp lịch trong ngày làm việc.</p>
+            </div>
+            <span class="v2-form-badge">0 đ &middot; 01 tháng</span>
+          </div>
+
           <form class="form" id="v2-trial-form" action="mailto:contact@aceo.com.vn" method="post" enctype="text/plain" data-endpoint="" novalidate>
             <div class="field">
               <label for="f-name">Họ và tên</label>
@@ -459,11 +489,15 @@
                 <option value="Sổ thu chi">Sổ thu chi</option>
               </select>
             </div>
-            <div class="btn-row">
+            <div class="field field--full">
+              <label for="f-note">Nhu cầu khảo sát (không bắt buộc)</label>
+              <textarea id="f-note" name="note" rows="3" placeholder="Ví dụ: Cần đồng bộ giao việc, xử lý văn bản và kho hàng cho 35 nhân sự..."></textarea>
+            </div>
+            <div class="btn-row v2-form-actions">
               <button class="btn btn--primary" type="submit">Gửi yêu cầu dùng thử</button>
+              <span class="v2-form-note">Bảo toàn 100% dữ liệu sau dùng thử</span>
             </div>
             <p class="form__status" role="status" data-form-status></p>
-            <p class="t-small muted">Chuyên viên ACEO liên hệ xếp lịch khảo sát trong ngày làm việc.</p>
           </form>
         </div>
       </div>
@@ -481,7 +515,22 @@
         </div>
         <a class="btn btn--primary" href="#trial">Dùng thử miễn phí 01 tháng<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
       </div>
-      <p class="close__word" aria-hidden="true">ACEO</p>
+      <div class="v2-close-watermark" aria-hidden="true">
+        <svg class="v2-close-emblem" viewBox="0 0 120 108" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="v2-aceo-emblem-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0066ff" stop-opacity="0.20"/>
+              <stop offset="62%" stop-color="#00a8ff" stop-opacity="0.09"/>
+              <stop offset="100%" stop-color="#0066ff" stop-opacity="0.015"/>
+            </linearGradient>
+          </defs>
+          <path d="M51.5 11.5c4-7.2 14.4-7.2 18.4 0L97 59H75.5L60.7 31.8 33.4 80.5c-3.7 6.5-11.9 8.7-18.4 5-6.5-3.7-8.7-11.9-5-18.4L51.5 11.5Z" fill="url(#v2-aceo-emblem-grad)"/>
+          <rect x="65" y="66" width="35" height="4.8" rx="2.4" fill="url(#v2-aceo-emblem-grad)"/>
+          <rect x="68.5" y="75.5" width="37.5" height="4.8" rx="2.4" fill="url(#v2-aceo-emblem-grad)"/>
+          <rect x="72" y="85" width="40" height="4.8" rx="2.4" fill="url(#v2-aceo-emblem-grad)"/>
+        </svg>
+        <p class="close__word" aria-hidden="true">ACEO</p>
+      </div>
     </div>
 
     <div class="closing__links">
