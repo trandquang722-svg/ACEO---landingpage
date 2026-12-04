@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACEO | Nền tảng Quản trị Doanh nghiệp Mở — Đồng bộ bên trong, Kết nối bên ngoài</title>
+  <meta name="description" content="ACEO là Nền tảng quản trị doanh nghiệp mở giúp doanh nghiệp điều hành đồng bộ bên trong và kết nối làm việc trực tiếp với đối tác bên ngoài. Dùng thử Gói Khởi đầu miễn phí 01 tháng (10 GB/user)." />
+  <meta property="og:title" content="ACEO | Nền tảng Quản trị Doanh nghiệp Mở" />
+  <meta property="og:description" content="Đồng bộ vận hành nội bộ và kết nối trực tiếp giữa các doanh nghiệp dùng ACEO. Dùng thử miễn phí 01 tháng (10 GB/user)." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://aceo.com.vn/" />
+  <meta property="og:image" content="assets/images/illustrations/hero-unified-platform.jpg" />
+  <link rel="canonical" href="https://aceo.com.vn/" />
+  <link rel="icon" type="image/png" href="assets/images/brand/favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="assets/css/tokens.css?v=b3a9145e0cfd" />
+  <link rel="stylesheet" href="assets/css/base.css?v=3eaf4ec346b3" />
+  <link rel="stylesheet" href="assets/css/components.css?v=37818e072278" />
+  <link rel="stylesheet" href="assets/css/sections.css?v=c41bf41abbf8" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="Trang chủ ACEO">
+        <img src="assets/images/brand/logo-aceo.png" alt="Logo ACEO" class="brand__logo" width="42" height="36" />
+        <span class="brand__name">ACEO</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a href="#gia-tri" class="nav-link">Giá trị</a>
+        <a href="#chuc-nang" class="nav-link">Chức năng</a>
+        <a href="lien-he.html#bang-gia" class="nav-link">Bảng giá</a>
+        <a href="#ve-chung-toi" class="nav-link">Về ACEO</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="tel:0981610303" class="header-phone num">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          0981 610 303
+        </a>
+        <a href="https://aceo.vn" target="_blank" rel="noopener noreferrer" class="header-login">Đăng nhập</a>
+        <a href="#dang-ky" class="btn btn--accent btn--sm">Nhận tư vấn</a>
+      </div>
+
+      <button type="button" class="menu-toggle" data-menu-toggle aria-expanded="false" aria-label="Mở menu điều hướng">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Right-Side Guided Reading Rail (Desktop) -->
+  <nav class="story-rail" data-story-rail aria-label="Mục lục dẫn dắt trang">
+    <a href="#gia-tri" aria-label="Giá trị cốt lõi"><span>Giá trị cốt lõi</span></a>
+    <a href="#hop-nhat" aria-label="Hợp nhất công cụ"><span>Hợp nhất công cụ</span></a>
+    <a href="#chuc-nang" aria-label="Chức năng tiêu biểu"><span>Chức năng tiêu biểu</span></a>
+    <a href="#da-nen-tang" aria-label="Đa nền tảng"><span>Đa nền tảng</span></a>
+    <a href="#ve-chung-toi" aria-label="Về ACEO và Đăng ký"><span>Về ACEO &amp; Đăng ký</span></a>
+  </nav>
+
+  <div class="mobile-drawer" data-mobile-drawer>
+    <div class="mobile-drawer__panel">
+      <a href="#gia-tri" class="mobile-drawer__link is-active">Giá trị mang lại</a>
+      <a href="#hop-nhat" class="mobile-drawer__link">Hợp nhất công cụ</a>
+      <a href="#chuc-nang" class="mobile-drawer__link">Chức năng tiêu biểu</a>
+      <a href="tinh-nang.html" class="mobile-drawer__link">Chi tiết toàn bộ chức năng</a>
+      <a href="lien-he.html#bang-gia" class="mobile-drawer__link">Bảng giá 3 gói</a>
+      <a href="#ve-chung-toi" class="mobile-drawer__link">Về Công ty ACEO</a>
+      <a href="hop-tac.html" class="mobile-drawer__link">Hợp tác Sales Partner</a>
+      <div class="mobile-drawer__actions">
+        <a href="https://aceo.vn" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--sm">Đăng nhập</a>
+        <a href="#dang-ky" class="btn btn--accent btn--sm">Nhận tư vấn</a>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- MỞ ĐẦU: HERO GIÁ TRỊ + HOẠT HỌA 4 NHỊP KẾT NỐI DOANH NGHIỆP A & B -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero__intro">
+          <h1 class="hero__title">
+            <span class="hero__title-line">ACEO — Nền tảng quản trị doanh nghiệp mở</span>
+            <span class="hero__title-line">giúp vận hành <span class="hero__title-accent">“đồng bộ bên trong, kết nối bên ngoài”</span></span>
+          </h1>
+
+          <p class="hero__lead">
+            Giải phóng lãnh đạo khỏi sự vụ nội bộ và giúp các doanh nghiệp trực tiếp làm việc cùng nhau.
+          </p>
+
+          <div class="hero__actions">
+            <a href="#dang-ky" class="btn btn--accent">Dùng thử miễn phí 01 tháng</a>
+            <a href="tinh-nang.html" class="hero__link">Xem chi tiết chức năng →</a>
+            <a href="lien-he.html#bang-gia" class="hero__link">Bảng giá</a>
+          </div>
+        </div>
+
+        <!-- HOẠT HỌA 4 NHỊP: CÁCH DOANH NGHIỆP A & B LÀM VIỆC TRỰC TIẾP QUA ACEO -->
+        <div class="hero-story-stage" data-b2b-story data-active-step="0" data-scroll-depth="hero">
+          <div class="hero-story-canvas">
+            <div class="b2b-story-head">
+              <div class="b2b-story-timeline" role="tablist" aria-label="Kịch bản liên kết hai doanh nghiệp trên ACEO">
+                <button type="button" class="b2b-story-step is-active" role="tab" aria-selected="true" data-story-step="0" data-packet="📋 Thêm DN B vào việc →">
+                  <span class="b2b-story-step__num num">01</span>
+                  <span class="b2b-story-step__txt">Giao việc &amp; thêm DN B</span>
+                </button>
+                <button type="button" class="b2b-story-step" role="tab" aria-selected="false" data-story-step="1" data-packet="💬 Trao đổi &amp; file ⇄">
+                  <span class="b2b-story-step__num num">02</span>
+                  <span class="b2b-story-step__txt">Trao đổi trên 1 việc</span>
+                </button>
+                <button type="button" class="b2b-story-step" role="tab" aria-selected="false" data-story-step="2" data-packet="✉ Email &amp; Văn bản ⇄">
+                  <span class="b2b-story-step__num num">03</span>
+                  <span class="b2b-story-step__txt">Gửi Email &amp; Văn bản</span>
+                </button>
+                <button type="button" class="b2b-story-step" role="tab" aria-selected="false" data-story-step="3" data-packet="✓ Đồng bộ 100% hai bên">
+                  <span class="b2b-story-step__num num">04</span>
+                  <span class="b2b-story-step__txt">Hoàn tất · Bảo mật riêng</span>
+                </button>
+              </div>
+              <div class="b2b-story-progress-track" aria-hidden="true">
+                <div class="b2b-story-progress-fill" data-story-progress></div>
+              </div>
+            </div>
+
+            <div class="b2b-story-grid">
+              <!-- CỘT TRÁI: DOANH NGHIỆP A -->
+              <article class="b2b-org-card b2b-org-card--a" aria-label="Hoạt động phía Doanh nghiệp A">
+                <div class="b2b-org-card__top">
+                  <span class="b2b-org-pill b2b-org-pill--blue">Doanh nghiệp A</span>
+                  <span class="b2b-org-role">Chủ đầu tư · Khách hàng</span>
+                </div>
+                <div class="b2b-task-preview">
+                  <div class="b2b-task-preview__label">Đầu việc đang phối hợp</div>
+                  <strong class="b2b-task-preview__title">Nghiệm thu hồ sơ công trình</strong>
+                </div>
+
+                <div class="b2b-story-beats">
+                  <div class="b2b-story-beat" data-beat="0">
+                    <span class="b2b-beat-tag b2b-beat-tag--blue">+ Thêm đối tác: Doanh nghiệp B</span>
+                    <p>Tạo đầu việc và gắn trực tiếp tài khoản Doanh nghiệp B vào cùng không gian xử lý.</p>
+                  </div>
+                  <div class="b2b-story-beat" data-beat="1">
+                    <span class="b2b-beat-tag b2b-beat-tag--cyan">Đã nhận phản hồi · Tiến độ 65%</span>
+                    <p>Xem ngay bình luận và bản vẽ cập nhật Doanh nghiệp B vừa đính kèm trên đầu việc.</p>
+                  </div>
+                  <div class="b2b-story-beat" data-beat="2">
+                    <span class="b2b-beat-tag b2b-beat-tag--blue">✉ Email &amp; Công văn đã duyệt → DN B</span>
+                    <p>Phát hành văn bản xác nhận kèm email trao đổi gắn liền ngay với hồ sơ công việc.</p>
+                  </div>
+                  <div class="b2b-story-beat" data-beat="3">
+                    <span class="b2b-beat-tag b2b-beat-tag--emerald">✓ 100% Hoàn thành</span>
+                    <p>Đồng bộ kết quả nghiệm thu — vẫn giữ tách biệt hoàn toàn kho, hợp đồng và thu chi nội bộ.</p>
+                  </div>
+                </div>
+              </article>
+
+              <!-- CỘT GIỮA: CẦU NỐI ACEO ĐỘNG -->
+              <div class="b2b-bridge-core" aria-label="Cầu nối liên kết mở ACEO">
+                <svg class="b2b-bridge-svg" viewBox="0 0 260 150" fill="none" aria-hidden="true">
+                  <path class="b2b-rail-base" d="M 8 50 L 252 50" />
+                  <path class="b2b-rail-pulse" d="M 8 50 L 252 50" />
+                  <path class="b2b-rail-base b2b-rail-base--rev" d="M 252 100 L 8 100" />
+                  <path class="b2b-rail-pulse b2b-rail-pulse--rev" d="M 252 100 L 8 100" />
+                </svg>
+
+                <div class="b2b-core-hub">
+                  <img src="assets/images/brand/logo-aceo.png" alt="Lõi cầu nối ACEO" width="54" height="46" />
+                  <span>Cầu nối ACEO</span>
+                </div>
+
+                <div class="b2b-packet-chip is-gliding" data-story-packet>📋 Thêm DN B vào việc →</div>
+                <div class="b2b-isolation-pill">Mở kết nối · Kín dữ liệu nội bộ</div>
+              </div>
+
+              <!-- CỘT PHẢI: DOANH NGHIỆP B -->
+              <article class="b2b-org-card b2b-org-card--b" aria-label="Hoạt động phía Doanh nghiệp B">
+                <div class="b2b-org-card__top">
+                  <span class="b2b-org-pill b2b-org-pill--emerald">Doanh nghiệp B</span>
+                  <span class="b2b-org-role">Nhà thầu · Nhà cung cấp</span>
+                </div>
+                <div class="b2b-task-preview">
+                  <div class="b2b-task-preview__label">Trạng thái tiếp nhận</div>
+                  <strong class="b2b-task-preview__title">Phối hợp trực tiếp trên ACEO</strong>
+                </div>
+
+                <div class="b2b-story-beats">
+                  <div class="b2b-story-beat" data-beat="0">
+                    <span class="b2b-beat-tag b2b-beat-tag--emerald">🔔 Nhận lời mời từ Doanh nghiệp A</span>
+                    <p>Đầu việc hiện ngay trong danh sách công việc kèm hạn chót và yêu cầu cụ thể.</p>
+                  </div>
+                  <div class="b2b-story-beat" data-beat="1">
+                    <span class="b2b-beat-tag b2b-beat-tag--cyan">↑ Gửi bản vẽ &amp; trao đổi 65%</span>
+                    <p>Phản hồi câu hỏi, tải tài liệu và cập nhật tiến độ ngay trong luồng việc chung.</p>
+                  </div>
+                  <div class="b2b-story-beat" data-beat="2">
+                    <span class="b2b-beat-tag b2b-beat-tag--emerald">✉ Nhận Email &amp; Văn bản chính thức</span>
+                    <p>Nhận thư và công văn xác nhận của Doanh nghiệp A tức thời, không thất lạc qua chat.</p>
+                  </div>
+                  <div class="b2b-story-beat" data-beat="3">
+                    <span class="b2b-beat-tag b2b-beat-tag--emerald">✓ 100% Khép việc · Lưu lịch sử</span>
+                    <p>Ghi nhận mốc hoàn tất phục vụ đối chiếu thanh toán, bảo mật dữ liệu riêng của DN B.</p>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- Logo đối tác chạy mượt -->
+        <div class="hero-clients" aria-label="Khách hàng và đối tác tiêu biểu">
+          <div class="marquee">
+            <div class="marquee__track" data-partners-marquee></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHƯƠNG 1: GIÁ TRỊ MANG LẠI (ACCORDION 4 TAB + HOẠT HỌA ĐỔI MƯỢT THEO MISA AMIS) -->
+    <section class="section section--subtle" id="gia-tri">
+      <div class="container">
+        <div class="section-head section-head--center reveal">
+          <span class="editorial-eyebrow">Giá trị cốt lõi của ACEO</span>
+          <h2 class="section-title">Không chỉ là công cụ — ACEO thay đổi cách doanh nghiệp vận hành</h2>
+          <p class="section-desc">
+            Tập trung giải quyết bốn bài toán sống còn để ban lãnh đạo ra quyết định bằng dữ liệu thật và mở rộng hợp tác dễ dàng.
+          </p>
+        </div>
+
+        <div class="value-kpi-strip reveal">
+          <div class="value-kpi-card">
+            <strong class="value-kpi-card__num num" data-count-up="48.8" data-decimals="1" data-suffix="%">48,8%</strong>
+            <span>DN từng bỏ dở phần mềm rời rạc; ACEO tinh gọn để dùng thật mỗi ngày</span>
+          </div>
+          <div class="value-kpi-card">
+            <strong class="value-kpi-card__num num"><span data-count-up="5">5</span> giây</strong>
+            <span>Tra cứu tức thì công văn, hợp đồng và lịch sử làm việc với khách hàng</span>
+          </div>
+          <div class="value-kpi-card">
+            <strong class="value-kpi-card__num num" data-count-up="60" data-prefix="-" data-suffix="%">-60%</strong>
+            <span>Giảm thời gian họp sự vụ nhờ nắm bức tranh tiến độ theo thời gian thực</span>
+          </div>
+          <div class="value-kpi-card">
+            <strong class="value-kpi-card__num num" data-count-up="100" data-suffix="%">100%</strong>
+            <span>Bảo toàn dữ liệu tổ chức ngay cả khi nhân sự phụ trách thay đổi</span>
+          </div>
+        </div>
+
+        <div class="value-showcase reveal" data-value-showcase>
+          <!-- CỘT TRÁI: 4 TAB GIÁ TRỊ (MỖI LẦN CHỈ MỞ 1 TAB) -->
+          <div class="value-accordion" role="tablist" aria-label="Bốn giá trị cốt lõi của ACEO">
+            <article class="value-tab is-active" data-value-tab="0">
+              <button type="button" class="value-tab__trigger" data-value-trigger aria-expanded="true">
+                <span class="value-tab__num num">01</span>
+                <span class="value-tab__title">Giải phóng lãnh đạo khỏi sự vụ hằng ngày</span>
+                <svg class="value-tab__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="value-tab__body">
+                <p>Nhìn một màn hình biết ngay việc nào đang chậm, ai chịu trách nhiệm và điểm nghẽn nào cần duyệt gấp.</p>
+                <ul class="value-tab__checks">
+                  <li>Giao việc rõ người – rõ hạn – rõ tỷ lệ hoàn thành</li>
+                  <li>Cảnh báo sớm việc quá hạn, tự tổng hợp báo cáo CEO</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="value-tab" data-value-tab="1">
+              <button type="button" class="value-tab__trigger" data-value-trigger aria-expanded="false">
+                <span class="value-tab__num num">02</span>
+                <span class="value-tab__title">Giữ trọn tài sản dữ liệu, hết phụ thuộc cá nhân</span>
+                <svg class="value-tab__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="value-tab__body">
+                <p>Văn bản, email tên miền và tủ tài liệu phân quyền quy về tài sản chung — nhân sự nghỉ không mất dữ liệu.</p>
+                <ul class="value-tab__checks">
+                  <li>Xử lý văn bản và bút phê trình ký ngay trên điện thoại</li>
+                  <li>Cấp sẵn 10 GB/user lưu trữ hồ sơ tập trung, tìm trong 5 giây</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="value-tab" data-value-tab="2">
+              <button type="button" class="value-tab__trigger" data-value-trigger aria-expanded="false">
+                <span class="value-tab__num num">03</span>
+                <span class="value-tab__title">Khép kín bán hàng, tồn kho và dòng tiền tức thời</span>
+                <svg class="value-tab__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="value-tab__body">
+                <p>Nhập liệu một lần, dữ liệu tự chảy từ báo giá đến hợp đồng, xuất kho và công nợ thu chi — không còn lệch số.</p>
+                <ul class="value-tab__checks">
+                  <li>Kiểm soát tồn thực tế &amp; tồn khả dụng theo mã hàng, số lô</li>
+                  <li>Gắn Sổ thu chi thẳng từng hợp đồng, nhắc hạn thanh toán</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="value-tab" data-value-tab="3">
+              <button type="button" class="value-tab__trigger" data-value-trigger aria-expanded="false">
+                <span class="value-tab__num num">04</span>
+                <span class="value-tab__title">Phá vỡ ốc đảo — Làm việc trực tiếp cùng đối tác</span>
+                <svg class="value-tab__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="value-tab__body">
+                <p>Chủ đầu tư, nhà thầu và nhà cung cấp dùng ACEO cùng trao đổi công việc, email và văn bản ngay trên một luồng.</p>
+                <ul class="value-tab__checks">
+                  <li>Thêm đối tác vào đầu việc để trao đổi &amp; nghiệm thu trực tiếp</li>
+                  <li>Cách ly tuyệt đối kho hàng, tài liệu và dòng tiền nội bộ</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+
+          <!-- CỘT PHẢI: SÂN KHẤU HOẠT HỌA CHUYỂN ĐỔI MƯỢT THEO TAB -->
+          <div class="value-visual-stage">
+            <!-- Panel 0: Hoạt họa Nhịp điều hành -->
+            <div class="value-panel is-active" data-value-panel="0" aria-hidden="false">
+              <div class="svg-motion-stage" aria-label="Hoạt họa nhịp điều hành tiến độ công việc">
+                <div class="motion-card motion-card--top">
+                  <div>
+                    <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;color:var(--aceo-ocean-700)">Nhịp điều hành thời gian thực</div>
+                    <div style="font-size:0.95rem;font-weight:800;color:var(--aceo-ink-900)">Bức tranh tiến độ liên phòng ban</div>
+                  </div>
+                  <span class="motion-alert-badge">● Cảnh báo sớm</span>
+                </div>
+
+                <div class="motion-bars">
+                  <div class="motion-bar-row">
+                    <div class="motion-bar-row__head">
+                      <span>1. Kế hoạch &amp; Triển khai dự án</span>
+                      <span class="num" style="color:var(--aceo-ocean-600)">86%</span>
+                    </div>
+                    <div class="motion-bar-track"><div class="motion-bar-fill" style="width:86%"></div></div>
+                  </div>
+                  <div class="motion-bar-row">
+                    <div class="motion-bar-row__head">
+                      <span>2. Nghiệm thu hồ sơ công trình</span>
+                      <span class="num" style="color:var(--aceo-red-600)">48% · Cần tháo gỡ</span>
+                    </div>
+                    <div class="motion-bar-track"><div class="motion-bar-fill motion-bar-fill--alert" style="width:48%"></div></div>
+                  </div>
+                  <div class="motion-bar-row">
+                    <div class="motion-bar-row__head">
+                      <span>3. Tổng hợp báo cáo Ban Giám đốc</span>
+                      <span class="num" style="color:#059669">100% · Tự động</span>
+                    </div>
+                    <div class="motion-bar-track"><div class="motion-bar-fill motion-bar-fill--emerald" style="width:100%"></div></div>
+                  </div>
+                </div>
+
+                <div class="motion-card" style="display:flex;align-items:center;justify-content:space-between;background:var(--aceo-ink-900);color:#ffffff;border-color:transparent">
+                  <div>
+                    <div style="font-size:0.72rem;color:#7dd3fc;font-weight:800">MỤC TIÊU → CÔNG VIỆC → BÁO CÁO CEO</div>
+                    <div style="font-size:0.84rem;font-weight:600">Minh bạch trách nhiệm · Dữ liệu tức thời</div>
+                  </div>
+                  <span style="font-size:1.1rem;font-weight:800;color:#7dd3fc">100%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 1: Văn phòng số & Tủ tài liệu -->
+            <div class="value-panel" data-value-panel="1" aria-hidden="true">
+              <div class="value-illus-frame">
+                <img src="assets/images/illustrations/solution-office-cloud.jpg" alt="Minh họa lưu trữ văn bản, email và tài liệu tập trung trên đám mây bảo mật ACEO" width="1200" height="900" loading="lazy" />
+                <div class="value-float-strip">
+                  <span>✓ Vào sổ Xử lý văn bản</span>
+                  <span>✓ Bút phê trên iOS/Android</span>
+                  <span>✓ Tủ tài liệu 10 GB/user</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 2: Chuỗi Kinh doanh -> Kho -> Thu chi -->
+            <div class="value-panel" data-value-panel="2" aria-hidden="true">
+              <div class="value-illus-frame">
+                <img src="assets/images/illustrations/solution-sales-finance.jpg" alt="Minh họa chuỗi khép kín từ Khách hàng CRM, Hợp đồng, Kho hàng đến Dòng tiền trên ACEO" width="1200" height="900" loading="lazy" />
+                <div class="value-float-strip">
+                  <span>CRM → Báo giá → Hợp đồng</span>
+                  <span>⇄ Kiểm soát Kho thực tế</span>
+                  <span>✓ Sổ thu chi theo dòng tiền</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 3: Kết nối Doanh nghiệp Mở -->
+            <div class="value-panel" data-value-panel="3" aria-hidden="true">
+              <div class="value-b2b-stage">
+                <div class="value-b2b-stage__eyebrow">Mạng liên kết doanh nghiệp mở</div>
+                <div class="open-b2b-grid" style="margin-bottom:1.1rem">
+                  <div class="b2b-org-node">
+                    <strong>Doanh nghiệp A</strong>
+                    <span>Chủ đầu tư · Khách hàng</span>
+                  </div>
+                  <div class="b2b-bridge" aria-hidden="true">
+                    <svg viewBox="0 0 110 36" fill="none">
+                      <line x1="6" y1="12" x2="104" y2="12" stroke="rgba(186,230,253,0.28)" stroke-width="2"/>
+                      <line class="b2b-bridge__pulse" x1="6" y1="12" x2="104" y2="12"/>
+                      <line x1="6" y1="24" x2="104" y2="24" stroke="rgba(255,107,130,0.28)" stroke-width="2"/>
+                      <line class="b2b-bridge__pulse b2b-bridge__pulse--rev" x1="6" y1="24" x2="104" y2="24"/>
+                    </svg>
+                    <span>Việc · Văn bản</span>
+                  </div>
+                  <div class="b2b-org-node b2b-org-node--center">
+                    <img src="assets/images/brand/logo-aceo.png" alt="Mạng mở ACEO" width="46" height="39" style="margin-inline:auto" />
+                    <strong>Cầu nối ACEO</strong>
+                  </div>
+                  <div class="b2b-bridge" aria-hidden="true">
+                    <svg viewBox="0 0 110 36" fill="none">
+                      <line x1="6" y1="12" x2="104" y2="12" stroke="rgba(186,230,253,0.28)" stroke-width="2"/>
+                      <line class="b2b-bridge__pulse" x1="6" y1="12" x2="104" y2="12"/>
+                      <line x1="6" y1="24" x2="104" y2="24" stroke="rgba(255,107,130,0.28)" stroke-width="2"/>
+                      <line class="b2b-bridge__pulse b2b-bridge__pulse--rev" x1="6" y1="24" x2="104" y2="24"/>
+                    </svg>
+                    <span>Báo giá · Hợp đồng</span>
+                  </div>
+                  <div class="b2b-org-node">
+                    <strong>Doanh nghiệp B</strong>
+                    <span>Nhà thầu · Nhà cung cấp</span>
+                  </div>
+                </div>
+                <div class="value-b2b-tags">
+                  <span>✓ Giao việc chung trực tiếp</span>
+                  <span>✓ Gửi Email &amp; Văn bản hai chiều</span>
+                  <span>✓ Bảo mật tách bạch nội bộ</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHƯƠNG 2: ĐIỂM NHẤN DUY NHẤT HỢP NHẤT CÔNG CỤ RỜI RẠC (THAY GOOGLE / ZALO / EXCEL) -->
+    <section class="section" id="hop-nhat">
+      <div class="container">
+        <div class="section-head section-head--center reveal">
+          <span class="editorial-eyebrow">Tối ưu chi phí &amp; dữ liệu</span>
+          <h2 class="section-title">Một nền tảng ACEO thay thế trọn bộ công cụ rời rạc</h2>
+          <p class="section-desc">
+            Gom toàn bộ hệ sinh thái Google Workspace, ứng dụng giao việc và các bảng Excel phân mảnh về một nguồn dữ liệu thống nhất.
+          </p>
+        </div>
+
+        <div class="consolidation-box reveal">
+          <div class="consolidation-hero">
+            <div class="legacy-cloud">
+              <div class="legacy-cloud__head">× Công cụ rời rạc trước đây</div>
+              <div class="legacy-cloud__tags">
+                <span class="legacy-app-chip">Gmail / Outlook</span>
+                <span class="legacy-app-chip">Google Drive</span>
+                <span class="legacy-app-chip">Google Calendar</span>
+                <span class="legacy-app-chip">Docs · Sheets · Forms</span>
+                <span class="legacy-app-chip">Trello / Zalo giao việc</span>
+                <span class="legacy-app-chip">Excel CRM · Kho · Thu chi</span>
+              </div>
+            </div>
+
+            <div class="consolidation-funnel" aria-hidden="true">
+              <svg class="funnel-svg" viewBox="0 0 132 76" fill="none">
+                <path d="M 4 12 C 48 12, 66 38, 126 38" stroke="rgba(0,149,255,0.22)" stroke-width="2"/>
+                <path class="funnel-pulse" d="M 4 12 C 48 12, 66 38, 126 38"/>
+                <path d="M 4 38 L 126 38" stroke="rgba(0,149,255,0.22)" stroke-width="2"/>
+                <path class="funnel-pulse" style="animation-delay:-0.7s" d="M 4 38 L 126 38"/>
+                <path d="M 4 64 C 48 64, 66 38, 126 38" stroke="rgba(0,149,255,0.22)" stroke-width="2"/>
+                <path class="funnel-pulse" style="animation-delay:-1.4s" d="M 4 64 C 48 64, 66 38, 126 38"/>
+                <polygon points="120,32 131,38 120,44" fill="#0095FF"/>
+              </svg>
+              <span style="font-size:0.7rem;font-weight:800;color:var(--aceo-ocean-700);text-transform:uppercase">Hợp nhất</span>
+            </div>
+
+            <div class="aceo-unified-target">
+              <div class="aceo-unified-target__logo">
+                <img src="assets/images/brand/logo-aceo.png" alt="Logo ACEO" width="40" height="34" />
+              </div>
+              <div>
+                <strong>1 Nền tảng ACEO thống nhất</strong>
+                <span>Đồng bộ 100% dữ liệu · Không còn trả phí nhiều phần mềm rời rạc.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="map-pair-grid" data-replace-1to1 data-compact></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHƯƠNG 3: CHỨC NĂNG TIÊU BIỂU (KIỂU BENTO MISA AMIS -> DẪN VÀO TINH-NANG.HTML) -->
+    <section class="section section--subtle" id="chuc-nang">
+      <div class="container">
+        <div class="section-head section-head--center reveal">
+          <span class="editorial-eyebrow">Chức năng tiêu biểu</span>
+          <h2 class="section-title">Bốn trụ cột vận hành cốt lõi cho doanh nghiệp</h2>
+          <p class="section-desc">
+            Triển khai gọn nhẹ từ đúng nhóm chức năng đang cần nhất và mở rộng đồng bộ trên một nền tảng chung.
+          </p>
+        </div>
+
+        <div class="featured-bento reveal">
+          <article class="bento-card">
+            <div class="bento-card__top">
+              <span class="icon-tile icon-tile--blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+              </span>
+              <h3>Văn phòng số &amp; Xử lý văn bản</h3>
+            </div>
+            <p class="bento-card__desc">Số hóa sổ văn bản, trình ký từ xa và quy tụ thư từ, lịch họp, tủ hồ sơ về một nơi.</p>
+            <div class="bento-card__chips">
+              <span>Xử lý văn bản</span>
+              <span>Email ACEO</span>
+              <span>Tủ tài liệu &amp; Lịch</span>
+            </div>
+            <a href="tinh-nang.html#van-phong" class="bento-card__link">Xem chi tiết chức năng →</a>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-card__top">
+              <span class="icon-tile icon-tile--sky">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
+              </span>
+              <h3>Triển khai công việc &amp; Báo cáo</h3>
+            </div>
+            <p class="bento-card__desc">Giao việc rõ người chủ trì – rõ hạn, cảnh báo quá hạn và tự tổng hợp báo cáo tiến độ.</p>
+            <div class="bento-card__chips">
+              <span>Triển khai công việc</span>
+              <span>Báo cáo công việc</span>
+              <span>Nhắc hạn tự động</span>
+            </div>
+            <a href="tinh-nang.html#cong-viec" class="bento-card__link">Xem chi tiết chức năng →</a>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-card__top">
+              <span class="icon-tile icon-tile--emerald">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+              </span>
+              <h3>Kinh doanh · Hợp đồng · Kho &amp; Thu chi</h3>
+            </div>
+            <p class="bento-card__desc">Liên thông số liệu từ chăm sóc khách hàng, báo giá, đơn hàng, hợp đồng tới tồn kho và dòng tiền.</p>
+            <div class="bento-card__chips">
+              <span>Chăm sóc KH &amp; Báo giá</span>
+              <span>Đơn hàng &amp; Hợp đồng</span>
+              <span>Kho &amp; Sổ thu chi</span>
+            </div>
+            <a href="tinh-nang.html#kinh-doanh" class="bento-card__link">Xem chi tiết chức năng →</a>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-card__top">
+              <span class="icon-tile icon-tile--red">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+              </span>
+              <h3>Hành chính &amp; Kết nối Mở B2B</h3>
+            </div>
+            <p class="bento-card__desc">Quản trị vào ra bằng QR tại trụ sở và mở cổng phối hợp công việc hai chiều giữa các doanh nghiệp.</p>
+            <div class="bento-card__chips">
+              <span>Liên kết đối tác mở</span>
+              <span>Người ra vào QR</span>
+              <span>Chấm công &amp; Mua sắm</span>
+            </div>
+            <a href="tinh-nang.html#hanh-chinh" class="bento-card__link">Xem chi tiết chức năng →</a>
+          </article>
+        </div>
+
+        <div style="text-align:center;margin-top:2rem">
+          <a href="tinh-nang.html" class="btn btn--primary">Khám phá sơ đồ 360° &amp; chi tiết toàn bộ chức năng →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHƯƠNG 4: ĐA NỀN TẢNG WEB · iOS · ANDROID -->
+    <section class="section" id="da-nen-tang">
+      <div class="container editorial-split">
+        <div class="reveal">
+          <span class="editorial-eyebrow">Vận hành mọi nơi</span>
+          <h2 class="section-title">Đồng bộ tức thời trên Web, iOS và Android</h2>
+          <p class="section-desc">
+            Chạy trên điện toán đám mây không cần máy chủ riêng — điều hành liền mạch từ văn phòng đến hiện trường.
+          </p>
+          <ul class="editorial-list">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Bút phê duyệt văn bản &amp; đơn hàng ngay trên điện thoại</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Quét mã QR ra vào, nhận cảnh báo việc trễ hạn tức thì</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Đăng nhập một phiên an toàn · 10 GB/user</span>
+            </li>
+          </ul>
+          <div class="store-row">
+            <a href="https://apps.apple.com/vn/app/aceo/id1574674861" target="_blank" rel="noopener noreferrer" aria-label="Tải ACEO trên App Store">
+              <img src="assets/images/media/badge-appstore.png" alt="Tải về trên App Store" loading="lazy" />
+            </a>
+            <a href="https://play.google.com/store/apps/details?id=com.aceotechnology.sbm" target="_blank" rel="noopener noreferrer" aria-label="Tải ACEO trên Google Play">
+              <img src="assets/images/media/badge-googleplay.png" alt="Tải nội dung trên Google Play" loading="lazy" />
+            </a>
+          </div>
+        </div>
+
+        <div class="reveal">
+          <div class="sync-scene" aria-label="Hoạt họa đồng bộ đám mây giữa trình duyệt Web và ứng dụng di động iOS/Android">
+            <span class="sync-ring sync-ring--1" aria-hidden="true"></span>
+            <span class="sync-ring sync-ring--2" aria-hidden="true"></span>
+
+            <span class="sync-pill sync-pill--top">Đồng bộ Đám mây tức thời</span>
+
+            <div class="sync-devices">
+              <div class="sync-laptop">
+                <div class="sync-laptop__bar">
+                  <span class="sync-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                  <span style="font-size:0.72rem;font-weight:700;color:var(--aceo-ocean-700)">Web · Văn phòng</span>
+                </div>
+                <div class="sync-laptop__grid">
+                  <div class="sync-mini-tile"><div class="sync-mini-tile__bar"></div><div class="sync-mini-tile__sub"></div></div>
+                  <div class="sync-mini-tile"><div class="sync-mini-tile__bar" style="width:88%;background:#0ea5e9"></div><div class="sync-mini-tile__sub"></div></div>
+                  <div class="sync-mini-tile"><div class="sync-mini-tile__bar" style="width:64%;background:#10b981"></div><div class="sync-mini-tile__sub"></div></div>
+                </div>
+                <div class="sync-wave-bars" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+
+              <div class="sync-phone">
+                <div class="sync-phone__screen">
+                  <div style="font-size:0.7rem;font-weight:800;color:var(--aceo-ocean-700);text-align:center">iOS &amp; Android</div>
+                  <div class="sync-notif">✓ Xử lý văn bản mới</div>
+                  <div class="sync-notif sync-notif--red">! Nhắc hạn hợp đồng</div>
+                  <div class="sync-notif sync-notif--ok">✓ Check-in QR trụ sở</div>
+                </div>
+              </div>
+            </div>
+
+            <span class="sync-pill sync-pill--bot">Bảo mật 1 phiên · 10 GB / user</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHƯƠNG 5: GIỚI THIỆU VỀ CÔNG TY ACEO & BẰNG CHỨNG TRIỂN KHAI -->
+    <section class="section section--subtle" id="ve-chung-toi">
+      <div class="container">
+        <div class="company-about-split reveal">
+          <div class="compass-scene" aria-label="Hoạt họa định vị và lộ trình đồng hành của ACEO">
+            <svg class="compass-svg" viewBox="0 0 260 200" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="compBlue" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#38BDF8"/>
+                  <stop offset="100%" stop-color="#0095FF"/>
+                </linearGradient>
+              </defs>
+              <g class="compass-ring-outer">
+                <circle cx="130" cy="100" r="76" stroke="rgba(125,211,252,0.28)" stroke-width="1.5" stroke-dasharray="6 8"/>
+                <circle cx="130" cy="24" r="4.5" fill="#38BDF8"/>
+                <circle cx="206" cy="100" r="4" fill="#FF4764"/>
+                <circle cx="130" cy="176" r="4" fill="#34D399"/>
+                <circle cx="54" cy="100" r="4" fill="#7DD3FC"/>
+              </g>
+              <circle cx="130" cy="100" r="54" fill="rgba(255,255,255,0.06)" stroke="rgba(186,230,253,0.45)" stroke-width="1.5"/>
+              <circle cx="130" cy="100" r="32" fill="rgba(0,149,255,0.16)" stroke="url(#compBlue)" stroke-width="1.8"/>
+              <g class="compass-needle">
+                <polygon points="130,52 141,100 130,92 119,100" fill="#FF2E4D"/>
+                <polygon points="130,148 141,100 130,108 119,100" fill="#E0F2FE"/>
+                <circle cx="130" cy="100" r="7" fill="#FFFFFF"/>
+                <circle cx="130" cy="100" r="3" fill="#0F2D4A"/>
+              </g>
+            </svg>
+            <div class="compass-caption">
+              <strong>Chuẩn hóa → Số hóa → Điều hành → Kết nối mở</strong>
+              Sứ mệnh nâng tầm hiệu quả điều hành và năng suất lao động người Việt bằng phần mềm thực chiến.
+            </div>
+          </div>
+
+          <div>
+            <span class="editorial-eyebrow">Về Công ty ACEO</span>
+            <h2 class="section-title">Công ty Cổ phần Công nghệ ACEO</h2>
+            <p class="section-desc" style="margin-bottom:1rem">
+              Thành lập ngày <strong>10/03/2022</strong> (MST: <span class="num">0109927346</span> · Trụ sở 269 Chùa Bộc, Hà Nội), ACEO phát triển nền tảng quản trị doanh nghiệp mở giúp lãnh đạo điều hành bằng dữ liệu và đồng hành triển khai sát sao tại doanh nghiệp, viện nghiên cứu.
+            </p>
+            <div class="quote-banner">“Thành công của khách hàng là thước đo thành công của ACEO.”</div>
+
+            <div class="sector-chip-row" aria-label="Nhóm đơn vị triển khai phù hợp">
+              <span class="sector-chip">Xây dựng · Nhà thầu</span>
+              <span class="sector-chip">Thương mại · Dịch vụ</span>
+              <span class="sector-chip">Viện nghiên cứu</span>
+              <span class="sector-chip">Doanh nghiệp SME</span>
+            </div>
+
+            <div style="margin-top:1.35rem;display:flex;gap:0.75rem;flex-wrap:wrap">
+              <a href="gioi-thieu.html" class="btn btn--secondary btn--sm">Hồ sơ năng lực &amp; Tầm nhìn →</a>
+              <a href="hop-tac.html" class="btn btn--secondary btn--sm">Hợp tác Sales Partner</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="photo-row">
+          <figure class="photo-tile reveal">
+            <div class="photo-tile__wrap"><img src="assets/images/media/event-bni-keynote.png" alt="TS. Nguyễn Quốc Hiệp chia sẻ chuyên đề tại sự kiện BNI Dragon" loading="lazy" /></div>
+            <figcaption class="photo-tile__cap">Nhà tài trợ Titan · BNI Dragon<span>Chuyên đề Giải phóng lãnh đạo bằng công nghệ số</span></figcaption>
+          </figure>
+          <figure class="photo-tile reveal">
+            <div class="photo-tile__wrap"><img src="assets/images/media/client-tan-hoang-phat.png" alt="Triển khai phần mềm ACEO tại Công ty Tân Hoàng Phát" loading="lazy" /></div>
+            <figcaption class="photo-tile__cap">Triển khai thực tế · Tân Hoàng Phát<span>Chuẩn hóa quản trị công trình &amp; hợp đồng</span></figcaption>
+          </figure>
+          <figure class="photo-tile reveal">
+            <div class="photo-tile__wrap"><img src="assets/images/media/event-showcase.png" alt="Hoạt động kết nối đối tác chuyển đổi số của ACEO" loading="lazy" /></div>
+            <figcaption class="photo-tile__cap">Đồng hành chuyển đổi số<span>Đào tạo trực tiếp tại viện nghiên cứu &amp; doanh nghiệp</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHƯƠNG 6: DẢI DẪN BẢNG GIÁ GỌN & FORM ĐĂNG KÝ TƯ VẤN -->
+    <section class="section" id="dang-ky">
+      <div class="container">
+        <div class="pricing-teaser-bar reveal">
+          <div>
+            <span class="pricing-teaser-bar__eyebrow">Chi phí minh bạch</span>
+            <strong>Chỉ <span class="num">70.000 đồng / user / tháng</span> · Bắt đầu miễn phí 01 tháng (<span class="num">10 GB/user</span>)</strong>
+          </div>
+          <a href="lien-he.html#bang-gia" class="btn btn--primary btn--sm">Xem bảng giá 3 gói &amp; ước tính chi phí →</a>
+        </div>
+
+        <div class="contact-split">
+          <div class="reveal">
+            <span class="editorial-eyebrow">Tư vấn &amp; Khởi tạo dùng thử</span>
+            <h2 class="section-title">Bắt đầu từ một buổi khảo sát nhanh cùng ACEO</h2>
+            <p class="section-desc">
+              Để lại thông tin bên cạnh — chuyên gia ACEO sẽ khảo sát nhanh quy trình hiện tại và hỗ trợ khởi tạo <strong>Gói Khởi đầu miễn phí 01 tháng</strong> (nhiều user, 10 GB/user).
+            </p>
+
+            <dl class="contact-meta">
+              <div class="contact-meta__row">
+                <div><dt>Hotline tư vấn trực tiếp</dt><dd><a href="tel:0981610303" class="text-blue num">0981 610 303</a></dd></div>
+              </div>
+              <div class="contact-meta__row">
+                <div><dt>Email liên hệ</dt><dd>contact@aceo.com.vn · app.dev@aceo.com.vn</dd></div>
+              </div>
+              <div class="contact-meta__row">
+                <div><dt>Trụ sở chính</dt><dd>Số 269 phố Chùa Bộc, TP. Hà Nội (MST: 0109927346)</dd></div>
+              </div>
+            </dl>
+          </div>
+
+          <div class="form-surface reveal">
+            <form data-aceo-form novalidate>
+              <input type="hidden" name="nguon_khach_hang" value="website-direct" />
+              <div class="form-grid">
+                <div class="form-field">
+                  <label class="form-label" for="hm-name">Họ và tên <span class="req">*</span></label>
+                  <input id="hm-name" name="ho_ten" type="text" class="form-input" placeholder="Nguyễn Văn A" required />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="hm-phone">Số điện thoại <span class="req">*</span></label>
+                  <input id="hm-phone" name="dien_thoai" type="tel" class="form-input" placeholder="09xx xxx xxx" required />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="hm-email">Email công việc <span class="req">*</span></label>
+                  <input id="hm-email" name="email" type="email" class="form-input" placeholder="ten@doanhnghiep.vn" required />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="hm-org">Tên doanh nghiệp / Đơn vị</label>
+                  <input id="hm-org" name="ten_don_vi" type="text" class="form-input" placeholder="Tên đơn vị" />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="hm-intent">Nhu cầu đăng ký</label>
+                  <select id="hm-intent" name="nhu_cau" class="form-select">
+                    <option value="khoi-dau" selected>Đăng ký Gói Khởi đầu (Miễn phí 01 tháng)</option>
+                    <option value="tieu-chuan">Nhận báo giá Gói Tiêu chuẩn (70.000đ/user/tháng)</option>
+                    <option value="tuy-chinh">Tư vấn giải pháp Gói Tùy chỉnh</option>
+                    <option value="hop-tac">Đăng ký Đối tác (Sales Partner)</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="hm-ref">Mã Sales Partner giới thiệu (nếu có)</label>
+                  <input id="hm-ref" name="ma_doi_tac" type="text" class="form-input" placeholder="Tự động điền từ link giới thiệu" />
+                </div>
+              </div>
+              <div style="margin-top:1.25rem">
+                <button type="submit" class="btn btn--accent btn--full">Gửi yêu cầu tư vấn ngay</button>
+              </div>
+              <div class="form-feedback" data-form-feedback role="status" aria-live="polite"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <img src="assets/images/brand/logo-aceo.png" alt="Logo ACEO" class="footer-brand__logo" width="44" height="38" />
+            <span class="footer-brand__name">Công ty Cổ phần Công nghệ ACEO</span>
+          </div>
+          <div class="footer-meta">
+            <span>MST: 0109927346 · Thành lập 10/03/2022</span>
+            <span>Số 269 phố Chùa Bộc, TP. Hà Nội</span>
+            <span>Hotline: <a href="tel:0981610303" class="text-cyan num">0981 610 303</a></span>
+            <span>Email: contact@aceo.com.vn</span>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="footer-col__title">Chức năng tiêu biểu</h4>
+          <ul class="footer-links">
+            <li><a href="tinh-nang.html#van-phong">Văn phòng số &amp; Xử lý văn bản</a></li>
+            <li><a href="tinh-nang.html#cong-viec">Triển khai công việc &amp; Báo cáo</a></li>
+            <li><a href="tinh-nang.html#kinh-doanh">CRM, Hợp đồng, Kho &amp; Thu chi</a></li>
+            <li><a href="tinh-nang.html#hanh-chinh">Hành chính &amp; Kết nối Mở B2B</a></li>
+            <li><a href="tinh-nang.html">Xem đầy đủ các phân hệ</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-col__title">Bảng giá &amp; Về ACEO</h4>
+          <ul class="footer-links">
+            <li><a href="lien-he.html#bang-gia">Bảng giá 3 gói &amp; Dự toán chi phí</a></li>
+            <li><a href="gioi-thieu.html">Giới thiệu Công ty ACEO</a></li>
+            <li><a href="hop-tac.html">Trở thành Sales Partner / Đại lý</a></li>
+            <li><a href="hoi-dap.html">Hỏi đáp thường gặp</a></li>
+            <li><a href="chinh-sach.html#bao-mat">Chính sách bảo mật</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-col__title">Ứng dụng di động</h4>
+          <div class="footer-apps">
+            <a href="https://apps.apple.com/vn/app/aceo/id1574674861" target="_blank" rel="noopener noreferrer">
+              <img src="assets/images/media/badge-appstore.png" alt="App Store" loading="lazy" />
+            </a>
+            <a href="https://play.google.com/store/apps/details?id=com.aceotechnology.sbm" target="_blank" rel="noopener noreferrer">
+              <img src="assets/images/media/badge-googleplay.png" alt="Google Play" loading="lazy" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Công ty Cổ phần Công nghệ ACEO.</span>
+        <div class="footer-bottom__links">
+          <a href="chinh-sach.html#bao-mat">Bảo mật</a>
+          <a href="chinh-sach.html#thoa-thuan">Điều khoản</a>
+          <a href="lien-he.html">Liên hệ</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/data.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/interactive.js?v=d71b991fbfb9" defer></script>
+</body>
+</html>
