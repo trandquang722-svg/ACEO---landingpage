@@ -782,13 +782,6 @@ function buildDrawerContent(mod) {
     </div>
 
     <div class="v2-drawer__body">
-      <p class="v2-drawer__lead">${escapeHtml(mod.lead)}</p>
-
-      <div class="v2-drawer__value">
-        <span class="t-label">Giá trị quản trị cho Ban Giám đốc</span>
-        <p>${escapeHtml(mod.managementValue)}</p>
-      </div>
-
       <div class="v2-drawer__section">
         <h4 class="t-label">Quy trình vận hành 4 bước</h4>
         <ol class="v2-drawer__steps">
@@ -800,29 +793,6 @@ function buildDrawerContent(mod) {
             </li>
           `).join('')}
         </ol>
-      </div>
-
-      <div class="v2-drawer__section">
-        <h4 class="t-label">Mô phỏng thao tác nhanh trên phân hệ</h4>
-        <div class="v2-preview-box">
-          <div class="v2-preview-box__head">
-            <span>${escapeHtml(mod.preview.header)}</span>
-            <span class="v2-preview-box__badge">${escapeHtml(mod.preview.badge)}</span>
-          </div>
-          <div class="v2-preview-box__list">
-            ${mod.preview.items.map((item, idx) => `
-              <div class="v2-preview-row" data-preview-row="${idx}">
-                <div class="v2-preview-row__info">
-                  <strong>${escapeHtml(item.title)}</strong>
-                  <span data-preview-meta="${escapeHtml(item.meta)}" data-preview-done="${escapeHtml(item.doneLabel)}">${escapeHtml(item.meta)}</span>
-                </div>
-                <button type="button" class="v2-preview-btn" data-preview-toggle data-label-default="${escapeHtml(item.actionLabel)}" data-label-done="Đã thực hiện">
-                  ${escapeHtml(item.actionLabel)}
-                </button>
-              </div>
-            `).join('')}
-          </div>
-        </div>
       </div>
 
       <div class="v2-drawer__section">
@@ -894,18 +864,6 @@ function initDrawer() {
     }
     if (e.target.closest?.('#v2-drawer-close') || e.target.closest?.('[data-drawer-dismiss]')) {
       closeModuleDrawer();
-      return;
-    }
-    const toggleBtn = e.target.closest?.('[data-preview-toggle]');
-    if (toggleBtn) {
-      const row = toggleBtn.closest('.v2-preview-row');
-      const meta = row?.querySelector('[data-preview-meta]');
-      const active = toggleBtn.classList.toggle('is-done');
-      toggleBtn.textContent = active ? toggleBtn.dataset.labelDone : toggleBtn.dataset.labelDefault;
-      if (meta) {
-        meta.textContent = active ? meta.dataset.previewDone : meta.dataset.previewMeta;
-        row.classList.toggle('is-done', active);
-      }
       return;
     }
     const tryBtn = e.target.closest?.('[data-drawer-try]');
