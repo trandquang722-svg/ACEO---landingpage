@@ -1,25 +1,26 @@
 /* ==========================================================================
    ACEO v2 — Hero Three.js 3D Workspace Stage (Bright Futuristic Daylight)
+   Synced with 4-Tier Color System (`v2-tokens.css`).
    Zero dark backgrounds, zero violet/purple. High-contrast HUD & mobile 44px
-   tap targets matching v2-tokens.css palette.
+   tap targets preserved identically.
    ========================================================================== */
 
 .hero-three-stage {
   position: relative;
   overflow: hidden;
   border-radius: var(--r-lg, 14px);
-  border: 1px solid var(--v2-border-strong, rgba(0, 102, 255, 0.24));
+  border: 1px solid var(--v2-border-strong, rgba(0, 82, 255, 0.30));
   background:
-    radial-gradient(circle at 72% 22%, rgba(0, 184, 255, 0.14) 0%, rgba(0, 184, 255, 0) 52%),
-    radial-gradient(circle at 22% 78%, rgba(16, 185, 129, 0.09) 0%, rgba(16, 185, 129, 0) 48%),
-    linear-gradient(155deg, #ffffff 0%, #eff5ff 54%, #dfecff 100%);
-  box-shadow: var(--v2-shadow-card, 0 22px 48px -24px rgba(0, 102, 255, 0.18));
+    radial-gradient(circle at 74% 20%, rgba(2, 132, 199, 0.16) 0%, rgba(2, 132, 199, 0) 52%),
+    radial-gradient(circle at 20% 80%, rgba(5, 150, 105, 0.11) 0%, rgba(5, 150, 105, 0) 48%),
+    linear-gradient(155deg, #ffffff 0%, #eaf3ff 54%, #d6e8ff 100%);
+  box-shadow: var(--v2-shadow-card, 0 20px 44px -18px rgba(0, 62, 179, 0.18));
   isolation: isolate;
   user-select: none;
   -webkit-user-select: none;
 }
 
-/* Subtle architectural daylight grid inside the 3D stage frame */
+/* Crisp architectural daylight grid inside the 3D stage frame */
 .hero-three-stage::before {
   content: "";
   position: absolute;
@@ -27,8 +28,8 @@
   z-index: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, rgba(0, 102, 255, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 102, 255, 0.055) 1px, transparent 1px);
+    linear-gradient(to right, rgba(0, 82, 255, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 82, 255, 0.075) 1px, transparent 1px);
   background-size: 36px 36px;
   mask-image: radial-gradient(ellipse 85% 80% at 50% 46%, #000 50%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 46%, #000 50%, transparent 100%);
@@ -81,8 +82,8 @@
   max-height: 100%;
   object-fit: contain;
   border-radius: 12px;
-  border: 1px solid rgba(0, 102, 255, 0.20);
-  box-shadow: 0 20px 44px -18px rgba(10, 22, 40, 0.16);
+  border: 1px solid var(--v2-border-strong, rgba(0, 82, 255, 0.28));
+  box-shadow: var(--v2-shadow-card, 0 20px 44px -18px rgba(0, 62, 179, 0.18));
   background: #ffffff;
 }
 
@@ -93,13 +94,13 @@
 .hero-fallback-card {
   width: min(460px, 100%);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(0, 102, 255, 0.20);
-  box-shadow: 0 24px 48px -20px rgba(0, 102, 255, 0.18);
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid var(--v2-border-strong, rgba(0, 82, 255, 0.28));
+  box-shadow: var(--v2-shadow-card, 0 20px 44px -18px rgba(0, 62, 179, 0.18));
   padding: 18px 20px;
   display: grid;
   gap: 14px;
-  color: var(--p-ink, #0a1628);
+  color: var(--p-ink, #09152b);
 }
 
 .hero-fallback-head {
@@ -108,7 +109,7 @@
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(10, 22, 40, 0.08);
+  border-bottom: 1px solid var(--v2-border, rgba(11, 56, 145, 0.16));
   font-size: 13px;
   font-weight: 500;
 }
@@ -119,10 +120,10 @@
   gap: 6px;
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(0, 102, 255, 0.10);
-  color: #0052cc;
+  background: var(--v2-cobalt-soft, #dbeafe);
+  color: var(--v2-cobalt-deep, #003cd6);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .hero-fallback-badge::before {
@@ -130,7 +131,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #047857;
+  background: var(--v2-emerald, #059669);
 }
 
 .hero-fallback-rows {
@@ -145,8 +146,8 @@
   gap: 10px;
   padding: 9px 12px;
   border-radius: 9px;
-  background: #f5f8ff;
-  border: 1px solid rgba(10, 22, 40, 0.08);
+  background: var(--v2-canvas, #f2f7ff);
+  border: 1px solid var(--v2-border, rgba(11, 56, 145, 0.16));
   font-size: 13px;
 }
 
@@ -157,10 +158,11 @@
 .hero-fallback-pill {
   font-family: var(--font-mono, monospace);
   font-size: 11px;
+  font-weight: 500;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(16, 185, 129, 0.14);
-  color: #047857;
+  background: var(--v2-emerald-soft, #d1fae5);
+  color: var(--v2-emerald-ink, #046c4e);
 }
 
 /* Interactive 4-Step Telemetry HUD docked cleanly inside the 3D stage */
@@ -185,9 +187,11 @@
   gap: 4px;
   padding: 4px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(10, 22, 40, 0.12);
-  box-shadow: 0 10px 28px -12px rgba(10, 22, 40, 0.18);
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid var(--v2-border, rgba(11, 56, 145, 0.18));
+  box-shadow:
+    0 12px 28px -12px rgba(0, 62, 179, 0.22),
+    0 2px 6px rgba(9, 21, 43, 0.07);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
@@ -200,7 +204,7 @@
   min-height: 36px;
   border-radius: 999px;
   background: transparent;
-  color: #0a1628;
+  color: var(--p-ink, #09152b);
   font-family: var(--font-text, "Geist", system-ui, sans-serif);
   font-size: 12.5px;
   font-weight: 500;
@@ -216,35 +220,35 @@
     color 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* High-contrast step index (>= 10:1 inactive on white, 7.1:1 active on #0052cc) */
+/* High-contrast step index (10.93:1 inactive on white, 5.75:1 active on #0052FF) */
 .hero-step-btn span {
   font-family: var(--font-mono, monospace);
   font-size: 11px;
-  font-weight: 500;
-  color: #334155;
+  font-weight: 600;
+  color: var(--p-muted, #2b3d5b);
   opacity: 1;
 }
 
 .hero-step-btn:hover {
-  color: #0a1628;
-  background: rgba(0, 102, 255, 0.10);
+  color: var(--v2-cobalt-deep, #003cd6);
+  background: var(--v2-cobalt-soft, #dbeafe);
 }
 
 .hero-step-btn.is-active,
 .hero-step-btn[aria-selected="true"] {
-  background: #ddeaff;
-  color: #003d99;
-  box-shadow: inset 0 0 0 1px rgba(0, 102, 255, 0.38);
+  background: var(--v2-cobalt, #0052ff);
+  color: #ffffff;
+  box-shadow: 0 4px 12px -4px rgba(0, 82, 255, 0.50);
 }
 
 .hero-step-btn.is-active span,
 .hero-step-btn[aria-selected="true"] span {
-  color: #003d99;
+  color: #ffffff;
   opacity: 1;
 }
 
 .hero-step-btn:focus-visible {
-  outline: 2px solid #0052cc;
+  outline: 2px solid var(--v2-cobalt, #0052ff);
   outline-offset: 2px;
 }
 
@@ -256,8 +260,8 @@
   flex: none;
   pointer-events: auto;
   background: #ffffff;
-  color: #0a1628;
-  border-color: rgba(10, 22, 40, 0.18);
+  color: var(--p-ink, #09152b);
+  border-color: var(--v2-border, rgba(11, 56, 145, 0.22));
 }
 
 /* Compact desktop/tablet widths where 4 pills + pause might get snug */

@@ -1,33 +1,150 @@
 /* ==========================================================================
-   ACEO v2 — Bright Futuristic Daylight Design Tokens
-   Dealt via taste-skill `start.mjs brand` + `geist` pairing (full Vietnamese
-   glyph support verified). Link AFTER `assets/icons/icon.css` and BEFORE
-   page stylesheets (`hero-three.css`, `v2-site.css`) so `--ly-scale` &
-   `--p-*` palette tokens override kit defaults cleanly.
-   NO dark-mode sections, NO violet/purple hues.
+   ACEO v2 — 4-Tier Bright Futuristic Daylight Design Tokens
+   System: Crisp Glacial Daylight + Electric Cobalt + 5-Category Module System
+   Strict rules:
+   - BRIGHT / LIGHT futuristic daylight ONLY (ZERO dark page bands, ZERO violet).
+   - Link AFTER `assets/icons/icon.css` and BEFORE page stylesheets
+     (`hero-three.css`, `v2-site.css`, `v2-about.css`, `v2-backgrounds.css`).
+   - All text pairings verified >= 7:1 (AAA) for ink/body and >= 5.1:1 (AA+)
+     for accents, badges, and 5-column category headers.
    ========================================================================== */
 
 :root {
-  /* Core dealt palette — Bright Glacial Daylight + Electric Azure */
-  --p-bg: #f5f8ff;
-  --p-surface: #ebf3ff;
-  --p-ink: #0a1628;
-  --p-muted: #526177;
+  /* ------------------------------------------------------------------------
+     TIER 1 — DAYLIGHT GROUND RHYTHM (Clear Section Alternation & Elevation)
+     Pure Frost (#FFFFFF) cards pop distinctly over Glacial Canvas (#F2F7FF)
+     and Cool Sky Band (#E6F0FF / #DCEBFF) alternating page sections.
+     ------------------------------------------------------------------------ */
+  --p-bg: #f2f7ff;                /* Glacial Canvas — Hero & light open sections */
+  --p-surface: #e6f0ff;           /* Cool Sky Band — clearly tinted section ground */
+  --v2-canvas: #f2f7ff;
+  --v2-band: #e6f0ff;
+  --v2-band-deep: #dcebff;        /* Deep Cool Sky — frames Pure Frost #FFFFFF cards */
+  --v2-band-footer: #d6e7ff;      /* Horizon Sky — anchored bright daylight footer */
 
-  --p-accent: #0066ff;
+  --v2-card: #ffffff;             /* Pure Frost — elevated crisp card surface */
+  --v2-white: #ffffff;
+  --v2-card-tint: #f6faff;        /* Subtle inner well for inputs & nested rows */
+  --v2-ice: #eaf3ff;              /* Interactive tint hover fill */
+  --v2-sky-wash: #dcebff;         /* Tinted step chips & highlighted panels */
+
+  --v2-glass: rgba(255, 255, 255, 0.90);
+  --v2-glass-strong: rgba(255, 255, 255, 0.97);
+
+  /* ------------------------------------------------------------------------
+     TIER 2 — HIGH-CLARITY INK, STRUCTURAL BORDERS & ELEVATION
+     #09152B: 18.20:1 on #FFFFFF | 16.92:1 on #F2F7FF | 15.06:1 on #DCEBFF
+     #2B3D5B: 10.93:1 on #FFFFFF | 10.16:1 on #F2F7FF |  9.04:1 on #DCEBFF
+     ------------------------------------------------------------------------ */
+  --p-ink: #09152b;               /* Deep Navy Ink — razor-sharp headlines & body */
+  --p-muted: #2b3d5b;             /* Crisp Secondary Slate — high-clarity subcopy */
+  --v2-ink: #09152b;
+  --v2-ink-secondary: #2b3d5b;
+  --v2-ink-subtle: #475a78;       /* Tertiary meta captions (7.00:1 on #FFFFFF) */
+
+  --v2-border: rgba(11, 56, 145, 0.16);
+  --v2-border-subtle: rgba(11, 56, 145, 0.10);
+  --v2-border-strong: rgba(0, 82, 255, 0.30);
+  --v2-grid-line: rgba(0, 82, 255, 0.09);
+
+  --v2-shadow-soft:
+    0 12px 32px -14px rgba(0, 62, 179, 0.12),
+    0 2px 6px -1px rgba(9, 21, 43, 0.06);
+  --v2-shadow-card:
+    0 20px 44px -18px rgba(0, 62, 179, 0.18),
+    0 4px 12px -2px rgba(9, 21, 43, 0.07);
+  --v2-shadow-elevated:
+    0 26px 56px -20px rgba(0, 82, 255, 0.24),
+    0 6px 16px -4px rgba(9, 21, 43, 0.08);
+
+  /* ------------------------------------------------------------------------
+     TIER 3 — PRIMARY BRAND ACTION & SIGNAL ACCENTS (ZERO VIOLET)
+     ------------------------------------------------------------------------ */
+  --p-accent: #0052ff;            /* Electric Cobalt (5.75:1 white text) */
   --p-accent-ink: #ffffff;
-  --p-action: #0066ff;
+  --p-action: #0052ff;
   --p-action-ink: #ffffff;
 
+  --v2-cobalt: #0052ff;           /* Primary CTA & active brand highlights */
+  --v2-cobalt-hover: #003cd6;     /* Primary hover (8.02:1 white text) */
+  --v2-cobalt-deep: #003cd6;      /* High-contrast brand ink (8.02:1 on #FFF) */
+  --v2-cobalt-soft: #dbeafe;      /* Crisp cobalt tint pill surface */
+  --v2-cobalt-border: rgba(0, 82, 255, 0.30);
+
+  --v2-cyan: #0284c7;             /* Vivid Sky-Azure secondary tech accent */
+  --v2-cyan-bright: #0891b2;      /* Luminous Cyan-Teal telemetry accent */
+  --v2-cyan-ink: #025e8f;         /* High-contrast Azure text (7.00:1 on #FFF) */
+  --v2-cyan-soft: #e0f2fe;
+
+  --v2-emerald: #059669;          /* Crisp Emerald live/growth status */
+  --v2-emerald-ink: #046c4e;      /* 6.44:1 on #FFFFFF | 5.68:1 on #D1FAE5 */
+  --v2-emerald-soft: #d1fae5;
+
+  --v2-signal: #e11d48;           /* Subtle ACEO Signal Coral-Red (4.70:1 white) */
+  --v2-signal-ink: #be123c;       /* 6.29:1 on #FFFFFF | 5.24:1 on #FFE4E6 */
+  --v2-signal-soft: #ffe4e6;      /* Hot badge / featured highlight tint */
+  --v2-signal-border: rgba(225, 29, 72, 0.30);
+
+  --v2-amber: #d97706;            /* Warm Amber highlight / WIP status */
+  --v2-amber-ink: #92400e;        /* 6.37:1 on #FEF3C7 */
+  --v2-amber-soft: #fef3c7;
+  --v2-amber-border: rgba(217, 119, 6, 0.32);
+
+  /* ------------------------------------------------------------------------
+     TIER 4 — 5-COLUMN MODULE CATEGORY COLOR SYSTEM (Distinct Daylight Hues)
+     Use `--cat-*-ink` for text on white/soft pills AND solid active pill fills
+     (all >= 5.16:1 WCAG AA+). Use `--cat-*-tile` for vivid icon tiles + white SVG.
+     ------------------------------------------------------------------------ */
+  /* 1. Văn phòng số — Electric Cobalt */
+  --cat-office: #0052ff;
+  --cat-office-ink: #003cd6;      /* 8.02:1 on #FFF | 6.58:1 on #DBEAFE */
+  --cat-office-bg: #dbeafe;
+  --cat-office-border: rgba(0, 82, 255, 0.30);
+  --cat-office-tile: linear-gradient(145deg, #2563eb 0%, #0047e0 100%);
+
+  /* 2. Công việc & Quy trình — Vivid Teal */
+  --cat-work: #0d9488;
+  --cat-work-ink: #0d6e66;        /* 6.11:1 on #FFF | 5.42:1 on #CCFBF1 */
+  --cat-work-bg: #ccfbf1;
+  --cat-work-border: rgba(13, 148, 136, 0.32);
+  --cat-work-tile: linear-gradient(145deg, #14b8a6 0%, #0d6e66 100%);
+
+  /* 3. Kinh doanh & Bán hàng — Deep Azure (`sales` + `business` DOM alias) */
+  --cat-sales: #0284c7;
+  --cat-sales-ink: #025e8f;       /* 7.00:1 on #FFF | 6.10:1 on #E0F2FE */
+  --cat-sales-bg: #e0f2fe;
+  --cat-sales-border: rgba(2, 132, 199, 0.32);
+  --cat-sales-tile: linear-gradient(145deg, #0ea5e9 0%, #025e8f 100%);
+
+  --cat-business: var(--cat-sales);
+  --cat-business-ink: var(--cat-sales-ink);
+  --cat-business-bg: var(--cat-sales-bg);
+  --cat-business-border: var(--cat-sales-border);
+  --cat-business-tile: var(--cat-sales-tile);
+
+  /* 4. Tài chính - Kho - Mua sắm — Crisp Emerald */
+  --cat-finance: #059669;
+  --cat-finance-ink: #046c4e;     /* 6.44:1 on #FFF | 5.68:1 on #D1FAE5 */
+  --cat-finance-bg: #d1fae5;
+  --cat-finance-border: rgba(5, 150, 105, 0.32);
+  --cat-finance-tile: linear-gradient(145deg, #10b981 0%, #046c4e 100%);
+
+  /* 5. Nhân sự & Kết nối mở B2B — Warm Amber-Orange */
+  --cat-hr: #ea580c;
+  --cat-hr-ink: #b43a09;          /* 5.92:1 on #FFF | 5.16:1 on #FFEDD5 */
+  --cat-hr-bg: #ffedd5;
+  --cat-hr-border: rgba(234, 88, 12, 0.32);
+  --cat-hr-tile: linear-gradient(145deg, #f97316 0%, #c2410c 100%);
+
   /* Inverse tokens kept in reserve for micro-UI chips only (no dark page bands) */
-  --p-inv-bg: #0a1628;
-  --p-inv-surface: #172335;
-  --p-inv-ink: #f5f8ff;
-  --p-inv-muted: #929aa7;
-  --p-inv-accent: #5ab9fc;
-  --p-inv-accent-ink: #0a1628;
+  --p-inv-bg: #09152b;
+  --p-inv-surface: #14233c;
+  --p-inv-ink: #f2f7ff;
+  --p-inv-muted: #9baac2;
+  --p-inv-accent: #38bdf8;
+  --p-inv-accent-ink: #09152b;
   --p-inv-action: #ffffff;
-  --p-inv-action-ink: #0a1628;
+  --p-inv-action-ink: #09152b;
 
   /* Typography — Geist + Geist Mono (full Vietnamese subset) */
   --font-display: "Geist", system-ui, -apple-system, sans-serif;
@@ -37,41 +154,99 @@
   --display-tracking: -0.035em;
   --display-tracking-xl: -0.045em;
   --ly-scale: 1;
-
-  /* Bright Futuristic Daylight Telemetry & Frosted Acrylic Tokens */
-  --v2-white: #ffffff;
-  --v2-ice: #f0f6ff;
-  --v2-sky-wash: #e6f0ff;
-  --v2-cobalt: #0066ff;
-  --v2-cobalt-deep: #0052cc;
-  --v2-cyan: #00b8ff;
-  --v2-cyan-ink: #0369a1;
-  --v2-emerald: #10b981;
-  --v2-emerald-ink: #047857;
-  --v2-amber: #d97706;
-
-  --v2-glass: rgba(255, 255, 255, 0.82);
-  --v2-glass-strong: rgba(255, 255, 255, 0.94);
-  --v2-border: rgba(10, 22, 40, 0.10);
-  --v2-border-strong: rgba(0, 102, 255, 0.24);
-  --v2-grid-line: rgba(0, 102, 255, 0.07);
-  --v2-shadow-soft: 0 18px 44px -22px rgba(10, 22, 40, 0.14), 0 1px 3px rgba(10, 22, 40, 0.05);
-  --v2-shadow-card: 0 22px 48px -24px rgba(0, 102, 255, 0.18), 0 1px 2px rgba(10, 22, 40, 0.06);
 }
 
-/* Override sky lit-ground slightly brighter for airy futuristic clarity */
+/* Sharpen shared kit surface/border/muted tokens so Pure Frost cards pop cleanly */
+:root,
+.ground-base,
+.ground-surface {
+  --ink: var(--p-ink);
+  --muted: var(--p-muted);
+  --accent: var(--p-accent);
+  --action: var(--p-action);
+  --card: var(--v2-card);
+  --line: var(--v2-border);
+  --line-strong: var(--v2-border-strong);
+}
+
+.ground-base {
+  --bg: var(--v2-canvas);
+  --surface: var(--v2-band);
+}
+
+.ground-surface {
+  --bg: var(--v2-band);
+  --surface: var(--v2-card);
+}
+
+/* Richer sky lit-ground for closing band & daylight statement UI */
 html[data-ground="sky"] {
-  --ground-bg: #dce8f8;
-  --ground-surface: #eaf2fd;
-  --ground-ink: #0a1628;
-  --ground-muted: #45566e;
-  --ground-accent: #0066ff;
+  --ground-bg: #d6e7ff;
+  --ground-surface: #e6f0ff;
+  --ground-ink: #09152b;
+  --ground-muted: #2b3d5b;
+  --ground-accent: #0052ff;
 }
 
-/* Fixed top nav stays crisp daylight translucent white-ice with 1px hairline */
+/* Fixed top nav: Pure Frost crisp daylight bar with clear cool hairline */
 header.nav {
-  background: rgba(245, 248, 255, 0.96);
+  background: rgba(255, 255, 255, 0.96);
   border-bottom: 1px solid var(--v2-border);
+  box-shadow: 0 2px 14px -6px rgba(0, 62, 179, 0.10);
+}
+
+header.nav .nav__menu {
+  background: #ffffff;
+  border-top: 1px solid var(--v2-border);
+  border-bottom: 1px solid var(--v2-border-strong);
+  box-shadow: 0 22px 48px -20px rgba(0, 62, 179, 0.16);
+}
+
+/* Crisp Electric Cobalt primary CTA & Pure Frost secondary button clarity */
+.btn--primary {
+  background: var(--v2-cobalt);
+  color: #ffffff;
+  box-shadow: 0 8px 20px -8px rgba(0, 82, 255, 0.44);
+}
+
+.btn--primary:hover {
+  background: var(--v2-cobalt-hover);
+  box-shadow: 0 10px 24px -8px rgba(0, 60, 214, 0.52);
+}
+
+html[data-buttons="tonal"] .btn--secondary,
+html[data-buttons="tonal"] .btn-row > .btn--secondary {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: var(--v2-border-strong);
+  color: var(--p-ink);
+  text-decoration: none;
+}
+
+html[data-buttons="tonal"] .btn--secondary:hover,
+html[data-buttons="tonal"] .btn-row > .btn--secondary:hover {
+  background: var(--v2-cobalt-soft);
+  border-color: var(--v2-cobalt);
+  color: var(--v2-cobalt-deep);
+  text-decoration: none;
+}
+
+/* Vivid Hero Kicker pulse & ACEO Signal Coral-Red featured badge */
+.hero__kicker {
+  color: var(--v2-cobalt-deep);
+  font-weight: 500;
+}
+
+.hero__kicker .dot {
+  background: var(--v2-cobalt);
+  box-shadow: 0 0 0 4px rgba(0, 82, 255, 0.15);
+}
+
+.card--plan.is-featured .badge,
+.v2-badge--signal {
+  background: var(--v2-signal);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 4px 12px -4px rgba(225, 29, 72, 0.42);
 }
 
 /* Light theme safeguard: never flip body or sections into dark obsidian */
