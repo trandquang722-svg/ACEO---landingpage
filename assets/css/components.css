@@ -1,18 +1,21 @@
 /* ==========================================================================
-   ACEO v10.0 Shared Components — Ocean Executive Header, Buttons, Subpages & Footer
+   ACEO v12.0 Shared Components — Base.vn-Inspired Bright Header, Buttons,
+   Airy Subpage Masthead & Radiant Executive Royal-Blue Footer
    ========================================================================== */
 
-/* Buttons — Crisp Executive Corners with High-Contrast Hover Feedback */
+/* Buttons — Crisp Corners, Airy Tracking & High-Contrast Hover Feedback */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   font-family: var(--font-sans);
   font-size: var(--text-body);
   font-weight: 600;
-  line-height: 1.25;
-  padding: 0.84rem 1.48rem;
+  line-height: 1.3;
+  letter-spacing: 0.012em;
+  word-spacing: 0.02em;
+  padding: 0.88rem 1.62rem;
   border-radius: var(--radius-btn);
   border: 1.5px solid transparent;
   cursor: pointer;
@@ -53,7 +56,8 @@
 
 .btn--sm {
   font-size: var(--text-sm);
-  padding: 0.56rem 1.05rem;
+  padding: 0.6rem 1.15rem;
+  letter-spacing: 0.012em;
 }
 
 /* Primary Vivid Red CTA (WCAG AA white on #E11D38) */
@@ -61,42 +65,42 @@
   background: var(--aceo-red-600);
   color: #ffffff;
   border-color: var(--aceo-red-600);
-  box-shadow: 0 8px 20px -6px rgba(225, 29, 56, 0.44);
+  box-shadow: 0 8px 20px -6px rgba(225, 29, 56, 0.38);
 }
 
 .btn--accent:hover {
   background: var(--aceo-red-700);
   border-color: var(--aceo-red-700);
-  box-shadow: 0 14px 30px -6px rgba(185, 16, 38, 0.52);
+  box-shadow: 0 14px 30px -6px rgba(190, 18, 60, 0.46);
 }
 
-/* Primary Executive Ocean Blue CTA (WCAG AA white on #0066CC) */
+/* Primary Vivid Royal-Sky Blue CTA (WCAG AA 5.08:1 white on #1266EC) */
 .btn--primary {
   background: var(--aceo-ocean-700);
   color: #ffffff;
   border-color: var(--aceo-ocean-700);
-  box-shadow: 0 8px 20px -6px rgba(0, 102, 204, 0.42);
+  box-shadow: 0 8px 22px -6px rgba(18, 102, 236, 0.38);
 }
 
 .btn--primary:hover {
   background: var(--aceo-ocean-800);
   border-color: var(--aceo-ocean-800);
-  box-shadow: 0 14px 30px -6px rgba(0, 78, 158, 0.52);
+  box-shadow: 0 14px 30px -6px rgba(12, 79, 194, 0.46);
 }
 
-/* Secondary Crisp Surface Button -> Executive Ocean Fill on Hover */
+/* Secondary Crisp White Button -> Royal Blue Fill on Hover */
 .btn--secondary {
   background: #ffffff;
-  color: var(--aceo-ink-900);
+  color: var(--aceo-ink-950);
   border-color: var(--line-strong);
-  box-shadow: 0 2px 8px -3px rgba(6, 24, 48, 0.08);
+  box-shadow: 0 2px 8px -3px rgba(18, 56, 122, 0.08);
 }
 
 .btn--secondary:hover {
   background: var(--aceo-ocean-700);
   border-color: var(--aceo-ocean-700);
   color: #ffffff;
-  box-shadow: 0 12px 26px -8px rgba(0, 102, 204, 0.48);
+  box-shadow: 0 12px 26px -8px rgba(18, 102, 236, 0.42);
 }
 
 .btn--full {
@@ -114,7 +118,7 @@
   transform: translateX(4px);
 }
 
-/* Header — Mẫu 1 Ice-Tinted Frosted Glass with Scrolled Elevation */
+/* Header — Crisp Base.vn Pure Frosted White Glass */
 .site-header {
   position: fixed;
   top: 0;
@@ -122,10 +126,10 @@
   right: 0;
   z-index: 140;
   height: var(--header-height);
-  background: rgba(235, 246, 255, 0.90);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid #b8dcff;
+  border-bottom: 1px solid #e2ecf9;
   transition:
     background-color var(--dur-base) var(--ease-out),
     border-color var(--dur-base) var(--ease-out),
@@ -133,17 +137,17 @@
 }
 
 .site-header.is-solid {
-  background: rgba(235, 246, 255, 0.94);
-  border-bottom-color: #b8dcff;
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom-color: #dce9fa;
 }
 
 .site-header.is-scrolled,
 .site-header.nav-scrolled {
-  background: rgba(246, 251, 255, 0.97);
+  background: rgba(255, 255, 255, 0.97);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-bottom-color: #a6d1fa;
-  box-shadow: 0 10px 30px -14px rgba(6, 24, 48, 0.18), 0 2px 8px -2px rgba(0, 102, 204, 0.1);
+  border-bottom-color: #d1e3f9;
+  box-shadow: 0 10px 30px -14px rgba(18, 56, 122, 0.14), 0 2px 8px -2px rgba(26, 115, 255, 0.08);
 }
 
 .header-inner {
@@ -151,13 +155,13 @@
   align-items: center;
   justify-content: space-between;
   height: 100%;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.6rem;
   flex-shrink: 0;
   white-space: nowrap;
 }
@@ -170,26 +174,28 @@
 
 .brand__name {
   font-family: var(--font-display);
-  font-size: 1.3rem;
+  font-size: 1.32rem;
   font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
   color: var(--aceo-ink-950);
 }
 
 .main-nav {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.45rem;
   flex-shrink: 0;
 }
 
 .nav-link {
   display: inline-flex;
   align-items: center;
-  padding: 0.48rem 0.82rem;
+  padding: 0.52rem 0.96rem;
   font-size: var(--text-sm);
   font-weight: 500;
+  letter-spacing: 0.012em;
+  word-spacing: 0.02em;
   color: var(--text-secondary);
   white-space: nowrap;
   border-radius: var(--radius-btn);
@@ -199,25 +205,26 @@
 .nav-link:hover,
 .nav-link.is-active {
   color: var(--aceo-ocean-700);
-  background: rgba(0, 149, 255, 0.11);
+  background: #edf5ff;
   font-weight: 600;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.65rem;
   flex-shrink: 0;
 }
 
 .header-phone {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.4rem;
   font-size: var(--text-sm);
   font-weight: 700;
-  color: var(--aceo-ink-900);
-  padding: 0.45rem 0.68rem;
+  letter-spacing: 0.012em;
+  color: var(--aceo-ink-950);
+  padding: 0.48rem 0.78rem;
   border-radius: var(--radius-btn);
   white-space: nowrap;
   transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
@@ -231,14 +238,15 @@
 
 .header-phone:hover {
   color: var(--aceo-ocean-700);
-  background: rgba(0, 149, 255, 0.11);
+  background: #edf5ff;
 }
 
 .header-login {
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--aceo-ink-900);
-  padding: 0.48rem 0.78rem;
+  letter-spacing: 0.012em;
+  color: var(--aceo-ink-950);
+  padding: 0.5rem 0.88rem;
   border-radius: var(--radius-btn);
   white-space: nowrap;
   transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
@@ -259,14 +267,14 @@
   border-radius: var(--radius-btn);
   border: 1px solid var(--line-strong);
   background: #ffffff;
-  color: var(--aceo-ink-900);
+  color: var(--aceo-ink-950);
   cursor: pointer;
 }
 
 .mobile-drawer {
   position: fixed;
   inset: var(--header-height) 0 0 0;
-  background: rgba(6, 24, 48, 0.52);
+  background: rgba(15, 45, 99, 0.44);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   z-index: 135;
@@ -282,13 +290,13 @@
 
 .mobile-drawer__panel {
   background: #ffffff;
-  padding: 1.15rem 1.25rem 1.5rem;
+  padding: 1.25rem 1.4rem 1.65rem;
   border-bottom: 3px solid var(--aceo-ocean-700);
   transform: translateY(-8px);
   transition: transform var(--dur-base) var(--ease-out);
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.25rem;
   box-shadow: var(--shadow-card);
 }
 
@@ -297,9 +305,10 @@
 }
 
 .mobile-drawer__link {
-  padding: 0.78rem 0.65rem;
+  padding: 0.84rem 0.7rem;
   font-size: var(--text-body);
   font-weight: 600;
+  letter-spacing: 0.012em;
   color: var(--text-primary);
   border-bottom: 1px solid var(--line-subtle);
 }
@@ -311,21 +320,21 @@
 .mobile-drawer__actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.65rem;
-  padding-top: 1rem;
+  gap: 0.75rem;
+  padding-top: 1.1rem;
 }
 
 /* Forms */
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 1.15rem;
 }
 
 .form-field {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.42rem;
 }
 
 .form-field--full {
@@ -335,6 +344,7 @@
 .form-label {
   font-size: var(--text-sm);
   font-weight: 600;
+  letter-spacing: 0.012em;
   color: var(--text-primary);
 }
 
@@ -346,11 +356,12 @@
 .form-select,
 .form-textarea {
   width: 100%;
-  padding: 0.74rem 0.92rem;
+  padding: 0.8rem 1rem;
   border-radius: var(--radius-btn);
   border: 1.5px solid var(--line-strong);
   background: #ffffff;
   font-size: var(--text-body);
+  letter-spacing: 0.01em;
   color: var(--text-primary);
   transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
@@ -360,19 +371,20 @@
 .form-textarea:focus {
   outline: none;
   border-color: var(--aceo-ocean-600);
-  box-shadow: 0 0 0 3px rgba(0, 149, 255, 0.18);
+  box-shadow: 0 0 0 3px rgba(26, 115, 255, 0.16);
 }
 
 .form-textarea {
-  min-height: 92px;
+  min-height: 98px;
   resize: vertical;
 }
 
 .form-feedback {
   display: none;
-  padding: 0.85rem 1rem;
+  padding: 0.9rem 1.1rem;
   border-radius: var(--radius-btn);
   font-size: var(--text-sm);
+  letter-spacing: 0.01em;
   margin-top: 1rem;
 }
 
@@ -390,14 +402,14 @@
   border-left: 3px solid var(--aceo-red-600);
 }
 
-/* Subpage Masthead / Page Hero — Cohesive Ocean Atmospheric Backdrop */
+/* Subpage Masthead / Page Hero — Bright Airy Sky-Mist Matching Hero */
 .page-masthead,
 .page-hero {
-  padding-top: calc(var(--header-height) + clamp(2.4rem, 4.6vw, 3.6rem));
-  padding-bottom: clamp(2.2rem, 4vw, 3.15rem);
-  background-color: #dceeff;
+  padding-top: calc(var(--header-height) + clamp(2.75rem, 5vw, 4rem));
+  padding-bottom: clamp(2.5rem, 4.4vw, 3.6rem);
+  background-color: #f3f8ff;
   background-image:
-    linear-gradient(180deg, rgba(184, 225, 255, 0.36) 0%, rgba(221, 241, 255, 0.30) 55%, rgba(244, 250, 255, 0.88) 100%),
+    linear-gradient(180deg, rgba(226, 241, 255, 0.60) 0%, rgba(242, 248, 255, 0.78) 58%, #ffffff 100%),
     url("../images/backgrounds/bg-section-ocean.jpg");
   background-position: center;
   background-size: cover;
@@ -408,50 +420,53 @@
 .page-masthead__title,
 .page-hero__title {
   font-family: var(--font-display);
-  font-size: clamp(1.95rem, 3.6vw, 2.9rem);
+  font-size: clamp(2rem, 3.6vw, 2.95rem);
   font-weight: 800;
-  line-height: 1.22;
-  letter-spacing: -0.025em;
+  line-height: 1.3;
+  letter-spacing: 0em;
+  word-spacing: 0.015em;
   color: var(--aceo-ink-950);
-  margin-bottom: 0.8rem;
-  max-width: 24ch;
+  margin-bottom: 0.95rem;
+  max-width: 28ch;
 }
 
 .page-masthead__desc,
 .page-hero__desc {
   font-size: var(--text-body);
-  line-height: 1.68;
+  line-height: 1.76;
+  letter-spacing: 0.01em;
+  word-spacing: 0.02em;
   color: var(--text-secondary);
-  max-width: 65ch;
+  max-width: 72ch;
 }
 
-/* Footer — Harmonized Ocean Executive Navy with Atmospheric Fiber-Optic Arcs */
+/* Footer — Radiant Executive Royal Blue (#0F2D63 -> #15408A) */
 .site-footer {
-  background-color: #051326;
+  background-color: #113575;
   background-image:
-    radial-gradient(circle at 50% 42%, rgba(5, 19, 38, 0.44) 0%, rgba(6, 22, 45, 0.32) 70%, rgba(5, 19, 38, 0.58) 100%),
+    linear-gradient(135deg, rgba(15, 45, 99, 0.92) 0%, rgba(21, 64, 138, 0.86) 54%, rgba(14, 42, 94, 0.94) 100%),
     url("../images/backgrounds/bg-dark-ocean.jpg");
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-  color: var(--text-inverse-muted);
-  border-top: 1px solid rgba(56, 189, 248, 0.28);
-  padding-top: clamp(3.5rem, 6vw, 4.75rem);
+  color: #e8f3ff;
+  border-top: 1px solid rgba(147, 197, 253, 0.36);
+  padding-top: clamp(3.75rem, 6.4vw, 5.25rem);
 }
 
 .footer-grid {
   display: grid;
   grid-template-columns: 1.55fr 1fr 1fr 1.1fr;
-  gap: 2.5rem;
-  padding-bottom: 3rem;
+  gap: 2.75rem;
+  padding-bottom: 3.25rem;
   border-bottom: 1px solid var(--line-dark);
 }
 
 .footer-brand {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  margin-bottom: 1rem;
+  gap: 0.75rem;
+  margin-bottom: 1.15rem;
 }
 
 .footer-brand__logo {
@@ -463,55 +478,69 @@
 
 .footer-brand__name {
   font-family: var(--font-display);
-  font-size: 1.04rem;
+  font-size: 1.08rem;
   font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  line-height: 1.32;
+  letter-spacing: 0em;
   color: #ffffff;
 }
 
 .footer-meta {
   display: flex;
   flex-direction: column;
-  gap: 0.42rem;
+  gap: 0.52rem;
   font-size: var(--text-sm);
-  color: var(--text-inverse-muted);
+  line-height: 1.66;
+  letter-spacing: 0.012em;
+  color: #e8f3ff;
 }
 
 .footer-col__title {
   font-family: var(--font-display);
   font-size: var(--text-sm);
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.015em;
   color: #ffffff;
-  margin-bottom: 1rem;
+  margin-bottom: 1.1rem;
 }
 
 .footer-links {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.65rem;
 }
 
 .footer-links a {
   font-size: var(--text-sm);
-  color: var(--text-inverse-muted);
+  letter-spacing: 0.012em;
+  line-height: 1.55;
+  color: #e8f3ff;
   transition: color var(--dur-fast) var(--ease-out);
 }
 
 .footer-links a:hover {
   color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.site-footer .text-cyan {
+  color: #bae6fd;
+}
+
+.site-footer .text-cyan:hover {
+  color: #ffffff;
 }
 
 .footer-apps {
   display: flex;
-  gap: 0.55rem;
+  gap: 0.65rem;
   flex-wrap: wrap;
-  margin-top: 0.85rem;
+  margin-top: 1rem;
 }
 
 .footer-apps img {
-  height: 34px;
+  height: 36px;
   width: auto;
   border-radius: var(--radius-btn);
 }
@@ -522,15 +551,16 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding-block: 1.35rem;
+  padding-block: 1.5rem;
   font-size: var(--text-sm);
-  color: #a8cef0;
+  letter-spacing: 0.012em;
+  color: #dbeafe;
 }
 
 .footer-bottom__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.25rem;
+  gap: 1.35rem;
 }
 
 .footer-bottom__links a:hover {

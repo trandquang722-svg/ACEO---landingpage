@@ -1,108 +1,109 @@
 /* ==========================================================================
-   ACEO v10.0 Design Tokens — Mẫu 1 ("Ocean Executive Contrast")
-   - Executive Sky-Ocean Palette: Deep Navy #061830/#0B2442 + Crisp Ice-Blue #DCEEFF
-   - Vivid Ocean Blue Accents (#0095FF / #0066CC / #38BDF8) + Brand Red (#E11D38)
-   - MISA-Inspired Vietnamese SaaS Typography: Plus Jakarta Sans + Inter
+   ACEO v12.0 Design Tokens — Base.vn-Inspired Airy Bright System
+   - Crisp Luminous Purity: Pure White #FFFFFF + Airy Sky-Mist #F3F8FF
+   - Vivid Royal-Sky Blue Accents (#1266EC / #1A73FF / #4CA8FF) + Brand Red (#E11D38)
+   - Lighter, Cleaner Slate Ink (#122645 / #435B7A) with Strict WCAG AA+ Contrast
+   - Expansive Vietnamese SaaS Typography & Wide Open Spacing
    ========================================================================== */
 
 :root {
-  /* Ocean Executive Brand Palette */
-  --aceo-ocean-800: #004e9e;
-  --aceo-ocean-700: #0066cc;
-  --aceo-ocean-600: #0095ff;
-  --aceo-ocean-500: #1ba7f0;
-  --aceo-ocean-400: #38bdf8;
-  --aceo-cyan-400: #06b6d4;
-  --aceo-ocean-100: #d4ecff;
-  --aceo-ocean-50: #edf7ff;
+  /* Base.vn-Inspired Vivid Royal-Sky Brand Palette */
+  --aceo-ocean-800: #0c4fc2;
+  --aceo-ocean-700: #1266ec;
+  --aceo-ocean-600: #1a73ff;
+  --aceo-ocean-500: #338bff;
+  --aceo-ocean-400: #4ca8ff;
+  --aceo-cyan-400: #18b8e8;
+  --aceo-ocean-100: #e3f0ff;
+  --aceo-ocean-50: #f3f8ff;
   --aceo-blue-600: var(--aceo-ocean-600);
 
-  /* Executive Deep Navy Ink & Dark Surfaces */
-  --aceo-ink-950: #061830;
-  --aceo-ink-900: #0b2442;
-  --aceo-ink-800: #163b64;
+  /* Softer, Cleaner Slate-Ink & Radiant Royal Navy Tokens */
+  --aceo-ink-950: #122645;
+  --aceo-ink-900: #163666;
+  --aceo-ink-800: #254878;
 
-  --aceo-navy-950: #051326;
-  --aceo-navy-900: #071c36;
-  --aceo-navy-800: #0a2648;
-  --aceo-navy-700: #0d3260;
+  --aceo-navy-950: #0f2d63;
+  --aceo-navy-900: #12387a;
+  --aceo-navy-800: #154596;
+  --aceo-navy-700: #1956b8;
 
   /* Vivid ACEO Logo Red Accent */
-  --aceo-red-700: #b91026;
+  --aceo-red-700: #be123c;
   --aceo-red-600: #e11d38;
-  --aceo-red-500: #ff2e4d;
-  --aceo-red-50: #fff1f3;
+  --aceo-red-500: #ff3352;
+  --aceo-red-50: #fff3f5;
 
-  /* Mẫu 1 — High-Contrast Crisp Ice-Blue & Clean White Surfaces */
+  /* Crisp Base.vn-Grade Luminous White & Airy Sky-Mist Surfaces */
   --surface-page: #ffffff;
-  --surface-subtle: #dceeff;
-  --surface-sky: #cfe7ff;
-  --surface-muted: #d6e9fc;
+  --surface-subtle: #f3f8ff;
+  --surface-sky: #eaf3ff;
+  --surface-muted: #edf5ff;
 
-  --line-subtle: #c2ddf7;
-  --line-strong: #94c0ea;
-  --line-dark: rgba(186, 230, 253, 0.2);
+  --line-subtle: #dce9fa;
+  --line-strong: #b6d2f5;
+  --line-dark: rgba(219, 234, 254, 0.26);
 
-  /* Crisp WCAG AA+ Text Hierarchy */
-  --text-primary: #0b2442;
-  --text-secondary: #324f6e;
-  --text-muted: #52708f;
+  /* Brighter, Lighter WCAG AA+ Text Hierarchy */
+  --text-primary: #122645;
+  --text-secondary: #435b7a;
+  --text-muted: #556f8f;
   --text-inverse: #ffffff;
-  --text-inverse-muted: #cde6fc;
+  --text-inverse-muted: #e8f3ff;
 
-  /* Vibrant Module Icon Tones */
-  --tone-blue-bg: #dff1ff;
-  --tone-blue-fg: #0066cc;
-  --tone-sky-bg: #daf4ff;
-  --tone-sky-fg: #0277bd;
-  --tone-indigo-bg: #e4ebff;
-  --tone-indigo-fg: #1d4ed8;
-  --tone-teal-bg: #d9f6f2;
+  /* Bright Luminous Module Icon Tones */
+  --tone-blue-bg: #e8f2ff;
+  --tone-blue-fg: #1266ec;
+  --tone-sky-bg: #e4f5ff;
+  --tone-sky-fg: #0369a1;
+  --tone-indigo-bg: #ebefff;
+  --tone-indigo-fg: #2563eb;
+  --tone-teal-bg: #e4f8f5;
   --tone-teal-fg: #0f766e;
-  --tone-red-bg: #ffe8ec;
+  --tone-red-bg: #ffedf0;
   --tone-red-fg: #d11632;
-  --tone-marine-bg: #dfebf8;
-  --tone-marine-fg: #0b2442;
-  --tone-emerald-bg: #dcfce7;
+  --tone-marine-bg: #e8f0fa;
+  --tone-marine-fg: #163666;
+  --tone-emerald-bg: #e4fcef;
   --tone-emerald-fg: #047857;
-  --tone-amber-bg: #fef3c7;
+  --tone-amber-bg: #fef6d8;
   --tone-amber-fg: #b45309;
-  --tone-slate-bg: #e9eff6;
-  --tone-slate-fg: #3f556e;
+  --tone-slate-bg: #eef3f9;
+  --tone-slate-fg: #435b7a;
 
-  --status-ok-bg: #dcfce7;
+  --status-ok-bg: #e4fcef;
   --status-ok-text: #047857;
-  --status-err-bg: #ffe8ec;
+  --status-err-bg: #ffedf0;
   --status-err-text: #be123c;
-  --status-warn-bg: #fef3c7;
+  --status-warn-bg: #fef6d8;
   --status-warn-text: #b45309;
 
-  /* MISA-Inspired Vietnamese SaaS Font Pairing */
+  /* Vietnamese SaaS Font Pairing */
   --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  /* Type Scale */
-  --text-hero: clamp(2.2rem, 4.15vw, 3.45rem);
-  --text-heading: clamp(1.7rem, 2.75vw, 2.35rem);
-  --text-lead: clamp(1.03rem, 1.25vw, 1.125rem);
-  --text-body: 1rem;
-  --text-sm: 0.875rem;
+  /* Expansive, Airy Type Scale */
+  --text-hero: clamp(2.25rem, 4.15vw, 3.45rem);
+  --text-heading: clamp(1.75rem, 2.85vw, 2.45rem);
+  --text-lead: clamp(1.06rem, 1.3vw, 1.16rem);
+  --text-body: 1.03125rem;
+  --text-sm: 0.9rem;
 
-  /* Layout */
-  --container-max: 1260px;
-  --container-narrow: 900px;
+  /* Wide Comfortable Base.vn-Inspired Layout */
+  --container-max: 1320px;
+  --container-narrow: 940px;
   --header-height: 74px;
-  --section-py: clamp(4.25rem, 6.8vw, 6rem);
+  --section-py: clamp(4.5rem, 7.5vw, 6.75rem);
 
   /* Crisp Structured Geometry */
-  --radius-btn: 6px;
-  --radius-card: 10px;
-  --radius-frame: 14px;
+  --radius-btn: 7px;
+  --radius-card: 12px;
+  --radius-frame: 16px;
 
-  /* Luminous Ocean Executive Elevation Shadows */
-  --shadow-sm: 0 6px 18px -6px rgba(6, 24, 48, 0.11), 0 2px 6px -2px rgba(0, 102, 204, 0.08);
-  --shadow-card: 0 18px 40px -14px rgba(6, 24, 48, 0.18), 0 4px 12px -3px rgba(0, 112, 214, 0.11);
-  --shadow-stage: 0 34px 76px -22px rgba(5, 19, 38, 0.36), 0 10px 26px -8px rgba(0, 119, 230, 0.2);
+  /* Soft Luminous Royal-Tinted Elevation Shadows */
+  --shadow-sm: 0 6px 20px -6px rgba(18, 56, 122, 0.08), 0 2px 6px -2px rgba(26, 115, 255, 0.06);
+  --shadow-card: 0 18px 42px -14px rgba(18, 56, 122, 0.12), 0 4px 14px -3px rgba(26, 115, 255, 0.08);
+  --shadow-stage: 0 30px 70px -20px rgba(16, 66, 152, 0.28), 0 10px 26px -8px rgba(26, 115, 255, 0.18);
 
   /* Smooth Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
