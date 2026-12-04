@@ -6,3 +6,4 @@ assets/video/
 docs/
 node_modules/
 *.log
+.taste-skill/

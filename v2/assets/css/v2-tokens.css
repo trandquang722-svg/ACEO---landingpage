@@ -1,0 +1,81 @@
+/* ==========================================================================
+   ACEO v2 — Bright Futuristic Daylight Design Tokens
+   Dealt via taste-skill `start.mjs brand` + `geist` pairing (full Vietnamese
+   glyph support verified). Link AFTER `assets/icons/icon.css` and BEFORE
+   page stylesheets (`hero-three.css`, `v2-site.css`) so `--ly-scale` &
+   `--p-*` palette tokens override kit defaults cleanly.
+   NO dark-mode sections, NO violet/purple hues.
+   ========================================================================== */
+
+:root {
+  /* Core dealt palette — Bright Glacial Daylight + Electric Azure */
+  --p-bg: #f5f8ff;
+  --p-surface: #ebf3ff;
+  --p-ink: #0a1628;
+  --p-muted: #526177;
+
+  --p-accent: #0066ff;
+  --p-accent-ink: #ffffff;
+  --p-action: #0066ff;
+  --p-action-ink: #ffffff;
+
+  /* Inverse tokens kept in reserve for micro-UI chips only (no dark page bands) */
+  --p-inv-bg: #0a1628;
+  --p-inv-surface: #172335;
+  --p-inv-ink: #f5f8ff;
+  --p-inv-muted: #929aa7;
+  --p-inv-accent: #5ab9fc;
+  --p-inv-accent-ink: #0a1628;
+  --p-inv-action: #ffffff;
+  --p-inv-action-ink: #0a1628;
+
+  /* Typography — Geist + Geist Mono (full Vietnamese subset) */
+  --font-display: "Geist", system-ui, -apple-system, sans-serif;
+  --font-text: "Geist", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+  --ly-scale: 1;
+
+  /* Bright Futuristic Daylight Telemetry & Frosted Acrylic Tokens */
+  --v2-white: #ffffff;
+  --v2-ice: #f0f6ff;
+  --v2-sky-wash: #e6f0ff;
+  --v2-cobalt: #0066ff;
+  --v2-cobalt-deep: #0052cc;
+  --v2-cyan: #00b8ff;
+  --v2-cyan-ink: #0369a1;
+  --v2-emerald: #10b981;
+  --v2-emerald-ink: #047857;
+  --v2-amber: #d97706;
+
+  --v2-glass: rgba(255, 255, 255, 0.82);
+  --v2-glass-strong: rgba(255, 255, 255, 0.94);
+  --v2-border: rgba(10, 22, 40, 0.10);
+  --v2-border-strong: rgba(0, 102, 255, 0.24);
+  --v2-grid-line: rgba(0, 102, 255, 0.07);
+  --v2-shadow-soft: 0 18px 44px -22px rgba(10, 22, 40, 0.14), 0 1px 3px rgba(10, 22, 40, 0.05);
+  --v2-shadow-card: 0 22px 48px -24px rgba(0, 102, 255, 0.18), 0 1px 2px rgba(10, 22, 40, 0.06);
+}
+
+/* Override sky lit-ground slightly brighter for airy futuristic clarity */
+html[data-ground="sky"] {
+  --ground-bg: #dce8f8;
+  --ground-surface: #eaf2fd;
+  --ground-ink: #0a1628;
+  --ground-muted: #45566e;
+  --ground-accent: #0066ff;
+}
+
+/* Fixed top nav stays crisp daylight translucent white-ice with 1px hairline */
+header.nav {
+  background: rgba(245, 248, 255, 0.96);
+  border-bottom: 1px solid var(--v2-border);
+}
+
+/* Light theme safeguard: never flip body or sections into dark obsidian */
+body {
+  background-color: var(--p-bg);
+  color: var(--p-ink);
+}

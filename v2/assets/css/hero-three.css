@@ -1,0 +1,336 @@
+/* ==========================================================================
+   ACEO v2 — Hero Three.js 3D Workspace Stage (Bright Futuristic Daylight)
+   Zero dark backgrounds, zero violet/purple. High-contrast HUD & mobile 44px
+   tap targets matching v2-tokens.css palette.
+   ========================================================================== */
+
+.hero-three-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-lg, 14px);
+  border: 1px solid var(--v2-border-strong, rgba(0, 102, 255, 0.24));
+  background:
+    radial-gradient(circle at 72% 22%, rgba(0, 184, 255, 0.14) 0%, rgba(0, 184, 255, 0) 52%),
+    radial-gradient(circle at 22% 78%, rgba(16, 185, 129, 0.09) 0%, rgba(16, 185, 129, 0) 48%),
+    linear-gradient(155deg, #ffffff 0%, #eff5ff 54%, #dfecff 100%);
+  box-shadow: var(--v2-shadow-card, 0 22px 48px -24px rgba(0, 102, 255, 0.18));
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Subtle architectural daylight grid inside the 3D stage frame */
+.hero-three-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(0, 102, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 102, 255, 0.055) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(ellipse 85% 80% at 50% 46%, #000 50%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 46%, #000 50%, transparent 100%);
+}
+
+.hero-three-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.hero-three-canvas:active {
+  cursor: grabbing;
+}
+
+.hero-three-stage.is-fallback .hero-three-canvas {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Instant daylight fallback/poster before WebGL frame 1 or when shaders/WebGL fail */
+.hero-three-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px 76px;
+  pointer-events: none;
+  transition: opacity 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hero-three-stage.is-webgl-ready .hero-three-fallback {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.hero-fallback-snap {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 102, 255, 0.20);
+  box-shadow: 0 20px 44px -18px rgba(10, 22, 40, 0.16);
+  background: #ffffff;
+}
+
+.hero-three-stage.has-fallback-snap .hero-fallback-card {
+  display: none;
+}
+
+.hero-fallback-card {
+  width: min(460px, 100%);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(0, 102, 255, 0.20);
+  box-shadow: 0 24px 48px -20px rgba(0, 102, 255, 0.18);
+  padding: 18px 20px;
+  display: grid;
+  gap: 14px;
+  color: var(--p-ink, #0a1628);
+}
+
+.hero-fallback-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(10, 22, 40, 0.08);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.hero-fallback-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(0, 102, 255, 0.10);
+  color: #0052cc;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.hero-fallback-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #047857;
+}
+
+.hero-fallback-rows {
+  display: grid;
+  gap: 8px;
+}
+
+.hero-fallback-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: #f5f8ff;
+  border: 1px solid rgba(10, 22, 40, 0.08);
+  font-size: 13px;
+}
+
+.hero-fallback-row strong {
+  font-weight: 500;
+}
+
+.hero-fallback-pill {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+/* Interactive 4-Step Telemetry HUD docked cleanly inside the 3D stage */
+.hero-three-hud {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.hero-three-steps {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(10, 22, 40, 0.12);
+  box-shadow: 0 10px 28px -12px rgba(10, 22, 40, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.hero-step-btn {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 8px 12px;
+  min-height: 36px;
+  border-radius: 999px;
+  background: transparent;
+  color: #0a1628;
+  font-family: var(--font-text, "Geist", system-ui, sans-serif);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.1;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition:
+    background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* High-contrast step index (>= 10:1 inactive on white, 7.1:1 active on #0052cc) */
+.hero-step-btn span {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  font-weight: 500;
+  color: #334155;
+  opacity: 1;
+}
+
+.hero-step-btn:hover {
+  color: #0a1628;
+  background: rgba(0, 102, 255, 0.10);
+}
+
+.hero-step-btn.is-active,
+.hero-step-btn[aria-selected="true"] {
+  background: #ddeaff;
+  color: #003d99;
+  box-shadow: inset 0 0 0 1px rgba(0, 102, 255, 0.38);
+}
+
+.hero-step-btn.is-active span,
+.hero-step-btn[aria-selected="true"] span {
+  color: #003d99;
+  opacity: 1;
+}
+
+.hero-step-btn:focus-visible {
+  outline: 2px solid #0052cc;
+  outline-offset: 2px;
+}
+
+/* Align .loop-pause cleanly inside the desktop HUD flex row */
+.hero-three-hud .hero-three-pause.loop-pause {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  flex: none;
+  pointer-events: auto;
+  background: #ffffff;
+  color: #0a1628;
+  border-color: rgba(10, 22, 40, 0.18);
+}
+
+/* Compact desktop/tablet widths where 4 pills + pause might get snug */
+@media (max-width: 1180px) and (min-width: 640px) {
+  .hero-step-btn {
+    padding: 7px 9px;
+    font-size: 12px;
+    gap: 4px;
+  }
+}
+
+/* Mobile: 2x2 grid with 44px tap targets, zero clipping, pause docked top-right */
+@media (max-width: 639px) {
+  .hero-three-fallback {
+    padding: 14px 12px 112px;
+  }
+
+  .hero-three-hud {
+    position: static;
+    pointer-events: none;
+  }
+
+  .hero-three-steps {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    max-width: none;
+    overflow: visible;
+  }
+
+  .hero-step-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 6px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+
+  .hero-step-btn span {
+    font-size: 10.5px;
+  }
+
+  .hero-three-hud .hero-three-pause.loop-pause {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    bottom: auto;
+    z-index: 6;
+    width: 36px;
+    height: 36px;
+  }
+
+  .hero-fallback-card {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .hero-fallback-row {
+    font-size: 11.5px;
+    padding: 6px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-three-hud .hero-three-pause.loop-pause {
+    display: none;
+  }
+}
