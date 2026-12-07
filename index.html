@@ -1,638 +1,1919 @@
 <!doctype html>
-<html lang="vi" data-type="software" data-radius="soft" data-ground="sky" data-buttons="tonal" data-motion data-mode="light">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ACEO: Nền tảng quản trị doanh nghiệp mở cho doanh nghiệp Việt</title>
-<meta name="description" content="Hợp nhất 15 phân hệ từ Email tên miền, Xử lý văn bản đến CRM, Kho hàng và Sổ thu chi. Dùng thử miễn phí 01 tháng với 10 GB mỗi người dùng.">
+<meta name="description" content="Hợp nhất 15 phân hệ quản trị trên một nền tảng và kết nối trực tiếp với doanh nghiệp đối tác cùng dùng ACEO. Dùng thử miễn phí 01 tháng, 10 GB mỗi người dùng.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ACEO: Nền tảng quản trị doanh nghiệp mở cho doanh nghiệp Việt">
-<meta property="og:description" content="Hợp nhất 15 phân hệ nội bộ và kết nối trực tiếp với đối tác B2B. Dùng thử miễn phí 01 tháng.">
+<meta property="og:description" content="Hợp nhất 15 phân hệ nội bộ và kết nối trực tiếp với doanh nghiệp đối tác. Dùng thử miễn phí 01 tháng.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/images/brand/favicon.png" type="image/png">
-<meta name="theme-color" content="#f2f7ff">
-<meta name="site-kind" content="software">
-<meta name="page-type" content="software">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/system.css">
-<link rel="stylesheet" href="assets/ui/cards.css">
-<link rel="stylesheet" href="assets/motion/motion.css">
-<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
-<link rel="stylesheet" href="assets/layout/layout.css">
-<link rel="stylesheet" href="assets/icons/icon.css">
-<link rel="stylesheet" href="assets/diagrams/diagram.css">
-<link rel="stylesheet" href="assets/css/v2-tokens.css">
-<link rel="stylesheet" href="assets/css/hero-three.css">
-<link rel="stylesheet" href="assets/css/v2-site.css">
-<link rel="stylesheet" href="assets/css/v2-about.css">
-<link rel="stylesheet" href="assets/css/v2-backgrounds.css">
-<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-<script src="assets/backgrounds/backgrounds.js"></script>
-<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
-<link rel="modulepreload" href="assets/moments/moments.js">
-<link rel="modulepreload" href="assets/moments/lib.js">
-<link rel="modulepreload" href="assets/moments/liquid-type/moment.js">
-</head>
-<body>
-<!-- type: software
-     deal: hero split (3D Three.js stage on span-6 start-7), nav nav-mega, close close-word, footer footer-statement (sky light ground), rhythm surface-pairs, buttons tonal, mark dots, grounds core:bg-band, modules:bg-halo
-     moments: liquid-type (#open-b2b) -->
+<meta name="theme-color" content="#ffffff">
 
-<header class="nav">
-  <div class="wrap nav__bar">
-    <a class="skip-link" href="#main">Chuyển tới nội dung chính</a>
-    <a class="nav__logo" href="#top">
-      <img class="nav__logo-img" src="assets/images/brand/logo-aceo.png" alt="" width="26" height="26">
-      <span>ACEO</span>
+  <link rel="icon" href="assets/images/brand/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap&amp;subset=vietnamese" rel="stylesheet">
+  <link rel="stylesheet" href="assets/redesign/tokens.css">
+  <link rel="stylesheet" href="assets/redesign/tokens-xanh.css">
+  <link rel="stylesheet" href="assets/redesign/site.css">
+  <link rel="stylesheet" href="assets/redesign/motion.css">
+</head>
+<body id="top">
+<svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <!-- 1. Email ACEO: thư -->
+    <symbol id="i-mail" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <rect width="20" height="16" x="2" y="4" rx="2"/>
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+      </g>
+    </symbol>
+    <!-- 2. Lịch làm việc: lịch -->
+    <symbol id="i-calendar" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M8 2v4m8-4v4"/>
+        <rect width="18" height="18" x="3" y="4" rx="2"/>
+        <path d="M3 10h18"/>
+      </g>
+    </symbol>
+    <!-- 3. Tủ tài liệu: thư mục -->
+    <symbol id="i-folder" viewBox="0 0 24 24">
+      <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+    </symbol>
+    <!-- 4. Xử lý văn bản: văn bản có dấu -->
+    <symbol id="i-document" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+        <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+        <path d="M8 10h4"/>
+        <circle cx="14.5" cy="15.5" r="2.75"/>
+        <path d="m13.4 15.5.75.75 1.55-1.55"/>
+      </g>
+    </symbol>
+    <!-- 5. Triển khai công việc: checklist -->
+    <symbol id="i-checklist" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="m3 17 2 2 4-4"/>
+        <path d="m3 7 2 2 4-4"/>
+        <path d="M13 6h8"/>
+        <path d="M13 12h8"/>
+        <path d="M13 18h8"/>
+      </g>
+    </symbol>
+    <!-- 6. Quản lý báo cáo công việc: biểu đồ cột -->
+    <symbol id="i-chart" viewBox="0 0 24 24">
+      <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 3v18h18m-3-4V9m-5 8V5M8 17v-3"/>
+    </symbol>
+    <!-- 7. Chăm sóc khách hàng: người + tim -->
+    <symbol id="i-crm" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <circle cx="9.5" cy="7.5" r="3.5"/>
+        <path d="M3 20v-1.5a4.5 4.5 0 0 1 4.5-4.5h4a4.5 4.5 0 0 1 4.2 2.9"/>
+        <path d="M19.5 11.4c-.7-.7-1.9-.7-2.6 0l-.4.4-.4-.4c-.7-.7-1.9-.7-2.6 0a1.85 1.85 0 0 0 0 2.6l3 3 3-3a1.85 1.85 0 0 0 0-2.6Z"/>
+      </g>
+    </symbol>
+    <!-- 8. Quản lý báo giá: thẻ giá -->
+    <symbol id="i-quote" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42Z"/>
+        <circle cx="7.5" cy="7.5" r=".75" fill="currentColor"/>
+      </g>
+    </symbol>
+    <!-- 9. Quản lý đơn đặt hàng: giỏ hàng -->
+    <symbol id="i-cart" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <circle cx="8" cy="21" r="1"/>
+        <circle cx="19" cy="21" r="1"/>
+        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+      </g>
+    </symbol>
+    <!-- 10. Quản lý hợp đồng: hợp đồng + bút -->
+    <symbol id="i-contract" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004zm.123-5.776A1 1 0 0 1 14 7V2"/>
+        <path d="M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516M8 18h1"/>
+      </g>
+    </symbol>
+    <!-- 11. Quản lý kho hàng: kho / hộp -->
+    <symbol id="i-warehouse" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73zm1 .27V12"/>
+        <path d="M3.29 7 12 12l8.71-5M7.5 4.27l9 5.15"/>
+      </g>
+    </symbol>
+    <!-- 12. Sổ thu chi: ví -->
+    <symbol id="i-wallet" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+        <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+      </g>
+    </symbol>
+    <!-- 13. Quản lý mua sắm: túi mua -->
+    <symbol id="i-bag" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+        <path d="M3 6h18"/>
+        <path d="M16 10a4 4 0 0 1-8 0"/>
+      </g>
+    </symbol>
+    <!-- 14. Quản lý người ra vào: thẻ QR ra vào -->
+    <symbol id="i-door" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <rect width="5" height="5" x="3" y="3" rx="1"/>
+        <rect width="5" height="5" x="16" y="3" rx="1"/>
+        <rect width="5" height="5" x="3" y="16" rx="1"/>
+        <path d="M21 16h-3a2 2 0 0 0-2 2v3m5 0v.01M12 7v3a2 2 0 0 1-2 2H7m-4 0h.01M12 3h.01M12 16v.01M16 12h1m4 0v.01M12 21v-1"/>
+      </g>
+    </symbol>
+    <!-- 15. Quản lý chấm công: đồng hồ -->
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M12 6v6l4 2"/>
+      </g>
+    </symbol>
+    <!-- Biểu tượng hỗ trợ giao diện -->
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.344"/>
+        <path d="m9 11 3 3L22 4"/>
+      </g>
+    </symbol>
+    <symbol id="i-people" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87"/>
+        <circle cx="9" cy="7" r="4"/>
+      </g>
+    </symbol>
+    <symbol id="i-network" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <rect width="6" height="6" x="16" y="16" rx="1"/>
+        <rect width="6" height="6" x="2" y="16" rx="1"/>
+        <rect width="6" height="6" x="9" y="2" rx="1"/>
+        <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3m-7-4V8"/>
+      </g>
+    </symbol>
+    <symbol id="i-handshake" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="m11 17 2 2a1 1 0 1 0 3-3"/>
+        <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/>
+        <path d="m21 3 1 11h-2"/>
+        <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/>
+        <path d="M3 4h8"/>
+      </g>
+    </symbol>
+    <symbol id="i-device" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8m-2 4v-3.96v3.15M7 19h5"/>
+        <rect width="6" height="10" x="16" y="12" rx="2"/>
+      </g>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M5 12h14m-7-7 7 7-7 7"/>
+    </symbol>
+  </defs>
+</svg>
+
+<a class="skip-link" href="#main">Đến nội dung chính</a>
+
+<!-- 0. Điều hướng -->
+<header class="site-header" data-block="0">
+  <div class="container header-inner">
+    <a class="brand" href="#top" aria-label="ACEO — Trang chủ">
+      <img src="assets/images/brand/logo-aceo.png" alt="" width="35" height="33">
+      <span>ACEO<span class="brand-caption">DOANH NGHIỆP MỞ</span></span>
     </a>
-    <nav class="nav__links" aria-label="Điều hướng chính">
-      <div class="nav__item">
-        <a class="nav__link" href="#core-value">Giải pháp <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <div class="nav__menu">
-          <div class="wrap grid">
-            <div class="menu-col span-3">
-              <p class="t-label">Vận hành nội bộ</p>
-              <a href="#core-value">Thay thế công cụ rời rạc<span>Hợp nhất Email, Tài liệu và Việc</span></a>
-              <a href="#modules">Hệ sinh thái 15 phân hệ<span>Chọn từng phân hệ để xem quy trình</span></a>
-              <a href="#open-b2b">Ứng dụng Web &amp; Di động<span>Đồng bộ tức thì iOS và Android</span></a>
-            </div>
-            <div class="menu-col span-3">
-              <p class="t-label">Liên thông &amp; Chi phí</p>
-              <a href="#open-b2b">Kiến trúc Doanh nghiệp mở<span>Giao dịch trực tiếp Doanh nghiệp A và B</span></a>
-              <a href="bang-gia.html">Bảng giá &amp; Ước tính chi phí<span>Tính theo số lượng người dùng thực tế</span></a>
-              <a href="#trial">Đăng ký khảo sát miễn phí<span>Trải nghiệm trọn bộ 01 tháng đầu</span></a>
-            </div>
-            <a class="menu-card span-3 start-10" href="#modules">
-              <div class="panel">
-                <img class="frame__img" src="assets/images/media/event-showcase.png" alt="Triển khai nền tảng quản trị ACEO cho doanh nghiệp Việt">
-              </div>
-              <span class="t-card">Khám phá 15 phân hệ</span>
-              <span class="t-small muted">Xem mô phỏng thao tác 4 bước cho từng bộ phận</span>
-            </a>
-          </div>
+    <nav class="main-nav" aria-label="Điều hướng chính">
+      <details class="nav-dropdown">
+        <summary>Sản phẩm <span aria-hidden="true">⌄</span></summary>
+        <div class="dropdown-menu">
+          <a href="#modules">Hệ sinh thái 15 phân hệ</a>
+          <a href="#timeline">Một ngày vận hành</a>
+          <a href="#open">Doanh nghiệp mở B2B</a>
         </div>
-      </div>
-      <div class="nav__item"><a class="nav__link" href="#modules">Phân hệ</a></div>
-      <div class="nav__item"><a class="nav__link" href="#open-b2b">Kết nối mở</a></div>
-      <div class="nav__item"><a class="nav__link" href="bang-gia.html">Bảng giá</a></div>
-      <div class="nav__item">
-        <a class="nav__link" href="gioi-thieu.html">Về ACEO <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <div class="nav__menu">
-          <div class="wrap grid">
-            <div class="menu-col span-3">
-              <p class="t-label">Định hướng doanh nghiệp</p>
-              <a href="gioi-thieu.html#muc-tieu">Mục tiêu &amp; Sứ mệnh<span>Giải phóng lãnh đạo, nâng cao năng suất vận hành Việt</span></a>
-              <a href="gioi-thieu.html#tam-nhin">Tầm nhìn &amp; Định hướng<span>Lộ trình 4 chặng &amp; giá trị cốt lõi của ACEO</span></a>
-            </div>
-            <div class="menu-col span-3">
-              <p class="t-label">Truyền thông &amp; Cộng đồng</p>
-              <a href="gioi-thieu.html#bai-viet">Bài viết về ACEO<span>12 bài viết hoạt động, kiến thức quản trị &amp; video</span></a>
-              <a href="gioi-thieu.html#doi-tac">Đơn vị đồng hành<span>19 viện nghiên cứu, cơ quan &amp; doanh nghiệp tiêu biểu</span></a>
-            </div>
-            <a class="menu-card span-3 start-10" href="gioi-thieu.html#bai-viet">
-              <div class="panel">
-                <img class="frame__img" src="assets/images/media/event-bni-keynote.png" alt="TS. Nguyễn Quốc Hiệp chia sẻ chuyên đề quản trị tại BNI Dragon">
-              </div>
-              <span class="t-card">Hồ sơ năng lực &amp; Tin tức ACEO</span>
-              <span class="t-small muted">Thành lập 10/03/2022 · MST: 0109927346</span>
-            </a>
-          </div>
+      </details>
+      <details class="nav-dropdown">
+        <summary>Giải pháp <span aria-hidden="true">⌄</span></summary>
+        <div class="dropdown-menu">
+          <a href="#departments">Theo phòng ban</a>
+          <a href="#open">Kết nối doanh nghiệp đối tác</a>
+          <a href="#implementation">Đồng hành triển khai</a>
         </div>
-      </div>
+      </details>
+      <details class="nav-dropdown">
+        <summary>Tài nguyên <span aria-hidden="true">⌄</span></summary>
+        <div class="dropdown-menu">
+          <a href="#stories">Câu chuyện triển khai</a>
+          <a href="#resources">Bài viết &amp; Hướng dẫn</a>
+          <a href="#downloads">Tải ứng dụng</a>
+        </div>
+      </details>
+      <a href="#pricing">Bảng giá</a>
     </nav>
-    <div class="nav__actions">
-      <a class="nav__link" href="https://aceo.vn" target="_blank" rel="noopener noreferrer">Đăng nhập</a>
-      <a class="btn btn--primary" href="#trial">Dùng thử miễn phí 01 tháng</a>
+    <div class="header-actions">
+      <a class="login-link" href="https://aceo.vn">Đăng nhập</a>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <a class="download-link" href="#downloads">Tải ứng dụng</a>
+      <a class="button secondary compact" href="mailto:contact@aceo.com.vn">Liên hệ tư vấn</a>
+      <a class="button primary compact" href="#trial">Dùng thử miễn phí</a>
     </div>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Mở menu điều hướng">
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-    </button>
+    <details class="mobile-menu">
+      <summary aria-label="Mở điều hướng">☰</summary>
+      <nav aria-label="Điều hướng di động">
+        <a href="#modules">Sản phẩm</a>
+        <a href="#departments">Giải pháp</a>
+        <a href="#resources">Tài nguyên</a>
+        <a href="#pricing">Bảng giá</a>
+        <a href="#downloads">Tải ứng dụng</a>
+        <a href="https://aceo.vn">Đăng nhập</a>
+      </nav>
+    </details>
   </div>
 </header>
 
 <main id="main">
-  <!-- SCREEN 1: HERO WITH LIVE DAYLIGHT THREE.JS WORKSPACE -->
-  <section class="hero hero--split" id="top" data-enter aria-labelledby="hero-h">
-    <div class="wrap">
-      <div class="hero-text grid hero__grid">
-        <div class="hero__text span-5">
-          <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Nền tảng mở B2B · 15 phân hệ hợp nhất</p>
-          <h1 id="hero-h">Nền tảng quản trị ACEO Open</h1>
-          <p class="hero__lead">Hợp nhất 15 phân hệ nội bộ và kết nối trực tiếp với đối tác B2B trên một hệ thống. Dùng thử miễn phí 01 tháng, 10 GB mỗi người dùng.</p>
-          <div class="btn-row">
-            <a class="btn btn--primary" href="#trial">Dùng thử miễn phí 01 tháng<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
-            <a class="btn btn--secondary" href="#modules">Xem 15 phân hệ</a>
-          </div>
-          <dl class="hero__facts">
-            <div><dt>Phân hệ</dt><dd>15 đồng bộ</dd></div>
-            <div><dt>Lưu trữ</dt><dd>10 GB / user</dd></div>
-            <div><dt>Gói Tiêu chuẩn</dt><dd>70.000 đ / tháng</dd></div>
-          </dl>
-        </div>
-
-        <div class="hero__media span-6 start-7 hero-three-stage" id="hero-three-stage" role="region" aria-label="Mô phỏng không gian làm việc 3D trực tiếp của ACEO qua 4 bước điều hành">
-          <canvas id="hero-three-canvas" class="hero-three-canvas" role="img" aria-label="Không gian làm việc 3D trực tiếp của ACEO"></canvas>
-          <div class="hero-three-fallback" id="hero-three-fallback" aria-hidden="true">
-            <div class="hero-fallback-card">
-              <div class="hero-fallback-head">
-                <span>ACEO · Không gian điều hành trực tuyến</span>
-                <span class="hero-fallback-badge">15 phân hệ đồng bộ</span>
-              </div>
-              <div class="hero-fallback-rows">
-                <div class="hero-fallback-row"><strong>01 · Triển khai công việc #CV-208</strong><span class="hero-fallback-pill">Hoàn thành</span></div>
-                <div class="hero-fallback-row"><strong>02 · Liên thông Doanh nghiệp A ↔ Đối tác B</strong><span class="hero-fallback-pill">12ms</span></div>
-                <div class="hero-fallback-row"><strong>03 · Ký duyệt văn bản #CV-089/HT</strong><span class="hero-fallback-pill">Đã duyệt</span></div>
-                <div class="hero-fallback-row"><strong>04 · Sổ thu chi &amp; Tồn kho khả dụng</strong><span class="hero-fallback-pill">1.420 sp</span></div>
-              </div>
-            </div>
-          </div>
-          <div class="hero-three-hud" data-hero-hud>
-            <div class="hero-three-steps" role="tablist" aria-label="Chuỗi thao tác 3D trực tiếp">
-              <button type="button" class="hero-step-btn is-active" data-step="0" role="tab" aria-selected="true"><span>01</span> Tạo việc</button>
-              <button type="button" class="hero-step-btn" data-step="1" role="tab" aria-selected="false"><span>02</span> Kết nối B2B</button>
-              <button type="button" class="hero-step-btn" data-step="2" role="tab" aria-selected="false"><span>03</span> Ký văn bản</button>
-              <button type="button" class="hero-step-btn" data-step="3" role="tab" aria-selected="false"><span>04</span> Dòng tiền</button>
-            </div>
-            <button type="button" class="loop-pause hero-three-pause" id="hero-three-pause" aria-label="Tạm dừng mô phỏng 3D" title="Tạm dừng mô phỏng 3D"></button>
-          </div>
-        </div>
+<!-- 1. Hero căn giữa & minh họa liên thông nội bộ — đối tác -->
+<section class="hero" data-block="1" aria-labelledby="hero-title">
+  <div class="container">
+    <div class="hero-copy">
+      <h1 id="hero-title">Quản trị trọn <br class="mobile-only">doanh nghiệp, <span class="gradient-text">kết nối thẳng đối tác</span></h1>
+      <p class="lead">Hợp nhất 15 phân hệ vận hành nội bộ; khởi tạo dự án, đầu việc và mời doanh nghiệp đối tác dùng ACEO cùng thực hiện. Dùng thử miễn phí 01 tháng.</p>
+      <div class="button-row">
+        <a class="button primary" href="#trial">Dùng thử miễn phí <span aria-hidden="true">→</span></a>
+        <a class="button secondary" href="mailto:contact@aceo.com.vn">Liên hệ tư vấn</a>
       </div>
+      <p class="hero-facts">Web · iOS · Android <span>·</span> 10 GB / người dùng <span>·</span> Email tên miền riêng miễn phí</p>
     </div>
-  </section>
 
-  <!-- SCREEN 2: CORE VALUE 1-TO-1 REPLACEMENT MATRIX -->
-  <section class="section ground-surface bg-band" id="core-value" aria-labelledby="core-value-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="core-value-h">ACEO thay thế bộ công cụ rời rạc. <span class="muted">Đồng bộ trên một nền tảng.</span></h2>
-      </div>
-      <div class="grid v2-replace-grid" data-visual>
-        <article class="v2-replace-cell span-4">
-          <div class="v2-replace-card__top">
-            <div class="v2-replace-card__flow">
-              <span class="ic-tile ic-tile--32" aria-hidden="true"><img class="ic" src="assets/icons/gmail.svg" alt="" width="20" height="20"></span>
-              <svg class="v2-replace-card__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span class="v2-replace-card__aceo-badge">Email ACEO</span>
-            </div>
-            <span class="v2-replace-card__legacy">Gmail · Outlook</span>
-          </div>
-          <h3>Email ACEO chuyển thư thành việc</h3>
-          <p>Cấp email tên miền riêng miễn phí và gắn thẳng thư thành đầu việc giao xử lý.</p>
-        </article>
+    <div class="hero-canvas visual-surface" aria-label="Minh họa kết nối dự án chung và các phân hệ ACEO">
+      <svg class="network-lines network-wide" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="none" stroke="var(--c-ember)" stroke-width="1.5" stroke-dasharray="1.5 6" opacity=".24">
+          <path d="M120 95C300 95 270 300 510 300S740 100 900 100M80 285H920M180 520C355 520 300 300 510 300S705 520 880 520M510 0V600"/>
+        </g>
+        <g fill="var(--c-card)" stroke="var(--c-sunrise)" stroke-width="1.5">
+          <circle cx="274" cy="165" r="3"/>
+          <circle cx="301" cy="285" r="3"/>
+          <circle cx="720" cy="285" r="3"/>
+          <circle cx="762" cy="178" r="3"/>
+          <circle cx="370" cy="472" r="3"/>
+          <circle cx="726" cy="474" r="3"/>
+        </g>
+      </svg>
+      <svg class="network-lines network-small" viewBox="0 0 350 360" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="none" stroke="var(--c-ember)" stroke-width="1.5" stroke-dasharray="1.5 6" opacity=".24">
+          <path d="M30 40C135 40 90 180 175 180S240 40 330 40M20 325C100 325 80 180 175 180S265 325 335 325"/>
+        </g>
+      </svg>
 
-        <article class="v2-replace-cell span-4">
-          <div class="v2-replace-card__top">
-            <div class="v2-replace-card__flow">
-              <span class="ic-tile ic-tile--32" aria-hidden="true"><img class="ic" src="assets/icons/google-drive.svg" alt="" width="20" height="20"></span>
-              <svg class="v2-replace-card__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span class="v2-replace-card__aceo-badge">Tủ tài liệu</span>
-            </div>
-            <span class="v2-replace-card__legacy">Drive · Dropbox</span>
-          </div>
-          <h3>Tủ tài liệu ACEO 10 GB mỗi user</h3>
-          <p>Sắp xếp hồ sơ theo cây thư mục phòng ban, phân quyền xem sửa và khôi phục 30 ngày.</p>
-        </article>
-
-        <article class="v2-replace-cell span-4">
-          <div class="v2-replace-card__top">
-            <div class="v2-replace-card__flow">
-              <span class="ic-tile ic-tile--32" aria-hidden="true"><img class="ic" src="assets/icons/google-calendar.svg" alt="" width="20" height="20"></span>
-              <svg class="v2-replace-card__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span class="v2-replace-card__aceo-badge">Lịch làm việc</span>
-            </div>
-            <span class="v2-replace-card__legacy">Calendar · Sổ lịch</span>
-          </div>
-          <h3>Lịch làm việc ACEO cho Ban Giám đốc</h3>
-          <p>Phê duyệt lịch họp, lịch công tác và gửi nhắc hẹn tự động trên trình duyệt và di động.</p>
-        </article>
-
-        <article class="v2-replace-cell span-4">
-          <div class="v2-replace-card__top">
-            <div class="v2-replace-card__flow">
-              <span class="ic-tile ic-tile--32" aria-hidden="true"><img class="ic" src="assets/icons/trello.svg" alt="" width="20" height="20"></span>
-              <svg class="v2-replace-card__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span class="v2-replace-card__aceo-badge">Việc &amp; Báo cáo</span>
-            </div>
-            <span class="v2-replace-card__legacy">Trello · Nhóm chat</span>
-          </div>
-          <h3>Giao việc ACEO rõ chủ trì, hạn chót</h3>
-          <p>Theo dõi phần trăm tiến độ theo ngày, cảnh báo quá hạn và tự tổng hợp báo cáo kỳ.</p>
-        </article>
-
-        <article class="v2-replace-cell span-4">
-          <div class="v2-replace-card__top">
-            <div class="v2-replace-card__flow">
-              <span class="ic-tile ic-tile--32" aria-hidden="true"><img class="ic ic-tall" src="assets/icons/google-docs.svg" alt="" width="20" height="20"></span>
-              <svg class="v2-replace-card__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span class="v2-replace-card__aceo-badge">CRM · Hợp đồng</span>
-            </div>
-            <span class="v2-replace-card__legacy">Word · File rời</span>
-          </div>
-          <h3>CRM &amp; Hợp đồng ACEO khép kín</h3>
-          <p>Bảo toàn dữ liệu khách hàng, duyệt chiết khấu và bám sát công nợ từng đợt ký kết.</p>
-        </article>
-
-        <article class="v2-replace-cell span-4">
-          <div class="v2-replace-card__top">
-            <div class="v2-replace-card__flow">
-              <span class="ic-tile ic-tile--32" aria-hidden="true"><img class="ic ic-tall" src="assets/icons/google-sheets.svg" alt="" width="20" height="20"></span>
-              <svg class="v2-replace-card__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span class="v2-replace-card__aceo-badge">Kho &amp; Thu chi</span>
-            </div>
-            <span class="v2-replace-card__legacy">Excel tồn kho</span>
-          </div>
-          <h3>Kho &amp; Sổ thu chi ACEO đồng bộ</h3>
-          <p>Tách bạch tồn thực tế với hàng đã giữ đơn, gắn thu chi thẳng vào từng mã hợp đồng.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- SCREEN 3: 5-COLUMN CATEGORIZED INTERACTIVE MODULE DIRECTORY -->
-  <section class="section bg-halo" id="modules" aria-labelledby="modules-h">
-    <div class="wrap">
-      <div class="section-head section-head--split">
-        <div>
-          <h2 id="modules-h">Hệ sinh thái 15 phân hệ điều hành</h2>
-          <p class="t-lead">Chọn từng phân hệ để xem quy trình vận hành 4 bước và năng lực cốt lõi chi tiết.</p>
+      <div class="visual-card hero-document depth-middle">
+        <div class="visual-card-top">
+          <span class="data-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-document"/></svg></span>
+          <span>XỬ LÝ VĂN BẢN</span>
+          <span class="card-ellipsis" aria-hidden="true">···</span>
+        </div>
+        <strong class="visual-card-title">Văn bản #CV-089/HT</strong>
+        <p class="card-detail">Đề nghị nghiệm thu giai đoạn 2</p>
+        <div class="visual-card-footer">
+          <span class="data-chip chip-success">✓ Đã phê duyệt</span>
         </div>
       </div>
 
-      <div class="v2-dir-controls">
-        <div class="v2-dir-filters" role="group" aria-label="Lọc nhanh nhóm phân hệ">
-          <button type="button" class="v2-filter-pill is-active" data-dir-filter="all" aria-pressed="true">Tất cả (15)</button>
-          <button type="button" class="v2-filter-pill" data-dir-filter="office" aria-pressed="false">Văn phòng số</button>
-          <button type="button" class="v2-filter-pill" data-dir-filter="work" aria-pressed="false">Công việc &amp; Quy trình</button>
-          <button type="button" class="v2-filter-pill" data-dir-filter="business" aria-pressed="false">Kinh doanh &amp; Bán hàng</button>
-          <button type="button" class="v2-filter-pill" data-dir-filter="finance" aria-pressed="false">Tài chính - Kho - Mua sắm</button>
-          <button type="button" class="v2-filter-pill" data-dir-filter="hr" aria-pressed="false">Nhân sự &amp; B2B</button>
+      <div class="visual-card hero-quote depth-back">
+        <div class="visual-card-top">
+          <span class="data-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-quote"/></svg></span>
+          <span>QUẢN LÝ BÁO GIÁ</span>
+          <span class="card-ellipsis" aria-hidden="true">···</span>
         </div>
-
-        <div class="v2-dir-search-box">
-          <label class="v2-search-label" for="v2-dir-search">Tìm phân hệ</label>
-          <div class="v2-dir-search-wrap">
-            <input id="v2-dir-search" class="v2-dir-search" type="search" placeholder="Tìm phân hệ (Kho, CRM, Email...)">
-          </div>
+        <strong class="visual-card-title">Báo giá BG-0412</strong>
+        <p class="card-detail">Đề xuất chiết khấu <strong>5%</strong></p>
+        <div class="visual-card-footer">
+          <span class="data-chip chip-warning">Chờ phê duyệt</span>
         </div>
       </div>
 
-      <div class="panel v2-dir-grid" id="v2-dir-grid" data-cols="5" data-visual></div>
-
-      <div class="v2-dir-empty" id="v2-dir-empty" hidden>
-        Không tìm thấy phân hệ phù hợp. Thử xóa từ khóa hoặc chọn mục Tất cả (15).
-      </div>
-
-      <div class="v2-dir-foot">
-        <span id="v2-dir-count">Hiển thị 15 / 15 phân hệ</span>
-        <span>Nhấn vào từng phân hệ để xem quy trình 4 bước và dùng thử trực tiếp</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- SCREEN 4: OPEN ENTERPRISE B2B & MULTI-DEVICE SYNC -->
-  <section class="section ground-base" id="open-b2b" aria-labelledby="open-b2b-h">
-    <div class="wrap">
-      <div class="grid grid--middle v2-b2b-grid">
-        <div class="span-6 v2-b2b-copy">
-          <h2 id="open-b2b-h" class="v2-b2b-headline" data-moment="liquid-type" data-moment-opts='{"strength": 0.9}'>Doanh nghiệp mở ACEO B2B</h2>
-          <p class="t-lead">Hai đơn vị cùng sử dụng ACEO có thể gửi văn bản điện tử, báo giá, đơn hàng và phối hợp công việc chung ngay trên một luồng, trong khi dữ liệu nội bộ luôn cách ly bảo mật.</p>
-          <ul class="checks">
-            <li>Liên thông tức thì giữa Doanh nghiệp A và Đối tác B không cần gửi qua email rời rạc.</li>
-            <li>Cách ly độc lập Tủ tài liệu, Sổ thu chi và nhân sự riêng của từng pháp nhân.</li>
-            <li>Ký duyệt văn bản và theo dõi tiến độ mọi lúc trên trình duyệt Web, iOS và Android.</li>
-          </ul>
-          <div class="v2-device-links">
-            <a class="btn btn--secondary" href="https://apps.apple.com/vn/app/aceo/id1574674861" target="_blank" rel="noopener noreferrer">
-              <img class="ic ic-20 ic-ink" src="assets/icons/apple.svg" alt="" width="20" height="20">
-              <span>Tải ACEO cho iOS</span>
-            </a>
-            <a class="btn btn--secondary" href="https://play.google.com/store/apps/details?id=com.aceotechnology.sbm" target="_blank" rel="noopener noreferrer">
-              <img class="ic ic-20" src="assets/icons/android.svg" alt="" width="20" height="20">
-              <span>Tải ACEO cho Android</span>
-            </a>
-          </div>
+      <div class="visual-card hero-task depth-middle">
+        <div class="visual-card-top">
+          <span class="data-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-checklist"/></svg></span>
+          <span>TRIỂN KHAI CÔNG VIỆC</span>
+          <span class="card-ellipsis" aria-hidden="true">···</span>
         </div>
-
-        <div class="span-6 start-7">
-          <div class="panel v2-b2b-panel" data-visual>
-            <div class="dg" data-diagram><script type="application/json">{
-              "layout": "hub",
-              "shape": "radial",
-              "size": "card",
-              "ground": "rings",
-              "alt": "Mô hình liên thông dữ liệu hai chiều giữa Doanh nghiệp A và Đối tác B qua trung tâm ACEO Mở B2B.",
-              "motion": { "cycle": 3.2 },
-              "center": {
-                "label": "ACEO Mở B2B",
-                "icon": "ui:network"
-              },
-              "spokes": [
-                { "label": "Doanh nghiệp A", "icon": "ui:layers" },
-                { "label": "Đối tác B", "icon": "ui:users" },
-                { "label": "Xử lý văn bản", "icon": "ui:file-check-2" },
-                { "label": "Đơn đặt hàng", "icon": "ui:clipboard-list" },
-                { "label": "Hợp đồng", "icon": "ui:file-pen-line" },
-                { "label": "Công việc chung", "icon": "ui:square-check-big" }
-              ]
-            }</script></div>
-          </div>
+        <strong class="visual-card-title">Đầu việc #CV-208</strong>
+        <p class="card-detail">Nghiệm thu hồ sơ giai đoạn Q2</p>
+        <div class="task-facts">
+          <span class="data-chip chip-warning">Hạn 12/12</span>
+          <span>Chủ trì: P. Dự án</span>
+        </div>
+        <div class="visual-card-footer">
+          <span class="initial-avatar">NM</span>
+          <span>Nguyễn Minh</span>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- SCREEN 5: 3 PRICING PLANS -->
-  <section class="section ground-surface" id="pricing" aria-labelledby="pricing-h">
-    <div class="wrap">
-      <div class="v2-pricing-head">
-        <div class="section-head">
-          <h2 id="pricing-h">Ba gói dịch vụ ACEO. <span class="muted">Bắt đầu miễn phí 01 tháng.</span></h2>
+      <div class="visual-card hero-stock depth-middle">
+        <div class="visual-card-top">
+          <span class="data-icon finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warehouse"/></svg></span>
+          <span>QUẢN LÝ KHO HÀNG</span>
+          <span class="card-ellipsis" aria-hidden="true">···</span>
         </div>
-        <a class="link" href="bang-gia.html">Ước tính chi phí và so sánh chi tiết<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+        <strong class="visual-card-title">Tồn kho khả dụng</strong>
+        <p class="stock-value"><strong>275</strong><span>/ 320 sp</span></p>
+        <div class="data-progress stock-progress" style="--progress:85.9375%"><i></i></div>
+        <div class="visual-card-footer">
+          <span>45 sp đã giữ cho đơn hàng</span>
+        </div>
       </div>
 
-      <div class="grid v2-plan-grid">
-        <article class="card card--plan m-nolift span-4">
-          <div class="v2-plan-top">
-            <div class="v2-plan-title-row">
-              <div class="v2-plan-head-left">
-                <span class="v2-plan-icon v2-tone--cyan" aria-hidden="true"><img src="assets/icons/ui-layers.svg" alt="" width="24" height="24"></span>
-                <h3>Gói Khởi đầu</h3>
-              </div>
-            </div>
-            <div class="price"><span class="t-stat">0 đ</span><span class="t-small muted">/ 01 tháng đầu</span></div>
-            <p class="v2-plan-summary">Trải nghiệm đầy đủ quy trình thực tế theo hợp đồng dùng thử trước khi cam kết.</p>
-            <ul class="checks">
-              <li>Tạo nhiều tài khoản người dùng thử nghiệm</li>
-              <li>Cấp sẵn 10 GB lưu trữ mỗi người dùng</li>
-              <li>Bảo toàn 100% dữ liệu khi nâng cấp gói</li>
-            </ul>
-          </div>
-          <a class="btn btn--secondary" href="#trial">Đăng ký Gói Khởi đầu</a>
-        </article>
-
-        <article class="card card--plan is-featured m-nolift span-4">
-          <div class="v2-plan-top">
-            <div class="v2-plan-title-row">
-              <div class="v2-plan-head-left">
-                <span class="v2-plan-icon v2-tone--cobalt" aria-hidden="true"><img src="assets/icons/ui-check.svg" alt="" width="24" height="24"></span>
-                <h3>Gói Tiêu chuẩn</h3>
-              </div>
-              <span class="badge">Phổ biến</span>
-            </div>
-            <div class="price"><span class="t-stat">70.000 đ</span><span class="t-small muted">/ user / tháng</span></div>
-            <p class="v2-plan-summary">Trọn bộ 15 phân hệ đồng bộ nội bộ và kết nối mở B2B cho doanh nghiệp vận hành chính thức.</p>
-            <ul class="checks">
-              <li>Đầy đủ 15 phân hệ &amp; Kết nối doanh nghiệp mở</li>
-              <li>Miễn phí cấp Email theo tên miền thương hiệu</li>
-              <li>10 GB / user, đồng bộ Web, iOS và Android</li>
-            </ul>
-          </div>
-          <a class="btn btn--primary" href="#trial">Chọn Gói Tiêu chuẩn</a>
-        </article>
-
-        <article class="card card--plan m-nolift span-4">
-          <div class="v2-plan-top">
-            <div class="v2-plan-title-row">
-              <div class="v2-plan-head-left">
-                <span class="v2-plan-icon v2-tone--teal" aria-hidden="true"><img src="assets/icons/ui-shield-check.svg" alt="" width="24" height="24"></span>
-                <h3>Gói Tùy chỉnh</h3>
-              </div>
-            </div>
-            <div class="price"><span class="t-stat">Theo cấu hình</span></div>
-            <p class="v2-plan-summary">Thiết kế riêng cho tập đoàn, viện nghiên cứu hoặc đơn vị có quy trình đặc thù.</p>
-            <ul class="checks">
-              <li>Mở rộng dung lượng lưu trữ theo hồ sơ dự án</li>
-              <li>Tùy biến luồng duyệt và tích hợp nghiệp vụ riêng</li>
-              <li>Khảo sát, đào tạo trực tiếp theo từng phòng ban</li>
-            </ul>
-          </div>
-          <a class="btn btn--secondary" href="bang-gia.html#estimator">Tính cấu hình triển khai</a>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- SCREEN 6: PRESS & ARTICLES ABOUT ACEO -->
-  <section class="section ground-base v2-about-flow" id="press" aria-labelledby="press-h">
-    <div class="wrap">
-      <div class="v2-press-head">
-        <div>
-          <span class="v2-eyebrow v2-eyebrow--coral">Truyền thông &amp; Kiến thức quản trị</span>
-          <h2 id="press-h">Bài viết &amp; Truyền thông về ACEO</h2>
-          <p>Câu chuyện triển khai thực tế tại Viện Khoa học Thủy lợi Việt Nam, Tân Hoàng Phát, Luật Phan Anh, sự kiện BNI Dragon, phóng sự VTC10 và kiến thức quản trị từ đội ngũ ACEO.</p>
+      <div class="visual-card hero-calendar depth-back">
+        <div class="visual-card-top">
+          <span class="data-icon office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+          <span>LỊCH LÀM VIỆC</span>
+          <span class="card-ellipsis" aria-hidden="true">···</span>
         </div>
-        <a class="btn btn--secondary" href="gioi-thieu.html">Xem Tầm nhìn, Mục tiêu &amp; Hồ sơ ACEO →</a>
-      </div>
-      <div id="v2-home-articles" data-aceo-articles></div>
-    </div>
-  </section>
-
-  <!-- SCREEN 7: TRIAL & SURVEY CONSULTATION FORM -->
-  <section class="section ground-surface v2-contact-section" id="trial" aria-labelledby="trial-h">
-    <div class="wrap">
-      <div class="grid v2-trial-split">
-        <div class="span-6 v2-contact-card">
-          <div class="v2-trial-head">
-            <span class="v2-trial-kicker">Khảo sát thực tế &middot; Dùng thử miễn phí 01 tháng</span>
-            <h2 id="trial-h">Đăng ký khảo sát và dùng thử 01 tháng</h2>
-            <p class="v2-trial-lead">Đội ngũ chuyên gia ACEO trực tiếp khảo sát cơ cấu phòng ban, thiết lập dữ liệu mẫu và đồng hành đào tạo từng bộ phận.</p>
-          </div>
-
-          <ol class="v2-trial-steps" aria-label="Quy trình khảo sát và dùng thử">
-            <li class="v2-trial-step">
-              <span class="v2-trial-step__num mono">01</span>
-              <strong>Khảo sát quy trình</strong>
-              <span>Rà soát cơ cấu phòng ban &amp; phân quyền</span>
-            </li>
-            <li class="v2-trial-step">
-              <span class="v2-trial-step__num mono">02</span>
-              <strong>Dựng không gian mẫu</strong>
-              <span>Mở trọn 15 phân hệ &amp; 10 GB/user</span>
-            </li>
-            <li class="v2-trial-step">
-              <span class="v2-trial-step__num mono">03</span>
-              <strong>Đào tạo trực tiếp</strong>
-              <span>Đồng hành vận hành 01 tháng miễn phí</span>
-            </li>
-          </ol>
-
-          <div class="frame frame--photo v2-trial-photo">
-            <img class="frame__img" src="assets/images/media/team-aceo.png" alt="Đội ngũ chuyên gia ACEO trực tiếp khảo sát và đồng hành triển khai" loading="lazy">
-          </div>
-
-          <dl class="v2-contact-meta">
-            <div class="v2-contact-row">
-              <dt>Hotline trực tiếp</dt>
-              <dd><a class="link" href="tel:0981610303">0981 610 303</a></dd>
-            </div>
-            <div class="v2-contact-row">
-              <dt>Email doanh nghiệp</dt>
-              <dd><a class="link" href="mailto:contact@aceo.com.vn">contact@aceo.com.vn</a></dd>
-            </div>
-            <div class="v2-contact-row">
-              <dt>Văn phòng đại diện</dt>
-              <dd>269 phố Chùa Bộc, Hà Nội</dd>
-            </div>
-          </dl>
+        <strong class="visual-card-title">Lịch giao ban tuần</strong>
+        <p class="meeting-time"><strong>09:00</strong><span>Thứ Hai</span></p>
+        <div class="visual-card-footer">
+          <span class="initial-avatar avatar-berry">LA</span>
+          <span>Ban Giám đốc · P. Dự án</span>
         </div>
+      </div>
 
-        <div class="span-6 v2-form-card">
-          <div class="v2-form-head">
+      <div class="visual-card hero-report depth-middle">
+        <div class="visual-card-top">
+          <span class="data-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg></span>
+          <span>BÁO CÁO CÔNG VIỆC</span>
+          <span class="card-ellipsis" aria-hidden="true">···</span>
+        </div>
+        <strong class="visual-card-title">Báo cáo tuần</strong>
+        <span class="mini-columns" aria-hidden="true">
+          <i style="--bar-height:36%"></i>
+          <i style="--bar-height:65%"></i>
+          <i style="--bar-height:49%"></i>
+          <i style="--bar-height:82%"></i>
+          <i style="--bar-height:68%"></i>
+          <i style="--bar-height:92%"></i>
+          <i style="--bar-height:76%"></i>
+        </span>
+        <div class="visual-card-footer">
+          <span class="data-chip chip-live">Tự động tổng hợp</span>
+        </div>
+      </div>
+
+      <div class="visual-card hero-project-card depth-front">
+        <div class="visual-card-top">
+          <span class="data-icon people"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-network"/></svg></span>
+          <span>KHÔNG GIAN PHỐI HỢP B2B</span>
+          <span class="card-ellipsis" aria-hidden="true">···</span>
+        </div>
+        <strong class="visual-card-title">Dự án chung · Triển khai Q2</strong>
+        <div class="project-organizations">
+          <div class="org-card">
+            <span class="org-letter">A</span>
             <div>
-              <h3>Nhận tài khoản dùng thử &amp; lịch khảo sát</h3>
-              <p>Chuyên viên ACEO liên hệ xếp lịch trong ngày làm việc.</p>
+              <strong>Doanh nghiệp A</strong>
+              <span class="data-chip chip-live">Đang dùng ACEO</span>
             </div>
-            <span class="v2-form-badge">0 đ &middot; 01 tháng</span>
           </div>
+          <div class="org-card">
+            <span class="org-letter org-partner">B</span>
+            <div>
+              <strong>Đối tác B</strong>
+              <span class="data-chip chip-live">Đang dùng ACEO</span>
+            </div>
+          </div>
+        </div>
+        <div class="progress-copy">
+          <span>Tiến độ phối hợp</span>
+          <strong>68%</strong>
+        </div>
+        <div class="data-progress" style="--progress:68%"><i></i></div>
+        <div class="project-participants">
+          <span class="avatar-group" aria-label="NM, LA, TH và hai thành viên khác">
+            <span class="initial-avatar">NM</span>
+            <span class="initial-avatar avatar-berry">LA</span>
+            <span class="initial-avatar avatar-people">TH</span>
+            <span class="avatar-more">+2</span>
+          </span>
+          <span class="data-chip chip-success">Đối tác B đã tham gia</span>
+        </div>
+      </div>
 
-          <form class="form" id="v2-trial-form" action="mailto:contact@aceo.com.vn" method="post" enctype="text/plain" data-endpoint="" novalidate>
-            <div class="field">
-              <label for="f-name">Họ và tên</label>
-              <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-err">
-              <p class="field__error" id="f-name-err" hidden>Nhập họ và tên người phụ trách liên hệ.</p>
+      <div class="hero-icon-cluster depth-middle" aria-label="Năm nhóm phân hệ ACEO">
+        <span class="app-icon icon-sm office" title="Văn phòng số"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail"/></svg></span>
+        <span class="app-icon icon-sm flow" title="Công việc &amp; Quy trình"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-checklist"/></svg></span>
+        <span class="app-icon icon-sm sales" title="Kinh doanh &amp; Bán hàng"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-quote"/></svg></span>
+        <span class="app-icon icon-sm finance" title="Tài chính – Kho – Mua sắm"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warehouse"/></svg></span>
+        <span class="app-icon icon-sm people" title="Nhân sự &amp; Kết nối mở B2B"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-door"/></svg></span>
+      </div>
+    </div>
+    <p class="art-note">Dữ liệu minh họa</p>
+  </div>
+</section>
+
+<!-- 2. Mỗi phòng ban vận hành gọn hơn — 5 sơ đồ quy trình riêng biệt -->
+<section class="section departments" id="departments" data-block="2" aria-labelledby="departments-title">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-mark"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-network"/></svg></span>
+      <h2 id="departments-title">Mỗi phòng ban vận hành gọn hơn</h2>
+      <p>Một nền tảng duy nhất, đáp ứng đúng nghiệp vụ từng cấp quản lý.<br class="desktop-only"> Từ phê duyệt điều hành nội bộ đến phối hợp cùng doanh nghiệp đối tác.</p>
+    </div>
+
+    <div class="department-explorer">
+      <input class="native-tab" type="radio" name="department" id="department-ceo" checked>
+      <input class="native-tab" type="radio" name="department" id="department-institute">
+      <input class="native-tab" type="radio" name="department" id="department-manager">
+      <input class="native-tab" type="radio" name="department" id="department-sales">
+      <input class="native-tab" type="radio" name="department" id="department-admin">
+
+      <div class="department-tabs" role="tablist" aria-label="Chọn phòng ban">
+        <label for="department-ceo" role="tab" aria-controls="panel-ceo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg><span>Ban giám đốc</span></label>
+        <label for="department-institute" role="tab" aria-controls="panel-institute"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg><span>Lãnh đạo Viện</span></label>
+        <label for="department-manager" role="tab" aria-controls="panel-manager"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg><span>Trưởng phòng</span></label>
+        <label for="department-sales" role="tab" aria-controls="panel-sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-handshake"/></svg><span>Kinh doanh</span></label>
+        <label for="department-admin" role="tab" aria-controls="panel-admin"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warehouse"/></svg><span>Hành chính – Kế toán – Kho</span></label>
+      </div>
+
+      <!-- Panel 1: Ban giám đốc -->
+      <article class="department-panel panel-ceo" id="panel-ceo" role="tabpanel">
+        <div class="department-copy">
+          <span class="eyebrow">BAN GIÁM ĐỐC</span>
+          <h3>Nắm toàn cảnh vận hành,<br>phê duyệt kịp thời.</h3>
+          <p class="dept-lead">Mọi báo cáo tiến độ, đề xuất phê duyệt và dòng tiền nội bộ hội tụ về một màn hình điều hành thống nhất.</p>
+          <ul class="bullet-list">
+            <li>Báo cáo tiến độ từng phòng ban tự động tổng hợp trước buổi giao ban</li>
+            <li>Phê duyệt văn bản, đề nghị chi và chiết khấu trực tuyến khi đang công tác</li>
+            <li>Theo dõi dòng tiền nội bộ và công nợ trực tiếp theo từng mã hợp đồng</li>
+          </ul>
+          <a class="button primary" href="#trial">Dùng thử miễn phí <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="department-art">
+          <div class="dept-flow" aria-label="Quy trình 5 bước của Ban giám đốc">
+            <div class="flow-compare">
+              <span class="compare-before"><strong>Trước:</strong> Gọi hỏi từng bộ phận, chờ ký giấy tại trụ sở</span>
+              <span class="compare-sep" aria-hidden="true">→</span>
+              <span class="compare-after"><strong>Sau:</strong> Toàn cảnh tiến độ, phê duyệt từ xa tức thời</span>
             </div>
-            <div class="field">
-              <label for="f-email">Email công việc</label>
-              <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="f-email-err">
-              <p class="field__error" id="f-email-err" hidden>Nhập địa chỉ email hợp lệ có ký tự @.</p>
+            <div class="flow-diagram">
+              <div class="flow-row flow-row-top">
+                <div class="flow-step" data-step="1">
+                  <div class="flow-step-head">
+                    <span class="step-num">01</span>
+                    <span class="app-icon icon-sm flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Nhận báo cáo tự động</h4>
+                  <p class="flow-step-desc">Tổng hợp tiến độ và đầu việc cận hạn từ các phòng ban.</p>
+                  <span class="flow-step-chip">Báo cáo công việc</span>
+                </div>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span>
+                <div class="flow-step" data-step="2">
+                  <div class="flow-step-head">
+                    <span class="step-num">02</span>
+                    <span class="app-icon icon-sm flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-document"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Phê duyệt từ xa</h4>
+                  <p class="flow-step-desc">Duyệt văn bản, đề nghị chi và chiết khấu trên Web/App.</p>
+                  <span class="flow-step-chip">Xử lý văn bản</span>
+                </div>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span>
+                <div class="flow-step" data-step="3">
+                  <div class="flow-step-head">
+                    <span class="step-num">03</span>
+                    <span class="app-icon icon-sm flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-checklist"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Giao chỉ đạo thành việc</h4>
+                  <p class="flow-step-desc">Ấn định một người chủ trì duy nhất và hạn hoàn thành.</p>
+                  <span class="flow-step-chip">Triển khai công việc</span>
+                </div>
+              </div>
+              <div class="flow-turn" aria-hidden="true">
+                <svg class="flow-turn-svg" viewBox="0 0 600 32" preserveAspectRatio="xMidYMid meet">
+                  <path d="M500 2v12a6 6 0 0 1-6 6H160a6 6 0 0 0-6 6v4"/>
+                  <path class="turn-head" d="m149 24 5 6 5-6"/>
+                </svg>
+              </div>
+              <div class="flow-row flow-row-bottom">
+                <div class="flow-step" data-step="4">
+                  <div class="flow-step-head">
+                    <span class="step-num">04</span>
+                    <span class="app-icon icon-sm finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wallet"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Theo dõi tiến độ &amp; dòng tiền</h4>
+                  <p class="flow-step-desc">Đối chiếu thực thu, thực chi nội bộ theo từng hợp đồng.</p>
+                  <span class="flow-step-chip">Sổ thu chi</span>
+                </div>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span>
+                <div class="flow-step" data-step="5">
+                  <div class="flow-step-head">
+                    <span class="step-num">05</span>
+                    <span class="app-icon icon-sm office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Đánh giá kết quả định kỳ</h4>
+                  <p class="flow-step-desc">Lưu vết hiệu suất thực thi, chốt lịch điều hành kỳ mới.</p>
+                  <span class="flow-step-chip">Lịch làm việc</span>
+                </div>
+              </div>
             </div>
-            <div class="field">
-              <label for="f-phone">Số điện thoại</label>
-              <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="f-phone-err">
-              <p class="field__error" id="f-phone-err" hidden>Nhập số điện thoại để ACEO liên hệ khảo sát.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Panel 2: Lãnh đạo Viện -->
+      <article class="department-panel panel-institute" id="panel-institute" role="tabpanel">
+        <div class="department-copy">
+          <span class="eyebrow">LÃNH ĐẠO VIỆN</span>
+          <h3>Nhiều đơn vị trực thuộc,<br>một nhịp điều hành thống nhất.</h3>
+          <p class="dept-lead">Chuẩn hóa luồng văn bản đến – đi, lịch công tác tuần và kho hồ sơ đề tài xuyên suốt giữa các đơn vị trực thuộc.</p>
+          <ul class="bullet-list">
+            <li>Kiểm soát trọn vòng đời văn bản đến – đi mà không thất lạc hồ sơ giấy</li>
+            <li>Điều phối lịch họp, lịch đi hiện trường đồng bộ giữa các đơn vị trực thuộc</li>
+            <li>Lưu trữ tập trung hồ sơ đề tài, biên bản nghiệm thu theo phân quyền chặt</li>
+          </ul>
+          <a class="button primary" href="#trial">Dùng thử miễn phí <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="department-art">
+          <div class="dept-flow" aria-label="Quy trình 5 bước của Lãnh đạo Viện">
+            <div class="flow-compare">
+              <span class="compare-before"><strong>Trước:</strong> Công văn giấy qua nhiều cấp, lịch công tác dễ trùng</span>
+              <span class="compare-sep" aria-hidden="true">→</span>
+              <span class="compare-after"><strong>Sau:</strong> Bút phê trực tuyến, lịch tuần và hồ sơ đồng bộ</span>
             </div>
-            <div class="field">
-              <label for="f-company">Tên doanh nghiệp</label>
-              <input id="f-company" name="company" type="text" autocomplete="organization" required aria-describedby="f-company-err">
-              <p class="field__error" id="f-company-err" hidden>Nhập tên công ty hoặc đơn vị của bạn.</p>
+            <div class="flow-diagram">
+              <div class="flow-row flow-row-top">
+                <div class="flow-step" data-step="1">
+                  <div class="flow-step-head">
+                    <span class="step-num">01</span>
+                    <span class="app-icon icon-sm flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-document"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Vào sổ văn bản đến</h4>
+                  <p class="flow-step-desc">Văn thư số hóa công văn, gắn số hiệu và trình trực tuyến.</p>
+                  <span class="flow-step-chip">Xử lý văn bản</span>
+                </div>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span>
+                <div class="flow-step" data-step="2">
+                  <div class="flow-step-head">
+                    <span class="step-num">02</span>
+                    <span class="app-icon icon-sm flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-checklist"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Bút phê, giao đơn vị chủ trì</h4>
+                  <p class="flow-step-desc">Chỉ đạo xử lý trực tuyến, ấn định đơn vị chủ trì và hạn.</p>
+                  <span class="flow-step-chip">Triển khai công việc</span>
+                </div>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span>
+                <div class="flow-step" data-step="3">
+                  <div class="flow-step-head">
+                    <span class="step-num">03</span>
+                    <span class="app-icon icon-sm office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Điều phối lịch công tác tuần</h4>
+                  <p class="flow-step-desc">Phê duyệt và công bố lịch họp, đi hiện trường toàn Viện.</p>
+                  <span class="flow-step-chip">Lịch làm việc</span>
+                </div>
+              </div>
+              <div class="flow-turn" aria-hidden="true">
+                <svg class="flow-turn-svg" viewBox="0 0 600 32" preserveAspectRatio="xMidYMid meet">
+                  <path d="M500 2v12a6 6 0 0 1-6 6H160a6 6 0 0 0-6 6v4"/>
+                  <path class="turn-head" d="m149 24 5 6 5-6"/>
+                </svg>
+              </div>
+              <div class="flow-row flow-row-bottom">
+                <div class="flow-step" data-step="4">
+                  <div class="flow-step-head">
+                    <span class="step-num">04</span>
+                    <span class="app-icon icon-sm flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Theo dõi xử lý liên đơn vị</h4>
+                  <p class="flow-step-desc">Bám sát tiến độ phối hợp giữa các trung tâm trực thuộc.</p>
+                  <span class="flow-step-chip">Báo cáo công việc</span>
+                </div>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span>
+                <div class="flow-step" data-step="5">
+                  <div class="flow-step-head">
+                    <span class="step-num">05</span>
+                    <span class="app-icon icon-sm office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Lưu trữ hồ sơ đề tài</h4>
+                  <p class="flow-step-desc">Tập trung hợp đồng khoa học, biên bản nghiệm thu phân quyền.</p>
+                  <span class="flow-step-chip">Tủ tài liệu</span>
+                </div>
+              </div>
             </div>
-            <div class="field">
-              <label for="f-plan">Gói quan tâm</label>
-              <select id="f-plan" name="plan">
-                <option value="Gói Khởi đầu (01 tháng miễn phí)">Gói Khởi đầu (01 tháng miễn phí)</option>
-                <option value="Gói Tiêu chuẩn (70.000 đ/user/tháng)">Gói Tiêu chuẩn (70.000 đ/user/tháng)</option>
-                <option value="Gói Tùy chỉnh">Gói Tùy chỉnh theo cấu hình</option>
-              </select>
+          </div>
+        </div>
+      </article>
+
+      <!-- Panel 3: Trưởng phòng -->
+      <article class="department-panel panel-manager" id="panel-manager" role="tabpanel">
+        <div class="department-copy">
+          <span class="eyebrow">TRƯỞNG PHÒNG</span>
+          <h3>Rõ người chủ trì,<br>chủ động từng đầu việc.</h3>
+          <p class="dept-lead">Chấm dứt giao việc trôi trong nhóm chat và giảm thời gian tổng hợp báo cáo thủ công trước mỗi buổi giao ban.</p>
+          <ul class="bullet-list">
+            <li>Phân rã mục tiêu phòng ban thành đầu việc gắn một người chủ trì duy nhất</li>
+            <li>Nhận cảnh báo sớm hạng mục cận hạn hoặc quá hạn để xử lý kịp thời</li>
+            <li>Báo cáo tuần tự động kế thừa dữ liệu thực thi để rà soát và trình Ban Giám đốc</li>
+          </ul>
+          <a class="button primary" href="#trial">Dùng thử miễn phí <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="department-art">
+          <div class="dept-flow" aria-label="Quy trình 5 bước của Trưởng phòng">
+            <div class="flow-compare">
+              <span class="compare-before"><strong>Trước:</strong> Giao việc qua nhóm chat dễ trôi, gom báo cáo thủ công</span>
+              <span class="compare-sep" aria-hidden="true">→</span>
+              <span class="compare-after"><strong>Sau:</strong> Rõ người chủ trì, báo cáo tuần tự động tổng hợp</span>
             </div>
-            <div class="field">
-              <label for="f-module">Phân hệ ưu tiên</label>
-              <select id="f-module" name="module">
-                <option value="Trọn bộ 15 phân hệ">Trọn bộ 15 phân hệ</option>
-                <option value="Email ACEO">Email ACEO</option>
-                <option value="Xử lý văn bản">Xử lý văn bản</option>
-                <option value="Triển khai công việc">Triển khai công việc</option>
-                <option value="Chăm sóc khách hàng">Chăm sóc khách hàng</option>
-                <option value="Quản lý kho hàng">Quản lý kho hàng</option>
-                <option value="Sổ thu chi">Sổ thu chi</option>
-              </select>
+            <div class="flow-diagram">
+              <div class="flow-row flow-row-top">
+                <div class="flow-step" data-step="1">
+                  <div class="flow-step-head">
+                    <span class="step-num">01</span>
+                    <span class="app-icon icon-sm office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Lập kế hoạch, phân rã việc</h4>
+                  <p class="flow-step-desc">Chuyển yêu cầu từ thư tín, dự án thành đầu việc cụ thể.</p>
+                  <span class="flow-step-chip">Email ACEO</span>
+                </div>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span>
+                <div class="flow-step" data-step="2">
+                  <div class="flow-step-head">
+                    <span class="step-num">02</span>
+                    <span class="app-icon icon-sm flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-checklist"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Giao chủ trì &amp; hạn hoàn thành</h4>
+                  <p class="flow-step-desc">Gắn một người chủ trì duy nhất cùng mốc nghiệm thu rõ ràng.</p>
+                  <span class="flow-step-chip">Triển khai công việc</span>
+                </div>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span>
+                <div class="flow-step" data-step="3">
+                  <div class="flow-step-head">
+                    <span class="step-num">03</span>
+                    <span class="app-icon icon-sm flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-checklist"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Theo dõi, cảnh báo trễ hạn</h4>
+                  <p class="flow-step-desc">Cập nhật tiến độ theo 4 trạng thái, phát hiện sớm nguy cơ trễ.</p>
+                  <span class="flow-step-chip">Triển khai công việc</span>
+                </div>
+              </div>
+              <div class="flow-turn" aria-hidden="true">
+                <svg class="flow-turn-svg" viewBox="0 0 600 32" preserveAspectRatio="xMidYMid meet">
+                  <path d="M500 2v12a6 6 0 0 1-6 6H160a6 6 0 0 0-6 6v4"/>
+                  <path class="turn-head" d="m149 24 5 6 5-6"/>
+                </svg>
+              </div>
+              <div class="flow-row flow-row-bottom">
+                <div class="flow-step" data-step="4">
+                  <div class="flow-step-head">
+                    <span class="step-num">04</span>
+                    <span class="app-icon icon-sm flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Báo cáo tuần tự tổng hợp</h4>
+                  <p class="flow-step-desc">Kế thừa tự động đầu việc đã xong, đang làm và vướng mắc.</p>
+                  <span class="flow-step-chip">Báo cáo công việc</span>
+                </div>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span>
+                <div class="flow-step" data-step="5">
+                  <div class="flow-step-head">
+                    <span class="step-num">05</span>
+                    <span class="app-icon icon-sm office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Trình Ban giám đốc</h4>
+                  <p class="flow-step-desc">Nộp báo cáo chuẩn hóa phục vụ giao ban và kế hoạch tuần tới.</p>
+                  <span class="flow-step-chip">Lịch làm việc</span>
+                </div>
+              </div>
             </div>
-            <div class="field field--full">
-              <label for="f-note">Nhu cầu khảo sát (không bắt buộc)</label>
-              <textarea id="f-note" name="note" rows="3" placeholder="Ví dụ: Cần đồng bộ giao việc, xử lý văn bản và kho hàng cho 35 nhân sự..."></textarea>
+          </div>
+        </div>
+      </article>
+
+      <!-- Panel 4: Kinh doanh -->
+      <article class="department-panel panel-sales" id="panel-sales" role="tabpanel">
+        <div class="department-copy">
+          <span class="eyebrow">KINH DOANH</span>
+          <h3>Nhập dữ liệu một lần,<br>liền mạch đến hợp đồng.</h3>
+          <p class="dept-lead">Kết nối xuyên suốt từ hồ sơ khách hàng, phê duyệt báo giá, giữ tồn khả dụng đến phối hợp trực tiếp với doanh nghiệp đối tác.</p>
+          <ul class="bullet-list">
+            <li>Bảo toàn hồ sơ khách hàng và lịch sử trao đổi tập trung trong CRM doanh nghiệp</li>
+            <li>Kiểm soát chặt đơn giá, hạn mức chiết khấu và tồn kho khả dụng trước khi chốt đơn</li>
+            <li>Gửi báo giá, đơn hàng và phối hợp trực tiếp với doanh nghiệp đối tác dùng ACEO</li>
+          </ul>
+          <a class="button primary" href="#trial">Dùng thử miễn phí <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="department-art">
+          <div class="dept-flow" aria-label="Quy trình 5 bước của bộ phận Kinh doanh">
+            <div class="flow-compare">
+              <span class="compare-before"><strong>Trước:</strong> Báo giá rời rạc dễ nhầm đơn giá, chốt đơn lệch tồn kho</span>
+              <span class="compare-sep" aria-hidden="true">→</span>
+              <span class="compare-after"><strong>Sau:</strong> Kế thừa CRM xuyên suốt, giữ tồn khả dụng tức thời</span>
             </div>
-            <div class="btn-row v2-form-actions">
-              <button class="btn btn--primary" type="submit">Gửi yêu cầu dùng thử</button>
-              <span class="v2-form-note">Bảo toàn 100% dữ liệu sau dùng thử</span>
+            <div class="flow-diagram">
+              <div class="flow-row flow-row-top">
+                <div class="flow-step" data-step="1">
+                  <div class="flow-step-head">
+                    <span class="step-num">01</span>
+                    <span class="app-icon icon-sm sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-crm"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Ghi nhận khách hàng</h4>
+                  <p class="flow-step-desc">Tập trung thông tin liên hệ, nhu cầu và lịch sử chăm sóc.</p>
+                  <span class="flow-step-chip">Chăm sóc khách hàng</span>
+                </div>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span>
+                <div class="flow-step" data-step="2">
+                  <div class="flow-step-head">
+                    <span class="step-num">02</span>
+                    <span class="app-icon icon-sm sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-quote"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Lập báo giá, duyệt chiết khấu</h4>
+                  <p class="flow-step-desc">Áp bảng giá chuẩn, trình phê duyệt khi chiết khấu vượt khung.</p>
+                  <span class="flow-step-chip">Quản lý báo giá</span>
+                </div>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span>
+                <div class="flow-step" data-step="3">
+                  <div class="flow-step-head">
+                    <span class="step-num">03</span>
+                    <span class="app-icon icon-sm sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cart"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Chuyển đơn, giữ tồn khả dụng</h4>
+                  <p class="flow-step-desc">Đối chiếu kho hàng và tự động giữ tồn cho đơn đã xác nhận.</p>
+                  <span class="flow-step-chip">Quản lý đơn đặt hàng</span>
+                </div>
+              </div>
+              <div class="flow-turn" aria-hidden="true">
+                <svg class="flow-turn-svg" viewBox="0 0 600 32" preserveAspectRatio="xMidYMid meet">
+                  <path d="M500 2v12a6 6 0 0 1-6 6H160a6 6 0 0 0-6 6v4"/>
+                  <path class="turn-head" d="m149 24 5 6 5-6"/>
+                </svg>
+              </div>
+              <div class="flow-row flow-row-bottom">
+                <div class="flow-step" data-step="4">
+                  <div class="flow-step-head">
+                    <span class="step-num">04</span>
+                    <span class="app-icon icon-sm sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-contract"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Ký hợp đồng, theo dõi thu tiền</h4>
+                  <p class="flow-step-desc">Lưu hồ sơ pháp lý, bám sát mốc nghiệm thu và công nợ.</p>
+                  <span class="flow-step-chip">Quản lý hợp đồng</span>
+                </div>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span>
+                <div class="flow-step" data-step="5">
+                  <div class="flow-step-head">
+                    <span class="step-num">05</span>
+                    <span class="app-icon icon-sm people"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-network"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Kết nối thẳng đối tác ACEO</h4>
+                  <p class="flow-step-desc">Gửi báo giá, đơn hàng trực tiếp cho doanh nghiệp đối tác.</p>
+                  <span class="flow-step-chip">Doanh nghiệp mở B2B</span>
+                </div>
+              </div>
             </div>
-            <p class="form__status" role="status" data-form-status></p>
-          </form>
+          </div>
+        </div>
+      </article>
+
+      <!-- Panel 5: Hành chính – Kế toán – Kho -->
+      <article class="department-panel panel-admin" id="panel-admin" role="tabpanel">
+        <div class="department-copy">
+          <span class="eyebrow">HÀNH CHÍNH – KẾ TOÁN – KHO</span>
+          <h3>Chứng từ tập trung,<br>tồn kho và công nợ khớp số.</h3>
+          <p class="dept-lead">Nhập liệu một lần dùng xuyên suốt giữa văn thư, thủ kho và kế toán nội bộ, loại bỏ sai lệch khi đối soát cuối kỳ.</p>
+          <ul class="bullet-list">
+            <li>Lưu trữ hồ sơ tập trung 10 GB / người dùng, khôi phục tệp xóa nhầm trong 30 ngày</li>
+            <li>Tách bạch tồn kho thực tế và tồn khả dụng theo mã hàng, số lô và hạn dùng</li>
+            <li>Gắn mọi khoản thu – chi nội bộ vào mã hợp đồng để đối soát nhanh cuối kỳ</li>
+          </ul>
+          <a class="button primary" href="#trial">Dùng thử miễn phí <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="department-art">
+          <div class="dept-flow" aria-label="Quy trình 5 bước của khối Hành chính – Kế toán – Kho">
+            <div class="flow-compare">
+              <span class="compare-before"><strong>Trước:</strong> Nhập lặp nhiều bảng tính, số tồn kho và quỹ hay lệch</span>
+              <span class="compare-sep" aria-hidden="true">→</span>
+              <span class="compare-after"><strong>Sau:</strong> Nhập một lần, tồn kho và công nợ cập nhật tự động</span>
+            </div>
+            <div class="flow-diagram">
+              <div class="flow-row flow-row-top">
+                <div class="flow-step" data-step="1">
+                  <div class="flow-step-head">
+                    <span class="step-num">01</span>
+                    <span class="app-icon icon-sm office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Tiếp nhận, vào sổ chứng từ</h4>
+                  <p class="flow-step-desc">Số hóa chứng từ gốc, sắp xếp phân quyền theo phòng ban.</p>
+                  <span class="flow-step-chip">Tủ tài liệu</span>
+                </div>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span>
+                <div class="flow-step" data-step="2">
+                  <div class="flow-step-head">
+                    <span class="step-num">02</span>
+                    <span class="app-icon icon-sm finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warehouse"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Lập phiếu kho &amp; thu – chi</h4>
+                  <p class="flow-step-desc">Tạo phiếu nhập/xuất, đề nghị thu – chi gắn mã hợp đồng.</p>
+                  <span class="flow-step-chip">Quản lý kho hàng</span>
+                </div>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span>
+                <div class="flow-step" data-step="3">
+                  <div class="flow-step-head">
+                    <span class="step-num">03</span>
+                    <span class="app-icon icon-sm finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wallet"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Phê duyệt trực tuyến</h4>
+                  <p class="flow-step-desc">Kế toán trưởng và Ban Giám đốc duyệt lệnh trên Web/App.</p>
+                  <span class="flow-step-chip">Sổ thu chi</span>
+                </div>
+              </div>
+              <div class="flow-turn" aria-hidden="true">
+                <svg class="flow-turn-svg" viewBox="0 0 600 32" preserveAspectRatio="xMidYMid meet">
+                  <path d="M500 2v12a6 6 0 0 1-6 6H160a6 6 0 0 0-6 6v4"/>
+                  <path class="turn-head" d="m149 24 5 6 5-6"/>
+                </svg>
+              </div>
+              <div class="flow-row flow-row-bottom">
+                <div class="flow-step" data-step="4">
+                  <div class="flow-step-head">
+                    <span class="step-num">04</span>
+                    <span class="app-icon icon-sm finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warehouse"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Tự động cập nhật tồn &amp; nợ</h4>
+                  <p class="flow-step-desc">Khấu trừ tồn khả dụng và công nợ hợp đồng theo thời gian thực.</p>
+                  <span class="flow-step-chip">Kho &amp; Sổ thu chi</span>
+                </div>
+                <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span>
+                <div class="flow-step" data-step="5">
+                  <div class="flow-step-head">
+                    <span class="step-num">05</span>
+                    <span class="app-icon icon-sm people"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-door"/></svg></span>
+                  </div>
+                  <h4 class="flow-step-title">Đối soát cuối kỳ</h4>
+                  <p class="flow-step-desc">Cân đối dòng tiền nội bộ, kiểm kê kho và nhật ký ra vào QR.</p>
+                  <span class="flow-step-chip">Quản lý người ra vào</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 15 phân hệ xoay quanh lõi ACEO -->
+<section class="section ecosystem" id="modules" data-block="3" aria-labelledby="modules-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="modules-title">15 phân hệ. Một nền tảng.</h2>
+      <p>Thư tín, văn bản, công việc, kinh doanh, kho hàng và dòng tiền nội bộ.<br class="desktop-only"> Liên thông trên một cơ sở dữ liệu duy nhất, không nhập liệu lặp lại.</p>
+      <div class="button-row">
+        <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+        <a class="button secondary" href="mailto:contact@aceo.com.vn">Liên hệ tư vấn</a>
+      </div>
+    </div>
+
+    <!-- Danh sách đầy đủ cho trình đọc màn hình -->
+    <ul class="sr-only" aria-label="Danh sách 15 phân hệ trong hệ sinh thái ACEO">
+      <li>Email ACEO — Nhóm Văn phòng số</li>
+      <li>Lịch làm việc — Nhóm Văn phòng số</li>
+      <li>Tủ tài liệu — Nhóm Văn phòng số</li>
+      <li>Xử lý văn bản — Nhóm Công việc và Quy trình</li>
+      <li>Triển khai công việc — Nhóm Công việc và Quy trình</li>
+      <li>Quản lý báo cáo công việc — Nhóm Công việc và Quy trình</li>
+      <li>Chăm sóc khách hàng — Nhóm Kinh doanh và Bán hàng</li>
+      <li>Quản lý báo giá — Nhóm Kinh doanh và Bán hàng</li>
+      <li>Quản lý đơn đặt hàng — Nhóm Kinh doanh và Bán hàng</li>
+      <li>Quản lý hợp đồng — Nhóm Kinh doanh và Bán hàng</li>
+      <li>Quản lý kho hàng — Nhóm Tài chính – Kho – Mua sắm</li>
+      <li>Sổ thu chi — Nhóm Tài chính – Kho – Mua sắm</li>
+      <li>Quản lý mua sắm — Nhóm Tài chính – Kho – Mua sắm (Dự kiến trước 02/2027)</li>
+      <li>Quản lý người ra vào — Nhóm Nhân sự và Kết nối mở B2B</li>
+      <li>Quản lý chấm công — Nhóm Nhân sự và Kết nối mở B2B (Dự kiến trước 02/2027)</li>
+    </ul>
+
+    <div class="orbit-stage" aria-label="Sơ đồ quỹ đạo 15 phân hệ xoay quanh nền tảng ACEO">
+      <div class="orbit-aura" aria-hidden="true"></div>
+      <div class="orbit-track track-inner" aria-hidden="true"></div>
+      <div class="orbit-track track-outer" aria-hidden="true"></div>
+
+      <!-- Tâm quỹ đạo -->
+      <div class="orbit-core">
+        <img src="assets/images/brand/logo-aceo.png" alt="Logo ACEO" width="46" height="44">
+        <strong>ACEO</strong>
+        <span>15 phân hệ · 1 nền tảng</span>
+      </div>
+
+      <!-- Vòng trong: 6 phân hệ (60s cùng chiều kim đồng hồ) -->
+      <div class="orbit-ring ring-inner">
+        <div class="orbit-arm" style="--angle: 0deg;">
+          <div class="orbit-upright">
+            <a class="orbit-node" href="#workflow-email-aceo" data-group="Văn phòng số">
+              <span class="app-icon office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail"/></svg></span>
+              <span class="orbit-label">Email ACEO</span>
+              <span class="orbit-tooltip" role="tooltip"><strong>Email ACEO</strong><em>Văn phòng số</em></span>
+            </a>
+          </div>
+        </div>
+        <div class="orbit-arm" style="--angle: 60deg;">
+          <div class="orbit-upright">
+            <a class="orbit-node" href="#workflow-lich-lam-viec" data-group="Văn phòng số">
+              <span class="app-icon office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+              <span class="orbit-label">Lịch làm việc</span>
+              <span class="orbit-tooltip" role="tooltip"><strong>Lịch làm việc</strong><em>Văn phòng số</em></span>
+            </a>
+          </div>
+        </div>
+        <div class="orbit-arm" style="--angle: 120deg;">
+          <div class="orbit-upright">
+            <a class="orbit-node" href="#workflow-tu-tai-lieu" data-group="Văn phòng số">
+              <span class="app-icon office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg></span>
+              <span class="orbit-label">Tủ tài liệu</span>
+              <span class="orbit-tooltip" role="tooltip"><strong>Tủ tài liệu</strong><em>Văn phòng số</em></span>
+            </a>
+          </div>
+        </div>
+        <div class="orbit-arm" style="--angle: 180deg;">
+          <div class="orbit-upright">
+            <a class="orbit-node" href="#workflow-van-ban-den-di" data-group="Công việc &amp; Quy trình">
+              <span class="app-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-document"/></svg></span>
+              <span class="orbit-label">Xử lý văn bản</span>
+              <span class="orbit-tooltip" role="tooltip"><strong>Xử lý văn bản</strong><em>Công việc &amp; Quy trình</em></span>
+            </a>
+          </div>
+        </div>
+        <div class="orbit-arm" style="--angle: 240deg;">
+          <div class="orbit-upright">
+            <a class="orbit-node" href="#workflow-trien-khai-cong-viec" data-group="Công việc &amp; Quy trình">
+              <span class="app-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-checklist"/></svg></span>
+              <span class="orbit-label">Triển khai công việc</span>
+              <span class="orbit-tooltip" role="tooltip"><strong>Triển khai công việc</strong><em>Công việc &amp; Quy trình</em></span>
+            </a>
+          </div>
+        </div>
+        <div class="orbit-arm" style="--angle: 300deg;">
+          <div class="orbit-upright">
+            <a class="orbit-node" href="#workflow-quan-ly-bao-cao-cong-viec" data-group="Công việc &amp; Quy trình">
+              <span class="app-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg></span>
+              <span class="orbit-label">Báo cáo công việc</span>
+              <span class="orbit-tooltip" role="tooltip"><strong>Quản lý báo cáo công việc</strong><em>Công việc &amp; Quy trình</em></span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vòng ngoài: 9 phân hệ (90s ngược chiều kim đồng hồ) -->
+      <div class="orbit-ring ring-outer">
+        <div class="orbit-arm" style="--angle: 20deg;">
+          <div class="orbit-upright">
+            <a class="orbit-node" href="#workflow-cham-soc-khach-hang" data-group="Kinh doanh &amp; Bán hàng">
+              <span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-crm"/></svg></span>
+              <span class="orbit-label">Chăm sóc khách hàng</span>
+              <span class="orbit-tooltip" role="tooltip"><strong>Chăm sóc khách hàng</strong><em>Kinh doanh &amp; Bán hàng</em></span>
+            </a>
+          </div>
+        </div>
+        <div class="orbit-arm" style="--angle: 60deg;">
+          <div class="orbit-upright">
+            <a class="orbit-node" href="#workflow-quan-ly-bao-gia" data-group="Kinh doanh &amp; Bán hàng">
+              <span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-quote"/></svg></span>
+              <span class="orbit-label">Quản lý báo giá</span>
+              <span class="orbit-tooltip" role="tooltip"><strong>Quản lý báo giá</strong><em>Kinh doanh &amp; Bán hàng</em></span>
+            </a>
+          </div>
+        </div>
+        <div class="orbit-arm" style="--angle: 100deg;">
+          <div class="orbit-upright">
+            <a class="orbit-node" href="#workflow-quan-ly-don-dat-hang" data-group="Kinh doanh &amp; Bán hàng">
+              <span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cart"/></svg></span>
+              <span class="orbit-label">Đơn đặt hàng</span>
+              <span class="orbit-tooltip" role="tooltip"><strong>Quản lý đơn đặt hàng</strong><em>Kinh doanh &amp; Bán hàng</em></span>
+            </a>
+          </div>
+        </div>
+        <div class="orbit-arm" style="--angle: 140deg;">
+          <div class="orbit-upright">
+            <a class="orbit-node" href="#workflow-quan-ly-hop-dong" data-group="Kinh doanh &amp; Bán hàng">
+              <span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-contract"/></svg></span>
+              <span class="orbit-label">Quản lý hợp đồng</span>
+              <span class="orbit-tooltip" role="tooltip"><strong>Quản lý hợp đồng</strong><em>Kinh doanh &amp; Bán hàng</em></span>
+            </a>
+          </div>
+        </div>
+        <div class="orbit-arm" style="--angle: 180deg;">
+          <div class="orbit-upright">
+            <a class="orbit-node" href="#workflow-quan-ly-kho-hang" data-group="Tài chính – Kho – Mua sắm">
+              <span class="app-icon finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warehouse"/></svg></span>
+              <span class="orbit-label">Quản lý kho hàng</span>
+              <span class="orbit-tooltip" role="tooltip"><strong>Quản lý kho hàng</strong><em>Tài chính – Kho – Mua sắm</em></span>
+            </a>
+          </div>
+        </div>
+        <div class="orbit-arm" style="--angle: 220deg;">
+          <div class="orbit-upright">
+            <a class="orbit-node" href="#workflow-so-thu-chi" data-group="Tài chính – Kho – Mua sắm">
+              <span class="app-icon finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wallet"/></svg></span>
+              <span class="orbit-label">Sổ thu chi</span>
+              <span class="orbit-tooltip" role="tooltip"><strong>Sổ thu chi</strong><em>Tài chính – Kho – Mua sắm</em></span>
+            </a>
+          </div>
+        </div>
+        <div class="orbit-arm" style="--angle: 260deg;">
+          <div class="orbit-upright">
+            <a class="orbit-node is-roadmap" href="#workflow-quan-ly-mua-sam" data-group="Tài chính – Kho – Mua sắm" title="Dự kiến trước 02/2027">
+              <span class="app-icon finance">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bag"/></svg>
+                <span class="roadmap-dot" aria-hidden="true"></span>
+              </span>
+              <span class="orbit-label">Quản lý mua sắm</span>
+              <span class="roadmap-badge">Trước 02/2027</span>
+              <span class="orbit-tooltip" role="tooltip">
+                <strong>Quản lý mua sắm</strong>
+                <em>Tài chính – Kho – Mua sắm</em>
+                <span class="tooltip-roadmap">Dự kiến trước 02/2027</span>
+              </span>
+            </a>
+          </div>
+        </div>
+        <div class="orbit-arm" style="--angle: 300deg;">
+          <div class="orbit-upright">
+            <a class="orbit-node" href="#workflow-quan-ly-nguoi-ra-vao" data-group="Nhân sự &amp; Kết nối mở B2B">
+              <span class="app-icon people"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-door"/></svg></span>
+              <span class="orbit-label">Quản lý người ra vào</span>
+              <span class="orbit-tooltip" role="tooltip"><strong>Quản lý người ra vào</strong><em>Nhân sự &amp; Kết nối mở B2B</em></span>
+            </a>
+          </div>
+        </div>
+        <div class="orbit-arm" style="--angle: 340deg;">
+          <div class="orbit-upright">
+            <a class="orbit-node is-roadmap" href="#workflow-quan-ly-cham-cong" data-group="Nhân sự &amp; Kết nối mở B2B" title="Dự kiến trước 02/2027">
+              <span class="app-icon people">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+                <span class="roadmap-dot" aria-hidden="true"></span>
+              </span>
+              <span class="orbit-label">Quản lý chấm công</span>
+              <span class="roadmap-badge">Trước 02/2027</span>
+              <span class="orbit-tooltip" role="tooltip">
+                <strong>Quản lý chấm công</strong>
+                <em>Nhân sự &amp; Kết nối mở B2B</em>
+                <span class="tooltip-roadmap">Dự kiến trước 02/2027</span>
+              </span>
+            </a>
+          </div>
         </div>
       </div>
     </div>
-  </section>
+
+    <!-- Chú thích 5 nhóm phân hệ -->
+    <ul class="orbit-legend" aria-label="Chú thích 5 nhóm phân hệ">
+      <li><span class="legend-dot office" aria-hidden="true"></span>Văn phòng số <strong>3 phân hệ</strong></li>
+      <li><span class="legend-dot flow" aria-hidden="true"></span>Công việc &amp; Quy trình <strong>3 phân hệ</strong></li>
+      <li><span class="legend-dot sales" aria-hidden="true"></span>Kinh doanh &amp; Bán hàng <strong>4 phân hệ</strong></li>
+      <li><span class="legend-dot finance" aria-hidden="true"></span>Tài chính – Kho – Mua sắm <strong>3 phân hệ</strong></li>
+      <li><span class="legend-dot people" aria-hidden="true"></span>Nhân sự &amp; Kết nối mở B2B <strong>2 phân hệ</strong></li>
+    </ul>
+    <p class="orbit-footnote"><span class="roadmap-dot-inline" aria-hidden="true"></span> Quản lý mua sắm và Quản lý chấm công dự kiến ra mắt trước 02/2027. Nhấn vào từng phân hệ để xem quy trình 4 bước.</p>
+
+    <div class="value-strip">
+      <div class="value-intro">
+        <h3>Một hệ thống thay thế<br>công cụ rời rạc</h3>
+        <p>Chi phí minh bạch, hợp nhất dữ liệu vận hành toàn doanh nghiệp.</p>
+        <a class="text-link" href="#pricing">Xem bảng giá <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="value-fact">
+        <strong>15</strong>
+        <span>phân hệ đồng bộ</span>
+      </div>
+      <div class="value-fact">
+        <strong>10 <small>GB</small></strong>
+        <span>lưu trữ / người dùng</span>
+      </div>
+      <div class="value-fact price-fact">
+        <strong>70.000<small>đ</small></strong>
+        <span>/ người dùng / tháng</span>
+        <small>Chưa bao gồm VAT</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Một ngày vận hành trên ACEO -->
+<section class="section day-section" id="timeline" data-block="4" aria-labelledby="timeline-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="timeline-title">Một ngày vận hành trên ACEO</h2>
+      <p>Từ công văn đầu ngày đến báo cáo cuối ngày.<br class="desktop-only"> Mọi đầu việc có người chủ trì, hạn hoàn thành và luồng phê duyệt minh bạch.</p>
+      <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+    </div>
+
+    <div class="timeline-stage">
+      <ol class="timeline-list">
+        <li class="time-entry expanded">
+          <time datetime="08:00">08:00</time>
+          <span class="time-dot" aria-hidden="true"></span>
+          <h3>Công văn thành đầu việc</h3>
+          <p>Tiếp nhận email, công văn đến; giao một người chủ trì duy nhất và hạn hoàn thành ngay trên luồng xử lý.</p>
+          <span class="time-tag">Rõ người chủ trì, rõ hạn</span>
+        </li>
+        <li class="time-entry">
+          <time datetime="10:00">10:00</time>
+          <span class="time-dot" aria-hidden="true"></span>
+          <h3>Phê duyệt báo giá</h3>
+        </li>
+        <li class="time-entry">
+          <time datetime="14:00">14:00</time>
+          <span class="time-dot" aria-hidden="true"></span>
+          <h3>Đơn hàng &amp; kho hàng</h3>
+        </li>
+        <li class="time-entry">
+          <time datetime="16:00">16:00</time>
+          <span class="time-dot" aria-hidden="true"></span>
+          <h3>Dự án chung với đối tác</h3>
+        </li>
+        <li class="time-entry">
+          <time datetime="17:00">17:00</time>
+          <span class="time-dot" aria-hidden="true"></span>
+          <h3>Báo cáo tự động tổng hợp</h3>
+        </li>
+      </ol>
+
+      <div class="timeline-art visual-surface">
+        <div class="timeline-card-scene">
+          <svg class="scene-connections" viewBox="0 0 560 420" preserveAspectRatio="none" aria-hidden="true">
+            <g fill="none" stroke="var(--c-ember)" stroke-width="1.5" stroke-dasharray="1.5 6" opacity=".2">
+              <path d="M60 80C200 80 155 220 290 220S390 80 505 80M35 310C155 310 180 220 290 220S405 350 535 350"/>
+            </g>
+            <g fill="var(--c-card)" stroke="var(--c-ember)" stroke-width="1.5">
+              <circle cx="152" cy="128" r="3"/>
+              <circle cx="400" cy="150" r="3"/>
+              <circle cx="175" cy="300" r="3"/>
+            </g>
+          </svg>
+
+          <div class="visual-card time-mail depth-back">
+            <div class="visual-card-top">
+              <span class="data-icon office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail"/></svg></span>
+              <span>EMAIL TÊN MIỀN</span>
+              <span class="card-ellipsis" aria-hidden="true">···</span>
+            </div>
+            <strong class="visual-card-title">Yêu cầu từ Đối tác B</strong>
+            <p class="card-detail">Chuyển thẳng thành đầu việc</p>
+          </div>
+
+          <div class="visual-card time-document depth-middle">
+            <div class="visual-card-top">
+              <span class="data-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-document"/></svg></span>
+              <span>XỬ LÝ VĂN BẢN</span>
+              <span class="card-ellipsis" aria-hidden="true">···</span>
+            </div>
+            <strong class="visual-card-title">Văn bản #CV-089/HT</strong>
+            <p class="card-detail">Đề nghị nghiệm thu giai đoạn 2</p>
+            <div class="visual-card-footer">
+              <span class="data-chip chip-success">✓ Đã phê duyệt</span>
+            </div>
+          </div>
+
+          <div class="visual-card time-task depth-front">
+            <div class="visual-card-top">
+              <span class="data-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-checklist"/></svg></span>
+              <span>TRIỂN KHAI CÔNG VIỆC</span>
+              <span class="card-ellipsis" aria-hidden="true">···</span>
+            </div>
+            <strong class="visual-card-title">Đầu việc #CV-208</strong>
+            <p class="card-detail">Nghiệm thu hồ sơ giai đoạn Q2</p>
+            <div class="task-facts">
+              <span class="data-chip chip-warning">Hạn 12/12</span>
+              <span>Chủ trì: P. Dự án</span>
+            </div>
+            <div class="visual-card-footer">
+              <span class="initial-avatar">NM</span>
+              <span>Nguyễn Minh</span>
+            </div>
+          </div>
+
+          <div class="visual-card time-report depth-middle">
+            <div class="visual-card-top">
+              <span class="data-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg></span>
+              <span>BÁO CÁO CÔNG VIỆC</span>
+              <span class="card-ellipsis" aria-hidden="true">···</span>
+            </div>
+            <strong class="visual-card-title">Báo cáo tuần</strong>
+            <span class="mini-columns" aria-hidden="true">
+              <i style="--bar-height:36%"></i>
+              <i style="--bar-height:65%"></i>
+              <i style="--bar-height:49%"></i>
+              <i style="--bar-height:82%"></i>
+              <i style="--bar-height:68%"></i>
+              <i style="--bar-height:92%"></i>
+              <i style="--bar-height:76%"></i>
+            </span>
+            <div class="visual-card-footer">
+              <span class="data-chip chip-live">Tự động tổng hợp</span>
+            </div>
+          </div>
+        </div>
+        <p class="scene-caption">Thư, công văn chuyển thẳng thành đầu việc</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Doanh nghiệp mở: 4 ô bento bằng nhau -->
+<section class="section open-section" id="open" data-block="5" aria-labelledby="open-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="open-title">Doanh nghiệp mở:<br>kết nối thẳng đối tác</h2>
+      <p>Khởi tạo dự án và mời doanh nghiệp đối tác dùng ACEO cùng thực hiện.<br class="desktop-only"> Thống nhất một luồng công việc, bảo toàn tuyệt đối dữ liệu nội bộ từng đơn vị.</p>
+      <div class="button-row">
+        <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+        <a class="button secondary" href="mailto:contact@aceo.com.vn">Liên hệ tư vấn</a>
+      </div>
+    </div>
+
+    <div class="open-bento">
+      <article class="bento-card">
+        <span class="bento-number">01</span>
+        <h3>Tạo dự án chung</h3>
+        <p>Khởi tạo dự án hoặc đầu việc trên một không gian phối hợp thống nhất.</p>
+        <div class="bento-visual">
+          <div class="b2b-pair">
+            <div class="org-pill"><span class="org-letter">A</span><span>DN A</span></div>
+            <span class="pair-link" aria-hidden="true">⇄</span>
+            <div class="org-pill"><span class="org-letter org-partner">B</span><span>Đối tác B</span></div>
+          </div>
+          <div class="visual-card bento-project-card">
+            <div class="visual-card-top">
+              <span class="data-icon people"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-network"/></svg></span>
+              <span>DỰ ÁN CHUNG</span>
+            </div>
+            <strong class="visual-card-title">Triển khai Q2</strong>
+            <div class="progress-copy">
+              <span>Tiến độ</span>
+              <strong>68%</strong>
+            </div>
+            <div class="data-progress" style="--progress:68%"><i></i></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="bento-card">
+        <span class="bento-number">02</span>
+        <h3>Thêm đối tác cùng thực hiện</h3>
+        <p>Minh bạch người chủ trì, tiến độ và mốc bàn giao giữa hai doanh nghiệp.</p>
+        <div class="bento-visual bento-mini-stack">
+          <div class="mini-company">
+            <div class="org-card">
+              <span class="org-letter org-partner">B</span>
+              <div>
+                <strong>Đối tác B</strong>
+                <span class="data-chip chip-live">Đang dùng ACEO</span>
+              </div>
+            </div>
+          </div>
+          <div class="small-visual-card">
+            <span class="small-card-label">Triển khai Q2</span>
+            <span class="data-chip chip-success">Đã tham gia</span>
+          </div>
+          <div class="small-visual-card">
+            <span class="small-card-label">Thành viên</span>
+            <span class="avatar-group" aria-label="NM, LA, TH và hai thành viên khác">
+              <span class="initial-avatar">NM</span>
+              <span class="initial-avatar avatar-berry">LA</span>
+              <span class="initial-avatar avatar-people">TH</span>
+              <span class="avatar-more">+2</span>
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <article class="bento-card">
+        <span class="bento-number">03</span>
+        <h3>Dữ liệu nội bộ tách riêng</h3>
+        <p>Chỉ chia sẻ đúng phạm vi dự án được mời; kho nội bộ từng bên luôn bảo mật.</p>
+        <div class="bento-visual bento-mini-stack">
+          <div class="small-visual-card permission-card">
+            <span class="data-icon office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg></span>
+            <strong>Tủ tài liệu</strong>
+            <span class="data-chip">Tách riêng</span>
+          </div>
+          <div class="small-visual-card permission-card">
+            <span class="data-icon finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wallet"/></svg></span>
+            <strong>Sổ thu chi</strong>
+            <span class="data-chip">Tách riêng</span>
+          </div>
+          <div class="small-visual-card permission-card">
+            <span class="data-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-crm"/></svg></span>
+            <strong>Dữ liệu CRM</strong>
+            <span class="data-chip">Tách riêng</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="bento-card">
+        <span class="bento-number">04</span>
+        <h3>Web · iOS · Android</h3>
+        <p>Đồng bộ thời gian thực trên mọi thiết bị, phê duyệt và xử lý việc mọi lúc.</p>
+        <div class="bento-visual bento-mini-stack mobile-use-cards">
+          <div class="small-visual-card permission-card">
+            <span class="data-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-document"/></svg></span>
+            <strong>Bút phê văn bản</strong>
+            <span class="data-chip chip-success">Đã duyệt</span>
+          </div>
+          <div class="small-visual-card permission-card">
+            <span class="data-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-checklist"/></svg></span>
+            <strong>Việc cận hạn</strong>
+            <span class="data-chip chip-warning">12/12</span>
+          </div>
+          <div class="small-visual-card permission-card">
+            <span class="data-icon people"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-door"/></svg></span>
+            <strong>Check-in QR</strong>
+            <span class="data-chip chip-live">Ghi nhận</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Câu chuyện triển khai thực tế & truyền thông -->
+<section class="section stories-section" id="stories" data-block="6" aria-labelledby="stories-title">
+  <div class="container case-frame">
+    <div class="section-head">
+      <p class="eyebrow">TRIỂN KHAI THỰC TẾ &amp; TRUYỀN THÔNG</p>
+      <h2 id="stories-title">Câu chuyện triển khai</h2>
+      <p>Ghi nhận thực tế từ các đơn vị nghiên cứu, doanh nghiệp ứng dụng ACEO<br class="desktop-only"> và hoạt động truyền thông doanh nhân.</p>
+      <a class="text-link" href="gioi-thieu.html#bai-viet">Xem tất cả câu chuyện triển khai <span aria-hidden="true">→</span></a>
+    </div>
+
+    <div class="case-carousel">
+      <a class="carousel-arrow previous" href="#case-vawr-tap-huan" aria-label="Xem câu chuyện trước">‹</a>
+      <div class="case-track" aria-label="Năm câu chuyện triển khai và truyền thông">
+        <a class="case-card" id="case-vawr-tap-huan" href="https://aceo.com.vn/tin-tuc/tin-hoat-dong/tap-huan-su-dung-phan-mem-aceo-tai-cac-don-vi-truc-thuoc-vien-khoa-hoc-thuy-loi-viet-nam">
+          <span class="case-arrow" aria-hidden="true">↗</span>
+          <img src="assets/images/media/training-vawr.png" alt="Buổi tập huấn sử dụng phần mềm quản trị ACEO tại các đơn vị trực thuộc Viện Khoa học Thủy lợi Việt Nam" loading="lazy">
+          <div class="case-body">
+            <div class="case-chips"><span>Viện nghiên cứu</span><span>Văn bản &amp; Công việc</span></div>
+            <h3>Tập huấn ACEO tại Viện Khoa học Thủy lợi Việt Nam</h3>
+            <p>Đào tạo sử dụng phần mềm đồng bộ tại các đơn vị trực thuộc Viện.</p>
+          </div>
+        </a>
+        <a class="case-card" id="case-tan-hoang-phat" href="https://aceo.com.vn/tin-tuc/tin-hoat-dong/cong-ty-tnhh-thiet-ke-va-dau-tu-xay-dung-tan-hoang-phat-ung-dung-phan-mem-quan-tri-doanh-nghiep-thong-minh-aceo">
+          <span class="case-arrow" aria-hidden="true">↗</span>
+          <img src="assets/images/media/client-tan-hoang-phat.png" alt="Công ty TNHH Thiết kế và Đầu tư Xây dựng Tân Hoàng Phát triển khai phần mềm ACEO" loading="lazy">
+          <div class="case-body">
+            <div class="case-chips"><span>Xây dựng</span><span>Hồ sơ &amp; Hợp đồng</span></div>
+            <h3>Tân Hoàng Phát ứng dụng phần mềm quản trị ACEO</h3>
+            <p>Chuẩn hóa hồ sơ thiết kế, hợp đồng thi công giữa văn phòng và công trường.</p>
+          </div>
+        </a>
+        <a class="case-card" id="case-luat-phan-anh" href="https://aceo.com.vn/tin-tuc/tin-hoat-dong/luat-phan-anh-ung-dung-cong-nghe-de-nam-bat-co-hoi-chuyen-doi-so-nganh-luat">
+          <span class="case-arrow" aria-hidden="true">↗</span>
+          <img src="assets/images/media/news-luat-phan-anh.png" alt="Công ty Luật Phan Anh chuyển đổi số quản trị hồ sơ pháp lý cùng phần mềm ACEO" loading="lazy">
+          <div class="case-body">
+            <div class="case-chips"><span>Pháp lý</span><span>Tài liệu &amp; Phân quyền</span></div>
+            <h3>Luật Phan Anh chuẩn hóa quản trị hồ sơ pháp lý</h3>
+            <p>Ứng dụng công nghệ trong lưu trữ hồ sơ vụ việc và điều hành phân công luật sư.</p>
+          </div>
+        </a>
+        <a class="case-card" id="case-youtube-aceovn" href="https://www.youtube.com/@ACEOVN">
+          <span class="case-arrow" aria-hidden="true">↗</span>
+          <img src="assets/images/media/event-showcase.png" alt="Đại diện Công ty Cổ phần Công nghệ ACEO trả lời phỏng vấn trên truyền hình VTC10" loading="lazy">
+          <div class="case-body">
+            <div class="case-chips"><span>Truyền thông</span><span>VTC10</span></div>
+            <h3>Góc nhìn từ phóng sự truyền hình VTC10</h3>
+            <p>Phóng sự, chia sẻ từ chuyên gia và hướng dẫn vận hành trên kênh ACEO.</p>
+          </div>
+        </a>
+        <a class="case-card" id="case-bni-dragon-titan" href="https://aceo.com.vn/tin-tuc/tin-hoat-dong/aceo-han-hanh-la-nha-tai-tro-titan---su-kien-bni-dragon---ngay-hoi-ket-noi-kinh-doanh-ngay-28-03-2023">
+          <span class="case-arrow" aria-hidden="true">↗</span>
+          <img src="assets/images/media/event-bni-keynote.png" alt="TS. Nguyễn Quốc Hiệp chia sẻ chuyên đề tại sự kiện BNI Dragon" loading="lazy">
+          <div class="case-body">
+            <div class="case-chips"><span>Kết nối doanh nhân</span><span>BNI Dragon</span></div>
+            <h3>ACEO đồng hành cùng BNI Dragon</h3>
+            <p>Nhà tài trợ Titan tại Ngày hội kết nối kinh doanh BNI Dragon.</p>
+          </div>
+        </a>
+      </div>
+      <a class="carousel-arrow next" href="#case-bni-dragon-titan" aria-label="Xem câu chuyện tiếp theo">›</a>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Đồng hành triển khai (dịch vụ tùy chọn, báo giá riêng) -->
+<section class="section implementation-section" id="implementation" data-block="7" aria-labelledby="implementation-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="implementation-title">Đồng hành triển khai</h2>
+      <p>Chuẩn hóa quy trình, thiết lập không gian vận hành và đào tạo từng phòng ban.<br class="desktop-only"> Dịch vụ tùy chọn, được tư vấn và báo giá riêng theo nhu cầu thực tế.</p>
+      <a class="button secondary" href="mailto:contact@aceo.com.vn">Liên hệ tư vấn</a>
+    </div>
+
+    <div class="implementation-grid">
+      <article class="implementation-card">
+        <img class="implementation-photo" src="assets/images/media/team-aceo.png" alt="Đội ngũ Công ty Cổ phần Công nghệ ACEO" loading="lazy">
+        <div class="implementation-copy">
+          <h3>Khảo sát quy trình</h3>
+          <p>Rà soát cơ cấu phòng ban, luồng phê duyệt và ma trận phân quyền theo đặc thù vận hành của đơn vị.</p>
+          <span class="service-note">Tư vấn, báo giá riêng</span>
+        </div>
+      </article>
+      <article class="implementation-card">
+        <img class="implementation-photo" src="assets/images/media/client-tan-hoang-phat.png" alt="Triển khai ACEO tại Tân Hoàng Phát" loading="lazy">
+        <div class="implementation-copy">
+          <h3>Thiết lập không gian mẫu</h3>
+          <p>Cấu hình hệ thống phân hệ, danh mục và quy trình chuẩn phù hợp với cơ cấu tổ chức.</p>
+          <span class="service-note">Tư vấn, báo giá riêng</span>
+        </div>
+      </article>
+      <article class="implementation-card">
+        <img class="implementation-photo" src="assets/images/media/training-vawr.png" alt="Tập huấn sử dụng ACEO tại Viện Khoa học Thủy lợi Việt Nam" loading="lazy">
+        <div class="implementation-copy">
+          <h3>Đào tạo trực tiếp</h3>
+          <p>Đội ngũ chuyên viên ACEO Hà Nội hướng dẫn từng bộ phận tác nghiệp sát với công việc hằng ngày.</p>
+          <span class="service-note">Tư vấn, báo giá riêng</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Bảng giá minh bạch -->
+<section class="section pricing-section" id="pricing" data-block="8" aria-labelledby="pricing-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="pricing-title">Chi phí minh bạch.<br>Trọn bộ 15 phân hệ ACEO.</h2>
+      <p>Miễn phí 01 tháng dùng thử đầy đủ tính năng, gói chính thức 70.000đ mỗi người dùng.<br class="desktop-only"> Nâng cấp giữ nguyên 100% dữ liệu đã thiết lập.</p>
+    </div>
+
+    <div class="pricing-frame">
+      <article class="plan">
+        <div class="plan-heading">
+          <h3>Gói Khởi đầu</h3>
+          <p>Trải nghiệm vận hành thực tế cùng đội ngũ trước khi triển khai chính thức.</p>
+        </div>
+        <div class="plan-price"><strong>0đ</strong><span>/ 01 tháng đầu</span></div>
+        <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+        <ul class="plan-features">
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg><span>Nhiều tài khoản dùng thử</span></li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg><span><strong>10 GB</strong> lưu trữ / người dùng</span></li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-network"/></svg><span>Đầy đủ hệ sinh thái 15 phân hệ</span></li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span>Bảo toàn 100% dữ liệu khi nâng cấp</span></li>
+        </ul>
+      </article>
+
+      <article class="plan featured">
+        <div class="popular-ribbon">PHỔ BIẾN</div>
+        <div class="plan-heading">
+          <h3>Gói Tiêu chuẩn</h3>
+          <p>Đáp ứng trọn vẹn quản trị nội bộ và kết nối doanh nghiệp đối tác.</p>
+        </div>
+        <div class="plan-price"><strong>70.000đ</strong><span>/ người dùng / tháng</span></div>
+        <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+        <ul class="plan-features">
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-network"/></svg><span><strong>Trọn bộ 15 phân hệ</strong></span></li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-handshake"/></svg><span>Kết nối doanh nghiệp mở B2B</span></li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail"/></svg><span>Email tên miền riêng miễn phí</span></li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg><span><strong>10 GB</strong> lưu trữ / người dùng</span></li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-device"/></svg><span>Ứng dụng Web · iOS · Android</span></li>
+        </ul>
+      </article>
+
+      <article class="plan">
+        <div class="plan-heading">
+          <h3>Gói Tùy chỉnh</h3>
+          <p>Mở rộng lưu trữ và tùy biến luồng phê duyệt theo đặc thù tổ chức.</p>
+        </div>
+        <div class="plan-price custom-price"><strong>Theo cấu hình</strong><span>Tư vấn trực tiếp cùng ACEO</span></div>
+        <a class="button secondary" href="mailto:contact@aceo.com.vn">Liên hệ tư vấn</a>
+        <ul class="plan-features">
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg><span>Mở rộng dung lượng lưu trữ theo nhu cầu</span></li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span>Tùy biến luồng phê duyệt và phân quyền</span></li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg><span>Khảo sát – đào tạo trực tiếp theo yêu cầu</span></li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-document"/></svg><span>Dịch vụ triển khai trực tiếp báo giá riêng</span></li>
+        </ul>
+      </article>
+    </div>
+
+    <p class="pricing-note">Mức giá trên chưa bao gồm VAT. Dịch vụ khảo sát quy trình và đào tạo triển khai trực tiếp được tư vấn, báo giá riêng.<br>Không yêu cầu số người dùng tối thiểu hay chu kỳ thanh toán tối thiểu.</p>
+    <a class="pricing-link" href="bang-gia.html">Xem bảng giá đầy đủ <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<!-- 9. Tài nguyên & điểm đến hữu ích -->
+<section class="section resources-section" id="resources" data-block="9" aria-labelledby="resources-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="resources-title">Khám phá thêm về ACEO</h2>
+      <p>Tìm hiểu sâu về nền tảng, tài liệu hướng dẫn và kinh nghiệm triển khai thực tế.</p>
+    </div>
+    <div class="resource-grid">
+      <a class="resource-card" href="gioi-thieu.html#bai-viet">
+        <span class="resource-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-document"/></svg></span>
+        <h3>Bài viết</h3>
+        <p>Góc nhìn và kinh nghiệm chuẩn hóa quản trị doanh nghiệp.</p>
+        <span class="resource-link">Xem chi tiết <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="resource-card" href="https://www.youtube.com/@ACEOVN">
+        <span class="resource-icon finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-checklist"/></svg></span>
+        <h3>Hướng dẫn sử dụng</h3>
+        <p>Tài liệu và video hướng dẫn tác nghiệp trên từng phân hệ.</p>
+        <span class="resource-link">Xem chi tiết <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="resource-card" href="#stories">
+        <span class="resource-icon people"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-handshake"/></svg></span>
+        <h3>Câu chuyện triển khai</h3>
+        <p>Thực tế ứng dụng ACEO tại viện nghiên cứu và doanh nghiệp.</p>
+        <span class="resource-link">Xem chi tiết <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="resource-card" href="#downloads">
+        <span class="resource-icon office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-device"/></svg></span>
+        <h3>Tải ứng dụng</h3>
+        <p>Điều hành và phê duyệt công việc trên iOS và Android.</p>
+        <span class="resource-link">Xem chi tiết <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="resource-card" href="gioi-thieu.html">
+        <span class="resource-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-network"/></svg></span>
+        <h3>Về ACEO</h3>
+        <p>Thông tin pháp lý, đội ngũ và định hướng phát triển.</p>
+        <span class="resource-link">Xem chi tiết <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="resource-card" href="mailto:contact@aceo.com.vn">
+        <span class="resource-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg></span>
+        <h3>Liên hệ</h3>
+        <p>Trao đổi nhu cầu trực tiếp cùng đội ngũ tư vấn ACEO Hà Nội.</p>
+        <span class="resource-link">Liên hệ tư vấn <span aria-hidden="true">→</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 10. CTA cuối -->
+<section class="section final-cta" id="trial" data-block="10" aria-labelledby="trial-title">
+  <div class="container">
+    <h2 id="trial-title">Vận hành gọn hơn, bắt đầu từ hôm nay.</h2>
+    <div class="cta-promises">
+      <p><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Dùng thử miễn phí 01 tháng, đầy đủ 15 phân hệ và 10 GB / người dùng.</p>
+      <p><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Khảo sát quy trình và đào tạo trực tiếp tùy chọn, báo giá riêng.</p>
+    </div>
+    <div class="button-row">
+      <a class="button primary" href="mailto:contact@aceo.com.vn">Dùng thử miễn phí</a>
+      <a class="button secondary" href="tel:0981610303">Liên hệ tư vấn</a>
+    </div>
+  </div>
+</section>
 </main>
 
-<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
-  <div class="wrap">
-    <div class="closing__cta close--word">
-      <div class="section-head--split">
-        <div>
-          <h2 id="close-h">Khởi tạo không gian làm việc ACEO</h2>
-          <p class="t-lead">Miễn phí 01 tháng trải nghiệm đầy đủ 15 phân hệ với 10 GB mỗi người dùng.</p>
+<!-- 11. Footer 5 cột -->
+<footer class="site-footer" data-block="11">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-start">
+        <h3>Bắt đầu với ACEO</h3>
+        <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+        <a class="button footer-light" href="mailto:contact@aceo.com.vn">Liên hệ tư vấn</a>
+        <p class="footer-tagline">Quản trị vững, kết nối mở</p>
+        <div id="downloads" class="footer-downloads">
+          <a href="https://apps.apple.com/vn/search?term=ACEO"><img src="assets/images/media/badge-appstore.png" alt="Tìm ACEO trên App Store" loading="lazy"></a>
+          <a href="https://play.google.com/store/search?q=ACEO&amp;c=apps"><img src="assets/images/media/badge-googleplay.png" alt="Tìm ACEO trên Google Play" loading="lazy"></a>
         </div>
-        <a class="btn btn--primary" href="#trial">Dùng thử miễn phí 01 tháng<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
       </div>
-      <div class="v2-close-watermark" aria-hidden="true">
-        <svg class="v2-close-emblem" viewBox="0 0 120 108" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="v2-aceo-emblem-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#0052ff" stop-opacity="0.28"/>
-              <stop offset="62%" stop-color="#0284c7" stop-opacity="0.14"/>
-              <stop offset="100%" stop-color="#0052ff" stop-opacity="0.03"/>
-            </linearGradient>
-          </defs>
-          <path d="M51.5 11.5c4-7.2 14.4-7.2 18.4 0L97 59H75.5L60.7 31.8 33.4 80.5c-3.7 6.5-11.9 8.7-18.4 5-6.5-3.7-8.7-11.9-5-18.4L51.5 11.5Z" fill="url(#v2-aceo-emblem-grad)"/>
-          <rect x="65" y="66" width="35" height="4.8" rx="2.4" fill="url(#v2-aceo-emblem-grad)"/>
-          <rect x="68.5" y="75.5" width="37.5" height="4.8" rx="2.4" fill="url(#v2-aceo-emblem-grad)"/>
-          <rect x="72" y="85" width="40" height="4.8" rx="2.4" fill="url(#v2-aceo-emblem-grad)"/>
-        </svg>
-        <p class="close__word" aria-hidden="true">ACEO</p>
+      <div class="footer-col footer-products">
+        <h3>Sản phẩm</h3>
+        <a href="#workflow-email-aceo">Email ACEO</a>
+        <a href="#workflow-lich-lam-viec">Lịch làm việc</a>
+        <a href="#workflow-tu-tai-lieu">Tủ tài liệu</a>
+        <a href="#workflow-van-ban-den-di">Xử lý văn bản</a>
+        <a href="#workflow-trien-khai-cong-viec">Triển khai công việc</a>
+        <a href="#workflow-quan-ly-bao-cao-cong-viec">Quản lý báo cáo công việc</a>
+        <a href="#workflow-cham-soc-khach-hang">Chăm sóc khách hàng</a>
+        <a href="#workflow-quan-ly-bao-gia">Quản lý báo giá</a>
+        <a href="#workflow-quan-ly-don-dat-hang">Quản lý đơn đặt hàng</a>
+        <a href="#workflow-quan-ly-hop-dong">Quản lý hợp đồng</a>
+        <a href="#workflow-quan-ly-kho-hang">Quản lý kho hàng</a>
+        <a href="#workflow-so-thu-chi">Sổ thu chi</a>
+        <a href="#workflow-quan-ly-mua-sam">Quản lý mua sắm</a>
+        <a href="#workflow-quan-ly-nguoi-ra-vao">Quản lý người ra vào</a>
+        <a href="#workflow-quan-ly-cham-cong">Quản lý chấm công</a>
+      </div>
+      <div class="footer-col">
+        <h3>Giải pháp</h3>
+        <a href="#departments">Ban giám đốc</a>
+        <a href="#departments">Lãnh đạo Viện</a>
+        <a href="#departments">Trưởng phòng</a>
+        <a href="#departments">Kinh doanh</a>
+        <a href="#departments">Hành chính – Kế toán – Kho</a>
+        <a href="#open">Doanh nghiệp mở B2B</a>
+        <a href="#implementation">Đồng hành triển khai</a>
+        <h3 class="footer-subheading">Bảng giá</h3>
+        <a href="#pricing">Gói Khởi đầu</a>
+        <a href="#pricing">Gói Tiêu chuẩn</a>
+        <a href="#pricing">Gói Tùy chỉnh</a>
+      </div>
+      <div class="footer-col">
+        <h3>Tài nguyên</h3>
+        <a href="gioi-thieu.html#bai-viet">Bài viết</a>
+        <a href="https://www.youtube.com/@ACEOVN">Hướng dẫn sử dụng</a>
+        <a href="#stories">Câu chuyện triển khai</a>
+        <a href="#downloads">Tải ứng dụng</a>
+        <a href="https://www.youtube.com/@ACEOVN">YouTube @ACEOVN</a>
+        <a href="#timeline">Một ngày vận hành</a>
+      </div>
+      <div class="footer-col footer-company">
+        <h3>Công ty</h3>
+        <a href="gioi-thieu.html">Về ACEO</a>
+        <strong>Công ty Cổ phần<br>Công nghệ ACEO</strong>
+        <p>Thành lập 10/03/2022<br>MST: 0109927346</p>
+        <p>Số 269 phố Chùa Bộc,<br>TP. Hà Nội</p>
+        <a href="tel:0981610303">0981 610 303</a>
+        <a href="mailto:contact@aceo.com.vn">contact@aceo.com.vn</a>
       </div>
     </div>
-
-    <div class="closing__links">
-      <div class="grid">
-        <div class="span-4 stack-4">
-          <a class="nav__logo" href="#top">
-            <img class="nav__logo-img" src="assets/images/brand/logo-aceo.png" alt="" width="24" height="24">
-            <span>ACEO</span>
-          </a>
-          <p class="footer__lede">Nền tảng quản trị doanh nghiệp mở hợp nhất 15 phân hệ điều hành.</p>
-        </div>
-        <div class="span-2 footer__col">
-          <h3>Giải pháp</h3>
-          <ul>
-            <li><a href="#core-value">Thay thế công cụ</a></li>
-            <li><a href="#modules">Hệ sinh thái 15 phân hệ</a></li>
-            <li><a href="#open-b2b">Kết nối mở B2B</a></li>
-          </ul>
-        </div>
-        <div class="span-2 footer__col">
-          <h3>Về ACEO</h3>
-          <ul>
-            <li><a href="gioi-thieu.html#muc-tieu">Mục tiêu &amp; Sứ mệnh</a></li>
-            <li><a href="gioi-thieu.html#tam-nhin">Tầm nhìn &amp; Định hướng</a></li>
-            <li><a href="gioi-thieu.html#bai-viet">Bài viết về ACEO</a></li>
-            <li><a href="gioi-thieu.html#doi-tac">Đơn vị đồng hành</a></li>
-          </ul>
-        </div>
-        <div class="span-2 footer__col">
-          <h3>Bảng giá</h3>
-          <ul>
-            <li><a href="#pricing">Gói Khởi đầu 0 đ</a></li>
-            <li><a href="bang-gia.html">Gói Tiêu chuẩn 70.000 đ</a></li>
-            <li><a href="bang-gia.html#estimator">Ước tính chi phí</a></li>
-          </ul>
-        </div>
-        <div class="span-2 footer__col">
-          <h3>Liên hệ</h3>
-          <ul>
-            <li><a href="tel:0981610303">0981 610 303</a></li>
-            <li><a href="mailto:contact@aceo.com.vn">contact@aceo.com.vn</a></li>
-            <li><a href="#trial">Đăng ký khảo sát</a></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="footer__legal">
-        <span>&copy; 2026 Công ty Cổ phần Công nghệ ACEO &middot; MST: 0109927346 &middot; Số 269 phố Chùa Bộc, TP. Hà Nội</span>
-        <span>Tên và biểu tượng sản phẩm thuộc quyền sở hữu của chủ sở hữu tương ứng.</span>
-      </div>
+    <div class="footer-bottom">
+      <a class="brand footer-brand" href="#top">
+        <img src="assets/images/brand/logo-aceo.png" alt="" width="30" height="28">
+        <span>ACEO</span>
+      </a>
+      <span>© 2026 Công ty Cổ phần Công nghệ ACEO</span>
+      <span>Web · iOS · Android</span>
     </div>
   </div>
 </footer>
 
-<dialog class="v2-mod-drawer" id="v2-mod-drawer" aria-labelledby="v2-drawer-title"></dialog>
+<!-- Ngăn kéo chi tiết quy trình 4 bước cho 15 phân hệ -->
+<aside id="workflow-email-aceo" class="workflow-drawer" aria-labelledby="drawer-title-0">
+  <a class="drawer-backdrop" href="#modules" aria-label="Đóng quy trình"></a>
+  <div class="drawer-panel">
+    <a class="drawer-close" href="#modules" aria-label="Đóng quy trình">×</a>
+    <span class="app-icon office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail"/></svg></span>
+    <p class="eyebrow">QUY TRÌNH 4 BƯỚC</p>
+    <h2 id="drawer-title-0">Email ACEO</h2>
+    <p>Khởi tạo miễn phí hệ thống hòm thư mang tên miền riêng của doanh nghiệp, giao dịch thông suốt với doanh nghiệp đối tác và chuyển trực tiếp nội dung thư thành đầu việc nội bộ.</p>
+    <ol class="drawer-steps">
+      <li><span>01</span><div><h3>Tiếp nhận thư tên miền</h3><p>Tập trung thư đối tác và thông báo nội bộ về một hòm thư thương hiệu.</p></div></li>
+      <li><span>02</span><div><h3>Chuyển thành đầu việc</h3><p>Gắn hạn hoàn thành và chỉ định người chủ trì ngay trên luồng thư.</p></div></li>
+      <li><span>03</span><div><h3>Phối hợp xử lý</h3><p>Trao đổi nội bộ cạnh nội dung thư gốc để thống nhất phương án phản hồi.</p></div></li>
+      <li><span>04</span><div><h3>Lưu trữ tập trung</h3><p>Đồng bộ tệp đính kèm về Tủ tài liệu để tra cứu lâu dài.</p></div></li>
+    </ol>
+    <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+  </div>
+</aside>
 
-<script type="module" src="assets/system.js"></script>
-<script type="module" src="assets/motion/motion.js"></script>
-<script type="module" src="assets/layout/layout.js"></script>
-<script type="module" src="assets/diagrams/mount.js"></script>
-<script type="module" src="assets/js/hero-three.js"></script>
-<script type="module" src="assets/js/v2-modules.js"></script>
-<script src="assets/js/v2-articles.js" defer></script>
+<aside id="workflow-lich-lam-viec" class="workflow-drawer" aria-labelledby="drawer-title-1">
+  <a class="drawer-backdrop" href="#modules" aria-label="Đóng quy trình"></a>
+  <div class="drawer-panel">
+    <a class="drawer-close" href="#modules" aria-label="Đóng quy trình">×</a>
+    <span class="app-icon office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+    <p class="eyebrow">QUY TRÌNH 4 BƯỚC</p>
+    <h2 id="drawer-title-1">Lịch làm việc</h2>
+    <p>Xây dựng lịch họp, lịch tiếp khách và lịch công tác tuần của Ban Giám đốc cùng các phòng ban trên một bảng lịch trực quan đồng bộ giữa Web và di động.</p>
+    <ol class="drawer-steps">
+      <li><span>01</span><div><h3>Đăng ký lịch công tác</h3><p>Đề xuất lịch họp, tiếp khách hoặc đi hiện trường theo tuần.</p></div></li>
+      <li><span>02</span><div><h3>Phê duyệt &amp; công bố</h3><p>Lãnh đạo phê duyệt trực tuyến và đồng bộ tới các bộ phận liên quan.</p></div></li>
+      <li><span>03</span><div><h3>Nhắc hẹn tự động</h3><p>Thông báo đẩy trước giờ hẹn trên cả máy tính và điện thoại.</p></div></li>
+      <li><span>04</span><div><h3>Liên kết sau họp</h3><p>Chuyển kết luận cuộc họp thành các đầu việc giao người chủ trì xử lý.</p></div></li>
+    </ol>
+    <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+  </div>
+</aside>
+
+<aside id="workflow-tu-tai-lieu" class="workflow-drawer" aria-labelledby="drawer-title-2">
+  <a class="drawer-backdrop" href="#modules" aria-label="Đóng quy trình"></a>
+  <div class="drawer-panel">
+    <a class="drawer-close" href="#modules" aria-label="Đóng quy trình">×</a>
+    <span class="app-icon office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg></span>
+    <p class="eyebrow">QUY TRÌNH 4 BƯỚC</p>
+    <h2 id="drawer-title-2">Tủ tài liệu</h2>
+    <p>Số hóa toàn bộ quy chế, biểu mẫu chuẩn, hồ sơ năng lực và tài liệu dự án vào kho lưu trữ đám mây thống nhất với hạn mức 10 GB cho mỗi người dùng.</p>
+    <ol class="drawer-steps">
+      <li><span>01</span><div><h3>Chuẩn hóa thư mục</h3><p>Sắp xếp hồ sơ theo 4 không gian: Cơ quan, Phòng ban, Cá nhân và Chia sẻ.</p></div></li>
+      <li><span>02</span><div><h3>Thiết lập phân quyền</h3><p>Cấp đúng quyền chỉ xem, tải về hoặc chỉnh sửa theo từng vị trí.</p></div></li>
+      <li><span>03</span><div><h3>Đính kèm liên thông</h3><p>Gắn đường dẫn tài liệu chuẩn vào đầu việc, văn bản và hợp đồng.</p></div></li>
+      <li><span>04</span><div><h3>Sao lưu &amp; khôi phục</h3><p>Lưu trữ tập trung an toàn, hỗ trợ khôi phục tệp xóa nhầm trong 30 ngày.</p></div></li>
+    </ol>
+    <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+  </div>
+</aside>
+
+<aside id="workflow-van-ban-den-di" class="workflow-drawer" aria-labelledby="drawer-title-3">
+  <a class="drawer-backdrop" href="#modules" aria-label="Đóng quy trình"></a>
+  <div class="drawer-panel">
+    <a class="drawer-close" href="#modules" aria-label="Đóng quy trình">×</a>
+    <span class="app-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-document"/></svg></span>
+    <p class="eyebrow">QUY TRÌNH 4 BƯỚC</p>
+    <h2 id="drawer-title-3">Xử lý văn bản</h2>
+    <p>Số hóa trọn vẹn vòng đời tiếp nhận, phân loại, trình lãnh đạo bút phê trực tuyến và theo dõi kết quả xử lý văn bản nội bộ cũng như công văn với doanh nghiệp đối tác.</p>
+    <ol class="drawer-steps">
+      <li><span>01</span><div><h3>Vào sổ điện tử</h3><p>Văn thư cập nhật số hiệu, trích yếu và bản số hóa lên hệ thống.</p></div></li>
+      <li><span>02</span><div><h3>Trình lãnh đạo phê duyệt</h3><p>Lãnh đạo xem hồ sơ và bút phê chỉ đạo trực tuyến mọi lúc.</p></div></li>
+      <li><span>03</span><div><h3>Giao đơn vị chủ trì</h3><p>Chuyển văn bản tới đơn vị chủ trì kèm hạn hoàn thành rõ ràng.</p></div></li>
+      <li><span>04</span><div><h3>Phát hành &amp; lưu sổ</h3><p>Hoàn tất xử lý, phát hành điện tử và lưu đồng bộ vào Tủ tài liệu.</p></div></li>
+    </ol>
+    <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+  </div>
+</aside>
+
+<aside id="workflow-trien-khai-cong-viec" class="workflow-drawer" aria-labelledby="drawer-title-4">
+  <a class="drawer-backdrop" href="#modules" aria-label="Đóng quy trình"></a>
+  <div class="drawer-panel">
+    <a class="drawer-close" href="#modules" aria-label="Đóng quy trình">×</a>
+    <span class="app-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-checklist"/></svg></span>
+    <p class="eyebrow">QUY TRÌNH 4 BƯỚC</p>
+    <h2 id="drawer-title-4">Triển khai công việc</h2>
+    <p>Chuyển hóa mục tiêu dự án và cam kết hợp đồng thành đầu việc cụ thể có một người chủ trì duy nhất, mốc hạn chót rõ ràng và cảnh báo sớm khi chậm tiến độ.</p>
+    <ol class="drawer-steps">
+      <li><span>01</span><div><h3>Phân rã đầu việc</h3><p>Chia kế hoạch phòng ban hoặc hợp đồng thành nhiệm vụ đo lường được.</p></div></li>
+      <li><span>02</span><div><h3>Giao rõ người chủ trì</h3><p>Chỉ định một người chịu trách nhiệm chính và mốc nghiệm thu.</p></div></li>
+      <li><span>03</span><div><h3>Cảnh báo cận hạn</h3><p>Cập nhật phần trăm tiến độ thực tế và làm nổi bật hạng mục có nguy cơ trễ.</p></div></li>
+      <li><span>04</span><div><h3>Nghiệm thu &amp; báo cáo</h3><p>Xác nhận hoàn thành và tổng hợp số liệu về bảng điều hành Ban Giám đốc.</p></div></li>
+    </ol>
+    <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+  </div>
+</aside>
+
+<aside id="workflow-quan-ly-bao-cao-cong-viec" class="workflow-drawer" aria-labelledby="drawer-title-5">
+  <a class="drawer-backdrop" href="#modules" aria-label="Đóng quy trình"></a>
+  <div class="drawer-panel">
+    <a class="drawer-close" href="#modules" aria-label="Đóng quy trình">×</a>
+    <span class="app-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg></span>
+    <p class="eyebrow">QUY TRÌNH 4 BƯỚC</p>
+    <h2 id="drawer-title-5">Quản lý báo cáo công việc</h2>
+    <p>Chuẩn hóa biểu mẫu báo cáo ngày, tuần, tháng gắn trực tiếp dữ liệu tiến độ thực tế từ phân hệ Triển khai công việc phục vụ giao ban Ban Giám đốc.</p>
+    <ol class="drawer-steps">
+      <li><span>01</span><div><h3>Kế thừa dữ liệu việc</h3><p>Tự động lấy danh sách đầu việc từ phân hệ Triển khai công việc.</p></div></li>
+      <li><span>02</span><div><h3>Nộp báo cáo chuẩn</h3><p>Bổ sung kết quả nổi bật, vướng mắc và kế hoạch kỳ tiếp theo.</p></div></li>
+      <li><span>03</span><div><h3>Trưởng phòng rà soát</h3><p>Đối chiếu tiến độ, nhận xét và tổng hợp báo cáo toàn bộ phận.</p></div></li>
+      <li><span>04</span><div><h3>Trình Ban Giám đốc</h3><p>Ban Giám đốc nắm toàn cảnh hiệu suất các phòng ban trước buổi giao ban.</p></div></li>
+    </ol>
+    <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+  </div>
+</aside>
+
+<aside id="workflow-cham-soc-khach-hang" class="workflow-drawer" aria-labelledby="drawer-title-6">
+  <a class="drawer-backdrop" href="#modules" aria-label="Đóng quy trình"></a>
+  <div class="drawer-panel">
+    <a class="drawer-close" href="#modules" aria-label="Đóng quy trình">×</a>
+    <span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-crm"/></svg></span>
+    <p class="eyebrow">QUY TRÌNH 4 BƯỚC</p>
+    <h2 id="drawer-title-6">Chăm sóc khách hàng</h2>
+    <p>Hợp nhất dữ liệu khách hàng về một kho hồ sơ tập trung thuộc quyền sở hữu của doanh nghiệp, theo dõi trọn lịch sử tư vấn, báo giá, đơn hàng và hợp đồng.</p>
+    <ol class="drawer-steps">
+      <li><span>01</span><div><h3>Tập trung hồ sơ</h3><p>Chuẩn hóa thông tin liên hệ và phân nhóm khách hàng về một kho chung.</p></div></li>
+      <li><span>02</span><div><h3>Lưu nhật ký chăm sóc</h3><p>Ghi nhận lịch sử trao đổi và đặt lịch hẹn bám sát cơ hội.</p></div></li>
+      <li><span>03</span><div><h3>Khởi tạo báo giá</h3><p>Kế thừa sẵn dữ liệu khách hàng để tạo báo giá nhanh chóng.</p></div></li>
+      <li><span>04</span><div><h3>Chăm sóc tái ký</h3><p>Nhắc lịch bảo hành, gia hạn hợp đồng và chăm sóc sau bán định kỳ.</p></div></li>
+    </ol>
+    <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+  </div>
+</aside>
+
+<aside id="workflow-quan-ly-bao-gia" class="workflow-drawer" aria-labelledby="drawer-title-7">
+  <a class="drawer-backdrop" href="#modules" aria-label="Đóng quy trình"></a>
+  <div class="drawer-panel">
+    <a class="drawer-close" href="#modules" aria-label="Đóng quy trình">×</a>
+    <span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-quote"/></svg></span>
+    <p class="eyebrow">QUY TRÌNH 4 BƯỚC</p>
+    <h2 id="drawer-title-7">Quản lý báo giá</h2>
+    <p>Khởi tạo phiếu báo giá từ danh mục hàng hóa chuẩn, kiểm soát chặt hạn mức chiết khấu qua luồng phê duyệt trực tuyến và theo dõi tỷ lệ chốt đơn.</p>
+    <ol class="drawer-steps">
+      <li><span>01</span><div><h3>Chọn danh mục chuẩn</h3><p>Kế thừa khách hàng từ CRM và áp đúng bảng giá công ty.</p></div></li>
+      <li><span>02</span><div><h3>Phê duyệt mức chiết khấu</h3><p>Trình cấp quản lý phê duyệt nhanh các điều khoản thương mại riêng.</p></div></li>
+      <li><span>03</span><div><h3>Phát hành &amp; theo dõi</h3><p>Xuất báo giá chuẩn thương hiệu và bám sát phản hồi đàm phán.</p></div></li>
+      <li><span>04</span><div><h3>Chốt sang đơn hàng</h3><p>Chuyển trực tiếp báo giá thành Đơn đặt hàng hoặc Hợp đồng.</p></div></li>
+    </ol>
+    <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+  </div>
+</aside>
+
+<aside id="workflow-quan-ly-don-dat-hang" class="workflow-drawer" aria-labelledby="drawer-title-8">
+  <a class="drawer-backdrop" href="#modules" aria-label="Đóng quy trình"></a>
+  <div class="drawer-panel">
+    <a class="drawer-close" href="#modules" aria-label="Đóng quy trình">×</a>
+    <span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cart"/></svg></span>
+    <p class="eyebrow">QUY TRÌNH 4 BƯỚC</p>
+    <h2 id="drawer-title-8">Quản lý đơn đặt hàng</h2>
+    <p>Kết nối Kinh doanh – Kho vận – Kế toán nội bộ ngay khi xác nhận đơn đặt hàng, đối chiếu tức thời tồn kho khả dụng trước khi cam kết ngày giao.</p>
+    <ol class="drawer-steps">
+      <li><span>01</span><div><h3>Khởi tạo đơn hàng</h3><p>Tạo mới hoặc kế thừa thẳng từ phiếu Báo giá đã chốt.</p></div></li>
+      <li><span>02</span><div><h3>Giữ tồn kho khả dụng</h3><p>Đối chiếu Kho hàng và phát lệnh đề nghị xuất kho tự động.</p></div></li>
+      <li><span>03</span><div><h3>Bàn giao &amp; nghiệm thu</h3><p>Cập nhật trạng thái đóng gói, vận chuyển và biên bản giao nhận.</p></div></li>
+      <li><span>04</span><div><h3>Đối soát công nợ</h3><p>Chuyển số liệu công nợ phải thu sang Sổ thu chi của kế toán nội bộ.</p></div></li>
+    </ol>
+    <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+  </div>
+</aside>
+
+<aside id="workflow-quan-ly-hop-dong" class="workflow-drawer" aria-labelledby="drawer-title-9">
+  <a class="drawer-backdrop" href="#modules" aria-label="Đóng quy trình"></a>
+  <div class="drawer-panel">
+    <a class="drawer-close" href="#modules" aria-label="Đóng quy trình">×</a>
+    <span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-contract"/></svg></span>
+    <p class="eyebrow">QUY TRÌNH 4 BƯỚC</p>
+    <h2 id="drawer-title-9">Quản lý hợp đồng</h2>
+    <p>Tập trung toàn bộ hợp đồng kinh tế, phụ lục điều chỉnh và biên bản nghiệm thu trong một hồ sơ số gắn trực tiếp với đầu việc thực thi và dòng tiền nội bộ.</p>
+    <ol class="drawer-steps">
+      <li><span>01</span><div><h3>Lưu hồ sơ pháp lý</h3><p>Ghi nhận mã hợp đồng, doanh nghiệp đối tác, giá trị ký kết và bản scan đóng dấu.</p></div></li>
+      <li><span>02</span><div><h3>Gắn việc triển khai</h3><p>Phân công nhiệm vụ thực hiện tới các phòng ban theo đúng cam kết.</p></div></li>
+      <li><span>03</span><div><h3>Theo dõi nghiệm thu</h3><p>Cập nhật phụ lục điều chỉnh và các đợt bàn giao thực tế.</p></div></li>
+      <li><span>04</span><div><h3>Đối soát dòng tiền nội bộ</h3><p>Liên thông Sổ thu chi để nắm rõ số tiền đã thanh toán và còn lại.</p></div></li>
+    </ol>
+    <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+  </div>
+</aside>
+
+<aside id="workflow-quan-ly-kho-hang" class="workflow-drawer" aria-labelledby="drawer-title-10">
+  <a class="drawer-backdrop" href="#modules" aria-label="Đóng quy trình"></a>
+  <div class="drawer-panel">
+    <a class="drawer-close" href="#modules" aria-label="Đóng quy trình">×</a>
+    <span class="app-icon finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warehouse"/></svg></span>
+    <p class="eyebrow">QUY TRÌNH 4 BƯỚC</p>
+    <h2 id="drawer-title-10">Quản lý kho hàng</h2>
+    <p>Minh bạch hóa biến động nhập – xuất – tồn vật tư, hàng hóa trên nhiều kho theo thời gian thực, tách bạch rõ tồn thực tế và tồn khả dụng đã giữ đơn.</p>
+    <ol class="drawer-steps">
+      <li><span>01</span><div><h3>Chuẩn hóa danh mục kho</h3><p>Thiết lập mã hàng, đơn vị quy đổi và định mức tồn tối thiểu.</p></div></li>
+      <li><span>02</span><div><h3>Nhập – xuất liên thông</h3><p>Ghi nhận luồng hàng ra vào gắn thẳng mã đơn hàng hoặc dự án.</p></div></li>
+      <li><span>03</span><div><h3>Tính tồn khả dụng</h3><p>Tự động trừ lượng hàng đang giữ cho đơn xác nhận để phản ánh số tồn chính xác.</p></div></li>
+      <li><span>04</span><div><h3>Kiểm kê &amp; cảnh báo</h3><p>Đối chiếu số liệu thực tế và cảnh báo kịp thời mã cần nhập thêm.</p></div></li>
+    </ol>
+    <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+  </div>
+</aside>
+
+<aside id="workflow-so-thu-chi" class="workflow-drawer" aria-labelledby="drawer-title-11">
+  <a class="drawer-backdrop" href="#modules" aria-label="Đóng quy trình"></a>
+  <div class="drawer-panel">
+    <a class="drawer-close" href="#modules" aria-label="Đóng quy trình">×</a>
+    <span class="app-icon finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wallet"/></svg></span>
+    <p class="eyebrow">QUY TRÌNH 4 BƯỚC</p>
+    <h2 id="drawer-title-11">Sổ thu chi</h2>
+    <p>Quản trị dòng tiền nội bộ minh bạch: ghi nhận mọi khoản thu, khoản chi và đề nghị tạm ứng gắn trực tiếp vào từng hợp đồng, đơn hàng hoặc dự án.</p>
+    <ol class="drawer-steps">
+      <li><span>01</span><div><h3>Lập phiếu thu – chi</h3><p>Tạo đề nghị thu, chi hoặc tạm ứng kèm chứng từ và mã hợp đồng.</p></div></li>
+      <li><span>02</span><div><h3>Phê duyệt trực tuyến</h3><p>Kế toán trưởng và Ban Giám đốc phê duyệt hạn mức ngay trên Web/App.</p></div></li>
+      <li><span>03</span><div><h3>Khấu trừ công nợ</h3><p>Tự động cập nhật tiến độ thanh toán về hồ sơ Hợp đồng và Đơn hàng.</p></div></li>
+      <li><span>04</span><div><h3>Báo cáo tồn quỹ nội bộ</h3><p>Cung cấp cân đối thu – chi và biến động dòng tiền nội bộ theo thời gian thực.</p></div></li>
+    </ol>
+    <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+  </div>
+</aside>
+
+<aside id="workflow-quan-ly-mua-sam" class="workflow-drawer" aria-labelledby="drawer-title-12">
+  <a class="drawer-backdrop" href="#modules" aria-label="Đóng quy trình"></a>
+  <div class="drawer-panel">
+    <a class="drawer-close" href="#modules" aria-label="Đóng quy trình">×</a>
+    <div class="module-head">
+      <span class="app-icon finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bag"/></svg></span>
+      <span class="module-badge">Dự kiến trước 02/2027</span>
+    </div>
+    <p class="eyebrow">QUY TRÌNH 4 BƯỚC</p>
+    <h2 id="drawer-title-12">Quản lý mua sắm</h2>
+    <p>Phân hệ dự kiến ra mắt trước tháng 02/2027, khép kín chuỗi từ đề xuất mua vật tư, so sánh nhà cung cấp, phê duyệt ngân sách đến nhập kho.</p>
+    <ol class="drawer-steps">
+      <li><span>01</span><div><h3>Đề xuất mua vật tư</h3><p>Tạo yêu cầu mua sắm và kiểm tra lượng tồn khả dụng trước khi đặt.</p></div></li>
+      <li><span>02</span><div><h3>So sánh nhà cung cấp</h3><p>Tổng hợp báo giá từ nhiều đơn vị trên cùng một bảng đối chiếu.</p></div></li>
+      <li><span>03</span><div><h3>Phê duyệt theo hạn mức</h3><p>Trình Ban Giám đốc xét duyệt phương án phù hợp ngân sách.</p></div></li>
+      <li><span>04</span><div><h3>Liên thông nhập kho</h3><p>Đồng bộ thẳng sang Hợp đồng mua, Kho hàng và Sổ thu chi.</p></div></li>
+    </ol>
+    <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+  </div>
+</aside>
+
+<aside id="workflow-quan-ly-nguoi-ra-vao" class="workflow-drawer" aria-labelledby="drawer-title-13">
+  <a class="drawer-backdrop" href="#modules" aria-label="Đóng quy trình"></a>
+  <div class="drawer-panel">
+    <a class="drawer-close" href="#modules" aria-label="Đóng quy trình">×</a>
+    <span class="app-icon people"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-door"/></svg></span>
+    <p class="eyebrow">QUY TRÌNH 4 BƯỚC</p>
+    <h2 id="drawer-title-13">Quản lý người ra vào</h2>
+    <p>Thay thế sổ ghi chép thủ công tại lễ tân hoặc cổng bảo vệ bằng quy trình quét mã QR trên ứng dụng ACEO, phân tách rõ nhân sự nội bộ và khách đối tác.</p>
+    <ol class="drawer-steps">
+      <li><span>01</span><div><h3>Quét mã QR tại cổng</h3><p>Nhân sự hoặc khách đối tác quét mã QR ngay khi tới trụ sở.</p></div></li>
+      <li><span>02</span><div><h3>Ghi nhận tiếp đón</h3><p>Lưu chính xác giờ vào, mục đích làm việc và phòng ban tiếp đón.</p></div></li>
+      <li><span>03</span><div><h3>Giám sát hiện diện</h3><p>Hành chính nắm tức thời danh sách người đang hiện diện tại trụ sở.</p></div></li>
+      <li><span>04</span><div><h3>Xuất nhật ký hành chính</h3><p>Truy xuất báo cáo lịch sử ra vào phục vụ đối chiếu an ninh.</p></div></li>
+    </ol>
+    <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+  </div>
+</aside>
+
+<aside id="workflow-quan-ly-cham-cong" class="workflow-drawer" aria-labelledby="drawer-title-14">
+  <a class="drawer-backdrop" href="#modules" aria-label="Đóng quy trình"></a>
+  <div class="drawer-panel">
+    <a class="drawer-close" href="#modules" aria-label="Đóng quy trình">×</a>
+    <div class="module-head">
+      <span class="app-icon people"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg></span>
+      <span class="module-badge">Dự kiến trước 02/2027</span>
+    </div>
+    <p class="eyebrow">QUY TRÌNH 4 BƯỚC</p>
+    <h2 id="drawer-title-14">Quản lý chấm công</h2>
+    <p>Phân hệ dự kiến ra mắt trước tháng 02/2027, khép kín thiết lập ca làm việc, gửi phê duyệt đơn nghỉ phép, công tác, giải trình công và tổng hợp bảng công cuối tháng.</p>
+    <ol class="drawer-steps">
+      <li><span>01</span><div><h3>Thiết lập ca làm việc</h3><p>Cấu hình khung giờ chuẩn và lịch nghỉ theo từng bộ phận.</p></div></li>
+      <li><span>02</span><div><h3>Gửi đơn trực tuyến</h3><p>Nhân sự tạo đơn nghỉ phép, công tác hoặc giải trình công trên ứng dụng.</p></div></li>
+      <li><span>03</span><div><h3>Quản lý phê duyệt</h3><p>Trưởng bộ phận kiểm tra và phê duyệt đơn từ minh bạch.</p></div></li>
+      <li><span>04</span><div><h3>Tổng hợp bảng công</h3><p>Tự động kết xuất bảng công chuẩn phục vụ đối chiếu tính lương.</p></div></li>
+    </ol>
+    <a class="button primary" href="#trial">Dùng thử miễn phí</a>
+  </div>
+</aside>
+
+<script src="assets/redesign/motion.js" defer></script>
 </body>
 </html>

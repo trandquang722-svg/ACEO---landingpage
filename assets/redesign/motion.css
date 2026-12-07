@@ -1,6 +1,6 @@
-/* ACEO Lark Mockup — Motion layer (motion.css)
-   Mọi hiệu ứng bọc trong .js để trang không JS vẫn hiển thị đầy đủ.
-   Chỉ sử dụng biến token (var(--...)) để tương thích cả Phương án A & B. */
+/* ACEO Landing Page — Motion layer (motion.css)
+   Mọi hiệu ứng bọc điều kiện an toàn để trang không JS vẫn hiển thị đầy đủ.
+   Chỉ sử dụng biến token (var(--...)), không mã hex cứng. */
 
 :root {
   --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
@@ -9,7 +9,7 @@
   --dur-motion-slow: 620ms;
 }
 
-/* ---------- 9. Header sticky khi cuộn > 10px ---------- */
+/* ---------- 1. Header sticky khi cuộn > 10px ---------- */
 .js .site-header {
   border-bottom: 1px solid transparent;
   transition:
@@ -20,7 +20,7 @@
 }
 
 .js .site-header.is-scrolled {
-  background: color-mix(in srgb, var(--c-card) 82%, transparent);
+  background: color-mix(in srgb, var(--c-card) 86%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom-color: var(--c-border);
@@ -74,7 +74,6 @@
       aceo-breathe 4s ease-in-out infinite;
   }
 
-  /* Đường chấm SVG kết nối chạy liên tục */
   .js .network-lines path,
   .js .scene-connections path {
     animation: aceo-dash-flow 3.2s linear infinite;
@@ -87,7 +86,6 @@
     animation: aceo-node-pulse 3.6s ease-in-out infinite;
   }
 
-  /* Chip "Đối tác B đã tham gia" bật lên sau 1.6s */
   .js .hero-project-card .project-participants .chip-success {
     transform-origin: center;
     transition:
@@ -102,7 +100,6 @@
     translate: 0 8px;
   }
 
-  /* Cột biểu đồ mini mọc lên khi thẻ vào */
   .js .hero-report .mini-columns i,
   .js .time-report .mini-columns i {
     transform-origin: bottom center;
@@ -118,7 +115,7 @@
   width: var(--progress, 0%);
 }
 
-/* ---------- 4. Tab phòng ban: gạch chân trượt + crossfade 300ms ---------- */
+/* ---------- 4. Tab phòng ban + sơ đồ quy trình 5 bước ---------- */
 .js .department-tabs {
   position: relative;
 }
@@ -147,15 +144,121 @@
   animation: aceo-panel-fade var(--dur-motion-fast) var(--ease-out) both;
 }
 
-.js .department-panel.is-active .card-scene .visual-card {
-  animation: aceo-card-rise var(--dur-motion-mid) var(--ease-out) both;
+.flow-step {
+  transition:
+    border-color var(--dur-motion-fast) var(--ease-out),
+    box-shadow var(--dur-motion-fast) var(--ease-out),
+    translate var(--dur-motion-fast) var(--ease-out);
 }
 
-.js .department-panel.is-active .card-scene .visual-card:nth-of-type(2) { animation-delay: 60ms; }
-.js .department-panel.is-active .card-scene .visual-card:nth-of-type(3) { animation-delay: 120ms; }
-.js .department-panel.is-active .card-scene .visual-card:nth-of-type(4) { animation-delay: 180ms; }
+.flow-step .step-num,
+.flow-step .flow-step-chip {
+  transition:
+    background-color var(--dur-motion-fast) var(--ease-out),
+    color var(--dur-motion-fast) var(--ease-out);
+}
 
-/* ---------- 5. Dòng thời gian: accordion + chấm sáng + thẻ is-focus ---------- */
+.flow-arrow,
+.flow-turn-svg {
+  transition: color var(--dur-motion-fast) var(--ease-out), stroke var(--dur-motion-fast) var(--ease-out);
+}
+
+.js .flow-step.is-running {
+  border-color: var(--c-ember);
+  translate: 0 -2px;
+  box-shadow:
+    0 12px 26px -10px color-mix(in srgb, var(--c-ember) 34%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--c-ember) 14%, transparent);
+}
+
+.js .flow-step.is-running .step-num {
+  background: var(--c-ember);
+  color: var(--c-card);
+}
+
+.js .flow-step.is-running .flow-step-chip {
+  background: color-mix(in srgb, var(--c-ember) 10%, var(--c-card));
+  color: var(--c-ember);
+}
+
+.js .flow-arrow.is-lit {
+  color: var(--c-ember);
+}
+
+.js .flow-turn.is-lit .flow-turn-svg {
+  stroke: var(--c-ember);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .department-panel.is-active .flow-compare {
+    animation: aceo-panel-fade var(--dur-motion-fast) var(--ease-out) both;
+  }
+
+  .js .department-panel.is-active .flow-step {
+    animation: aceo-step-rise var(--dur-motion-mid) var(--ease-out) both;
+  }
+
+  .js .department-panel.is-active .flow-step[data-step="1"] { animation-delay: 40ms; }
+  .js .department-panel.is-active .flow-step[data-step="2"] { animation-delay: 130ms; }
+  .js .department-panel.is-active .flow-step[data-step="3"] { animation-delay: 220ms; }
+  .js .department-panel.is-active .flow-step[data-step="4"] { animation-delay: 310ms; }
+  .js .department-panel.is-active .flow-step[data-step="5"] { animation-delay: 400ms; }
+
+  .js .department-panel.is-active .flow-arrow svg path {
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    animation: aceo-arrow-draw 420ms var(--ease-out) forwards;
+  }
+
+  .js .department-panel.is-active .flow-row-top .flow-arrow:nth-of-type(1) svg path { animation-delay: 110ms; }
+  .js .department-panel.is-active .flow-row-top .flow-arrow:nth-of-type(2) svg path { animation-delay: 200ms; }
+  .js .department-panel.is-active .flow-row-bottom .flow-arrow svg path { animation-delay: 380ms; }
+
+  .js .department-panel.is-active .flow-turn-svg path:not(.turn-head) {
+    animation: aceo-dash-flow 2.8s linear infinite;
+  }
+}
+
+/* ---------- 5. Sơ đồ quỹ đạo 15 phân hệ xoay quanh ACEO ---------- */
+@media (prefers-reduced-motion: no-preference) and (min-width: 721px) {
+  .orbit-aura {
+    animation: aceo-aura-breathe 4.6s ease-in-out infinite;
+  }
+
+  .orbit-core {
+    animation: aceo-core-breathe 4.6s ease-in-out infinite;
+  }
+
+  /* Vòng trong: 60s thuận chiều kim đồng hồ; icon tự xoay ngược để luôn đứng thẳng */
+  .orbit-ring.ring-inner {
+    animation: aceo-orbit-cw 60s linear infinite;
+    will-change: transform;
+  }
+  .orbit-ring.ring-inner .orbit-upright {
+    animation: aceo-orbit-ccw 60s linear infinite;
+    will-change: transform;
+  }
+
+  /* Vòng ngoài: 90s ngược chiều kim đồng hồ; icon tự xoay ngược để luôn đứng thẳng */
+  .orbit-ring.ring-outer {
+    animation: aceo-orbit-ccw 90s linear infinite;
+    will-change: transform;
+  }
+  .orbit-ring.ring-outer .orbit-upright {
+    animation: aceo-orbit-cw 90s linear infinite;
+    will-change: transform;
+  }
+
+  /* Rê chuột hoặc focus vào bất kỳ icon nào -> dừng đồng bộ cả vòng và counter-rotation */
+  .orbit-stage:has(.orbit-node:hover, .orbit-node:focus-visible) .orbit-ring,
+  .orbit-stage:has(.orbit-node:hover, .orbit-node:focus-visible) .orbit-upright,
+  .orbit-stage.is-paused .orbit-ring,
+  .orbit-stage.is-paused .orbit-upright {
+    animation-play-state: paused;
+  }
+}
+
+/* ---------- 6. Dòng thời gian: accordion + chấm sáng + thẻ is-focus ---------- */
 .js .time-entry {
   cursor: pointer;
   transition:
@@ -165,7 +268,7 @@
 }
 
 .js .time-entry:hover:not(.expanded) {
-  background: color-mix(in srgb, var(--c-surface) 75%, var(--c-card));
+  background: color-mix(in srgb, var(--c-surface) 80%, var(--c-card));
 }
 
 .js .time-entry h3,
@@ -200,7 +303,6 @@
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-sunrise) 28%, transparent);
 }
 
-/* Panel minh họa bên phải làm nổi thẻ tương ứng */
 .js .timeline-card-scene .visual-card {
   transition:
     opacity var(--dur-motion-mid) var(--ease-out),
@@ -225,12 +327,12 @@
   box-shadow: var(--shadow-float);
 }
 
-/* ---------- 6. Số đếm (tabular-nums tránh rung ngang) ---------- */
+/* ---------- 7. Số đếm (tabular-nums tránh rung ngang) ---------- */
 .js .value-fact > strong {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- 7. Băng chuyền câu chuyện ---------- */
+/* ---------- 8. Băng chuyền câu chuyện ---------- */
 .js .case-track {
   cursor: grab;
   scroll-behavior: smooth;
@@ -265,35 +367,7 @@
   pointer-events: none;
 }
 
-/* ---------- 8. Ô phân hệ: hover nổi 4px, icon nghiêng 6° & phóng 1.06 ---------- */
-.js .module-tile {
-  transition:
-    opacity var(--dur-3, 600ms) var(--ease-out) var(--reveal-delay, 0ms),
-    translate var(--dur-2, 320ms) var(--ease-out) var(--reveal-delay, 0ms),
-    border-color var(--dur-2, 320ms) var(--ease-out),
-    box-shadow var(--dur-2, 320ms) var(--ease-out);
-}
-
-.js .module-tile.is-in:hover,
-.js .module-tile.is-in:focus-visible,
-.js .module-tile:hover,
-.js .module-tile:focus-visible {
-  translate: 0 -4px;
-  transition-delay: 0ms;
-  box-shadow: var(--shadow-card);
-  border-color: color-mix(in srgb, var(--c-ember) 42%, var(--c-card));
-}
-
-.js .module-tile .app-icon {
-  transition: transform var(--dur-2, 320ms) var(--ease-spring);
-}
-
-.js .module-tile:hover .app-icon,
-.js .module-tile:focus-visible .app-icon {
-  transform: rotate(6deg) scale(1.06);
-}
-
-/* Micro-hover cho thẻ nội dung & nút */
+/* ---------- 9. Micro-hover nút, thẻ & ngăn kéo ---------- */
 .js .button {
   transition:
     background-color var(--dur-motion-fast) var(--ease-out),
@@ -330,6 +404,36 @@
 }
 
 /* ---------- Keyframes ---------- */
+@keyframes aceo-orbit-cw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes aceo-orbit-ccw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes aceo-aura-breathe {
+  0%, 100% { opacity: .65; transform: translate(-50%, -50%) scale(.96); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+}
+
+@keyframes aceo-core-breathe {
+  0%, 100% {
+    box-shadow:
+      0 16px 36px -16px color-mix(in srgb, var(--c-ember) 24%, transparent),
+      0 0 0 0 color-mix(in srgb, var(--c-sunrise) 22%, transparent),
+      inset 0 1px 0 var(--c-card);
+  }
+  50% {
+    box-shadow:
+      0 22px 48px -14px color-mix(in srgb, var(--c-ember) 34%, transparent),
+      0 0 0 14px color-mix(in srgb, var(--c-sunrise) 0%, transparent),
+      inset 0 1px 0 var(--c-card);
+  }
+}
+
 @keyframes aceo-float {
   0%, 100% {
     translate: 0 0;
@@ -364,6 +468,10 @@
   to { stroke-dashoffset: -30; }
 }
 
+@keyframes aceo-arrow-draw {
+  to { stroke-dashoffset: 0; }
+}
+
 @keyframes aceo-node-pulse {
   0%, 100% { opacity: .65; scale: 1; }
   50% { opacity: 1; scale: 1.25; }
@@ -374,9 +482,9 @@
   to { opacity: 1; translate: 0 0; }
 }
 
-@keyframes aceo-card-rise {
+@keyframes aceo-step-rise {
   from { opacity: 0; translate: 0 14px; scale: .97; }
-  to { translate: 0 0; scale: 1; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
 }
 
 @keyframes aceo-drawer-in {
@@ -396,28 +504,33 @@
     scroll-behavior: auto !important;
   }
 
-  .js .reveal,
-  .js .hero-canvas :is(.visual-card, .hero-icon-cluster),
-  .js .hero-project-card .project-participants .chip-success {
-    translate: none !important;
-    scale: none !important;
-  }
-
+  .orbit-ring,
+  .orbit-upright,
+  .orbit-aura,
+  .orbit-core,
   .js .hero-canvas :is(.visual-card, .hero-icon-cluster).float,
   .js .hero-project-card.is-in,
   .js .network-lines path,
   .js .scene-connections path,
   .js .network-lines circle,
-  .js .scene-connections circle {
+  .js .scene-connections circle,
+  .js .flow-turn-svg path {
     animation: none !important;
   }
 
-  .js .module-tile:hover,
-  .js .module-tile:hover .app-icon,
+  .js .reveal,
+  .js .hero-canvas :is(.visual-card, .hero-icon-cluster),
+  .js .hero-project-card .project-participants .chip-success,
+  .js .flow-step.is-running {
+    translate: none !important;
+    scale: none !important;
+  }
+
   .js .case-card:hover,
   .js .resource-card:hover,
   .js .implementation-card:hover,
-  .js .button:hover {
+  .js .button:hover,
+  .orbit-node:hover .app-icon {
     translate: none !important;
     transform: none !important;
   }

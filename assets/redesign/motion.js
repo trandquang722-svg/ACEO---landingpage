@@ -1,5 +1,5 @@
-/* ACEO Lark Mockup — Motion controller (motion.js)
-   Vanilla JS, defer-safe, phòng thủ mọi phần tử thiếu. */
+/* ACEO Landing Page — Motion controller (motion.js)
+   Vanilla JS thuần, không thư viện ngoài, defer-safe, phòng thủ phần tử thiếu. */
 (() => {
   'use strict';
 
@@ -15,7 +15,7 @@
     else fn();
   };
 
-  /* 9. Header: thêm is-scrolled khi cuộn > 10px */
+  /* 1. Header: thêm is-scrolled khi cuộn > 10px */
   function initHeader() {
     const header = document.querySelector('.site-header');
     if (!header) return;
@@ -37,7 +37,7 @@
   function initReveal() {
     const groupSelectors = [
       'main > section:not(.hero) .section-head',
-      '.pyramid-row',
+      '.orbit-legend',
       '.value-strip',
       '.timeline-list',
       '.open-bento',
@@ -62,9 +62,9 @@
       });
     });
 
-    document.querySelectorAll('.timeline-art, .pricing-note').forEach((el) => {
+    document.querySelectorAll('.orbit-stage, .timeline-art, .pricing-note').forEach((el) => {
       el.classList.add('reveal');
-      el.style.setProperty('--reveal-delay', '120ms');
+      el.style.setProperty('--reveal-delay', '100ms');
       targets.push(el);
     });
 
@@ -83,12 +83,12 @@
         const delay = parseInt(el.style.getPropertyValue('--reveal-delay'), 10) || 0;
         setTimeout(() => el.style.setProperty('--reveal-delay', '0ms'), delay + 650);
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
+    }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
 
     targets.forEach((el) => io.observe(el));
   }
 
-  /* 3. Hero: bay vào spring 90ms + float 6-8s + tiến độ 0->68% + chip 1.6s + lặp 12s */
+  /* 3. Hero: bay vào spring + float 6-8s + tiến độ 0->68% + chip 1.6s + lặp 12s */
   function initHero() {
     const canvas = document.querySelector('.hero-canvas');
     if (!canvas) return;
@@ -162,7 +162,7 @@
     }, 12000);
   }
 
-  /* 4. Tab phòng ban: đổi panel + gạch chân trượt + tự chuyển 6s */
+  /* 4. Tab phòng ban: gạch chân trượt + quy trình 5 bước chạy sáng 1->5 lặp */
   function initDepartments(noAnim) {
     const section = document.querySelector('.departments');
     const explorer = section?.querySelector('.department-explorer');
@@ -179,18 +179,13 @@
     indicator.setAttribute('aria-hidden', 'true');
     tabBar.appendChild(indicator);
 
-    const fallbackCopy = [
-      { title: 'Nắm toàn cảnh, không chờ tổng hợp.', bullets: ['Nắm tiến độ thực tế của từng bộ phận', 'Bút phê, phê duyệt ngay khi đang di chuyển', 'Theo dõi dòng tiền nội bộ theo hợp đồng'] },
-      { title: 'Nhiều đơn vị, cùng một nhịp điều hành.', bullets: ['Chuẩn hóa luồng văn bản đến và đi', 'Điều phối lịch công tác tuần giữa các đơn vị', 'Lưu trữ hồ sơ đề tài, hợp đồng khoa học'] },
-      { title: 'Rõ người, rõ hạn. Chủ động từng đầu việc.', bullets: ['Giao việc với một người chủ trì duy nhất', 'Nhận cảnh báo đầu việc sắp đến hạn', 'Báo cáo tuần kế thừa dữ liệu thực thi'] },
-      { title: 'Từ cơ hội đến thu chi, liền một mạch dữ liệu.', bullets: ['Kế thừa thông tin khách hàng khi lập báo giá', 'Đối chiếu tồn khả dụng trước khi chốt đơn', 'Theo dõi hợp đồng và các mốc thanh toán'] },
-      { title: 'Hồ sơ gọn gàng. Đối soát nhẹ nhàng.', bullets: ['Lưu hồ sơ tập trung, phân quyền theo vai trò', 'Tách bạch tồn thực tế và tồn khả dụng', 'Gắn thu chi nội bộ với từng mã hợp đồng'] },
-    ];
-
     let activeIdx = Math.max(0, radios.findIndex((r) => r.checked));
     let initialized = false;
     let userStopped = false;
     let inView = false;
+    let stepTimer = 0;
+    let stepPaused = false;
+    let currentStep = 0;
 
     const moveIndicator = (idx) => {
       const tab = tabs[idx];
@@ -199,36 +194,73 @@
       indicator.style.width = `${tab.offsetWidth}px`;
     };
 
+    const highlightStep = (panel, stepIdx) => {
+      const steps = Array.from(panel.querySelectorAll('.flow-step'));
+      const arrowsTop = Array.from(panel.querySelectorAll('.flow-row-top .flow-arrow'));
+      const turn = panel.querySelector('.flow-turn');
+      const arrowBottom = panel.querySelector('.flow-row-bottom .flow-arrow');
+
+      steps.forEach((el, idx) => el.classList.toggle('is-running', idx === stepIdx));
+      if (arrowsTop[0]) arrowsTop[0].classList.toggle('is-lit', stepIdx === 1);
+      if (arrowsTop[1]) arrowsTop[1].classList.toggle('is-lit', stepIdx === 2);
+      if (turn) turn.classList.toggle('is-lit', stepIdx === 3);
+      if (arrowBottom) arrowBottom.classList.toggle('is-lit', stepIdx === 4);
+    };
+
+    const startStepCycle = (panel) => {
+      clearInterval(stepTimer);
+      if (!panel) return;
+      const steps = Array.from(panel.querySelectorAll('.flow-step'));
+      if (!steps.length) return;
+
+      currentStep = 0;
+      if (noAnim) {
+        steps.forEach((el) => el.classList.remove('is-running'));
+        return;
+      }
+
+      highlightStep(panel, currentStep);
+      stepTimer = setInterval(() => {
+        if (stepPaused || document.hidden) return;
+        currentStep = (currentStep + 1) % steps.length;
+        highlightStep(panel, currentStep);
+      }, 1500);
+    };
+
+    panels.forEach((panel) => {
+      const steps = Array.from(panel.querySelectorAll('.flow-step'));
+      steps.forEach((step, idx) => {
+        step.addEventListener('pointerenter', () => {
+          stepPaused = true;
+          currentStep = idx;
+          highlightStep(panel, idx);
+        });
+        step.addEventListener('pointerleave', () => {
+          stepPaused = false;
+        });
+      });
+    });
+
     const activate = (idx) => {
       const nextIdx = ((idx % tabs.length) + tabs.length) % tabs.length;
       if (initialized && nextIdx === activeIdx) return;
       initialized = true;
       activeIdx = nextIdx;
       if (radios[activeIdx]) radios[activeIdx].checked = true;
-      tabs.forEach((t, i) => t.classList.toggle('is-active', i === activeIdx));
+      tabs.forEach((t, i) => {
+        const isCurrent = i === activeIdx;
+        t.classList.toggle('is-active', isCurrent);
+        t.setAttribute('aria-selected', String(isCurrent));
+      });
 
-      if (panels.length > 1) {
-        panels.forEach((p, i) => {
-          p.classList.remove('is-active');
-          if (i === activeIdx) {
-            void p.offsetWidth;
-            p.classList.add('is-active');
-          }
-        });
-      } else if (panels.length === 1) {
-        const panel = panels[0];
-        const data = fallbackCopy[activeIdx] || fallbackCopy[0];
-        const label = tabs[activeIdx].textContent.trim();
-        const eyebrow = panel.querySelector('.eyebrow');
-        const heading = panel.querySelector('h3');
-        const list = panel.querySelector('.bullet-list');
-        if (eyebrow) eyebrow.textContent = label.toUpperCase();
-        if (heading) heading.textContent = data.title;
-        if (list) list.innerHTML = data.bullets.map((b) => `<li>${b}</li>`).join('');
-        panel.classList.remove('is-active');
-        void panel.offsetWidth;
-        panel.classList.add('is-active');
-      }
+      panels.forEach((p, i) => {
+        p.classList.remove('is-active');
+        if (i === activeIdx) {
+          void p.offsetWidth;
+          p.classList.add('is-active');
+          startStepCycle(p);
+        }
+      });
       moveIndicator(activeIdx);
     };
 
@@ -258,15 +290,44 @@
     if ('IntersectionObserver' in window) {
       new IntersectionObserver((entries) => {
         inView = entries[0].isIntersecting;
-      }, { threshold: 0.25 }).observe(section);
+      }, { threshold: 0.2 }).observe(section);
     }
 
     setInterval(() => {
-      if (inView && !userStopped && !document.hidden) activate(activeIdx + 1);
-    }, 6000);
+      if (inView && !userStopped && !stepPaused && !document.hidden) activate(activeIdx + 1);
+    }, 9000);
   }
 
-  /* 5. Dòng thời gian: accordion + chấm sáng + thẻ is-focus + tự chuyển 5s */
+  /* 5. Quỹ đạo 15 phân hệ: dừng đồng bộ & nâng z-index khi hover/focus */
+  function initOrbit() {
+    const stage = document.querySelector('.orbit-stage');
+    if (!stage) return;
+    const nodes = Array.from(stage.querySelectorAll('.orbit-node'));
+    if (!nodes.length) return;
+
+    const enter = (node) => {
+      stage.classList.add('is-paused');
+      node.closest('.orbit-ring')?.classList.add('has-hover');
+      node.closest('.orbit-arm')?.classList.add('is-hovered');
+    };
+
+    const leave = (node) => {
+      node.closest('.orbit-ring')?.classList.remove('has-hover');
+      node.closest('.orbit-arm')?.classList.remove('is-hovered');
+      if (!stage.querySelector('.orbit-node:hover, .orbit-node:focus-visible')) {
+        stage.classList.remove('is-paused');
+      }
+    };
+
+    nodes.forEach((node) => {
+      node.addEventListener('pointerenter', () => enter(node));
+      node.addEventListener('pointerleave', () => leave(node));
+      node.addEventListener('focus', () => enter(node));
+      node.addEventListener('blur', () => leave(node));
+    });
+  }
+
+  /* 6. Dòng thời gian: accordion + chấm sáng + thẻ is-focus + tự chuyển 5s */
   function initTimeline(noAnim) {
     const section = document.querySelector('.day-section, #timeline');
     const entries = Array.from(section?.querySelectorAll('.time-entry') || []);
@@ -277,11 +338,11 @@
     const sceneCards = Array.from(scene?.querySelectorAll('.visual-card') || []);
 
     const stepsMeta = [
-      { focus: ['.time-mail'], caption: 'Thư, công văn thành việc' },
-      { focus: ['.time-document'], caption: 'Duyệt báo giá và văn bản trực tuyến', desc: 'Lập báo giá kế thừa dữ liệu khách hàng, trình duyệt chiết khấu trực tuyến ngay trên Web hoặc App.', tag: 'Duyệt nhanh, đúng hạn mức' },
-      { focus: ['.time-task'], caption: 'Chốt đơn và đối chiếu tồn kho khả dụng', desc: 'Xác nhận đơn đặt hàng liên thông kho hàng, tự động giữ tồn khả dụng theo đơn để tránh sai lệch.', tag: 'Khớp tồn kho thực tế' },
-      { focus: ['.time-mail', '.time-task'], caption: 'Phối hợp dự án chung cùng đối tác', desc: 'Mời đối tác dùng ACEO vào chung luồng dự án và đầu việc; dữ liệu nội bộ của mỗi bên vẫn tách riêng.', tag: 'Kết nối doanh nghiệp mở' },
-      { focus: ['.time-report'], caption: 'Báo cáo tuần tự tổng hợp từ đầu việc', desc: 'Báo cáo ngày và tuần kế thừa trực tiếp tiến độ từ đầu việc đã triển khai, sẵn sàng cho giao ban.', tag: 'Tự tổng hợp số liệu' },
+      { focus: ['.time-mail'], caption: 'Thư, công văn chuyển thẳng thành đầu việc' },
+      { focus: ['.time-document'], caption: 'Phê duyệt báo giá và văn bản trực tuyến', desc: 'Kế thừa dữ liệu khách hàng từ CRM, trình phê duyệt mức chiết khấu trực tuyến trên Web hoặc ứng dụng di động.', tag: 'Phê duyệt đúng hạn mức' },
+      { focus: ['.time-task'], caption: 'Xác nhận đơn hàng và giữ tồn kho khả dụng', desc: 'Đơn đặt hàng liên thông kho hàng, tự động giữ tồn khả dụng theo từng mã hàng để tránh sai lệch.', tag: 'Khớp tồn kho khả dụng' },
+      { focus: ['.time-mail', '.time-task'], caption: 'Phối hợp dự án chung cùng doanh nghiệp đối tác', desc: 'Mời doanh nghiệp đối tác dùng ACEO vào chung dự án và đầu việc; dữ liệu nội bộ của mỗi bên luôn tách biệt.', tag: 'Kết nối doanh nghiệp mở' },
+      { focus: ['.time-report'], caption: 'Báo cáo tuần tự động tổng hợp từ đầu việc', desc: 'Báo cáo ngày và tuần tự động kế thừa tiến độ thực thi từ từng đầu việc, sẵn sàng cho buổi giao ban.', tag: 'Tự động tổng hợp' },
     ];
 
     entries.forEach((item, i) => {
@@ -352,7 +413,7 @@
     }, 5000);
   }
 
-  /* 6. Số đếm: 15, 10, 70.000 chạy từ 0 (vi-VN, giữ nguyên GB / đ) */
+  /* 7. Số đếm: 15, 10, 70.000 chạy từ 0 (vi-VN, giữ nguyên GB / đ) */
   function initCounters() {
     const strip = document.querySelector('.value-strip');
     const nodes = Array.from(strip?.querySelectorAll('.value-fact > strong') || []);
@@ -399,7 +460,7 @@
     io.observe(strip);
   }
 
-  /* 7. Băng chuyền câu chuyện: nút trái/phải 1 thẻ + kéo chuột/vuốt */
+  /* 8. Băng chuyền câu chuyện: nút trái/phải + kéo chuột/vuốt */
   function initCarousel(noAnim) {
     const carousel = document.querySelector('.case-carousel');
     const track = carousel?.querySelector('.case-track');
@@ -471,11 +532,12 @@
   }
 
   onReady(() => {
+    initHeader();
     initDepartments(reducedMotion);
+    initOrbit();
     initTimeline(reducedMotion);
     initCarousel(reducedMotion);
     if (reducedMotion) return;
-    initHeader();
     initReveal();
     initHero();
     initCounters();
