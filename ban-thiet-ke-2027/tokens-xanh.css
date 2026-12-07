@@ -1,0 +1,44 @@
+/* ACEO Redesign 2027 — Phương án B "Xanh Nắng" (xanh trắng tông ấm)
+   Nạp SAU tokens.css: giữ nguyên tên biến để so sánh trực tiếp với phương án "Bình Minh".
+   Vì sao không lạnh như bản v2: nền trắng ngà/cát thay cho nền xanh băng, chữ than ấm thay navy,
+   xanh lấy từ logo (dịu hơn cobalt), và luôn có điểm nhấn ấm (vàng nắng, san hô) + glow đào ở hero.
+   Tương phản WCAG đã kiểm tra (ghi cạnh từng màu). */
+:root {
+  /* Brand (tên biến giữ như tokens.css; ý nghĩa mới ghi trong chú thích) */
+  --c-sunrise: #1EA7EF;      /* Xanh Trời (màu logo) — mảng, minh họa, icon. Không đặt chữ trắng lên trên */
+  --c-ember: #1270D6;        /* Xanh Hành Động — nút chính, link. Trắng 4.87:1 */
+  --c-ember-hover: #0B63CE;
+  --c-berry: #FF6B4A;        /* San Hô — badge, điểm nhấn ấm (chữ than 5.9:1; không chữ trắng) */
+  --c-saffron: #FFB020;      /* Vàng Nắng — highlight, sticker (chữ than 9.1:1) */
+  --c-plum: #0D2B52;         /* Xanh Đại Dương — nền tối B2B/footer. Trắng 14.2:1, vàng nắng 7.7:1 */
+  --c-plum-2: #143A6B;
+
+  /* Neutrals ấm */
+  --c-canvas: #FFFDF9;       /* Trắng ngà */
+  --c-surface: #F7F3EC;      /* Cát sáng — dải xen kẽ (thay nền xanh băng) */
+  --c-card: #FFFFFF;
+  --c-border: #ECE6DC;
+  --c-ink: #1F1D24;          /* Than ấm — chữ chính (15:1 trên cát) */
+  --c-ink-2: #55535F;        /* Chữ phụ 7.5:1 */
+  --c-ink-3: #8A8794;
+
+  /* Gradients */
+  --g-sunrise: linear-gradient(120deg, #1270D6 0%, #0E8AD0 55%, #1EA7EF 100%);      /* chữ nhấn tiêu đề (dùng ≥ 32px) */
+  --g-cta: linear-gradient(120deg, #0B63CE 0%, #0A78C2 100%);                      /* khối CTA, chữ trắng AA */
+  --g-glow: radial-gradient(55% 55% at 72% 30%, rgba(255,176,32,.22), rgba(30,167,239,.16) 50%, transparent 75%); /* glow nắng + trời */
+  --g-night: radial-gradient(80% 80% at 50% 0%, #1B4A85 0%, #0D2B52 62%);
+  --g-text-on-dark: linear-gradient(120deg, #FFB020 0%, #FFD27A 45%, #7CCBF5 100%); /* chữ nhấn trên nền đại dương (≥ 7:1) */
+  --g-pastel: linear-gradient(135deg, #EAF4FE 0%, #F3F0FF 48%, #FFF1E4 100%); /* trời → oải hương → đào: xanh trắng nhưng ấm (kiểu Lark) */
+  --g-pastel-soft: linear-gradient(180deg, #F2F8FE 0%, #FFFFFF 100%);
+  --radius-pill: 999px;
+
+  /* 5 nhóm phân hệ */
+  --m-office: #1EA7EF;       /* Văn phòng số — xanh trời */
+  --m-flow: #FF6B4A;         /* Công việc & Quy trình — san hô */
+  --m-sales: #F5A300;        /* Kinh doanh — vàng hổ phách */
+  --m-finance: #16A06B;      /* Tài chính - Kho - Mua sắm — xanh lá */
+  --m-people: #6A4BEA;       /* Nhân sự & B2B — tím */
+
+  --shadow-card: 0 1px 2px rgba(31,29,36,.05), 0 12px 32px -12px rgba(31,29,36,.16);
+  --shadow-float: 0 24px 60px -20px rgba(18,112,214,.35);
+}

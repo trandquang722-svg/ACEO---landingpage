@@ -1,0 +1,64 @@
+/* ACEO Redesign 2027 — Design tokens "Bình Minh" (Sunrise Warm)
+   Ấm, rực rỡ; thay hoàn toàn tông xanh lạnh của bản v2.
+   Tương phản đã kiểm tra theo WCAG 2.2 (ghi chú cạnh từng màu). */
+:root {
+  /* ---------- Brand ---------- */
+  --c-sunrise: #FF6B1A;      /* Cam Bình Minh — màu chữ ký: mảng, minh họa, glow, icon. KHÔNG dùng cho chữ trên nền sáng */
+  --c-ember: #CC4209;        /* Cam Hổ Phách — nút chính, link. Trắng trên nền này 4.83:1 (AA) */
+  --c-ember-hover: #B23A08;
+  --c-berry: #D4145A;        /* Hồng Mận — điểm nhấn phụ, badge "Mới", đuôi gradient. Trắng 5.19:1 */
+  --c-saffron: #FFB627;      /* Vàng Nghệ — highlight, sticker, ngôi sao. Chỉ đặt chữ tối lên trên (10:1) */
+  --c-plum: #2A0E1E;         /* Mận Đêm — nền tối ấm (B2B, footer) thay cho navy. Trắng 17.8:1 */
+  --c-plum-2: #3B1530;
+
+  /* ---------- Neutrals (ấm) ---------- */
+  --c-canvas: #FFFBF6;       /* Nền trang — kem */
+  --c-surface: #FFF1E6;      /* Dải nền xen kẽ — đào nhạt */
+  --c-card: #FFFFFF;
+  --c-border: #F2DFD0;       /* Viền cát */
+  --c-ink: #2A1208;          /* Chữ chính — nâu đen ấm (16.8:1 trên canvas) */
+  --c-ink-2: #6B4A3A;        /* Chữ phụ (7.5:1) */
+  --c-ink-3: #9A7B6B;        /* Chú thích, placeholder (chỉ ≥ 14px) */
+
+  /* ---------- Gradients ---------- */
+  --g-sunrise: linear-gradient(120deg, #FFB627 0%, #FF6B1A 45%, #D4145A 100%);
+  --g-cta: linear-gradient(120deg, #CC4209 0%, #D4145A 100%);           /* nút/khối CTA, chữ trắng đạt AA cả 2 đầu */
+  --g-glow: radial-gradient(60% 60% at 70% 30%, rgba(255,107,26,.28), rgba(212,20,90,.10) 55%, transparent 75%);
+  --g-night: radial-gradient(80% 80% at 50% 0%, #4A1838 0%, #2A0E1E 60%);
+  --g-text-on-dark: linear-gradient(120deg, #FFB627 0%, #FF8A3D 50%, #FF5C8A 100%); /* chữ nhấn trên nền tối */
+  --g-pastel: linear-gradient(135deg, #FFF3E8 0%, #FFEAF0 50%, #FFF8E1 100%); /* nền pastel cho khung lớn, panel (kiểu Lark) */
+  --g-pastel-soft: linear-gradient(180deg, #FFF8F2 0%, #FFFFFF 100%);
+  --radius-pill: 999px;
+
+  /* ---------- 5 nhóm phân hệ (màu phân loại) ---------- */
+  --m-office: #FF6B1A;       /* Văn phòng số */
+  --m-flow: #D4145A;         /* Công việc & Quy trình */
+  --m-sales: #F59E0B;        /* Kinh doanh & Bán hàng */
+  --m-finance: #16A06B;      /* Tài chính - Kho - Mua sắm */
+  --m-people: #8B3FD9;       /* Nhân sự & Kết nối mở B2B */
+
+  /* ---------- Trạng thái ---------- */
+  --s-success: #0F8A5B; --s-warning: #B45309; --s-danger: #C81E1E;
+
+  /* ---------- Typography ---------- */
+  --font-display: "Be Vietnam Pro", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", "Be Vietnam Pro", system-ui, sans-serif;
+  --fs-hero: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);   /* 40 → 72px */
+  --fs-h2: clamp(2rem, 1.5rem + 2vw, 3rem);           /* 32 → 48px */
+  --fs-h3: 1.375rem;                                  /* 22px */
+  --fs-lead: 1.1875rem;                               /* 19px */
+  --fs-body: 1rem;
+  --fs-small: .875rem;
+
+  /* ---------- Layout ---------- */
+  --container: 1240px;
+  --gutter: clamp(20px, 4vw, 40px);
+  --section-y: clamp(72px, 9vw, 128px);
+  --radius-s: 10px; --radius-m: 16px; --radius-l: 24px; --radius-xl: 32px;
+  --shadow-card: 0 1px 2px rgba(42,18,8,.06), 0 12px 32px -12px rgba(42,18,8,.18);
+  --shadow-float: 0 24px 60px -20px rgba(204,66,9,.35);
+
+  /* ---------- Motion ---------- */
+  --ease-out: cubic-bezier(.22,1,.36,1);
+  --dur-1: 180ms; --dur-2: 320ms; --dur-3: 600ms;
+}
