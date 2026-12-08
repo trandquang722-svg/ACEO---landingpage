@@ -1951,3 +1951,25 @@ svg text { font-family: var(--font-body); }
 #department-nhan-su:checked ~ noscript label[for="department-nhan-su"],
 #department-tai-chinh:checked ~ noscript label[for="department-tai-chinh"],
 #department-nhan-vien:checked ~ noscript label[for="department-nhan-vien"] { color: var(--c-ember); font-weight: 600; }
+
+/* Mỗi tuyến nội dung chiếm trọn một màn hình (ACEO yêu cầu 08/12):
+   section ngắn được kéo đủ chiều cao khung nhìn trừ header dính, nội dung căn giữa theo chiều dọc,
+   nên phần đầu của section kế tiếp không lộ ra. Section dài hơn màn hình giữ nguyên chiều cao tự nhiên.
+   Cuộn có "hít" nhẹ (proximity) để mỗi tuyến dừng đúng mép trên. */
+:root { --header-h: 76px; }
+html { scroll-padding-top: var(--header-h); }
+@media (min-width: 768px) and (min-height: 600px) {
+  html { scroll-snap-type: y proximity; }
+  main > section {
+    min-height: calc(100svh - var(--header-h));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    scroll-snap-align: start;
+    box-sizing: border-box;
+  }
+  main > section > * { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-snap-type: none; }
+}
