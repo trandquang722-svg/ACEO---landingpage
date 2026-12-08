@@ -33,6 +33,208 @@
     }, { passive: true });
   }
 
+  /* Mega menu: disclosure desktop và accordion trong panel mobile. */
+  function initMenu() {
+    const header = document.querySelector('.site-header');
+    const toggle = header?.querySelector('.menu-toggle');
+    const menu = header?.querySelector('.header-menu');
+    if (!header || !toggle || !menu) return;
+
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const entries = Array.from(menu.querySelectorAll('.nav-trigger')).map((trigger) => ({
+      trigger,
+      panel: document.getElementById(trigger.getAttribute('aria-controls')),
+      item: trigger.closest('.nav-item'),
+    })).filter((entry) => entry.panel && entry.item);
+    let active = null;
+    let openTimer = 0;
+    let closeTimer = 0;
+    let keyboardMode = false;
+    let restoringFocus = false;
+    let mobileOpen = false;
+    let savedScroll = 0;
+    const backgroundState = new Map();
+
+    const clearTimers = () => {
+      clearTimeout(openTimer);
+      clearTimeout(closeTimer);
+    };
+    const closePanel = (returnFocus = false) => {
+      clearTimers();
+      if (!active) return;
+      const previous = active;
+      active = null;
+      previous.trigger.setAttribute('aria-expanded', 'false');
+      previous.panel.hidden = true;
+      header.classList.remove('has-mega-open');
+      if (returnFocus) {
+        restoringFocus = true;
+        previous.trigger.focus({ preventScroll: true });
+        restoringFocus = false;
+      }
+    };
+    const openPanel = (entry) => {
+      clearTimers();
+      if (active === entry) return;
+      closePanel();
+      active = entry;
+      entry.trigger.setAttribute('aria-expanded', 'true');
+      entry.panel.hidden = false;
+      header.classList.toggle('has-mega-open', desktop.matches);
+    };
+    const scheduleClose = (entry) => {
+      clearTimers();
+      closeTimer = setTimeout(() => {
+        if (active !== entry) return;
+        if (keyboardMode && entry.item.contains(document.activeElement)) return;
+        closePanel();
+      }, 220);
+    };
+    const closeMobile = (returnFocus = true) => {
+      if (!mobileOpen) return;
+      closePanel();
+      mobileOpen = false;
+      header.classList.remove('is-menu-open');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', 'Mở menu');
+      root.classList.remove('menu-scroll-lock');
+      root.style.removeProperty('--menu-scroll-top');
+      backgroundState.forEach((wasInert, el) => { el.inert = wasInert; });
+      backgroundState.clear();
+      window.scrollTo({ top: savedScroll, behavior: 'instant' });
+      if (returnFocus) toggle.focus({ preventScroll: true });
+    };
+    const openMobile = () => {
+      closePanel();
+      savedScroll = window.scrollY;
+      root.style.setProperty('--menu-scroll-top', `${-savedScroll}px`);
+      root.classList.add('menu-scroll-lock');
+      Array.from(document.body.children).forEach((el) => {
+        if (!(el instanceof HTMLElement) || el.contains(header) || el.matches('script, style, link')) return;
+        backgroundState.set(el, el.inert);
+        el.inert = true;
+      });
+      mobileOpen = true;
+      header.classList.add('is-menu-open');
+      toggle.setAttribute('aria-expanded', 'true');
+      toggle.setAttribute('aria-label', 'Đóng menu');
+      menu.querySelector('.main-nav').scrollTop = 0;
+      entries[0]?.trigger.focus({ preventScroll: true });
+    };
+
+    entries.forEach((entry) => {
+      entry.trigger.addEventListener('click', () => {
+        if (active === entry) closePanel();
+        else openPanel(entry);
+      });
+      entry.item.addEventListener('pointerenter', (event) => {
+        if (!desktop.matches || event.pointerType !== 'mouse') return;
+        clearTimers();
+        openTimer = setTimeout(() => openPanel(entry), 80);
+      });
+      entry.item.addEventListener('pointerleave', (event) => {
+        if (desktop.matches && event.pointerType === 'mouse') scheduleClose(entry);
+      });
+      entry.panel.addEventListener('pointerenter', (event) => {
+        if (desktop.matches && event.pointerType === 'mouse') clearTimers();
+      });
+      entry.trigger.addEventListener('focus', () => {
+        if (desktop.matches && !restoringFocus && (keyboardMode || entry.trigger.matches(':focus-visible'))) openPanel(entry);
+      });
+      entry.item.addEventListener('focusout', () => {
+        queueMicrotask(() => {
+          if (desktop.matches && active === entry && !entry.item.contains(document.activeElement)) closePanel();
+        });
+      });
+    });
+
+    toggle.addEventListener('click', () => {
+      if (desktop.matches) return;
+      if (mobileOpen) closeMobile();
+      else openMobile();
+    });
+    header.addEventListener('click', (event) => {
+      if (!event.target.closest('a[href]')) return;
+      if (mobileOpen) closeMobile();
+      else closePanel(true);
+    });
+    document.addEventListener('pointerdown', (event) => {
+      keyboardMode = false;
+      // Hủy cả lịch mở đang chờ khi bấm ra ngoài.
+      clearTimers();
+      if (active && !active.item.contains(event.target)) closePanel();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Tab') keyboardMode = true;
+      if (event.key === 'Escape') {
+        clearTimers();
+        if (mobileOpen) {
+          event.preventDefault();
+          closeMobile();
+        } else if (active) {
+          event.preventDefault();
+          closePanel(true);
+        }
+      }
+      if (event.key !== 'Tab' || !mobileOpen) return;
+      const focusable = Array.from(header.querySelectorAll('a[href], button:not([disabled])'))
+        .filter((el) => el.getClientRects().length > 0);
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    });
+    desktop.addEventListener('change', () => {
+      const focused = document.activeElement;
+      const focusInMenu = menu.contains(focused);
+      closePanel();
+      closeMobile(false);
+      if (!desktop.matches && focusInMenu) toggle.focus({ preventScroll: true });
+      else if (desktop.matches && (focused === toggle || (focusInMenu && !focused.getClientRects().length))) {
+        restoringFocus = true;
+        entries[0]?.trigger.focus({ preventScroll: true });
+        restoringFocus = false;
+      }
+    });
+    header.classList.add('menu-ready');
+  }
+
+  /* Deep link vai trò: dùng change để giữ đồng bộ tab và hiệu ứng hiện có. */
+  function initRoleLinks() {
+    const section = document.getElementById('departments');
+    if (!section) return;
+    const roles = {
+      '#vai-tro-ban-giam-doc': 'department-ceo',
+      '#vai-tro-lanh-dao-vien': 'department-institute',
+      '#vai-tro-truong-phong': 'department-manager',
+      '#vai-tro-kinh-doanh': 'department-sales',
+      '#vai-tro-hanh-chinh-ke-toan-kho': 'department-admin',
+    };
+    const selectRole = (hash) => {
+      const radio = document.getElementById(roles[hash]);
+      if (!radio) return;
+      radio.checked = true;
+      radio.dispatchEvent(new Event('change', { bubbles: true }));
+      section.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    };
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('a[href]');
+      if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === '_blank') return;
+      const url = new URL(link.href, location.href);
+      if (url.origin !== location.origin || url.pathname !== location.pathname || !Object.hasOwn(roles, url.hash)) return;
+      event.preventDefault();
+      if (location.hash !== url.hash) history.pushState(null, '', url.hash);
+      selectRole(url.hash);
+    });
+    window.addEventListener('hashchange', () => selectRole(location.hash));
+    if (Object.hasOwn(roles, location.hash)) requestAnimationFrame(() => selectRole(location.hash));
+  }
+
   /* 2. Reveal khi cuộn (stagger 60ms trong từng khối) */
   function initReveal() {
     const groupSelectors = [
@@ -533,7 +735,9 @@
 
   onReady(() => {
     initHeader();
+    initMenu();
     initDepartments(reducedMotion);
+    initRoleLinks();
     initOrbit();
     initTimeline(reducedMotion);
     initCarousel(reducedMotion);
