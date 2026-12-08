@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chính sách bảo mật ACEO | Bản dự thảo</title>
+<meta name="description" content="Dự thảo chính sách bảo mật ACEO: dữ liệu liên hệ, mục đích xử lý, quyền chủ thể dữ liệu và nội dung chờ rà soát pháp lý.">
+<link rel="canonical" href="https://aceo.com.vn/chinh-sach-bao-mat.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chính sách bảo mật ACEO | Bản dự thảo">
+<meta property="og:description" content="Dự thảo chính sách bảo mật ACEO: dữ liệu liên hệ, mục đích xử lý, quyền chủ thể dữ liệu và nội dung chờ rà soát pháp lý.">
+<meta property="og:url" content="https://aceo.com.vn/chinh-sach-bao-mat.html">
+<meta property="og:image" content="https://aceo.com.vn/assets/images/og-aceo.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/images/brand/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap&amp;subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="assets/redesign/tokens.css">
+<link rel="stylesheet" href="assets/redesign/tokens-xanh.css">
+<link rel="stylesheet" href="assets/redesign/site.css">
+<link rel="stylesheet" href="assets/redesign/motion.css">
+<link rel="stylesheet" href="assets/redesign/pages/chinh-sach-bao-mat.css">
+<meta name="robots" content="noindex">
+</head>
+<body id="top">
+<!-- shared:sprite:start -->
+<svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <!-- 1. Email ACEO: thư -->
+    <symbol id="i-mail" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <rect width="20" height="16" x="2" y="4" rx="2"/>
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+      </g>
+    </symbol>
+    <!-- 2. Lịch làm việc: lịch -->
+    <symbol id="i-calendar" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M8 2v4m8-4v4"/>
+        <rect width="18" height="18" x="3" y="4" rx="2"/>
+        <path d="M3 10h18"/>
+      </g>
+    </symbol>
+    <!-- 3. Tủ tài liệu: thư mục -->
+    <symbol id="i-folder" viewBox="0 0 24 24">
+      <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+    </symbol>
+    <!-- 4. Xử lý văn bản: văn bản có dấu -->
+    <symbol id="i-document" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+        <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+        <path d="M8 10h4"/>
+        <circle cx="14.5" cy="15.5" r="2.75"/>
+        <path d="m13.4 15.5.75.75 1.55-1.55"/>
+      </g>
+    </symbol>
+    <!-- 5. Triển khai công việc: checklist -->
+    <symbol id="i-checklist" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="m3 17 2 2 4-4"/>
+        <path d="m3 7 2 2 4-4"/>
+        <path d="M13 6h8"/>
+        <path d="M13 12h8"/>
+        <path d="M13 18h8"/>
+      </g>
+    </symbol>
+    <!-- 6. Quản lý báo cáo công việc: biểu đồ cột -->
+    <symbol id="i-chart" viewBox="0 0 24 24">
+      <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 3v18h18m-3-4V9m-5 8V5M8 17v-3"/>
+    </symbol>
+    <!-- 7. Chăm sóc khách hàng: người + tim -->
+    <symbol id="i-crm" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <circle cx="9.5" cy="7.5" r="3.5"/>
+        <path d="M3 20v-1.5a4.5 4.5 0 0 1 4.5-4.5h4a4.5 4.5 0 0 1 4.2 2.9"/>
+        <path d="M19.5 11.4c-.7-.7-1.9-.7-2.6 0l-.4.4-.4-.4c-.7-.7-1.9-.7-2.6 0a1.85 1.85 0 0 0 0 2.6l3 3 3-3a1.85 1.85 0 0 0 0-2.6Z"/>
+      </g>
+    </symbol>
+    <!-- 8. Quản lý báo giá: thẻ giá -->
+    <symbol id="i-quote" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42Z"/>
+        <circle cx="7.5" cy="7.5" r=".75" fill="currentColor"/>
+      </g>
+    </symbol>
+    <!-- 9. Quản lý đơn đặt hàng: giỏ hàng -->
+    <symbol id="i-cart" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <circle cx="8" cy="21" r="1"/>
+        <circle cx="19" cy="21" r="1"/>
+        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+      </g>
+    </symbol>
+    <!-- 10. Quản lý hợp đồng: hợp đồng + bút -->
+    <symbol id="i-contract" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004zm.123-5.776A1 1 0 0 1 14 7V2"/>
+        <path d="M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516M8 18h1"/>
+      </g>
+    </symbol>
+    <!-- 11. Quản lý kho hàng: kho / hộp -->
+    <symbol id="i-warehouse" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73zm1 .27V12"/>
+        <path d="M3.29 7 12 12l8.71-5M7.5 4.27l9 5.15"/>
+      </g>
+    </symbol>
+    <!-- 12. Sổ thu chi: ví -->
+    <symbol id="i-wallet" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+        <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+      </g>
+    </symbol>
+    <!-- 13. Quản lý mua sắm: túi mua -->
+    <symbol id="i-bag" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+        <path d="M3 6h18"/>
+        <path d="M16 10a4 4 0 0 1-8 0"/>
+      </g>
+    </symbol>
+    <!-- 14. Quản lý người ra vào: thẻ QR ra vào -->
+    <symbol id="i-door" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <rect width="5" height="5" x="3" y="3" rx="1"/>
+        <rect width="5" height="5" x="16" y="3" rx="1"/>
+        <rect width="5" height="5" x="3" y="16" rx="1"/>
+        <path d="M21 16h-3a2 2 0 0 0-2 2v3m5 0v.01M12 7v3a2 2 0 0 1-2 2H7m-4 0h.01M12 3h.01M12 16v.01M16 12h1m4 0v.01M12 21v-1"/>
+      </g>
+    </symbol>
+    <!-- 15. Quản lý chấm công: đồng hồ -->
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M12 6v6l4 2"/>
+      </g>
+    </symbol>
+    <!-- Biểu tượng hỗ trợ giao diện -->
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.344"/>
+        <path d="m9 11 3 3L22 4"/>
+      </g>
+    </symbol>
+    <symbol id="i-people" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87"/>
+        <circle cx="9" cy="7" r="4"/>
+      </g>
+    </symbol>
+    <symbol id="i-network" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <rect width="6" height="6" x="16" y="16" rx="1"/>
+        <rect width="6" height="6" x="2" y="16" rx="1"/>
+        <rect width="6" height="6" x="9" y="2" rx="1"/>
+        <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3m-7-4V8"/>
+      </g>
+    </symbol>
+    <symbol id="i-handshake" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="m11 17 2 2a1 1 0 1 0 3-3"/>
+        <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/>
+        <path d="m21 3 1 11h-2"/>
+        <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/>
+        <path d="M3 4h8"/>
+      </g>
+    </symbol>
+    <symbol id="i-device" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8m-2 4v-3.96v3.15M7 19h5"/>
+        <rect width="6" height="10" x="16" y="12" rx="2"/>
+      </g>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <rect x="3" y="4" width="18" height="16" rx="3"/>
+        <path d="m10 8 6 4-6 4Z"/>
+      </g>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+        <path d="M12 3v12m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+      </g>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M5 12h14m-7-7 7 7-7 7"/>
+    </symbol>
+  </defs>
+</svg>
+<!-- shared:sprite:end -->
+<a class="skip-link" href="#main">Đến nội dung chính</a>
+<!-- shared:header:start -->
+<header class="site-header" data-block="0">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="ACEO — Trang chủ">
+      <img src="assets/images/brand/logo-aceo.png" alt="" width="35" height="33">
+      <span>ACEO<span class="brand-caption">DOANH NGHIỆP MỞ</span></span>
+    </a>
+    <div class="header-menu" id="header-menu">
+      <nav class="main-nav" aria-label="Điều hướng chính">
+      <div class="nav-item">
+        <a class="nav-fallback" href="san-pham.html">Sản phẩm</a>
+        <button class="nav-trigger" id="nav-products" type="button" aria-expanded="false" aria-controls="mega-products" data-fallback="san-pham.html">Sản phẩm <svg class="nav-chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></button>
+        <div class="mega mega-products" id="mega-products" aria-labelledby="nav-products" hidden>
+          <div class="mega-products-grid">
+            <div class="mega-group"><h2 class="mega-heading"><span class="mega-group-dot office" aria-hidden="true"></span>Văn phòng số</h2>
+              <a class="mega-link" href="san-pham.html#email-aceo"><span class="app-icon office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Email ACEO</span><span class="mega-description">Thư doanh nghiệp</span></span></a>
+              <a class="mega-link" href="san-pham.html#lich-lam-viec"><span class="app-icon office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Lịch làm việc</span><span class="mega-description">Sắp xếp lịch chung</span></span></a>
+              <a class="mega-link" href="san-pham.html#tu-tai-lieu"><span class="app-icon office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Tủ tài liệu</span><span class="mega-description">Lưu trữ tập trung</span></span></a>
+            </div>
+            <div class="mega-group"><h2 class="mega-heading"><span class="mega-group-dot flow" aria-hidden="true"></span>Điều hành</h2>
+              <a class="mega-link" href="san-pham.html#van-ban-den-di"><span class="app-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-document"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Xử lý văn bản</span><span class="mega-description">Luân chuyển văn bản</span></span></a>
+              <a class="mega-link" href="san-pham.html#trien-khai-cong-viec"><span class="app-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-checklist"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Triển khai công việc</span><span class="mega-description">Giao việc, theo dõi</span></span></a>
+              <a class="mega-link" href="san-pham.html#quan-ly-bao-cao-cong-viec"><span class="app-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Quản lý báo cáo công việc</span><span class="mega-description">Tổng hợp tiến độ</span></span></a>
+            </div>
+            <div class="mega-group"><h2 class="mega-heading"><span class="mega-group-dot sales" aria-hidden="true"></span>Kinh doanh</h2>
+              <a class="mega-link" href="san-pham.html#cham-soc-khach-hang"><span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-crm"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Chăm sóc khách hàng</span><span class="mega-description">Quản lý quan hệ</span></span></a>
+              <a class="mega-link" href="san-pham.html#quan-ly-bao-gia"><span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-quote"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Quản lý báo giá</span><span class="mega-description">Lập, duyệt báo giá</span></span></a>
+              <a class="mega-link" href="san-pham.html#quan-ly-don-dat-hang"><span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cart"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Quản lý đơn đặt hàng</span><span class="mega-description">Theo dõi đơn hàng</span></span></a>
+              <a class="mega-link" href="san-pham.html#quan-ly-hop-dong"><span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-contract"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Quản lý hợp đồng</span><span class="mega-description">Kiểm soát thực hiện</span></span></a>
+            </div>
+            <div class="mega-group"><h2 class="mega-heading"><span class="mega-group-dot finance" aria-hidden="true"></span>Tài chính – Kho</h2>
+              <a class="mega-link" href="san-pham.html#quan-ly-kho-hang"><span class="app-icon finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warehouse"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Quản lý kho hàng</span><span class="mega-description">Kiểm soát tồn kho</span></span></a>
+              <a class="mega-link" href="san-pham.html#so-thu-chi"><span class="app-icon finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wallet"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Sổ thu chi</span><span class="mega-description">Theo dõi dòng tiền</span></span></a>
+              <a class="mega-link" href="san-pham.html#quan-ly-mua-sam"><span class="app-icon finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bag"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Quản lý mua sắm</span><span class="mega-description">Quản lý đề xuất</span><span class="mega-badge">Trước 02/2027</span></span></a>
+            </div>
+            <div class="mega-group"><h2 class="mega-heading"><span class="mega-group-dot people" aria-hidden="true"></span>Nhân sự</h2>
+              <a class="mega-link" href="san-pham.html#quan-ly-nguoi-ra-vao"><span class="app-icon people"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-door"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Quản lý người ra vào</span><span class="mega-description">Kiểm soát ra vào</span></span></a>
+              <a class="mega-link" href="san-pham.html#quan-ly-cham-cong"><span class="app-icon people"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Quản lý chấm công</span><span class="mega-description">Theo dõi ngày công</span><span class="mega-badge">Trước 02/2027</span></span></a>
+            </div>
+          </div>
+          <div class="mega-bottom">
+            <a class="text-link" href="san-pham.html">Xem toàn bộ 15 phân hệ <span aria-hidden="true">→</span></a>
+            <a class="button secondary compact" href="lien-he.html?yeu-cau=dung-thu">Dùng thử miễn phí</a>
+          </div>
+        </div>
+      </div>
+      <div class="nav-item">
+        <a class="nav-fallback" href="giai-phap.html">Giải pháp</a>
+        <button class="nav-trigger" id="nav-solutions" type="button" aria-expanded="false" aria-controls="mega-solutions" data-fallback="giai-phap.html">Giải pháp <svg class="nav-chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></button>
+        <div class="mega mega-solutions" id="mega-solutions" aria-labelledby="nav-solutions" hidden>
+          <div class="mega-solutions-grid">
+            <div class="mega-group"><h2 class="mega-heading">Theo đối tượng</h2>
+              <a class="mega-link" href="giai-phap.html#ceo"><span class="mega-link-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">CEO / Chủ doanh nghiệp</span><span class="mega-description">Kiểm soát hoạt động</span></span></a>
+              <a class="mega-link" href="giai-phap.html#ban-dieu-hanh"><span class="mega-link-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Ban điều hành</span><span class="mega-description">Điều phối nguồn lực, tiến độ</span></span></a>
+              <a class="mega-link" href="giai-phap.html#quan-ly"><span class="mega-link-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-checklist"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Quản lý cấp trung</span><span class="mega-description">Giao việc, giám sát kết quả</span></span></a>
+              <a class="mega-link" href="giai-phap.html#kinh-doanh"><span class="mega-link-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-crm"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Phòng kinh doanh</span><span class="mega-description">Khách hàng, hợp đồng, bán hàng</span></span></a>
+              <a class="mega-link" href="giai-phap.html#nhan-su"><span class="mega-link-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-door"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Phòng nhân sự</span><span class="mega-description">Chuẩn hóa dữ liệu nhân sự</span></span></a>
+              <a class="mega-link" href="giai-phap.html#tai-chinh"><span class="mega-link-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wallet"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Phòng tài chính</span><span class="mega-description">Thu chi, công nợ, hàng hóa</span></span></a>
+              <a class="mega-link" href="giai-phap.html#nhan-vien"><span class="mega-link-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Nhân viên</span><span class="mega-description">Rõ trách nhiệm, làm việc thuận tiện</span></span></a>
+            </div>
+            <div class="mega-group"><h2 class="mega-heading">Theo nhu cầu</h2>
+              <a class="mega-link" href="index.html#van-de"><span class="mega-link-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Bài toán quản trị</span><span class="mega-description">6 vấn đề doanh nghiệp thường gặp</span></span></a>
+              <a class="mega-link" href="index.html#open"><span class="mega-link-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-handshake"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Doanh nghiệp mở B2B</span><span class="mega-description">Phối hợp cùng đối tác</span></span></a>
+              <a class="mega-link" href="tu-van-trien-khai.html"><span class="mega-link-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Tư vấn &amp; triển khai</span><span class="mega-description">Phương pháp 5 bước</span></span></a>
+              <a class="mega-link" href="giai-phap.html#theo-nganh"><span class="mega-link-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-network"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Giải pháp theo ngành</span><span class="mega-description">Tư vấn theo đặc thù ngành</span></span></a>
+            </div>
+            <a class="mega-feature mega-feature-solution" href="index.html#open">
+              <span class="mega-feature-icon"><span class="mega-link-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-handshake"/></svg></span></span>
+              <h2>Kết nối thẳng đối tác</h2>
+              <p>Mời doanh nghiệp đối tác cùng thực hiện dự án và công việc trên ACEO.</p>
+              <span class="text-link">Tìm hiểu <span aria-hidden="true">→</span></span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav-item">
+        <a class="nav-fallback" href="cau-chuyen-trien-khai.html">Tài nguyên</a>
+        <button class="nav-trigger" id="nav-resources" type="button" aria-expanded="false" aria-controls="mega-resources" data-fallback="cau-chuyen-trien-khai.html">Tài nguyên <svg class="nav-chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></button>
+        <div class="mega mega-resources" id="mega-resources" aria-labelledby="nav-resources" hidden>
+          <div class="mega-resources-grid">
+            <div class="mega-group"><h2 class="mega-heading">Khám phá ACEO</h2>
+              <a class="mega-link" href="cau-chuyen-trien-khai.html"><span class="mega-link-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Câu chuyện triển khai</span><span class="mega-description">Kinh nghiệm từ các đơn vị</span></span></a>
+              <a class="mega-link" href="cau-chuyen-trien-khai.html#bai-viet"><span class="mega-link-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-document"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Bài viết &amp; kiến thức quản trị</span><span class="mega-description">Kinh nghiệm quản trị thực tế</span></span></a>
+              <a class="mega-link" href="https://www.youtube.com/@ACEOVN" target="_blank" rel="noopener noreferrer" aria-label="Video hướng dẫn (mở trong thẻ mới)"><span class="mega-link-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Video hướng dẫn</span><span class="mega-description">Thao tác ACEO từng bước</span></span></a>
+              <a class="mega-link" href="#downloads"><span class="mega-link-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Tải ứng dụng</span><span class="mega-description">Làm việc trên Web, iOS và Android</span></span></a>
+              <a class="mega-link" href="gioi-thieu.html"><span class="mega-link-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-network"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">Về ACEO</span><span class="mega-description">Hiểu thêm về chúng tôi</span></span></a>
+            </div>
+            <a class="mega-feature mega-feature-story" href="cau-chuyen-trien-khai.html">
+              <img src="assets/images/media/training-vawr.png" alt="Buổi tập huấn sử dụng ACEO tại Viện Khoa học Thủy lợi Việt Nam" width="640" height="360" loading="lazy">
+              <h2>Tập huấn ACEO tại Viện Khoa học Thủy lợi Việt Nam</h2>
+              <span class="text-link">Đọc câu chuyện <span aria-hidden="true">→</span></span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <a class="nav-plain-link" href="tu-van-trien-khai.html">Tư vấn &amp; triển khai</a>
+      <a class="nav-plain-link" href="bang-gia.html">Bảng giá</a>
+      <a class="nav-plain-link mobile-nav-link" href="https://aceo.vn">Đăng nhập</a>
+      </nav>
+      <div class="mobile-menu-actions">
+        <a class="button primary" href="lien-he.html">Đăng ký tư vấn &amp; Demo</a>
+        <a class="button secondary" href="lien-he.html?yeu-cau=dung-thu">Dùng thử miễn phí</a>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a class="login-link" href="https://aceo.vn">Đăng nhập</a>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <a class="button secondary compact" href="lien-he.html?yeu-cau=dung-thu">Dùng thử miễn phí</a>
+      <a class="button primary compact" href="lien-he.html">Đăng ký tư vấn &amp; Demo</a>
+    </div>
+    <a class="mobile-nav-fallback" href="san-pham.html">Sản phẩm</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="header-menu" aria-label="Mở menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path class="menu-line menu-line-top" d="M4 6h16"/><path class="menu-line menu-line-middle" d="M4 12h16"/><path class="menu-line menu-line-bottom" d="M4 18h16"/></svg>
+    </button>
+  </div>
+</header>
+<!-- shared:header:end -->
+<main id="main" class="content-page">
+<section class="hero page-hero"><div class="container hero-copy"><p class="eyebrow">VĂN BẢN DỰ THẢO</p><h1>Chính sách bảo mật</h1><p class="lead">Thông tin dưới đây đang chờ ACEO xác nhận và rà soát trước khi áp dụng.</p></div></section><div class="container"><aside class="panel page-panel draft-notice" aria-label="Trạng thái văn bản"><strong>Bản dự thảo, đang chờ ACEO rà soát pháp lý trước khi áp dụng chính thức.</strong></aside></div><section class="section"><div class="container legal-content"><section class="panel page-panel"><h2>1. Phạm vi và căn cứ rà soát</h2><p>Dự thảo này trình bày việc xử lý dữ liệu qua biểu mẫu liên hệ và nguyên tắc quản lý dữ liệu trong nền tảng ACEO. Nội dung được xây dựng theo các nguyên tắc và quy định pháp luật hiện hành về bảo vệ dữ liệu cá nhân.</p><p><strong>[Chờ ACEO xác nhận]</strong> Căn cứ pháp lý và câu đồng ý trên biểu mẫu cần được ACEO rà soát theo quy định pháp luật hiện hành về bảo vệ dữ liệu cá nhân trước khi áp dụng chính thức.</p></section><section class="panel page-panel"><h2>2. Bên kiểm soát dữ liệu và liên hệ</h2><p>Công ty Cổ phần Công nghệ ACEO, MST 0109927346, thành lập ngày 10/03/2022. Địa chỉ: Số 269 phố Chùa Bộc, TP. Hà Nội.</p><p>Đầu mối liên hệ về dữ liệu: <a href="mailto:contact@aceo.com.vn">contact@aceo.com.vn</a>; hotline <a href="tel:0981610303">0981 610 303</a>. [Chờ ACEO xác nhận] Đầu mối phụ trách bảo vệ dữ liệu và vai trò pháp lý trong từng hoạt động xử lý.</p></section><section class="panel page-panel"><h2>3. Dữ liệu thu thập qua website</h2><p>Biểu mẫu liên hệ gồm họ tên, số điện thoại, email công việc, tên doanh nghiệp; số người dùng dự kiến, nhu cầu và ghi chú nếu bạn cung cấp; thông tin đồng ý xử lý dữ liệu cho mục đích liên hệ tư vấn.</p><p>Vui lòng không nhập dữ liệu cá nhân nhạy cảm hoặc thông tin của người khác khi chưa có căn cứ phù hợp. [Chờ ACEO xác nhận] Việc thu thập cookie, nhật ký kỹ thuật, công cụ phân tích và danh sách dữ liệu kỹ thuật thực tế.</p></section><section class="panel page-panel"><h2>4. Mục đích và cách gửi thông tin</h2><p>Thông tin được dùng để liên hệ tìm hiểu bài toán, tư vấn, sắp xếp Demo và phản hồi yêu cầu hồ sơ năng lực, báo giá hoặc dùng thử miễn phí theo lựa chọn của bạn.</p><p>Khi sử dụng phương án email, biểu mẫu điền sẵn thư để bạn kiểm tra và gửi bằng ứng dụng email. Khi ACEO cấu hình kênh tiếp nhận trực tiếp, thông tin được gửi tới kênh đó. [Chờ ACEO xác nhận] Quy trình tiếp nhận, căn cứ xử lý và việc lưu bằng chứng đồng ý trước khi vận hành chính thức.</p></section><section class="panel page-panel"><h2>5. Thời gian lưu và xóa dữ liệu</h2><p>[Chờ ACEO xác nhận] Thời hạn lưu thông tin liên hệ, tiêu chí xác định thời hạn, quy trình xóa hoặc ẩn danh và các trường hợp cần lưu theo nghĩa vụ pháp luật. Không công bố thời hạn cụ thể khi chưa có chính sách được phê duyệt.</p></section><section class="panel page-panel"><h2>6. Chia sẻ và bên tiếp nhận</h2><p>Định hướng: thông tin chỉ được cung cấp trong phạm vi cần thiết cho đầu mối tư vấn, bên cung cấp dịch vụ liên quan hoặc cơ quan có thẩm quyền khi có căn cứ phù hợp.</p><p>[Chờ ACEO xác nhận] Danh sách bên nhận dữ liệu, nhà cung cấp email/CRM, điều kiện chia sẻ, hợp đồng xử lý dữ liệu và việc chuyển dữ liệu ra nước ngoài nếu có. Không coi bản dự thảo là xác nhận rằng các hoạt động này đã được thiết lập.</p></section><section class="panel page-panel"><h2>7. Quyền của chủ thể dữ liệu</h2><p>Bạn có thể liên hệ ACEO để yêu cầu được biết, truy cập, chỉnh sửa, cung cấp hoặc xóa dữ liệu; rút lại sự đồng ý, hạn chế hoặc phản đối xử lý; và thực hiện quyền khiếu nại, tố cáo, yêu cầu bồi thường, tự bảo vệ theo pháp luật áp dụng.</p><p>[Chờ ACEO xác nhận] Kênh xác minh danh tính, quy trình xử lý, thời hạn phản hồi và các điều kiện, ngoại lệ theo pháp luật hiện hành. Khi rút lại đồng ý liên hệ tư vấn, vui lòng gửi yêu cầu tới contact@aceo.com.vn.</p></section><section class="panel page-panel"><h2>8. Dữ liệu trong nền tảng ACEO</h2><p>Dữ liệu khách hàng trong nền tảng thuộc quyền sở hữu của doanh nghiệp khách hàng. Tủ tài liệu có 4 không gian: Cơ quan, Phòng ban, Cá nhân và Chia sẻ; hỗ trợ phân quyền xem, tải và sửa, khôi phục tệp xóa nhầm trong 30 ngày.</p><p>Trong phối hợp B2B, dữ liệu nội bộ của mỗi bên được tách riêng, chỉ chia sẻ đúng phạm vi dự án. Khả năng khôi phục tệp không thay thế cho chính sách sao lưu hoặc xuất dữ liệu.</p></section><section class="panel page-panel"><h2>9. Thông tin kỹ thuật cần xác nhận</h2><ul><li>Chứng nhận bảo mật: [Chờ ACEO xác nhận].</li><li>Biện pháp và thông số mã hóa: [Chờ ACEO xác nhận].</li><li>Vị trí máy chủ và lưu trữ dữ liệu: [Chờ ACEO xác nhận].</li><li>Chu kỳ sao lưu và quy trình phục hồi hệ thống: [Chờ ACEO xác nhận].</li></ul></section><section class="panel page-panel"><h2>10. Hiệu lực và cập nhật</h2><p>Bản dự thảo chưa được áp dụng chính thức. [Chờ ACEO xác nhận] Ngày hiệu lực, phiên bản và cách thông báo thay đổi sau khi hoàn thành rà soát pháp lý.</p></section></div></section>
+</main>
+<!-- shared:footer:start -->
+<footer class="site-footer" data-block="11">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-start">
+        <h3>Bắt đầu với ACEO</h3>
+        <a class="button primary" href="lien-he.html">Đăng ký tư vấn &amp; Demo</a>
+        <a class="button footer-light" href="lien-he.html?yeu-cau=dung-thu">Dùng thử miễn phí</a>
+        <p class="footer-tagline">Quản trị vững, kết nối mở</p>
+        <div id="downloads" class="footer-downloads">
+          <a href="https://apps.apple.com/vn/search?term=ACEO"><img src="assets/images/media/badge-appstore.png" alt="Tìm ACEO trên App Store" loading="lazy"></a>
+          <a href="https://play.google.com/store/search?q=ACEO&amp;c=apps"><img src="assets/images/media/badge-googleplay.png" alt="Tìm ACEO trên Google Play" loading="lazy"></a>
+        </div>
+      </div>
+      <div class="footer-col footer-products">
+        <h3>Sản phẩm</h3>
+        <a href="san-pham.html#email-aceo">Email ACEO</a>
+        <a href="san-pham.html#lich-lam-viec">Lịch làm việc</a>
+        <a href="san-pham.html#tu-tai-lieu">Tủ tài liệu</a>
+        <a href="san-pham.html#van-ban-den-di">Xử lý văn bản</a>
+        <a href="san-pham.html#trien-khai-cong-viec">Triển khai công việc</a>
+        <a href="san-pham.html#quan-ly-bao-cao-cong-viec">Quản lý báo cáo công việc</a>
+        <a href="san-pham.html#cham-soc-khach-hang">Chăm sóc khách hàng</a>
+        <a href="san-pham.html#quan-ly-bao-gia">Quản lý báo giá</a>
+        <a href="san-pham.html#quan-ly-don-dat-hang">Quản lý đơn đặt hàng</a>
+        <a href="san-pham.html#quan-ly-hop-dong">Quản lý hợp đồng</a>
+        <a href="san-pham.html#quan-ly-kho-hang">Quản lý kho hàng</a>
+        <a href="san-pham.html#so-thu-chi">Sổ thu chi</a>
+        <a href="san-pham.html#quan-ly-mua-sam">Quản lý mua sắm <small>(Trước 02/2027)</small></a>
+        <a href="san-pham.html#quan-ly-nguoi-ra-vao">Quản lý người ra vào</a>
+        <a href="san-pham.html#quan-ly-cham-cong">Quản lý chấm công <small>(Trước 02/2027)</small></a>
+      </div>
+      <div class="footer-col">
+        <h3>Giải pháp</h3>
+        <a href="giai-phap.html#ceo">CEO / Chủ doanh nghiệp</a>
+        <a href="giai-phap.html#ban-dieu-hanh">Ban điều hành</a>
+        <a href="giai-phap.html#quan-ly">Quản lý cấp trung</a>
+        <a href="giai-phap.html#kinh-doanh">Phòng kinh doanh</a>
+        <a href="giai-phap.html#nhan-su">Phòng nhân sự</a>
+        <a href="giai-phap.html#tai-chinh">Phòng tài chính</a>
+        <a href="giai-phap.html#nhan-vien">Nhân viên</a>
+        <a href="index.html#open">Doanh nghiệp mở B2B</a>
+        <a href="tu-van-trien-khai.html">Tư vấn &amp; triển khai</a>
+        <h3 class="footer-subheading">Bảng giá</h3>
+        <a href="bang-gia.html#plans">Gói Khởi đầu</a>
+        <a href="bang-gia.html#plans">Gói Tiêu chuẩn</a>
+        <a href="bang-gia.html#plans">Gói Tùy chỉnh</a>
+      </div>
+      <div class="footer-col">
+        <h3>Tài nguyên</h3>
+        <a href="cau-chuyen-trien-khai.html#bai-viet">Bài viết</a>
+        <a href="https://www.youtube.com/@ACEOVN">Hướng dẫn sử dụng</a>
+        <a href="cau-chuyen-trien-khai.html">Câu chuyện triển khai</a>
+        <a href="#downloads">Tải ứng dụng</a>
+        <a href="https://www.youtube.com/@ACEOVN">YouTube @ACEOVN</a>
+        <a href="index.html#timeline">Một ngày vận hành</a>
+        <a href="san-pham.html">Sản phẩm ACEO</a>
+      </div>
+      <div class="footer-col footer-company">
+        <h3>Công ty</h3>
+        <a href="gioi-thieu.html">Về ACEO</a>
+        <a href="lien-he.html">Liên hệ &amp; Demo</a>
+        <strong>Công ty Cổ phần<br>Công nghệ ACEO</strong>
+        <p>Thành lập 10/03/2022<br>MST: 0109927346</p>
+        <p>Số 269 phố Chùa Bộc,<br>TP. Hà Nội</p>
+        <a href="tel:0981610303">0981 610 303</a>
+        <a href="mailto:contact@aceo.com.vn">contact@aceo.com.vn</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <a class="brand footer-brand" href="index.html">
+        <img src="assets/images/brand/logo-aceo.png" alt="" width="30" height="28">
+        <span>ACEO</span>
+      </a>
+      <span>© 2026 Công ty Cổ phần Công nghệ ACEO</span>
+      <span class="footer-legal"><a href="chinh-sach-bao-mat.html" aria-current="page">Chính sách bảo mật</a> · <a href="dieu-khoan-su-dung.html">Điều khoản sử dụng</a></span>
+      <span>Web · iOS · Android</span>
+    </div>
+  </div>
+</footer>
+<!-- shared:footer:end -->
+<script src="assets/redesign/motion.js" defer></script>
+</body>
+</html>

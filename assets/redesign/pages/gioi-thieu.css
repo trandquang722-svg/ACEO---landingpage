@@ -229,7 +229,7 @@
   font-weight: 500;
 }
 
-/* ---------- 3. Tầm nhìn, Lộ trình 4 chặng & 3 Trụ cột ---------- */
+/* ---------- 3. Tầm nhìn, Phương pháp triển khai 5 bước & 3 Trụ cột ---------- */
 .about-vision {
   background: var(--g-pastel-soft);
   border-top: 1px solid color-mix(in srgb, var(--c-border) 60%, transparent);
@@ -255,7 +255,7 @@
   color: var(--c-ember);
 }
 
-/* Dòng thời gian ngang 4 chặng */
+/* Dòng thời gian ngang 5 bước */
 .roadmap-wrap {
   position: relative;
   padding: 30px 26px 26px;
@@ -270,8 +270,8 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .roadmap-steps::before {
@@ -329,7 +329,7 @@
 
 .roadmap-card {
   flex: 1;
-  padding: 18px 18px 20px;
+  padding: 16px 16px 18px;
   border-radius: var(--radius-m);
   background: var(--c-card);
   border: 1px solid var(--c-border);
@@ -683,6 +683,10 @@
     gap: 18px;
   }
 
+  .roadmap-step:last-child {
+    grid-column: 1 / -1;
+  }
+
   .roadmap-steps::before,
   .roadmap-arrow {
     display: none;
@@ -782,6 +786,10 @@
     gap: 0;
   }
 
+  .roadmap-step:last-child {
+    grid-column: auto;
+  }
+
   .roadmap-marker {
     position: absolute;
     left: -28px;
@@ -861,3 +869,10 @@
     translate: none !important;
   }
 }
+
+.about-method-panel { padding: 40px; background: var(--g-pastel); border: 1px solid var(--c-border); border-radius: 24px; text-align: center; }
+.about-method-panel h2 { margin-top: 12px; font-size: clamp(1.5rem, 3vw, 2.375rem); }
+.about-method-panel > p:not(.eyebrow) { max-width: 780px; margin: 20px auto 0; color: var(--c-ink-2); }
+.about-method-panel .button-row { margin-top: 24px; }
+.about-method-panel .button { white-space: normal; }
+@media (max-width: 760px) { .about-method-panel { padding: 26px 18px; } }

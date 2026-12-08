@@ -209,11 +209,17 @@
     const section = document.getElementById('departments');
     if (!section) return;
     const roles = {
+      '#vai-tro-ceo': 'department-ceo',
+      '#vai-tro-ban-dieu-hanh': 'department-ban-dieu-hanh',
+      '#vai-tro-quan-ly': 'department-quan-ly',
+      '#vai-tro-nhan-su': 'department-nhan-su',
+      '#vai-tro-tai-chinh': 'department-tai-chinh',
+      '#vai-tro-nhan-vien': 'department-nhan-vien',
       '#vai-tro-ban-giam-doc': 'department-ceo',
-      '#vai-tro-lanh-dao-vien': 'department-institute',
-      '#vai-tro-truong-phong': 'department-manager',
-      '#vai-tro-kinh-doanh': 'department-sales',
-      '#vai-tro-hanh-chinh-ke-toan-kho': 'department-admin',
+      '#vai-tro-lanh-dao-vien': 'department-ban-dieu-hanh',
+      '#vai-tro-truong-phong': 'department-quan-ly',
+      '#vai-tro-kinh-doanh': 'department-kinh-doanh',
+      '#vai-tro-hanh-chinh-ke-toan-kho': 'department-tai-chinh',
     };
     const selectRole = (hash) => {
       const radio = document.getElementById(roles[hash]);
@@ -245,6 +251,13 @@
       '.open-bento',
       '.case-track',
       '.implementation-grid',
+      '.hero-pillars',
+      '.pain-grid',
+      '.difference-grid',
+      '.module-group-grid',
+      '.method-steps',
+      '.service-offers',
+      '.trust-grid',
       '.pricing-frame',
       '.resource-grid',
       '.final-cta .container',
@@ -264,7 +277,7 @@
       });
     });
 
-    document.querySelectorAll('.orbit-stage, .timeline-art, .pricing-note').forEach((el) => {
+    document.querySelectorAll('.orbit-stage, .timeline-art, .pricing-note, .b2b-flow').forEach((el) => {
       el.classList.add('reveal');
       el.style.setProperty('--reveal-delay', '100ms');
       targets.push(el);
@@ -371,10 +384,14 @@
     const tabBar = explorer?.querySelector('.department-tabs');
     if (!explorer || !tabBar) return;
 
-    const tabs = Array.from(tabBar.querySelectorAll('label, button, [role="tab"]'));
+    const tabs = Array.from(tabBar.querySelectorAll('[role="tab"]'));
     const radios = Array.from(explorer.querySelectorAll('input.native-tab[type="radio"]'));
     const panels = Array.from(explorer.querySelectorAll('.department-panel'));
-    if (!tabs.length) return;
+    if (!tabs.length || tabs.length !== panels.length || tabs.length !== radios.length) return;
+    radios.forEach((radio) => {
+      radio.tabIndex = -1;
+      radio.setAttribute('aria-hidden', 'true');
+    });
 
     const indicator = document.createElement('span');
     indicator.className = 'tab-indicator';
@@ -443,6 +460,15 @@
       });
     });
 
+    const revealTab = (tab) => {
+      const left = tab.offsetLeft;
+      const right = left + tab.offsetWidth;
+      if (left < tabBar.scrollLeft) tabBar.scrollTo({ left, behavior: noAnim ? 'auto' : 'smooth' });
+      else if (right > tabBar.scrollLeft + tabBar.clientWidth) {
+        tabBar.scrollTo({ left: right - tabBar.clientWidth, behavior: noAnim ? 'auto' : 'smooth' });
+      }
+    };
+
     const activate = (idx) => {
       const nextIdx = ((idx % tabs.length) + tabs.length) % tabs.length;
       if (initialized && nextIdx === activeIdx) return;
@@ -453,10 +479,12 @@
         const isCurrent = i === activeIdx;
         t.classList.toggle('is-active', isCurrent);
         t.setAttribute('aria-selected', String(isCurrent));
+        t.tabIndex = isCurrent ? 0 : -1;
       });
 
       panels.forEach((p, i) => {
         p.classList.remove('is-active');
+        p.hidden = i !== activeIdx;
         if (i === activeIdx) {
           void p.offsetWidth;
           p.classList.add('is-active');
@@ -464,14 +492,36 @@
         }
       });
       moveIndicator(activeIdx);
+      revealTab(tabs[activeIdx]);
     };
 
     tabs.forEach((tab, i) => {
       tab.addEventListener('click', () => {
         userStopped = true;
         activate(i);
+        tab.focus({ preventScroll: true });
+      });
+      tab.addEventListener('keydown', (event) => {
+        let nextIdx;
+        if (event.key === 'ArrowRight') nextIdx = (i + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') nextIdx = (i - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIdx = 0;
+        else if (event.key === 'End') nextIdx = tabs.length - 1;
+        else if (event.key === 'Enter' || event.key === ' ') nextIdx = i;
+        else return;
+        event.preventDefault();
+        userStopped = true;
+        activate(nextIdx);
+        tabs[nextIdx].focus({ preventScroll: true });
       });
     });
+
+    // Đọc hoặc tương tác trong panel thì giữ nguyên vai trò người dùng đang xem.
+    explorer.addEventListener('focusin', () => { userStopped = true; });
+    explorer.addEventListener('pointerdown', () => { userStopped = true; });
+    tabBar.addEventListener('wheel', () => { userStopped = true; }, { passive: true });
+    explorer.addEventListener('pointerenter', () => { stepPaused = true; });
+    explorer.addEventListener('pointerleave', () => { stepPaused = false; });
 
     radios.forEach((radio, i) => {
       radio.addEventListener('change', () => {

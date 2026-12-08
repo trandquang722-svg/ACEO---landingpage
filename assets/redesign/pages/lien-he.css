@@ -1,0 +1,58 @@
+/* Chỉ áp dụng cho nội dung trang; kế thừa token và thành phần của site.css. */
+.content-page { overflow-wrap: anywhere; }
+.content-page .page-hero { padding-block: 56px 40px; background: var(--g-pastel-soft); }
+.content-page .page-hero h1 { max-width: 960px; margin: 0 auto; font-size: clamp(2rem, 4vw, 3.25rem); }
+.content-page .lead { max-width: 780px; margin: 20px auto 0; }
+.content-page h2 { font-size: clamp(1.6rem, 3vw, 2.375rem); }
+.content-page h3 { font-size: 1.25rem; }
+.content-page .page-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.content-page .page-panel { min-width: 0; padding: 30px; border: 1px solid var(--c-border); border-radius: 24px; background: var(--g-pastel); }
+.content-page .page-panel > .app-icon { margin-bottom: 20px; }
+.content-page .page-panel h2, .content-page .page-panel h3 { margin-bottom: 14px; }
+.content-page .page-panel p + p { margin-top: 12px; }
+.content-page .page-panel dl { margin: 20px 0 0; }
+.content-page .page-panel dt { font-weight: 600; margin-top: 16px; }
+.content-page .page-panel dd { margin: 4px 0 0; color: var(--c-ink-2); }
+.content-page .page-panel p, .content-page .page-panel li { color: var(--c-ink-2); }
+.content-page .page-panel a:not(.button) { color: var(--c-ember); text-decoration: underline; text-underline-offset: 3px; }
+.content-page .page-jump { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 28px; }
+.content-page .page-jump a, .content-page .page-chip { padding: 10px 16px; border-radius: var(--radius-pill); border: 1px solid var(--c-border); background: var(--c-card); font: inherit; color: var(--c-ember); }
+.content-page [id] { scroll-margin-top: 100px; }
+.content-page .page-cta { text-align: center; }
+.content-page .page-cta .button-row { margin-top: 24px; }
+.content-page .button { white-space: normal; }
+.content-page .page-faq { max-width: 850px; margin-inline: auto; }
+.content-page .page-faq details { padding: 20px 0; border-bottom: 1px solid var(--c-border); }
+.content-page .page-faq summary { font-weight: 600; }
+.content-page .page-faq details p { margin-top: 12px; color: var(--c-ink-2); }
+@media (max-width: 760px) {
+ .content-page .page-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+ .content-page .page-panel { padding: 22px 18px; }
+ .content-page .page-hero { padding-block: 38px 28px; }
+ .content-page .page-jump { gap: 8px; }
+ .content-page .page-jump a, .content-page .page-chip { padding: 8px 12px; font-size: .875rem; }
+}
+
+.contact-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.contact-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.contact-wide { grid-column: 1 / -1; }
+.contact-field { min-width: 0; display: grid; gap: 7px; }
+.contact-field label, .contact-needs legend { font-weight: 600; }
+.contact-field input, .contact-field select, .contact-field textarea { width: 100%; min-width: 0; border: 1px solid var(--c-border); border-radius: 12px; background: var(--c-card); color: var(--c-ink); padding: 12px; font: inherit; }
+.contact-field textarea { resize: vertical; }
+.contact-field input:focus, .contact-field select:focus, .contact-field textarea:focus { border-color: var(--c-ember); }
+.contact-form-panel form { margin-top: 24px; }
+.contact-needs { margin: 22px 0; padding: 0; border: 0; }
+.contact-needs legend { margin-bottom: 10px; }
+.contact-choice { display: flex; align-items: start; gap: 10px; margin-block: 10px; }
+.contact-choice input { width: 18px; height: 18px; margin: 5px 0 0; flex-shrink: 0; accent-color: var(--c-ember); }
+.contact-consent { margin-block: 20px; }
+.content-page .field-error { color: var(--s-danger); font-size: .875rem; }
+.contact-field [aria-invalid="true"] { border-color: var(--s-danger); }
+.contact-legal-note { font-size: .875rem; margin-bottom: 20px; }
+.contact-status { margin-top: 16px; }
+.contact-details > p { margin-top: 22px; }
+#contact-submit:disabled { opacity: .65; cursor: wait; }
+#contact-email-fallback[hidden] { display: none; }
+@media (max-width: 900px) { .contact-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) { .contact-fields { grid-template-columns: minmax(0, 1fr); } }

@@ -120,7 +120,7 @@
   position: relative;
 }
 
-.js .department-tabs label {
+.js .department-tabs [role="tab"] {
   border-bottom-color: transparent !important;
   transition: color var(--dur-motion-fast) var(--ease-out);
 }
@@ -534,4 +534,24 @@
     translate: none !important;
     transform: none !important;
   }
+}
+
+/* Các khối mới kế thừa reveal; không dịch chuyển bố cục khi hover. */
+@media (prefers-reduced-motion: no-preference) {
+  .js :is(.insight-card, .module-group-card, .trust-card) {
+    transition:
+      opacity var(--dur-3, 600ms) var(--ease-out) var(--reveal-delay, 0ms),
+      translate var(--dur-3, 600ms) var(--ease-out) var(--reveal-delay, 0ms),
+      border-color var(--dur-motion-fast) var(--ease-out),
+      box-shadow var(--dur-motion-fast) var(--ease-out);
+  }
+  .js :is(.insight-card, .module-group-card, .trust-card):hover {
+    border-color: color-mix(in srgb, var(--c-ember) 28%, var(--c-border));
+    box-shadow: var(--shadow-soft);
+  }
+}
+.js .department-tabs [role="tab"]:focus-visible {
+  outline: 2px solid var(--c-ember);
+  outline-offset: -3px;
+  border-radius: 4px;
 }

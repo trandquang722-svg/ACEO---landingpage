@@ -14,7 +14,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME = ROOT / "index.html"
-PAGES = ["gioi-thieu.html", "bang-gia.html", "cau-chuyen-trien-khai.html"]
+PAGES = [
+    "gioi-thieu.html", "bang-gia.html", "cau-chuyen-trien-khai.html",
+    "giai-phap.html", "san-pham.html", "tu-van-trien-khai.html", "lien-he.html",
+    "chinh-sach-bao-mat.html", "dieu-khoan-su-dung.html",
+]
 BLOCKS = ["sprite", "header", "footer"]
 
 
