@@ -1973,3 +1973,68 @@ html { scroll-padding-top: var(--header-h); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-snap-type: none; }
 }
+
+/* Điểm nhấn nền cho các tuyến nội dung (ACEO yêu cầu 08/12: trang trắng quá trống).
+   Mỗi section có 2 lớp trang trí nằm sau nội dung:
+   ::before = lưới chấm (hoặc lưới kẻ) mờ dần về một góc;
+   ::after  = hai quầng sáng màu thương hiệu + vòng quỹ đạo (motif orbit của ACEO), trôi rất chậm.
+   Vị trí và màu đổi luân phiên để các màn hình liền nhau không giống nhau. */
+main > section {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  --dx: 88%; --dy: 14%;
+  --b1x: 94%; --b1y: 4%;  --b1c: rgba(20, 99, 230, .17);
+  --b2x: 2%;  --b2y: 96%; --b2c: rgba(106, 75, 234, .12);
+  --rx: 100%; --ry: 0%;
+}
+main > section:nth-child(even) {
+  --dx: 10%; --dy: 84%;
+  --b1x: 4%;  --b1y: 8%;  --b1c: rgba(30, 167, 239, .18);
+  --b2x: 98%; --b2y: 92%; --b2c: rgba(255, 176, 32, .12);
+  --rx: 0%; --ry: 100%;
+}
+main > section::before,
+main > section::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+main > section::before {
+  inset: 0;
+  background-image: radial-gradient(rgba(20, 99, 230, .26) 1.3px, transparent 1.6px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 46% 52% at var(--dx) var(--dy), #000 0%, transparent 74%);
+          mask-image: radial-gradient(ellipse 46% 52% at var(--dx) var(--dy), #000 0%, transparent 74%);
+}
+main > section:nth-child(3n)::before {
+  background-image:
+    linear-gradient(rgba(20, 99, 230, .10) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 99, 230, .10) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+main > section::after {
+  inset: 0;
+  background:
+    radial-gradient(circle 380px at var(--rx) var(--ry), transparent 377px, rgba(20, 99, 230, .16) 378px 379.5px, transparent 380.5px),
+    radial-gradient(circle 250px at var(--rx) var(--ry), transparent 247px, rgba(30, 167, 239, .14) 248px 249.5px, transparent 250.5px),
+    radial-gradient(40% 46% at var(--b1x) var(--b1y), var(--b1c), transparent 70%),
+    radial-gradient(36% 42% at var(--b2x) var(--b2y), var(--b2c), transparent 70%);
+  animation: section-glow 22s ease-in-out infinite alternate;
+}
+@keyframes section-glow {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(-1.5%, 2%, 0) scale(1.04); }
+}
+@media (max-width: 767px) {
+  main > section::before { background-size: 20px 20px; opacity: .75; }
+  main > section::after {
+    background:
+      radial-gradient(60% 40% at var(--b1x) var(--b1y), var(--b1c), transparent 70%),
+      radial-gradient(60% 40% at var(--b2x) var(--b2y), var(--b2c), transparent 70%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  main > section::after { animation: none; }
+}
