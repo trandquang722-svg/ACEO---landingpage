@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Đặc tả nghiệp vụ Phân hệ HRM | ACEO</title>
+    <link rel="icon" href="assets/images/brand/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap&subset=vietnamese"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/hrm/hrm.css?v=7131c5f0" />
+    <script defer src="assets/hrm/nav.js?v=df4900ed"></script>
+    <script defer src="assets/hrm/data/don-tu-cai-dat.js?v=5a661804"></script>
+    <script defer src="assets/hrm/data/mau.js?v=bcdcf6b4"></script>
+    <script defer src="assets/hrm/hrm.js?v=25de0b4e"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Đến nội dung chính</a>
+    <header class="topbar">
+      <button
+        class="icon-button drawer-toggle"
+        id="drawer-toggle"
+        type="button"
+        aria-label="Mở menu"
+        aria-controls="sidebar"
+        aria-expanded="false"
+      ></button>
+      <a class="brand" href="#/don-tu/tong-quan">
+        <img
+          src="assets/images/brand/logo-aceo.png"
+          width="32"
+          height="32"
+          alt="ACEO"
+        />
+        <span>Đặc tả nghiệp vụ <b>HRM</b></span>
+      </a>
+      <nav class="module-tabs" id="module-tabs" aria-label="Phân hệ"></nav>
+      <div class="topbar-actions">
+        <button
+          class="search-launch"
+          id="search-launch"
+          type="button"
+          aria-haspopup="dialog"
+          aria-label="Tìm trang trong tài liệu (Ctrl hoặc ⌘ + K)"
+        >
+          <span class="search-icon" aria-hidden="true"></span
+          ><span class="search-label">Tìm trang…</span><kbd>⌘ K</kbd>
+        </button>
+        <span
+          class="progress-badge"
+          id="progress"
+          title="Trang đã có nội dung / tổng số trang"
+        ></span>
+        <button
+          class="button print-button"
+          id="print"
+          type="button"
+          aria-label="In tài liệu hoặc lưu PDF"
+        >
+          <span aria-hidden="true" id="print-icon"></span><span>In / PDF</span>
+        </button>
+      </div>
+    </header>
+    <button
+      class="drawer-backdrop"
+      id="drawer-backdrop"
+      type="button"
+      aria-label="Đóng menu"
+      hidden
+    ></button>
+    <aside class="sidebar" id="sidebar" aria-label="Điều hướng tài liệu">
+      <div class="sidebar-header">
+        <div class="module-title" id="module-title"></div>
+        <button
+          class="icon-button drawer-close"
+          id="drawer-close"
+          type="button"
+          aria-label="Đóng menu"
+        ></button>
+      </div>
+      <nav
+        class="mobile-modules"
+        id="mobile-modules"
+        aria-label="Chọn phân hệ"
+      ></nav>
+      <div class="sidebar-caption">TÀI LIỆU PHÂN HỆ</div>
+      <nav
+        class="sidebar-nav"
+        id="sidebar-nav"
+        aria-label="Danh sách trang"
+      ></nav>
+      <div class="sidebar-bottom">
+        <div class="status-legend">
+          <span><i class="status-dot empty"></i>Chưa soạn</span
+          ><span><i class="status-dot draft"></i>Nháp</span
+          ><span><i class="status-dot review"></i>Rà soát</span
+          ><span><i class="status-dot done"></i>Hoàn tất</span>
+        </div>
+        <button
+          class="collapse-button"
+          id="collapse-sidebar"
+          type="button"
+          aria-label="Thu gọn thanh bên"
+          aria-expanded="true"
+        ></button>
+      </div>
+    </aside>
+    <div class="flyout" id="flyout" aria-label="Các trang con" hidden></div>
+    <main class="main" id="main" tabindex="-1">
+      <div class="content-layout">
+        <div class="document" id="document"></div>
+        <aside class="toc" id="toc" aria-label="Trên trang này"></aside>
+      </div>
+      <footer class="page-footer">
+        <span
+          >ACEO <span aria-hidden="true">/</span> Tài liệu đặc tả nghiệp
+          vụ</span
+        ><span>Phân hệ HRM</span>
+      </footer>
+    </main>
+    <dialog
+      class="search-dialog"
+      id="search-dialog"
+      aria-labelledby="search-title"
+    >
+      <form method="dialog" class="search-heading">
+        <h2 id="search-title">Tìm trong tài liệu HRM</h2>
+        <button class="icon-button" aria-label="Đóng tìm kiếm" value="close">
+          ✕
+        </button>
+      </form>
+      <div class="search-input-wrap">
+        <label class="sr-only" for="search-input"
+          >Tên trang (có dấu hoặc không dấu)</label
+        ><input
+          id="search-input"
+          type="search"
+          autocomplete="off"
+          placeholder="Nhập tên trang, có dấu hoặc không dấu…"
+          aria-controls="search-results"
+        /><span class="search-icon" aria-hidden="true"></span>
+      </div>
+      <div class="search-results" id="search-results"></div>
+      <div class="search-help">
+        <span
+          >↑ ↓ Chọn trang <span aria-hidden="true">·</span> Enter Mở trang</span
+        ><span>Esc Đóng</span>
+      </div>
+      <span
+        class="sr-only"
+        id="search-count"
+        role="status"
+        aria-live="polite"
+      ></span>
+    </dialog>
+    <noscript
+      ><div class="noscript">
+        Vui lòng bật JavaScript để xem tài liệu HRM và điều hướng giữa các
+        trang.
+      </div></noscript
+    >
+  </body>
+</html>
