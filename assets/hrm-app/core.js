@@ -1,216 +1,2382 @@
 /**
- * ACEO HRM buildless core. registerModule({id,label,icon,color,nav,routes}).
- * nav: array or (HRM)=>array of {id?,label,icon,path,children,hrOnly,count}; paths omit #/.
- * Nested children render tree branches; final children render in flyouts. tree:true forces a tree.
- * routes: { 'path/:id': ({params,query,container,hrm})=>void } (relative to module).
+ * ACEO HRM buildless core (v2 shell).
+ * registerModule({
+ *   id, label, icon, color, defaultRoute?,
+ *   rail: Array<{id?,label,icon,path,match?,count?}> | (HRM)=>Array,
+ *   routes: { 'pattern/:id': ({params,query,container,hrm})=>void },
+ *   settings?: { backPath, defaultPath, tree: Array<SettingsNode> | (HRM)=>Array }
+ * })
+ * SettingsNode: { id?, label, icon?, path?, children?, flyout?, expanded?, hrOnly? }
+ * Workspace routes render left icon rail + top white header + main content.
+ * Settings routes (#/<module>/cai-dat/...) render 290px settings sidebar tree + flyouts + activity log.
  * store CRUD returns live records; mutate through APIs; transaction(fn) batches saves/events.
- * store.onChange(fn) / window 'hrm:change'; settings accept dotted paths. No DOM needed for store/util.
- * ui.dataTable(container,{rows,columns:[{key,label,render?,value?}],filters?,onRow?,onSelection?}).
- * ui.formBuilder(container,fields,values) -> {el,values,errors,validate,set}; fields use name/type/options.
- * ui.drawer/modal({title,content,footer,onClose}) -> {el,body,footer,close}; HTML must be escaped.
- * ui.catalogPage(key,columns,fields); ui.settingsPage({title,path,items}); render into ui.main().
+ * store.logActivity / store.tags / store.getRecordTags / store.toggleRecordTags persist in localStorage.
+ * ui.listWorkspace(container, config) provides the unified list layout (tabs, side filter, toolbar, tags, CSV import/export, columns).
+ * ui.settingsCardsPage({moduleId, sections, showToc}) renders card-based settings with sticky save & activity logging.
+ * ui.catalogPage(key, columns, fields, opts); ui.openImportModal(spec); ui.openActivityDrawer(moduleId).
  */
 (function (window) {
   'use strict';
+
   const clone = value => JSON.parse(JSON.stringify(value));
-  const arr = value => Array.isArray(value) ? value : [];
-  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const fold = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
-  const iso = date => { const d = date instanceof Date ? date : new Date(date); return Number.isNaN(+d) ? '' : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
-  const day = value => /^\d{4}-\d{2}-\d{2}$/.test(String(value)) ? new Date(`${value}T12:00:00`) : new Date(NaN);
-  const today = () => iso(new Date());
-  const diffDays = (a,b) => Math.round((Date.UTC(...String(a).split('-').map((n,i)=>Number(n)-(i===1?1:0)))-Date.UTC(...String(b).split('-').map((n,i)=>Number(n)-(i===1?1:0))))/86400000);
-  const addDays = (value,n) => {const d=day(value); d.setDate(d.getDate()+n);return iso(d);};
-  const dates = (from,to) => { const count=diffDays(to,from); return Number.isFinite(count)&&count>=0&&count<=3660 ? Array.from({length:count+1},(_,i)=>addDays(from,i)) : []; };
-  const fallback = {
-    version:1, company:{name:'Công ty Cổ phần Demo ACEO'},calendar:{weeklyOff:[0],holidays:[{date:'2027-01-01',name:'Tết Dương lịch'}]},
-    employees:[
-      {id:'E001',code:'NV001',name:'Nguyễn Minh Anh',departmentId:'PB01',managerId:'E002',leaveQuota:12,status:'chinh-thuc',email:'minhanh@demo.aceo.vn',avatarColor:'#1463E6'},
-      {id:'E002',code:'NV002',name:'Trần Hoàng Nam',departmentId:'PB01',managerId:'E003',leaveQuota:10,status:'chinh-thuc',email:'hoangnam@demo.aceo.vn',avatarColor:'#6A4BEA'},
-      {id:'E003',code:'NV003',name:'Lê Thu Hà',departmentId:'PB02',managerId:null,leaveQuota:12,status:'chinh-thuc',email:'thuha@demo.aceo.vn',avatarColor:'#16A06B'}
-    ],
-    catalogs:{phong_ban:[{id:'PB01',code:'KD',name:'Kinh doanh',active:true},{id:'PB02',code:'HCNS',name:'Hành chính nhân sự',active:true}],
-      loai_nghi:[{id:'LN01',code:'PN',name:'Nghỉ phép năm',paid:true,useLeaveQuota:true,active:true},{id:'LN02',code:'NB',name:'Nghỉ bù',paid:true,useLeaveQuota:false,active:true},{id:'LN03',code:'KL',name:'Nghỉ không lương',paid:false,useLeaveQuota:false,active:true}],
-      ca_lam_viec:[{id:'CA01',code:'HC',name:'Hành chính',start:'08:00',end:'17:30',breakStart:'12:00',breakEnd:'13:30',workDays:1,active:true}],
-      ly_do_xin_nghi:[{id:'LR01',code:'CN',name:'Việc cá nhân',active:true}],ly_do_vang_mat:[{id:'VM01',code:'KH',name:'Gặp khách hàng',active:true}],
-      ly_do_lam_them:[{id:'OT01',code:'DA',name:'Hoàn thành dự án',requireCheck:'co',active:true},{id:'OT02',code:'HT',name:'Hỗ trợ vận hành',requireCheck:'khong',active:true}],
-      ly_do_checkin_out:[{id:'CI01',code:'QC',name:'Quên chấm công',active:true}],ly_do_cong_tac:[{id:'CT01',code:'KH',name:'Làm việc với đối tác',active:true}],
-      cong_tac_phi:[{id:'CP01',code:'KS',name:'Lưu trú',amount:500000,unit:'ngày',active:true}],phuong_tien_cong_tac:[{id:'PT01',code:'MB',name:'Máy bay',active:true},{id:'PT02',code:'OT',name:'Ô tô',active:true}],
-      ly_do_che_do:[{id:'CD01',code:'TS',name:'Chế độ thai sản',active:true}],ly_do_thoi_viec:[{id:'TV01',code:'CN',name:'Nguyện vọng cá nhân',active:true}]},
-    contracts:[],decisions:[],requests:[],settings:{donTu:{}}
+  const arr = value => (Array.isArray(value) ? value : []);
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fold = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+  const iso = date => {
+    const d = date instanceof Date ? date : new Date(date);
+    return Number.isNaN(+d) ? '' : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   };
-  ['xin-nghi','lam-them','checkin-out','cong-tac','vang-mat','dang-ky-ca'].forEach((type,i)=>{
-    const date=addDays(today(),i-2), d={date,reasonId:({'xin-nghi':'LR01','lam-them':'OT01','checkin-out':'CI01','cong-tac':'CT01','vang-mat':'VM01'})[type],fromTime:'18:00',toTime:'20:00',hours:2};
-    if(type==='xin-nghi')Object.assign(d,{from:date,to:date,leaveTypeId:'LN01',part:'ca-ngay',days:1});
-    if(type==='cong-tac')Object.assign(d,{from:date,to:date,place:'Hà Nội',vehicleId:'PT01',costs:[]});
-    if(type==='checkin-out')Object.assign(d,{kind:'ca-hai',checkinTime:'08:00',checkoutTime:'17:30'});
-    if(type==='dang-ky-ca')Object.assign(d,{from:date,to:addDays(date,5),shiftId:'CA01',weekdays:[1,2,3,4,5,6]});
-    fallback.requests.push({id:`DTDEMO${i}`,code:`DT-${String(i+1).padStart(6,'0')}`,type,employeeId:i%2?'E002':'E001',createdBy:i%2?'E002':'E001',approverId:i%2?'E003':'E002',createdAt:`${today()}T08:00:00+07:00`,followerIds:[],description:'Dữ liệu chạy thử để trải nghiệm quy trình duyệt.',data:d,status:i<4?'cho-duyet':i===4?'da-duyet':'khong-duyet',history:[{at:`${today()}T08:00:00+07:00`,by:i%2?'E002':'E001',action:'Tạo đơn'}]});
+  const day = value => (/^\d{4}-\d{2}-\d{2}$/.test(String(value)) ? new Date(`${value}T12:00:00`) : new Date(NaN));
+  const today = () => iso(new Date());
+  const diffDays = (a, b) => Math.round((Date.UTC(...String(a).split('-').map((n, i) => Number(n) - (i === 1 ? 1 : 0))) - Date.UTC(...String(b).split('-').map((n, i) => Number(n) - (i === 1 ? 1 : 0)))) / 86400000);
+  const addDays = (value, n) => { const d = day(value); d.setDate(d.getDate() + n); return iso(d); };
+  const dates = (from, to) => { const count = diffDays(to, from); return Number.isFinite(count) && count >= 0 && count <= 3660 ? Array.from({ length: count + 1 }, (_, i) => addDays(from, i)) : []; };
+
+  const defaultTags = [
+    { id: 'TAG_URGENT', name: 'Gấp', color: '#E5484D' },
+    { id: 'TAG_IMPORTANT', name: 'Quan trọng', color: '#D99600' },
+    { id: 'TAG_CHECKED', name: 'Đã đối soát', color: '#16A06B' },
+    { id: 'TAG_FOLLOW', name: 'Theo dõi', color: '#1463E6' }
+  ];
+
+  const fallback = {
+    version: 1,
+    company: { name: 'Công ty Cổ phần Demo ACEO' },
+    calendar: { weeklyOff: [0], holidays: [{ date: '2027-01-01', name: 'Tết Dương lịch' }] },
+    employees: [
+      { id: 'E001', code: 'NV001', name: 'Nguyễn Minh Anh', departmentId: 'PB01', managerId: 'E002', leaveQuota: 12, status: 'chinh-thuc', email: 'minhanh@demo.aceo.vn', avatarColor: '#1463E6' },
+      { id: 'E002', code: 'NV002', name: 'Trần Hoàng Nam', departmentId: 'PB01', managerId: 'E003', leaveQuota: 10, status: 'chinh-thuc', email: 'hoangnam@demo.aceo.vn', avatarColor: '#6A4BEA' },
+      { id: 'E003', code: 'NV003', name: 'Lê Thu Hà', departmentId: 'PB02', managerId: null, leaveQuota: 12, status: 'chinh-thuc', email: 'thuha@demo.aceo.vn', avatarColor: '#16A06B' }
+    ],
+    catalogs: {
+      phong_ban: [{ id: 'PB01', code: 'KD', name: 'Kinh doanh', active: true }, { id: 'PB02', code: 'HCNS', name: 'Hành chính nhân sự', active: true }],
+      loai_nghi: [{ id: 'LN01', code: 'PN', name: 'Nghỉ phép năm', paid: true, useLeaveQuota: true, active: true }, { id: 'LN02', code: 'NB', name: 'Nghỉ bù', paid: true, useLeaveQuota: false, active: true }, { id: 'LN03', code: 'KL', name: 'Nghỉ không lương', paid: false, useLeaveQuota: false, active: true }],
+      ca_lam_viec: [{ id: 'CA01', code: 'HC', name: 'Hành chính', start: '08:00', end: '17:30', breakStart: '12:00', breakEnd: '13:30', workDays: 1, active: true }],
+      ly_do_xin_nghi: [{ id: 'LR01', code: 'CN', name: 'Việc cá nhân', active: true }],
+      ly_do_vang_mat: [{ id: 'VM01', code: 'KH', name: 'Gặp khách hàng', active: true }],
+      ly_do_lam_them: [{ id: 'OT01', code: 'DA', name: 'Hoàn thành dự án', requireCheck: 'co', active: true }, { id: 'OT02', code: 'HT', name: 'Hỗ trợ vận hành', requireCheck: 'khong', active: true }],
+      ly_do_checkin_out: [{ id: 'CI01', code: 'QC', name: 'Quên chấm công', active: true }],
+      ly_do_cong_tac: [{ id: 'CT01', code: 'KH', name: 'Làm việc với đối tác', active: true }],
+      cong_tac_phi: [{ id: 'CP01', code: 'KS', name: 'Lưu trú', amount: 500000, unit: 'ngày', active: true }],
+      phuong_tien_cong_tac: [{ id: 'PT01', code: 'MB', name: 'Máy bay', active: true }, { id: 'PT02', code: 'OT', name: 'Ô tô', active: true }],
+      ly_do_che_do: [{ id: 'CD01', code: 'TS', name: 'Chế độ thai sản', active: true }],
+      ly_do_thoi_viec: [{ id: 'TV01', code: 'CN', name: 'Nguyện vọng cá nhân', active: true }]
+    },
+    contracts: [],
+    decisions: [],
+    requests: [],
+    settings: { donTu: {} },
+    tags: clone(defaultTags),
+    recordTags: {},
+    activityLogs: []
+  };
+
+  ['xin-nghi', 'lam-them', 'checkin-out', 'cong-tac', 'vang-mat', 'dang-ky-ca'].forEach((type, i) => {
+    const date = addDays(today(), i - 2);
+    const d = { date, reasonId: ({ 'xin-nghi': 'LR01', 'lam-them': 'OT01', 'checkin-out': 'CI01', 'cong-tac': 'CT01', 'vang-mat': 'VM01' })[type], fromTime: '18:00', toTime: '20:00', hours: 2 };
+    if (type === 'xin-nghi') Object.assign(d, { from: date, to: date, leaveTypeId: 'LN01', part: 'ca-ngay', days: 1 });
+    if (type === 'cong-tac') Object.assign(d, { from: date, to: date, place: 'Hà Nội', vehicleId: 'PT01', costs: [] });
+    if (type === 'checkin-out') Object.assign(d, { kind: 'ca-hai', checkinTime: '08:00', checkoutTime: '17:30' });
+    if (type === 'dang-ky-ca') Object.assign(d, { from: date, to: addDays(date, 5), shiftId: 'CA01', weekdays: [1, 2, 3, 4, 5, 6] });
+    fallback.requests.push({
+      id: `DTDEMO${i}`, code: `DT-${String(i + 1).padStart(6, '0')}`, type,
+      employeeId: i % 2 ? 'E002' : 'E001', createdBy: i % 2 ? 'E002' : 'E001', approverId: i % 2 ? 'E003' : 'E002',
+      createdAt: `${today()}T08:00:00+07:00`, followerIds: [],
+      description: 'Dữ liệu chạy thử để trải nghiệm quy trình duyệt.', data: d,
+      status: i < 4 ? 'cho-duyet' : i === 4 ? 'da-duyet' : 'khong-duyet',
+      history: [{ at: `${today()}T08:00:00+07:00`, by: i % 2 ? 'E002' : 'E001', action: 'Tạo đơn' }]
+    });
   });
-  function merge(base,over){ const out=clone(base); if(!over||typeof over!=='object')return out; Object.keys(over).forEach(k=>{const v=over[k];if(v===null||v===undefined)return;out[k]=!Array.isArray(v)&&typeof v==='object'&&out[k]&&typeof out[k]==='object'&&!Array.isArray(out[k])?merge(out[k],v):clone(v);});return out; }
-  function normalize(raw){
-    const result=merge(fallback,raw);
-    ['employees','requests','contracts','decisions'].forEach(k=>{result[k]=arr(result[k]);});
-    if(!result.employees.length)result.employees=clone(fallback.employees);
-    result.employees=result.employees.map(e=>({...e,leaveQuota:Number(e.leaveQuota??12),name:e.name||e.code||e.id,managerId:e.managerId??null}));
-    Object.keys(result.catalogs).forEach(k=>result.catalogs[k]=arr(result.catalogs[k]).map(e=>({active:true,...e})));
-    result.requests=result.requests.map(r=>({...r,data:r.data||{},history:arr(r.history),followerIds:arr(r.followerIds)}));
-    result.calendar.weeklyOff=arr(result.calendar.weeklyOff);result.calendar.holidays=arr(result.calendar.holidays);
+
+  function merge(base, over) {
+    const out = clone(base);
+    if (!over || typeof over !== 'object') return out;
+    Object.keys(over).forEach(k => {
+      const v = over[k];
+      if (v === null || v === undefined) return;
+      out[k] = !Array.isArray(v) && typeof v === 'object' && out[k] && typeof out[k] === 'object' && !Array.isArray(out[k])
+        ? merge(out[k], v)
+        : clone(v);
+    });
+    return out;
+  }
+
+  function normalize(raw) {
+    const result = merge(fallback, raw);
+    ['employees', 'requests', 'contracts', 'decisions', 'activityLogs'].forEach(k => { result[k] = arr(result[k]); });
+    if (!result.employees.length) result.employees = clone(fallback.employees);
+    result.employees = result.employees.map(e => ({ ...e, leaveQuota: Number(e.leaveQuota ?? 12), name: e.name || e.code || e.id, managerId: e.managerId ?? null }));
+    Object.keys(result.catalogs).forEach(k => { result.catalogs[k] = arr(result.catalogs[k]).map(e => ({ active: true, ...e })); });
+    result.requests = result.requests.map(r => ({ ...r, data: r.data || {}, history: arr(r.history), followerIds: arr(r.followerIds) }));
+    result.calendar.weeklyOff = arr(result.calendar.weeklyOff);
+    result.calendar.holidays = arr(result.calendar.holidays);
+    if (!Array.isArray(result.tags) || !result.tags.length) result.tags = clone(defaultTags);
+    if (!result.recordTags || typeof result.recordTags !== 'object' || Array.isArray(result.recordTags)) result.recordTags = {};
     return result;
   }
-  const storageKey='aceo-hrm-v1';let state,storageError=false,batch=0,dirty=false;const listeners=new Set();
-  try{const saved=window.localStorage.getItem(storageKey);state=normalize(saved?JSON.parse(saved):window.HRM_SEED);}catch(_){state=normalize(window.HRM_SEED);storageError=true;}
-  function notify(){if(batch){dirty=true;return;}try{window.localStorage.setItem(storageKey,JSON.stringify(state));}catch(_){storageError=true;}listeners.forEach(fn=>fn(state));if(window.dispatchEvent&&window.CustomEvent)window.dispatchEvent(new window.CustomEvent('hrm:change',{detail:state}));}
-  const atPath=(object,path)=>String(path).split('.').reduce((v,k)=>v?.[k],object);
-  function setPath(object,path,value){const keys=String(path).split('.');const last=keys.pop();let target=object;keys.forEach(k=>{if(!target[k]||typeof target[k]!=='object')target[k]={};target=target[k];});target[last]=clone(value);}
-  function collection(col){if(col.startsWith('catalogs.'))return state.catalogs[col.slice(9)]||(state.catalogs[col.slice(9)]=[]);if(!Array.isArray(state[col]))state[col]=[];return state[col];}
-  const store={
-    list:collection,get:(col,id)=>collection(col).find(x=>x.id===id),
-    insert(col,obj){const rows=collection(col),prefix=({requests:'DT',employees:'NV',contracts:'HĐ',decisions:'QĐ'})[col]||'DM';let n=rows.reduce((max,x)=>Math.max(max,Number(String(x.code||'').match(/(\d+)$/)?.[1]||0)),0)+1;const code=col==='requests'?`${prefix}-${String(n).padStart(6,'0')}`:col==='contracts'||col==='decisions'?`${prefix}-${new Date().getFullYear()}-${String(n).padStart(3,'0')}`:`${prefix}${String(n).padStart(3,'0')}`;const record={...clone(obj),id:obj.id||`${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`,code:obj.code||code};if(rows.some(r=>r.id===record.id))throw new Error('ID đã tồn tại.');rows.push(record);notify();return record;},
-    update(col,id,patch){const item=store.get(col,id);if(!item)throw new Error('Không tìm thấy bản ghi.');Object.assign(item,clone(patch),{id});notify();return item;},
-    remove(col,id){const rows=collection(col),index=rows.findIndex(x=>x.id===id);if(index>=0){rows.splice(index,1);notify();return true;}return false;},
-    catalog:key=>collection(`catalogs.${key}`),setting:(path,def)=>atPath(state.settings,path)??def,
-    saveSetting(path,value){setPath(state.settings,path,value);notify();},
-    get data(){return state;},onChange(fn){listeners.add(fn);return()=>listeners.delete(fn);},
-    transaction(fn){const snapshot=clone(state);batch++;try{const result=fn();batch--;if(!batch&&dirty){dirty=false;notify();}return result;}catch(error){state=snapshot;batch--;dirty=false;throw error;}},
-    reset(){state=normalize(window.HRM_SEED);notify();},
-    isUsed(id,key){let found=false;const visit=x=>{if(Array.isArray(x))x.forEach(visit);else if(x&&typeof x==='object')Object.values(x).forEach(visit);else if(x===id)found=true;};['requests','employees','contracts','decisions'].forEach(k=>visit(state[k]));Object.keys(state.catalogs).filter(k=>k!==key).forEach(k=>visit(state.catalogs[k]));return found;}
-  };
-  const roleLabels={employee:'Nhân viên',manager:'Quản lý',hr:'HR / Quản trị'};
-  let currentRole='hr',currentEmployee=state.employees.find(e=>/nhan su|hr|hcns/.test(fold(store.catalog('phong_ban').find(d=>d.id===e.departmentId)?.name)))?.id||state.employees[state.employees.length-1].id;
-  const session={get employee(){return store.get('employees',currentEmployee)||state.employees[0];},get employeeId(){return session.employee.id;},get role(){return currentRole;},get isHR(){return currentRole==='hr';},get isManager(){return currentRole==='manager';},roleLabels,
-    switch(employeeId,role){if(!store.get('employees',employeeId)||!roleLabels[role])return;currentEmployee=employeeId;currentRole=role;if(typeof document!=='undefined'){ui.closeAll();route();}listeners.forEach(fn=>fn(state));},
-    canApprove(request){return request.status==='cho-duyet'&&(session.isHR||(session.isManager&&store.get('employees',request.employeeId)?.managerId===session.employeeId));},
-    canSee(request){return session.isHR||request.employeeId===session.employeeId||request.createdBy===session.employeeId||arr(request.followerIds).includes(session.employeeId)||(session.isManager&&store.get('employees',request.employeeId)?.managerId===session.employeeId);}
-  };
-  const util={clone,arr,esc,fold,today,iso,day,dates,addDays,diffDays,compareDates:(a,b)=>diffDays(a,b),
-    date:value=>{const x=String(value||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(x)?x.split('-').reverse().join('/'):'—';},
-    money:value=>`${Number(value||0).toLocaleString('vi-VN')} ₫`,number:value=>Number(value||0).toLocaleString('vi-VN',{maximumFractionDigits:2}),
-    isWorkingDay(value,calendar=state.calendar){return !arr(calendar.weeklyOff).map(Number).includes(day(value).getDay())&&!arr(calendar.holidays).some(h=>(typeof h==='string'?h:h.date)===value);},
-    workingDays(from,to,calendar=state.calendar){return dates(from,to).filter(d=>util.isWorkingDay(d,calendar)).length;},
-    hours(from,to){const minutes=s=>{if(!/^\d{2}:\d{2}$/.test(s||''))return NaN;const [h,m]=s.split(':').map(Number);return h<24&&m<60?h*60+m:NaN;};return Math.round((minutes(to)-minutes(from))/60*100)/100;},
-    initials:name=>String(name||'?').trim().split(/\s+/).slice(-2).map(n=>n[0]).join('').toUpperCase()
-  };
-  const iconPaths={grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',check:'<path d="m5 12 4 4L19 6"/>',close:'<path d="m6 6 12 12M6 18 18 6"/>',chevron:'<path d="m9 5 7 7-7 7"/>',down:'<path d="m6 9 6 6 6-6"/>',search:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',plus:'<path d="M12 5v14M5 12h14"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',settings:'<path d="m9 3-1 3-3 1-2 3 2 2-1 3 2 3 3-1 2 3h4l1-3 3-1 2-3-2-2 1-3-2-3-3 1-2-3z"/><circle cx="12" cy="12" r="3"/>',box:'<path d="m12 3 9 5v9l-9 5-9-5V8zM3 8l9 5 9-5M12 13v9"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',panel:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m7-13-3 4 3 4"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',edit:'<path d="m16 3 5 5-12 12-6 1 1-6zM14 5l5 5"/>',trash:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V3H3v13h5"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/>',refresh:'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5 8a8 8 0 0 1 13-4l2 3M4 17l2 3a8 8 0 0 0 13-4"/>',sort:'<path d="m8 4-4 4h8M8 4v16m8 0 4-4h-8m4 4V4"/>',briefcase:'<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V3h8v4M3 12a20 20 0 0 0 18 0M12 12v4"/>'};
-  const icon=(name='file',extra='')=>`<svg class="icon ${extra}" viewBox="0 0 24 24" aria-hidden="true">${iconPaths[name]||iconPaths.file}</svg>`;
-  const avatar=(employee,large=false)=>{const e=typeof employee==='string'?store.get('employees',employee):employee;return `<span class="avatar${large?' large':''}" style="${e?.avatarColor?`color:${esc(e.avatarColor)};background:${esc(e.avatarColor)}18`:''}">${esc(util.initials(e?.name))}</span>`;};
-  const statusNames={'cho-duyet':'Chờ duyệt','da-duyet':'Đã duyệt','khong-duyet':'Không duyệt',huy:'Đã huỷ','hieu-luc':'Hiệu lực','het-han':'Hết hạn',nhap:'Bản nháp',active:'Đang sử dụng',inactive:'Ngừng sử dụng'};
-  const $=(selector,root=document)=>root.querySelector(selector),$$=(selector,root=document)=>Array.from(root.querySelectorAll(selector));
-  const modules=new Map();let activeModule='don-tu',booted=false,flyTimer,closeStack=[];
-  const ui={icon,avatar,esc,$,$$,main:()=>$('#main'),badge:(status,label)=>`<span class="badge ${esc(status)}">${esc(label||statusNames[status]||status)}</span>`,
-    empty:(title='Chưa có dữ liệu',description='Dữ liệu sẽ xuất hiện tại đây.',action='')=>`<div class="empty">${icon('file')}<h3>${esc(title)}</h3><p>${esc(description)}</p>${action}</div>`,
-    pageHeader(title,description='',actions=''){return `<div class="page-header"><div><h1>${esc(title)}</h1>${description?`<p>${esc(description)}</p>`:''}</div><div class="page-actions">${actions}</div></div>`;},
-    toast(message,type='success'){const node=document.createElement('div');node.className=`toast ${type}`;node.innerHTML=icon(type==='error'?'info':'check')+`<span>${esc(message)}</span>`;$('#hrm-toasts').append(node);setTimeout(()=>node.remove(),4500);},
-    closeAll(){[...closeStack].reverse().forEach(close=>close());$('#user-menu')?.remove();closeFlyout();},
-    drawer(options){return overlay(options,false);},modal(options){return overlay(options,true);},
-    confirmDialog({title='Xác nhận',message='',requireNote=false,confirmLabel='Xác nhận',danger=false}={}){return new Promise(resolve=>{let done=false;const view=ui.modal({title,content:`<p class="secondary">${esc(message)}</p>${requireNote?'<div class="field"><label class="field-label" for="confirm-note">Ghi chú <span class="required">*</span></label><textarea id="confirm-note" rows="3"></textarea><div class="field-error" id="note-error"></div></div>':''}`,footer:`<button class="button" data-no>Đóng</button><button class="button ${danger?'danger':'primary'}" data-yes>${esc(confirmLabel)}</button>`,onClose:()=>{if(!done)resolve(false);}});$('[data-no]',view.el).onclick=()=>view.close();$('[data-yes]',view.el).onclick=()=>{const note=$('#confirm-note',view.el)?.value.trim()||'';if(requireNote&&!note){$('#note-error',view.el).textContent='Vui lòng nhập ghi chú.';return;}done=true;view.close();resolve(requireNote?note:true);};});},
-    tabs(container,items,onChange,active){const el=typeof container==='string'?$(container):container;el.innerHTML=`<div class="tabs" role="tablist">${items.map((item,i)=>`<button type="button" role="tab" aria-selected="${(active??items[0]?.id)===item.id}" class="tab ${(active??items[0]?.id)===item.id?'active':''}" data-tab="${i}">${esc(item.label)}</button>`).join('')}</div>`;$$('[data-tab]',el).forEach(button=>button.onclick=()=>{const item=items[Number(button.dataset.tab)];$$('[data-tab]',el).forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-selected',String(b===button));});onChange?.(item.id);});},
-    timeline(history){return `<div class="timeline">${arr(history).slice().reverse().map(h=>`<div class="timeline-item">${avatar(h.by)}<div><p><strong>${esc(store.get('employees',h.by)?.name||'Hệ thống')}</strong> · ${esc(h.action)}</p><small>${util.date(h.at)} ${esc(String(h.at||'').slice(11,16))}</small>${h.note?`<div class="timeline-note">${esc(h.note)}</div>`:''}</div></div>`).join('')||ui.empty('Chưa có lịch sử')}</div>`;},
-    downloadCSV(filename,columns,rows){const quote=v=>`"${String(v??'').replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')}"`;const data='\ufeff'+[columns.map(c=>quote(c.label)).join(','),...rows.map(row=>columns.map(c=>quote(c.value?c.value(row):row[c.key])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  };
-  function overlay(options,modal){const previous=document.activeElement,el=document.createElement('div');el.className=`overlay${modal?' modal-overlay':''}`;el.innerHTML=`<section class="${modal?'modal':'drawer'}" role="dialog" aria-modal="true" tabindex="-1"><header class="drawer-header"><div>${options.subtitle?`<small>${esc(options.subtitle)}</small>`:''}<h2>${esc(options.title||'Chi tiết')}</h2></div><button class="icon-button" aria-label="Đóng" data-overlay-close>${icon('close')}</button></header><div class="drawer-content"></div><footer class="drawer-footer">${options.footer||''}</footer></section>`;$('#hrm-overlays').append(el);const body=$('.drawer-content',el);if(typeof options.content==='string')body.innerHTML=options.content;else if(options.content)body.append(options.content);document.body.style.overflow='hidden';const api={el,body,footer:$('.drawer-footer',el),close(){if(!el.isConnected)return;el.remove();closeStack=closeStack.filter(fn=>fn!==api.close);if(!closeStack.length)document.body.style.overflow='';document.removeEventListener('keydown',keydown);options.onClose?.();if(previous?.isConnected)previous.focus();}};function keydown(event){if(closeStack[closeStack.length-1]!==api.close)return;if(event.key==='Escape'){event.preventDefault();api.close();}if(event.key==='Tab'){const nodes=$$('button,input,select,textarea,a[href],[tabindex="0"]',el).filter(x=>!x.disabled&&x.getClientRects().length);const first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}}closeStack.push(api.close);document.addEventListener('keydown',keydown);$('[data-overlay-close]',el).onclick=api.close;el.addEventListener('click',event=>{if(event.target===el)api.close();});$('.drawer,.modal',el).focus();return api;}
-  ui.formBuilder=function(container,fields,values={}){
-    const el=document.createElement('form');el.className='form-grid';el.noValidate=true;container.append(el);
-    const optionsOf=field=>(typeof field.options==='function'?field.options():arr(field.options)).map(o=>typeof o==='object'?{value:o.value??o.id,label:o.label??o.name}: {value:o,label:o});
-    const fieldId=name=>`f-${Math.random().toString(36).slice(2,8)}-${name}`;
-    fields.forEach(field=>{if(field.type==='section'){el.insertAdjacentHTML('beforeend',`<div class="form-section">${esc(field.label)}</div>`);return;}
-      const id=fieldId(field.name),value=values[field.name]??field.default??'',disabled=field.disabled?' disabled':'',required=field.required?' required':'';
-      let input='',attrs=`id="${id}" name="${esc(field.name)}"${disabled}${required} aria-describedby="${id}-error"`;
-      if(field.type==='textarea')input=`<textarea ${attrs} rows="${field.rows||3}">${esc(value)}</textarea>`;
-      else if(field.type==='select'||field.type==='multiselect')input=`<select ${attrs}${field.type==='multiselect'?' multiple':''}>${field.type==='select'?'<option value="">Chọn giá trị</option>':''}${optionsOf(field).map(o=>`<option value="${esc(o.value)}" ${(Array.isArray(value)?value.map(String).includes(String(o.value)):String(value)===String(o.value))?'selected':''}>${esc(o.label)}</option>`).join('')}</select>`;
-      else if(field.type==='radio')input=`<div class="radio-options">${optionsOf(field).map((o,i)=>`<label><input type="radio" name="${esc(field.name)}" value="${esc(o.value)}" ${String(value)===String(o.value)?'checked':''}${disabled}>${esc(o.label)}</label>`).join('')}</div>`;
-      else if(field.type==='toggle')input=`<div class="toggle-line"><label class="switch"><input ${attrs} type="checkbox" ${value?'checked':''}><span class="switch-track"></span></label>${field.toggleLabel?`<span>${esc(field.toggleLabel)}</span>`:'<span class="tg-on">Bật</span><span class="tg-off">Tắt</span>'}</div>`;
-      else if(field.type==='employee')input=`<div class="employee-picker"><input type="hidden" ${attrs} value="${esc(value)}"><button type="button" class="picker-button" ${disabled} data-picker-open>${value?`${avatar(String(value))}<span>${esc(store.get('employees',value)?.name||'Chọn nhân viên')}</span>`:'<span>Chọn nhân viên</span>'}${icon('down')}</button><div class="picker-options" hidden><input type="search" placeholder="Tìm tên, mã nhân viên…" aria-label="Tìm nhân viên"><div class="picker-list"></div></div></div>`;
-      else if(field.type==='file')input=`<label class="file-drop" for="${id}">${icon('download')}<span data-file-caption> Chọn tệp đính kèm (lưu tên tệp mô phỏng)</span><input ${attrs} type="file" multiple></label>`;
-      else input=`<input ${attrs} type="${field.type==='money'?'text':field.type||'text'}" ${field.type==='money'?'inputmode="numeric"':''} value="${esc(field.type==='money'&&value!==''?Number(value).toLocaleString('vi-VN'):value)}" ${field.min!==undefined?`min="${esc(field.min)}"`:''} ${field.max!==undefined?`max="${esc(field.max)}"`:''} ${field.type==='number'?`step="${field.step||'any'}"`:''} placeholder="${esc(field.placeholder||'')}">`;
-      el.insertAdjacentHTML('beforeend',`<div class="field ${field.full?'full':''}" data-field="${esc(field.name)}"><label class="field-label" for="${id}">${esc(field.label)}${field.required?'<span class="required">*</span>':''}</label>${input}${field.hint?`<div class="field-hint">${esc(field.hint)}</div>`:''}<div class="field-error" id="${id}-error" aria-live="polite"></div></div>`);
-    });
-    // Chọn nhiều: thay hộp chọn mặc định bằng danh sách chip bấm chọn (select gốc vẫn giữ giá trị)
-    $$('select[multiple]',el).forEach(select=>{select.hidden=true;const box=document.createElement('div');box.className='chip-select';const many=select.options.length>8;
-      const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
-      box.innerHTML=`${many?'<input type="search" class="chip-search" placeholder="Tìm để chọn…">':''}<div class="chip-list">${Array.from(select.options).map((o,i)=>`<button type="button" class="chip-opt${o.selected?' on':''}" data-i="${i}"${select.disabled?' disabled':''}>${esc(o.text)}</button>`).join('')}</div>`;
-      select.after(box);box.addEventListener('click',e=>{const b=e.target.closest('.chip-opt');if(!b)return;const o=select.options[+b.dataset.i];o.selected=!o.selected;b.classList.toggle('on',o.selected);select.dispatchEvent(new Event('change',{bubbles:true}));});
-      const q=box.querySelector('.chip-search');if(q)q.oninput=()=>{const t=norm(q.value);box.querySelectorAll('.chip-opt').forEach(b=>{b.hidden=!!t&&!norm(b.textContent).includes(t)&&!b.classList.contains('on');});};});
-    function getValues(){const result={};fields.filter(f=>f.name).forEach(f=>{const field=el.elements[f.name];if(!field)return;if(f.type==='toggle')result[f.name]=field.checked;else if(f.type==='multiselect')result[f.name]=Array.from(field.selectedOptions).map(o=>o.value);else if(f.type==='number'||f.type==='money')result[f.name]=field.value===''?'':Number(field.value.replace(f.type==='money'?/[^\d-]/g:/[^\d.-]/g,''));else if(f.type==='file')result[f.name]=Array.from(field.files||[]).map(file=>({name:file.name,size:file.size,type:file.type}));else result[f.name]=field.value;});return result;}
-    function errors(map={}){$$('[data-field]',el).forEach(w=>{const message=map[w.dataset.field];w.classList.toggle('invalid',!!message);$('.field-error',w).textContent=message||'';$$('input,select,textarea',w).forEach(c=>c.setAttribute('aria-invalid',String(!!message)));});if(map._form)ui.toast(map._form,'error');}
-    function validate(){const vals=getValues(),map={};fields.forEach(f=>{if(!f.name||f.disabled)return;const v=vals[f.name];if(f.required&&(v===''||v==null||(Array.isArray(v)&&!v.length)))map[f.name]='Vui lòng nhập '+f.label.toLowerCase()+'.';if((f.type==='number'||f.type==='money')&&v!==''&&(!Number.isFinite(v)||(f.min!==undefined&&v<f.min)||(f.max!==undefined&&v>f.max)))map[f.name]='Giá trị không nằm trong khoảng cho phép.';if(f.type==='date'&&v&&(Number.isNaN(+day(v))||iso(day(v))!==v))map[f.name]='Ngày không hợp lệ.';});errors(map);return map;}
-    $$('[data-field]',el).forEach(wrapper=>{const field=fields.find(f=>f.name===wrapper.dataset.field);if(field.type==='money')$('input',wrapper).addEventListener('blur',event=>{const n=Number(event.target.value.replace(/\D/g,''));event.target.value=n?n.toLocaleString('vi-VN'):'';});if(field.type==='file')$('input',wrapper).onchange=event=>{$('[data-file-caption]',wrapper).textContent=Array.from(event.target.files).map(f=>f.name).join(', ')||' Chọn tệp đính kèm';};if(field.type==='employee'){
-      const picker=$('.picker-options',wrapper),search=$('input[type=search]',picker),hidden=$('input[type=hidden]',wrapper),button=$('[data-picker-open]',wrapper);
-      function render(){const rows=store.list('employees').filter(e=>e.status!=='nghi-viec'&&(!field.employeeFilter||field.employeeFilter(e))&&fold(e.name+' '+e.code).includes(fold(search.value)));$('.picker-list',picker).innerHTML=rows.map(e=>`<button type="button" data-person="${esc(e.id)}">${avatar(e)}<span>${esc(e.name)}<small>${esc(e.code)} · ${esc(store.catalog('phong_ban').find(d=>d.id===e.departmentId)?.name||'')}</small></span></button>`).join('')||'<p class="muted small">Không tìm thấy nhân viên</p>';$$('[data-person]',picker).forEach(b=>b.onclick=()=>{hidden.value=b.dataset.person;button.innerHTML=`${avatar(hidden.value)}<span>${esc(store.get('employees',hidden.value)?.name)}</span>${icon('down')}`;picker.hidden=true;hidden.dispatchEvent(new Event('change',{bubbles:true}));});}
-      button.onclick=()=>{picker.hidden=!picker.hidden;if(!picker.hidden){render();search.focus();}};search.oninput=render;wrapper.addEventListener('focusout',e=>{if(!wrapper.contains(e.relatedTarget))picker.hidden=true;});
-    }});
-    el.onsubmit=e=>e.preventDefault();return {el,values:getValues,errors,validate,set(name,value){const f=el.elements[name];if(f)f.type==='checkbox'?f.checked=!!value:f.value=value;},field:name=>$$('[data-field]',el).find(x=>x.dataset.field===name)};
-  };
-  ui.dataTable=function(container,options){
-    const columns=options.columns||[],selection=new Set();let query='',sortKey='',direction=1,page=1,pageSize=options.pageSize||10,filters={},visibleRows=[];
-    container.innerHTML=`<div class="panel"><div class="table-toolbar"><label class="input-search">${icon('search')}<input type="search" data-table-search placeholder="${esc(options.searchPlaceholder||'Tìm kiếm…')}" aria-label="Tìm trong bảng"></label>${arr(options.filters).map((f,i)=>`<label class="filter-label">${f.type==='date'?esc(f.label)+' ':''}${f.type==='date'?`<input class="filter-date" type="date" data-filter="${i}" aria-label="${esc(f.label)}">`:`<select class="filter-select" data-filter="${i}" aria-label="${esc(f.label)}"><option value="">${esc(f.label)}</option>${arr(f.options).map(x=>`<option value="${esc(x.value??x.id??x)}">${esc(x.label??x.name??x)}</option>`).join('')}</select>`}</label>`).join('')}${options.export!==false?`<button class="button small" data-export style="margin-left:auto">${icon('download')}Xuất CSV</button>`:''}</div><div class="bulk-bar" hidden></div><div class="table-scroll"><table><thead><tr>${options.selectable===false?'':'<th style="width:40px"><input type="checkbox" data-select-all aria-label="Chọn tất cả trang này"></th>'}${columns.map((c,i)=>`<th><button type="button" data-sort="${i}">${esc(c.label)}${c.sortable===false?'':icon('sort')}</button></th>`).join('')}</tr></thead><tbody></tbody></table></div><div data-empty></div><div class="table-footer"><span data-count></span><div class="pagination"><select data-page-size aria-label="Số dòng mỗi trang">${[10,20,50].map(n=>`<option ${n===pageSize?'selected':''}>${n}</option>`).join('')}</select><button class="icon-button" data-prev aria-label="Trang trước">‹</button><span data-page></span><button class="icon-button" data-next aria-label="Trang sau">›</button></div></div></div>`;
-    function selectedUI(){const all=$('[data-select-all]',container),onPage=visibleRows.slice((page-1)*pageSize,page*pageSize);if(all){all.checked=!!onPage.length&&onPage.every(r=>selection.has(r.id));all.indeterminate=onPage.some(r=>selection.has(r.id))&&!all.checked;}const bulk=$('.bulk-bar',container);bulk.hidden=!selection.size;bulk.innerHTML=`<strong>Đã chọn ${selection.size} bản ghi</strong><button class="button small" data-export-selected>Xuất mục đã chọn</button><button class="button small" data-clear-selected>Bỏ chọn</button>`;$('[data-export-selected]',bulk).onclick=()=>exportRows(visibleRows.filter(r=>selection.has(r.id)));$('[data-clear-selected]',bulk).onclick=()=>{selection.clear();render();};options.onSelection?.([...selection]);}
-    function exportRows(rows){ui.downloadCSV(options.filename||'aceo-du-lieu.csv',columns,rows);}
-    function render(){const source=typeof options.rows==='function'?options.rows():arr(options.rows);visibleRows=source.filter(row=>(!query||fold(options.searchText?options.searchText(row):columns.map(c=>c.value?c.value(row):row[c.key]).join(' ')).includes(fold(query)))&&arr(options.filters).every((f,i)=>!filters[i]||(f.test?f.test(row,filters[i]):String(row[f.key])===filters[i])));if(sortKey){const col=columns.find(c=>c.key===sortKey);visibleRows.sort((a,b)=>{const av=col.value?col.value(a):a[sortKey],bv=col.value?col.value(b):b[sortKey];return (typeof av==='number'&&typeof bv==='number'?av-bv:String(av??'').localeCompare(String(bv??''),'vi',{numeric:true}))*direction;});}page=Math.max(1,Math.min(page,Math.ceil(visibleRows.length/pageSize)||1));const rows=visibleRows.slice((page-1)*pageSize,page*pageSize);$('tbody',container).innerHTML=rows.map((r,i)=>`<tr data-row="${i}" tabindex="0" aria-label="Mở ${esc(r.code||r.name||'chi tiết')}">${options.selectable===false?'':`<td><input type="checkbox" data-select="${i}" ${selection.has(r.id)?'checked':''} aria-label="Chọn ${esc(r.code||r.name||'bản ghi')}"></td>`}${columns.map(c=>`<td>${c.render?c.render(r):esc(c.value?c.value(r):r[c.key])}</td>`).join('')}</tr>`).join('');$('[data-empty]',container).innerHTML=rows.length?'':ui.empty('Không có bản ghi phù hợp','Thử thay đổi bộ lọc hoặc tạo bản ghi mới.');$('[data-count]',container).textContent=visibleRows.length?`${(page-1)*pageSize+1}–${Math.min(page*pageSize,visibleRows.length)} trong ${visibleRows.length} bản ghi`:'0 bản ghi';$('[data-page]',container).textContent=`${page} / ${Math.max(1,Math.ceil(visibleRows.length/pageSize))}`;$('[data-prev]',container).disabled=page<=1;$('[data-next]',container).disabled=page*pageSize>=visibleRows.length;$$('[data-row]',container).forEach(tr=>{const r=rows[Number(tr.dataset.row)];tr.onclick=e=>{if(e.target.closest('input,button,a'))return;options.onRow?.(r);};tr.onkeydown=e=>{if(e.target===tr&&e.key==='Enter')options.onRow?.(r);};});$$('[data-select]',container).forEach(c=>c.onchange=()=>{const r=rows[Number(c.dataset.select)];c.checked?selection.add(r.id):selection.delete(r.id);selectedUI();});selectedUI();}
-    $('[data-table-search]',container).oninput=e=>{query=e.target.value;page=1;render();};$$('[data-filter]',container).forEach(el=>el.onchange=()=>{filters[el.dataset.filter]=el.value;page=1;render();});$$('[data-sort]',container).forEach(b=>b.onclick=()=>{const c=columns[Number(b.dataset.sort)];if(c.sortable===false)return;direction=sortKey===c.key?-direction:1;sortKey=c.key;render();});if($('[data-select-all]',container))$('[data-select-all]',container).onchange=e=>{visibleRows.slice((page-1)*pageSize,page*pageSize).forEach(r=>e.target.checked?selection.add(r.id):selection.delete(r.id));render();};$('[data-page-size]',container).onchange=e=>{pageSize=Number(e.target.value);page=1;render();};$('[data-prev]',container).onclick=()=>{page--;render();};$('[data-next]',container).onclick=()=>{page++;render();};if($('[data-export]',container))$('[data-export]',container).onclick=()=>exportRows(visibleRows);render();return {refresh:render,get rows(){return visibleRows;},selection};
-  };
-  ui.catalogPage=function(key,columns=[],fields=[]){
-    if(!session.isHR){ui.main().innerHTML=ui.empty('Cần quyền HR / Quản trị','Đổi người đăng nhập để quản lý danh mục.');return;}
-    const title=HRM.catalogLabels?.[key]||key,main=ui.main();main.innerHTML=ui.pageHeader(title,'Quản lý danh mục dùng chung trong các biểu mẫu.',`<button class="button primary" data-add>${icon('plus')}Thêm mới</button>`)+`<div data-catalog-table></div>`;
-    const baseFields=[{name:'code',label:'Mã danh mục',required:true},{name:'name',label:'Tên danh mục',required:true},{name:'note',label:'Ghi chú',type:'textarea',full:true},{name:'active',label:'Trạng thái sử dụng',type:'toggle',default:true}];
-    function edit(record){const view=ui.drawer({title:record?'Chỉnh sửa danh mục':'Thêm '+title,subtitle:title,footer:`${record?`<button class="button danger" data-delete style="margin-right:auto">${icon('trash')}Xoá</button>`:''}<button class="button" data-cancel>Đóng</button><button class="button primary" data-save>Lưu danh mục</button>`});const form=ui.formBuilder(view.body,[...baseFields.slice(0,2),...fields,...baseFields.slice(2)],record||{});$('[data-cancel]',view.el).onclick=view.close;$('[data-save]',view.el).onclick=()=>{const errors=form.validate(),values=form.values();values.code=String(values.code||'').trim().toUpperCase();values.name=String(values.name||'').trim();if(!values.code)errors.code='Vui lòng nhập mã.';if(!values.name)errors.name='Vui lòng nhập tên.';if(store.catalog(key).some(r=>fold(r.code).trim()===fold(values.code)&&r.id!==record?.id))errors.code='Mã danh mục đã tồn tại. Vui lòng chọn mã khác.';if(key==='ca_lam_viec'&&!(util.hours(values.start,values.end)>0))errors.end='Giờ kết thúc phải sau giờ bắt đầu.';form.errors(errors);if(Object.keys(errors).length)return;record?store.update(`catalogs.${key}`,record.id,values):store.insert(`catalogs.${key}`,values);view.close();ui.toast('Đã lưu danh mục.');table.refresh();};if(record)$('[data-delete]',view.el).onclick=async()=>{if(store.isUsed(record.id,key)){const ok=await ui.confirmDialog({title:'Danh mục đang được sử dụng',message:'Mục này đã liên kết với dữ liệu khác. Bạn có thể ngừng sử dụng để giữ lịch sử.',confirmLabel:'Ngừng sử dụng'});if(ok){store.update(`catalogs.${key}`,record.id,{active:false});view.close();table.refresh();ui.toast('Đã ngừng sử dụng danh mục.');}return;}if(await ui.confirmDialog({title:'Xoá danh mục',message:`Xoá “${record.name}”?`,confirmLabel:'Xoá',danger:true})){store.remove(`catalogs.${key}`,record.id);view.close();table.refresh();ui.toast('Đã xoá danh mục.');}};}
-    const table=ui.dataTable($('[data-catalog-table]',main),{rows:()=>store.catalog(key),columns:[{key:'code',label:'Mã'},{key:'name',label:'Tên danh mục'},...columns,{key:'active',label:'Trạng thái',value:r=>r.active!==false?'Đang sử dụng':'Ngừng sử dụng',render:r=>ui.badge(r.active!==false?'active':'inactive')},{key:'note',label:'Ghi chú'}],filters:[{key:'active',label:'Trạng thái',options:[{value:'yes',label:'Đang sử dụng'},{value:'no',label:'Ngừng sử dụng'}],test:(r,v)=>(r.active!==false)===(v==='yes')}],onRow:edit});$('[data-add]',main).onclick=()=>edit();return table;
-  };
-  ui.settingsPage=function(defs){
-    if(Array.isArray(defs))defs={items:defs,title:'Cài đặt chung',path:'donTu'};if(!session.isHR){ui.main().innerHTML=ui.empty('Cần quyền HR / Quản trị');return;}
-    const items=arr(defs.items),main=ui.main();main.innerHTML=ui.pageHeader(defs.title||'Cài đặt chung','Thiết lập áp dụng ngay cho các đơn tạo mới và kiểm tra khi chỉnh sửa.')+`<section class="panel settings-panel" data-settings><div class="settings-group-title"><h3>${esc(defs.title||'Thiết lập nghiệp vụ')}</h3></div><div data-setting-rows></div><div class="settings-save"><span class="save-status" role="status"></span><button class="button primary" type="button" data-settings-save>${icon('check')}Lưu cài đặt</button></div></section>`;const form=$('[data-settings]',main),controls=new Map(),matrices=new Map();
-    items.forEach(item=>{const value=store.setting(`${defs.path}.${item.key}`,item.default),row=document.createElement('div');row.className=`setting-row${item.dependsOn?' dependent':''}${item.control==='matrix'?' matrix-row':''}`;row.dataset.setting=item.key;row.innerHTML=`<div class="setting-copy"><strong>${esc(item.label)}</strong><p>${esc(item.description||'')}</p>${item.example?`<p class="example">Ví dụ: ${esc(item.example)}</p>`:''}</div><div class="setting-control"></div>`;$('[data-setting-rows]',form).append(row);const control=$('.setting-control',row);
-      if(item.control==='link'){control.innerHTML=`<a class="button small" href="#/${esc(item.target)}">Quản lý danh mục ${icon('chevron')}</a>`;return;}
-      if(item.control==='matrix'){
-        control.innerHTML='<button class="button small" type="button" data-add-limit>Thêm phạm vi</button>';const wrap=document.createElement('div');wrap.className='matrix-wrap';row.append(wrap);let rows=clone(arr(value));matrices.set(item.key,()=>rows);function render(){wrap.innerHTML=`<table class="matrix-table"><thead><tr><th>Phạm vi áp dụng</th>${['Ngày','Tuần','Tháng','Năm'].map(x=>`<th>${x} (giờ)</th>`).join('')}<th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr data-limit="${i}"><td><select data-scope aria-label="Phạm vi"><option value="Toàn hệ thống">Toàn công ty</option>${store.catalog('phong_ban').map(d=>`<option value="${esc(d.id)}" ${r.pham_vi===d.id||r.pham_vi===d.name?'selected':''}>${esc(d.name)}</option>`).join('')}${r.pham_vi&&!['Toàn hệ thống',...store.catalog('phong_ban').flatMap(d=>[d.id,d.name])].includes(r.pham_vi)?`<option selected value="${esc(r.pham_vi)}">${esc(r.pham_vi)}</option>`:''}</select></td>${['ngay','tuan','thang','nam'].map(k=>`<td><input type="number" min="0" step="0.25" value="${Number(r[k]||0)}" data-limit-key="${k}" aria-label="Hạn mức ${k}"></td>`).join('')}<td><button class="icon-button" type="button" data-remove-limit aria-label="Xoá hạn mức">${icon('trash')}</button></td></tr>`).join('')}</tbody></table>`;$$('[data-limit]',wrap).forEach(tr=>{const i=Number(tr.dataset.limit);$('[data-scope]',tr).value=store.catalog('phong_ban').find(d=>d.name===rows[i].pham_vi)?.id||rows[i].pham_vi;$('[data-scope]',tr).onchange=e=>rows[i].pham_vi=e.target.value;$$('[data-limit-key]',tr).forEach(input=>input.oninput=()=>rows[i][input.dataset.limitKey]=input.value===''?0:Number(input.value));$('[data-remove-limit]',tr).onclick=()=>{rows.splice(i,1);render();};});}render();$('[data-add-limit]',control).onclick=()=>{rows.push({pham_vi:'Toàn hệ thống',ngay:0,tuan:0,thang:0,nam:0});render();};return;
+
+  const storageKey = 'aceo-hrm-v1';
+  let state, storageError = false, batch = 0, dirty = false;
+  const listeners = new Set();
+  try {
+    const saved = window.localStorage.getItem(storageKey);
+    state = normalize(saved ? JSON.parse(saved) : window.HRM_SEED);
+  } catch (_) {
+    state = normalize(window.HRM_SEED);
+    storageError = true;
+  }
+
+  function notify() {
+    if (batch) { dirty = true; return; }
+    try { window.localStorage.setItem(storageKey, JSON.stringify(state)); } catch (_) { storageError = true; }
+    listeners.forEach(fn => fn(state));
+    if (window.dispatchEvent && window.CustomEvent) window.dispatchEvent(new window.CustomEvent('hrm:change', { detail: state }));
+  }
+
+  const atPath = (object, path) => String(path).split('.').reduce((v, k) => v?.[k], object);
+  function setPath(object, path, value) {
+    const keys = String(path).split('.');
+    const last = keys.pop();
+    let target = object;
+    keys.forEach(k => { if (!target[k] || typeof target[k] !== 'object') target[k] = {}; target = target[k]; });
+    target[last] = clone(value);
+  }
+  function collection(col) {
+    if (col.startsWith('catalogs.')) return state.catalogs[col.slice(9)] || (state.catalogs[col.slice(9)] = []);
+    if (!Array.isArray(state[col])) state[col] = [];
+    return state[col];
+  }
+
+  const store = {
+    list: collection,
+    get: (col, id) => collection(col).find(x => x.id === id),
+    insert(col, obj) {
+      const rows = collection(col);
+      const prefix = ({ requests: 'DT', employees: 'NV', contracts: 'HĐ', decisions: 'QĐ' })[col] || 'DM';
+      const n = rows.reduce((max, x) => Math.max(max, Number(String(x.code || '').match(/(\d+)$/)?.[1] || 0)), 0) + 1;
+      const code = col === 'requests'
+        ? `${prefix}-${String(n).padStart(6, '0')}`
+        : col === 'contracts' || col === 'decisions'
+          ? `${prefix}-${new Date().getFullYear()}-${String(n).padStart(3, '0')}`
+          : `${prefix}${String(n).padStart(3, '0')}`;
+      const record = { ...clone(obj), id: obj.id || `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, code: obj.code || code };
+      if (rows.some(r => r.id === record.id)) throw new Error('ID đã tồn tại.');
+      rows.push(record);
+      notify();
+      return record;
+    },
+    update(col, id, patch) {
+      const item = store.get(col, id);
+      if (!item) throw new Error('Không tìm thấy bản ghi.');
+      Object.assign(item, clone(patch), { id });
+      notify();
+      return item;
+    },
+    remove(col, id) {
+      const rows = collection(col);
+      const index = rows.findIndex(x => x.id === id);
+      if (index >= 0) { rows.splice(index, 1); notify(); return true; }
+      return false;
+    },
+    catalog: key => collection(`catalogs.${key}`),
+    setting: (path, def) => atPath(state.settings, path) ?? def,
+    saveSetting(path, value) { setPath(state.settings, path, value); notify(); },
+    get data() { return state; },
+    onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+    transaction(fn) {
+      const snapshot = clone(state);
+      batch++;
+      try {
+        const result = fn();
+        batch--;
+        if (!batch && dirty) { dirty = false; notify(); }
+        return result;
+      } catch (error) {
+        state = snapshot;
+        batch--;
+        dirty = false;
+        throw error;
       }
-      const field={...item,name:item.key,type:item.control,label:item.label,full:true,min:0,step:1,required:item.control==='number'};if(item.key==='nguoi_duoc_phep_tao_ho')field.options=[{value:'all',label:'Tất cả nhân sự'},...store.list('employees').filter(e=>e.status!=='nghi-viec').map(e=>({value:e.id,label:`${e.code} · ${e.name}`}))];const builder=ui.formBuilder(control,[field],{[item.key]:value});$('.field-label',builder.el)?.remove();builder.el.style.display='block';controls.set(item.key,builder);
-    });
-    function updateDependencies(){const values=Object.fromEntries([...controls].map(([k,b])=>[k,b.values()[k]]));items.forEach(item=>{const row=$$('[data-setting]',form).find(r=>r.dataset.setting===item.key);let disabled=item.dependsOn&&values[item.dependsOn]===false;if(item.key==='tinh_cong_theo_ngay_thuc_te'&&(values.chan_ngay_chua_phan_ca||values.chan_ngay_nghi_tuan_le)){disabled=true;controls.get(item.key)?.set(item.key,false);}$$('input,select,textarea,button',row).forEach(el=>el.disabled=!!disabled);});}
-    form.addEventListener('change',()=>{$('.save-status',form).textContent='Có thay đổi chưa lưu';updateDependencies();});form.addEventListener('input',()=>{$('.save-status',form).textContent='Có thay đổi chưa lưu';});updateDependencies();$('[data-settings-save]',form).onclick=e=>{e.preventDefault();let invalid=false;for(const [k,b]of controls){const error=b.validate(),value=b.values()[k];if(typeof value==='number'&&(!Number.isInteger(value)||value<0))error[k]='Nhập số nguyên không âm.';b.errors(error);if(Object.keys(error).length)invalid=true;}for(const getter of matrices.values())if(getter().some(r=>!r.pham_vi||['ngay','tuan','thang','nam'].some(k=>!Number.isFinite(Number(r[k]))||Number(r[k])<0))){ui.toast('Hạn mức phải là số không âm và có phạm vi.','error');invalid=true;}if(invalid)return;store.transaction(()=>{controls.forEach((b,k)=>store.saveSetting(`${defs.path}.${k}`,b.values()[k]));matrices.forEach((getter,k)=>store.saveSetting(`${defs.path}.${k}`,getter()));});$('.save-status',form).textContent='Đã lưu cài đặt';ui.toast('Đã lưu. Cài đặt có hiệu lực ngay.');renderNavigation();};
-  };
-  function navItems(module){return typeof module?.nav==='function'?module.nav(HRM):arr(module?.nav);}
-  function closeFlyout(){clearTimeout(flyTimer);$('#hrm-flyout')?.remove();$$('.fly-active').forEach(el=>{el.classList.remove('fly-active');el.setAttribute('aria-expanded','false');});}
-  function openFlyout(item,trigger){clearTimeout(flyTimer);if($('#hrm-flyout')?.dataset.path===item.label)return;closeFlyout();const el=document.createElement('nav');el.id='hrm-flyout';el.className='flyout';el.dataset.path=item.label;el.setAttribute('aria-label',item.label);el.innerHTML=`<div class="flyout-heading">${esc(item.label)}</div>${arr(item.children).filter(x=>!x.hrOnly||session.isHR).map(x=>`<a href="#/${esc(x.path)}" class="${location.hash===`#/${x.path}`?'active':''}">${x.marker||icon(x.icon||'file')}<span>${esc(x.label)}</span></a>`).join('')}`;document.body.append(el);const rect=trigger.getBoundingClientRect();el.style.left=`${rect.right+8}px`;el.style.top=`${Math.max(66,Math.min(rect.top,window.innerHeight-el.offsetHeight-16))}px`;trigger.classList.add('fly-active');trigger.setAttribute('aria-expanded','true');el.onpointerenter=()=>clearTimeout(flyTimer);el.onpointerleave=()=>{flyTimer=setTimeout(closeFlyout,180);};el.addEventListener('click',e=>{if(e.target.closest('a')){closeFlyout();document.body.classList.remove('sidebar-open');}});}
-  const expandedBranches=new Map();
-  function renderNavigation(){
-    if(!booted)return;
-    const module=modules.get(activeModule)||modules.get('ho-so');
-    $('#module-tabs').innerHTML=[...modules.values()].sort((a,b)=>a.id==='don-tu'?-1:b.id==='don-tu'?1:0).map(m=>`<a class="module-tab ${m.id===activeModule?'active':''}" href="#/${esc(m.id)}/tong-quan" title="${esc(m.label)}"><span class="module-icon" style="background:${esc(m.color)}">${icon(m.icon)}</span>${esc(m.label)}</a>`).join('');
-    $('#sidebar-heading').innerHTML=`<span class="module-icon" style="background:${esc(module?.color||'#1463e6')}">${icon(module?.icon||'file')}</span><span>${esc(module?.label||'HRM')}</span>`;
-    let index=0;const registry=[];
-    const allowed=item=>!item.hrOnly||session.isHR;
-    const selected=item=>(item.path&&location.hash===`#/${item.path}`)||arr(item.children).some(selected);
-    function row(item,tree=false){
-      if(!allowed(item))return '';
-      const i=index++;registry[i]=item;
-      const children=arr(item.children).filter(allowed),branch=children.some(c=>arr(c.children).length)||item.tree===true,key=`${activeModule}:${item.id||item.label}`;
-      const expanded=expandedBranches.has(key)?expandedBranches.get(key):item.expanded!==false;
-      const count=typeof item.count==='function'?item.count():item.count;
-      let control;
-      if(children.length){
-        control=`<button class="nav-row ${selected(item)?'active':''}" data-${branch?'branch':'nav'}="${i}" aria-expanded="${branch?expanded:false}" title="${esc(item.label)}">${icon(item.icon||'box')}<span class="label">${esc(item.label)}</span>${icon(branch&&expanded?'down':'chevron','chevron')}</button>`;
-        if(branch&&expanded)control+=`<div class="tree">${children.map(child=>row(child,true)).join('')}</div>`;
-      }else control=`<a class="nav-row ${selected(item)?'active':''}" href="#/${esc(item.path||activeModule+'/tong-quan')}" title="${esc(item.label)}">${icon(item.icon||'file')}<span class="label">${esc(item.label)}</span>${count?`<span class="count">${esc(count)}</span>`:''}</a>`;
-      return `<div class="${tree?'tree-item':''}">${control}</div>`;
+    },
+    reset() { state = normalize(window.HRM_SEED); notify(); },
+    isUsed(id, key) {
+      let found = false;
+      const visit = x => {
+        if (Array.isArray(x)) x.forEach(visit);
+        else if (x && typeof x === 'object') Object.values(x).forEach(visit);
+        else if (x === id) found = true;
+      };
+      ['requests', 'employees', 'contracts', 'decisions'].forEach(k => visit(state[k]));
+      Object.keys(state.catalogs).filter(k => k !== key).forEach(k => visit(state.catalogs[k]));
+      return found;
+    },
+    activityLogs(moduleId) {
+      const all = arr(state.activityLogs);
+      return moduleId ? all.filter(x => x.module === moduleId) : all;
+    },
+    logActivity({ module = activeModule, section = '', action = '', detail = '', changes = [] } = {}) {
+      if (!Array.isArray(state.activityLogs)) state.activityLogs = [];
+      state.activityLogs.unshift({
+        id: `LOG-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        at: new Date().toISOString(),
+        by: session.employeeId,
+        module,
+        section,
+        action,
+        detail,
+        changes: arr(changes).map(c => ({ field: String(c.field || ''), from: c.from, to: c.to }))
+      });
+      if (state.activityLogs.length > 500) state.activityLogs.length = 500;
+      notify();
+    },
+    tags() { return arr(state.tags); },
+    addTag(name, color = '#1463E6') {
+      const clean = String(name || '').trim();
+      if (!clean) return null;
+      if (!Array.isArray(state.tags)) state.tags = [];
+      const tag = { id: `TAG_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`, name: clean, color };
+      state.tags.push(tag);
+      notify();
+      return tag;
+    },
+    removeTag(tagId) {
+      state.tags = arr(state.tags).filter(t => t.id !== tagId);
+      Object.keys(state.recordTags || {}).forEach(entity => {
+        const map = state.recordTags[entity] || {};
+        Object.keys(map).forEach(id => {
+          map[id] = arr(map[id]).filter(t => t !== tagId);
+          if (!map[id].length) delete map[id];
+        });
+      });
+      notify();
+    },
+    getRecordTags(entity, id) {
+      return arr(state.recordTags?.[entity]?.[id]);
+    },
+    toggleRecordTags(entity, ids, tagId, add) {
+      if (!state.recordTags || typeof state.recordTags !== 'object') state.recordTags = {};
+      if (!state.recordTags[entity]) state.recordTags[entity] = {};
+      arr(ids).forEach(id => {
+        const cur = new Set(arr(state.recordTags[entity][id]));
+        if (add) cur.add(tagId); else cur.delete(tagId);
+        if (cur.size) state.recordTags[entity][id] = [...cur];
+        else delete state.recordTags[entity][id];
+      });
+      notify();
     }
-    const items=navItems(module).filter(allowed),base=items.filter(x=>!x.children),groups=items.filter(x=>x.children);
-    $('#sidebar-nav').innerHTML=base.map(x=>row(x)).join('')+(groups.length?`<div class="nav-group"><div class="sidebar-caption" style="padding:0 9px 11px">QUẢN LÝ & THIẾT LẬP</div><div class="tree">${groups.map(x=>row(x,true)).join('')}</div></div>`:'');
-    $$('[data-branch]',$('#sidebar-nav')).forEach(button=>{const item=registry[Number(button.dataset.branch)],key=`${activeModule}:${item.id||item.label}`;button.onclick=()=>{expandedBranches.set(key,button.getAttribute('aria-expanded')!=='true');closeFlyout();renderNavigation();};});
-    $$('[data-nav]',$('#sidebar-nav')).forEach(button=>{const item=registry[Number(button.dataset.nav)];button.onclick=()=>{if(button.classList.contains('fly-active'))closeFlyout();else openFlyout(item,button);};button.onpointerenter=e=>{if(e.pointerType!=='touch')openFlyout(item,button);};button.onpointerleave=()=>{flyTimer=setTimeout(closeFlyout,180);};});
-    $('#user-button').innerHTML=`${avatar(session.employee)}<span class="user-text">${esc(session.employee.name)}<small>${roleLabels[session.role]}</small></span>${icon('down')}`;
-    const count=store.list('requests').filter(r=>session.canApprove(r)).length;
-    $('#notification-button').innerHTML=icon('bell')+(count?`<span class="notification-count">${count}</span>`:'');
-    $('#notification-button').setAttribute('aria-label',`${count} đơn cần duyệt`);
+  };
+
+  function requestSteps(request) {
+    if (Array.isArray(request?.approvalSteps) && request.approvalSteps.length) return request.approvalSteps;
+    return [{
+      label: 'Quản lý trực tiếp',
+      approverType: 'manager',
+      approverId: request?.approverId || '',
+      status: request?.status === 'da-duyet' ? 'da-duyet' : request?.status === 'khong-duyet' ? 'khong-duyet' : 'cho-duyet',
+      at: null,
+      note: ''
+    }];
   }
-  function route(){if(!booted)return;let path;try{path=decodeURIComponent(location.hash.replace(/^#\/?/,''));}catch(_){path='';}if(!path){location.replace('#/don-tu/tong-quan');return;}ui.closeAll();document.body.classList.remove('sidebar-open');const parts=path.split('/');activeModule=parts.shift();const module=modules.get(activeModule);renderNavigation();const relative=parts.join('/')||'tong-quan',query=new URLSearchParams(relative.split('?')[1]||'');let matched=false;ui.main().innerHTML='';$('#breadcrumbs').innerHTML=`<span>Không gian làm việc</span>${icon('chevron')}<span>${esc(module?.label||'HRM')}</span>`;
-    if(module)for(const [pattern,handler]of Object.entries(module.routes||{})){const p=pattern.split('/'),r=relative.split('?')[0].split('/');if(p.length!==r.length||p.some((v,i)=>!v.startsWith(':')&&v!==r[i]))continue;const params={};p.forEach((v,i)=>{if(v.startsWith(':'))params[v.slice(1)]=r[i];});try{handler({params,query,container:ui.main(),hrm:HRM});}catch(error){console.error(error);ui.main().innerHTML=ui.empty('Không mở được màn hình','Dữ liệu không đầy đủ. Hãy thử mở lại hoặc khôi phục dữ liệu mẫu.');}matched=true;break;}
-    if(!matched)ui.main().innerHTML=ui.pageHeader(module?.label||'Không tìm thấy trang')+`<div class="panel">${ui.empty(module?.placeholder?'Đang dựng':'Không tìm thấy trang',module?.placeholder?'Phân hệ Hồ sơ nhân sự đang được xây dựng cho giai đoạn tiếp theo.':'Chọn một chức năng trong thanh điều hướng.')}</div>`;ui.main().focus({preventScroll:true});window.scrollTo?.({top:0,behavior:'instant'});
+  function currentRequestStep(request) {
+    const steps = requestSteps(request);
+    const idx = Number.isInteger(request?.currentStep) ? request.currentStep : 0;
+    const clamped = Math.max(0, Math.min(idx, steps.length - 1));
+    return { steps, index: clamped, step: steps[clamped] };
   }
-  function userMenu(){if($('#user-menu')){$('#user-menu').remove();return;}const el=document.createElement('div');el.id='user-menu';el.className='user-menu';el.innerHTML=`<div class="cell-person">${avatar(session.employee,true)}<div><strong>${esc(session.employee.name)}</strong><small>${esc(session.employee.email||session.employee.code)}</small></div></div><div class="menu-label">ĐỔI NGƯỜI ĐANG ĐĂNG NHẬP</div><p class="small muted">Mô phỏng vai trò để thử quy trình duyệt đơn.</p><div class="field"><label class="field-label" for="session-employee">Nhân viên</label><select id="session-employee">${store.list('employees').filter(e=>e.status!=='nghi-viec').map(e=>`<option value="${esc(e.id)}" ${e.id===session.employeeId?'selected':''}>${esc(e.code)} · ${esc(e.name)}</option>`).join('')}</select></div><div class="radio-options" style="margin-top:8px">${Object.entries(roleLabels).map(([key,label])=>`<label><input type="radio" name="session-role" value="${key}" ${session.role===key?'checked':''}>${label}</label>`).join('')}</div><button class="button primary" data-switch style="width:100%;margin-top:8px">Đăng nhập vai trò này</button><hr class="section-divider" style="margin:16px 0"><button class="button" data-reset style="width:100%">${icon('refresh')}Khôi phục dữ liệu mẫu</button>`;document.body.append(el);$('[data-switch]',el).onclick=()=>{session.switch($('#session-employee',el).value,$('input[name=session-role]:checked',el).value);ui.toast(`Đang đăng nhập: ${session.employee.name} · ${roleLabels[session.role]}`);};$('[data-reset]',el).onclick=async()=>{if(await ui.confirmDialog({title:'Khôi phục dữ liệu mẫu',message:'Toàn bộ thay đổi đang lưu trong trình duyệt sẽ được thay bằng dữ liệu mẫu.',confirmLabel:'Khôi phục',danger:true})){store.reset();ui.closeAll();route();ui.toast('Đã khôi phục dữ liệu mẫu.');}};}
-  function searchDialog(){const view=ui.modal({title:'Tìm kiếm nhân viên và đơn từ',content:'<label class="input-search" style="width:100%">'+icon('search')+'<input type="search" data-global-query style="width:100%" placeholder="Nhập tên, mã nhân viên hoặc mã đơn…" aria-label="Từ khoá tìm kiếm"></label><div data-global-results></div>'});view.el.querySelector('.modal').style.width='620px';const input=$('[data-global-query]',view.el),result=$('[data-global-results]',view.el);function search(){const q=fold(input.value.trim());const employees=store.list('employees').filter(e=>fold(`${e.code} ${e.name}`).includes(q)&&(session.isHR||session.isManager||e.id===session.employeeId)).slice(0,6),requests=store.list('requests').filter(r=>session.canSee(r)&&fold(`${r.code} ${store.get('employees',r.employeeId)?.name} ${r.description}`).includes(q)).slice(0,8);result.innerHTML=`<div class="search-heading">NHÂN VIÊN</div>${employees.map(e=>`<a class="search-result" href="#/ho-so/chi-tiet/${esc(e.id)}">${avatar(e)}<span>${esc(e.name)}<small>${esc(e.code)} · ${esc(store.catalog('phong_ban').find(d=>d.id===e.departmentId)?.name||'')}</small></span></a>`).join('')}<div class="search-heading">ĐƠN TỪ</div>${requests.map(r=>`<a class="search-result" href="#/don-tu/chi-tiet/${esc(r.id)}">${icon('file')}<span>${esc(r.code)} · ${esc(store.get('employees',r.employeeId)?.name)}<small>${esc(r.description||'Xem chi tiết')}</small></span>${ui.badge(r.status)}</a>`).join('')}${!employees.length&&!requests.length?ui.empty('Không tìm thấy kết quả'):''}`;$$('a',result).forEach(a=>a.onclick=view.close);}input.oninput=search;search();input.focus();}
-  const HRM=window.HRM={registerModule(module){if(!module?.id)return;modules.set(module.id,module);if(booted){renderNavigation();if(activeModule===module.id)route();}},store,ui,util,session,modules,refresh:()=>{renderNavigation();},navigate:path=>{location.hash=`#/${path}`;},route};
-  modules.set('ho-so',{id:'ho-so',label:'Hồ sơ nhân sự',icon:'users',color:'#6A4BEA',placeholder:true,nav:[{label:'Tổng quan',icon:'grid',path:'ho-so/tong-quan'},{label:'Hồ sơ nhân sự',icon:'users',path:'ho-so/danh-sach'},{label:'Hợp đồng lao động',icon:'file',path:'ho-so/hop-dong'},{label:'Quyết định',icon:'briefcase',path:'ho-so/quyet-dinh'}],routes:{}});
-  function boot(){if(booted||!$('#hrm-app'))return;$('#hrm-app').innerHTML=`<header class="topbar"><button class="icon-button mobile-only" data-mobile-toggle aria-label="Mở điều hướng">${icon('menu')}</button><a class="brand" href="#/don-tu/tong-quan"><img src="assets/images/brand/logo-aceo.png" alt="ACEO"><span>WORKSPACE</span></a><nav class="module-tabs" id="module-tabs" aria-label="Phân hệ"></nav><button class="global-search" data-global-search>${icon('search')}<span>Tìm nhân viên, đơn từ…</span><kbd>⌘ K</kbd></button><div class="top-actions"><button class="icon-button" id="notification-button" aria-label="Đơn cần duyệt"></button><button class="user-trigger" id="user-button" aria-label="Tài khoản và đổi người đăng nhập"></button></div></header><div class="sidebar-mask" data-sidebar-mask></div><aside class="sidebar"><div class="sidebar-heading" id="sidebar-heading"></div><div class="sidebar-caption">KHÔNG GIAN NHÂN SỰ</div><nav class="sidebar-nav" id="sidebar-nav" aria-label="Điều hướng chính"></nav><div class="sidebar-bottom"><p class="workspace-note"><span class="prototype-tag">BẢN CHẠY THỬ</span><br>Dữ liệu lưu tại trình duyệt của bạn.</p><button class="collapse-button" data-collapse>${icon('panel')}<span>Thu gọn thanh bên</span></button></div></aside><div class="main"><nav id="breadcrumbs" class="breadcrumb" aria-label="Đường dẫn"></nav><main id="main" tabindex="-1" style="outline:none"></main></div>`;booted=true;$('[data-mobile-toggle]').onclick=()=>document.body.classList.toggle('sidebar-open');$('[data-sidebar-mask]').onclick=()=>document.body.classList.remove('sidebar-open');$('[data-collapse]').onclick=()=>{document.body.classList.toggle('collapsed');closeFlyout();};$('#user-button').onclick=userMenu;$('[data-global-search]').onclick=searchDialog;$('#notification-button').onclick=()=>{location.hash='#/don-tu/can-duyet';};document.addEventListener('click',e=>{if(!e.target.closest('#hrm-flyout,[data-nav]'))closeFlyout();if(!e.target.closest('#user-menu,#user-button'))$('#user-menu')?.remove();if(e.target.closest('#sidebar-nav a'))document.body.classList.remove('sidebar-open');});document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();searchDialog();}if(e.key==='Escape'){closeFlyout();$('#user-menu')?.remove();document.body.classList.remove('sidebar-open');}});window.addEventListener('hashchange',route);window.addEventListener('resize',closeFlyout);store.onChange(()=>renderNavigation());route();if(storageError)ui.toast('Trình duyệt không cho lưu dữ liệu. Thay đổi chỉ giữ trong phiên này.','error');}
-  if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else setTimeout(boot,0);}
+  function isStepApprover(step, employeeId, role) {
+    if (!step) return false;
+    if (step.approverId && step.approverId === employeeId) return true;
+    if (step.approverRole === 'hr' && role === 'hr') return true;
+    return false;
+  }
+
+  const roleLabels = { employee: 'Nhân viên', manager: 'Quản lý', hr: 'HR / Quản trị' };
+  let currentRole = 'hr';
+  let currentEmployee = state.employees.find(e => /nhan su|hr|hcns/.test(fold(store.catalog('phong_ban').find(d => d.id === e.departmentId)?.name)))?.id || state.employees[state.employees.length - 1].id;
+
+  const session = {
+    get employee() { return store.get('employees', currentEmployee) || state.employees[0]; },
+    get employeeId() { return session.employee.id; },
+    get role() { return currentRole; },
+    get isHR() { return currentRole === 'hr'; },
+    get isManager() { return currentRole === 'manager'; },
+    roleLabels,
+    requestSteps,
+    currentRequestStep,
+    isStepApprover,
+    switch(employeeId, role) {
+      if (!store.get('employees', employeeId) || !roleLabels[role]) return;
+      currentEmployee = employeeId;
+      currentRole = role;
+      if (typeof document !== 'undefined') { ui.closeAll(); route(); }
+      listeners.forEach(fn => fn(state));
+    },
+    isCurrentApprover(request) {
+      if (!request || request.status !== 'cho-duyet') return false;
+      return isStepApprover(currentRequestStep(request).step, session.employeeId, session.role);
+    },
+    canApprove(request) {
+      return session.isCurrentApprover(request);
+    },
+    canSee(request) {
+      if (!request) return false;
+      if (session.isHR) return true;
+      if (request.employeeId === session.employeeId || request.createdBy === session.employeeId) return true;
+      if (arr(request.followerIds).includes(session.employeeId)) return true;
+      if (request.approverId === session.employeeId) return true;
+      if (requestSteps(request).some(s => isStepApprover(s, session.employeeId, session.role))) return true;
+      const emp = store.get('employees', request.employeeId);
+      if (session.isManager && emp && (emp.managerId === session.employeeId || emp.departmentId === session.employee.departmentId)) return true;
+      return false;
+    }
+  };
+
+  function parseCSV(text) {
+    const clean = String(text || '').replace(/^\uFEFF/, '');
+    const rows = [];
+    let row = [], cell = '', inQuotes = false;
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i], next = clean[i + 1];
+      if (inQuotes) {
+        if (ch === '"' && next === '"') { cell += '"'; i++; }
+        else if (ch === '"') inQuotes = false;
+        else cell += ch;
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        row.push(cell); cell = '';
+      } else if (ch === '\r' && next === '\n') {
+        row.push(cell); rows.push(row); row = []; cell = ''; i++;
+      } else if (ch === '\n' || ch === '\r') {
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else {
+        cell += ch;
+      }
+    }
+    if (cell.length || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(r => r.some(c => String(c).trim() !== ''));
+  }
+
+  function matchQuickDate(dateStr, quickKey) {
+    if (!quickKey || quickKey === 'all') return true;
+    const d = String(dateStr || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+    const now = today();
+    if (quickKey === 'today') return d === now;
+    if (quickKey === 'this-week') {
+      const dow = day(now).getDay();
+      const start = addDays(now, -(dow === 0 ? 6 : dow - 1));
+      const end = addDays(start, 6);
+      return d >= start && d <= end;
+    }
+    if (quickKey === 'this-month') return d.slice(0, 7) === now.slice(0, 7);
+    if (quickKey === 'last-month') {
+      const [y, m] = now.split('-').map(Number);
+      const prevY = m === 1 ? y - 1 : y;
+      const prevM = m === 1 ? 12 : m - 1;
+      return d.slice(0, 7) === `${prevY}-${String(prevM).padStart(2, '0')}`;
+    }
+    if (quickKey === 'this-quarter') {
+      const y = now.slice(0, 4);
+      const q = Math.floor((Number(now.slice(5, 7)) - 1) / 3);
+      const m = Number(d.slice(5, 7)) - 1;
+      return d.slice(0, 4) === y && Math.floor(m / 3) === q;
+    }
+    if (quickKey === 'this-year') return d.slice(0, 4) === now.slice(0, 4);
+    return true;
+  }
+
+  function formatVal(v) {
+    if (v === true) return 'Bật';
+    if (v === false) return 'Tắt';
+    if (v === null || v === undefined || v === '') return 'Trống';
+    if (Array.isArray(v)) {
+      if (!v.length) return 'Trống';
+      if (typeof v[0] === 'object') return `${v.length} mục`;
+      return v.join(', ');
+    }
+    return String(v);
+  }
+
+  const util = {
+    clone, arr, esc, fold, today, iso, day, dates, addDays, diffDays,
+    compareDates: (a, b) => diffDays(a, b),
+    date: value => { const x = String(value || '').slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(x) ? x.split('-').reverse().join('/') : '—'; },
+    dateTime: value => {
+      if (!value) return '—';
+      const d = util.date(value);
+      const t = String(value).slice(11, 16);
+      return t ? `${d} ${t}` : d;
+    },
+    money: value => `${Number(value || 0).toLocaleString('vi-VN')} ₫`,
+    number: value => Number(value || 0).toLocaleString('vi-VN', { maximumFractionDigits: 2 }),
+    isWorkingDay(value, calendar = state.calendar) {
+      return !arr(calendar.weeklyOff).map(Number).includes(day(value).getDay()) && !arr(calendar.holidays).some(h => (typeof h === 'string' ? h : h.date) === value);
+    },
+    workingDays(from, to, calendar = state.calendar) { return dates(from, to).filter(d => util.isWorkingDay(d, calendar)).length; },
+    hours(from, to) {
+      const minutes = s => { if (!/^\d{2}:\d{2}$/.test(s || '')) return NaN; const [h, m] = s.split(':').map(Number); return h < 24 && m < 60 ? h * 60 + m : NaN; };
+      return Math.round((minutes(to) - minutes(from)) / 60 * 100) / 100;
+    },
+    initials: name => String(name || '?').trim().split(/\s+/).slice(-2).map(n => n[0]).join('').toUpperCase(),
+    parseCSV,
+    matchQuickDate,
+    formatVal
+  };
+
+  const iconPaths = {
+    grid9: '<rect x="3" y="3" width="4" height="4" rx="1"/><rect x="10" y="3" width="4" height="4" rx="1"/><rect x="17" y="3" width="4" height="4" rx="1"/><rect x="3" y="10" width="4" height="4" rx="1"/><rect x="10" y="10" width="4" height="4" rx="1"/><rect x="17" y="10" width="4" height="4" rx="1"/><rect x="3" y="17" width="4" height="4" rx="1"/><rect x="10" y="17" width="4" height="4" rx="1"/><rect x="17" y="17" width="4" height="4" rx="1"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    dashboard: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 14l3-3 3 2 4-5"/>',
+    file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/>',
+    doc: '<path d="M9 4h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M10 2h4v3h-4zM10 11h4M10 15h4"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+    check: '<path d="m5 12 4 4L19 6"/>',
+    close: '<path d="m6 6 12 12M6 18 18 6"/>',
+    chevron: '<path d="m9 5 7 7-7 7"/>',
+    chevronLeft: '<path d="m15 5-7 7 7 7"/>',
+    down: '<path d="m6 9 6 6 6-6"/>',
+    up: '<path d="m6 15 6-6 6 6"/>',
+    search: '<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',
+    bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
+    settings: '<path d="m9 3-1 3-3 1-2 3 2 2-1 3 2 3 3-1 2 3h4l1-3 3-1 2-3-2-2 1-3-2-3-3 1-2-3z"/><circle cx="12" cy="12" r="3"/>',
+    box: '<path d="m12 3 9 5v9l-9 5-9-5V8zM3 8l9 5 9-5M12 13v9"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    panel: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m7-13-3 4 3 4"/>',
+    download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
+    upload: '<path d="M12 15V3m-5 5 5-5 5 5M4 16v5h16v-5"/>',
+    import: '<path d="M12 3v11m-4-4 4 4 4-4"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>',
+    export: '<path d="M12 14V3m-4 4 4-4 4 4"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>',
+    edit: '<path d="m16 3 5 5-12 12-6 1 1-6zM14 5l5 5"/>',
+    trash: '<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',
+    copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V3H3v13h5"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/>',
+    alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3.5h.01"/>',
+    refresh: '<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5 8a8 8 0 0 1 13-4l2 3M4 17l2 3a8 8 0 0 0 13-4"/>',
+    sort: '<path d="m8 4-4 4h8M8 4v16m8 0 4-4h-8m4 4V4"/>',
+    briefcase: '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V3h8v4M3 12a20 20 0 0 0 18 0M12 12v4"/>',
+    sliders: '<path d="M4 7h10m4 0h2M4 17h4m4 0h8M4 12h16"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+    columns: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16"/>',
+    filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
+    tag: '<path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.8 2.1c-.9.5-1.3 1-1.3 2"/><path d="M12 17h.01"/>',
+    workflow: '<rect x="3" y="4" width="6" height="5" rx="1.5"/><rect x="15" y="4" width="6" height="5" rx="1.5"/><rect x="9" y="15" width="6" height="5" rx="1.5"/><path d="M9 6.5h6M18 9v3a2 2 0 0 1-2 2h-4v1"/>',
+    arrowUp: '<path d="M12 19V5m-6 6 6-6 6 6"/>',
+    arrowDown: '<path d="M12 5v14m-6-6 6 6 6-6"/>'
+  };
+
+  const icon = (name = 'file', extra = '') => `<svg class="icon ${extra}" viewBox="0 0 24 24" aria-hidden="true">${iconPaths[name] || iconPaths.file}</svg>`;
+  const avatar = (employee, large = false) => {
+    const e = typeof employee === 'string' ? store.get('employees', employee) : employee;
+    return `<span class="avatar${large ? ' large' : ''}" style="${e?.avatarColor ? `color:#fff;background:${esc(e.avatarColor)}` : ''}">${esc(util.initials(e?.name))}</span>`;
+  };
+  const statusNames = {
+    'cho-duyet': 'Chờ duyệt', 'da-duyet': 'Đã duyệt', 'khong-duyet': 'Không duyệt', huy: 'Đã huỷ',
+    'hieu-luc': 'Hiệu lực', 'het-han': 'Hết hạn', 'cham-dut': 'Chấm dứt', nhap: 'Bản nháp',
+    'thu-viec': 'Thử việc', 'chinh-thuc': 'Chính thức', 'nghi-viec': 'Nghỉ việc',
+    active: 'Đang sử dụng', inactive: 'Ngừng sử dụng'
+  };
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+  const modules = new Map();
+  let activeModule = 'don-tu';
+  let activeRelative = 'danh-sach';
+  let isSettingsMode = false;
+  let booted = false;
+  let flyTimer;
+  let closeStack = [];
+  const expandedBranches = new Map();
+
+  function closePopovers() {
+    $$('.hrm-popover').forEach(el => el.remove());
+  }
+
+  function positionPopover(el, trigger, { width = 260, align = 'left', upward = false } = {}) {
+    const rect = trigger.getBoundingClientRect();
+    const popW = Math.max(width, el.offsetWidth || width);
+    const popH = el.offsetHeight || 200;
+    let left = align === 'right' ? rect.right - popW : rect.left;
+    left = Math.max(10, Math.min(left, window.innerWidth - popW - 10));
+    let top = upward ? rect.top - popH - 8 : rect.bottom + 6;
+    if (top + popH > window.innerHeight - 10) top = Math.max(10, rect.top - popH - 6);
+    if (top < 10) top = 10;
+    el.style.left = `${left}px`;
+    el.style.top = `${top}px`;
+  }
+
+  function openPopover(trigger, html, opts = {}) {
+    const { width = 260, align = 'left', className = '', upward = false } = opts;
+    closePopovers();
+    const el = document.createElement('div');
+    el.className = `hrm-popover ${className}`;
+    el.innerHTML = html;
+    el.style.minWidth = `${width}px`;
+    el.addEventListener('click', e => e.stopPropagation());
+    document.body.append(el);
+    positionPopover(el, trigger, { width, align, upward });
+    return el;
+  }
+
+  function closeFlyout() {
+    clearTimeout(flyTimer);
+    $('#hrm-flyout')?.remove();
+    $$('.fly-active').forEach(el => { el.classList.remove('fly-active'); el.setAttribute('aria-expanded', 'false'); });
+  }
+
+  function openFlyout(item, trigger) {
+    clearTimeout(flyTimer);
+    if ($('#hrm-flyout')?.dataset.key === item.label) return;
+    closeFlyout();
+    const el = document.createElement('nav');
+    el.id = 'hrm-flyout';
+    el.className = 'flyout';
+    el.dataset.key = item.label;
+    el.setAttribute('aria-label', item.label);
+    const currentHash = location.hash.split('?')[0];
+    el.innerHTML = arr(item.children)
+      .filter(x => !x.hrOnly || session.isHR)
+      .map(x => `<a href="#/${esc(x.path)}" class="${currentHash === `#/${x.path}` ? 'active' : ''}">${esc(x.label)}</a>`)
+      .join('');
+    document.body.append(el);
+    const rect = trigger.getBoundingClientRect();
+    const isMobile = window.innerWidth < 900;
+    if (isMobile) {
+      el.style.left = '16px';
+      el.style.right = '16px';
+      el.style.width = 'auto';
+      el.style.top = `${Math.max(66, Math.min(rect.bottom + 6, window.innerHeight - el.offsetHeight - 16))}px`;
+    } else {
+      el.style.left = `${rect.right + 4}px`;
+      el.style.top = `${Math.max(60, Math.min(rect.top - 8, window.innerHeight - el.offsetHeight - 16))}px`;
+    }
+    trigger.classList.add('fly-active');
+    trigger.setAttribute('aria-expanded', 'true');
+    el.onpointerenter = () => clearTimeout(flyTimer);
+    el.onpointerleave = () => { flyTimer = setTimeout(closeFlyout, 200); };
+    el.addEventListener('click', e => {
+      if (e.target.closest('a')) {
+        closeFlyout();
+        document.body.classList.remove('settings-drawer-open');
+      }
+    });
+  }
+
+  const ui = {
+    icon, avatar, esc, $, $$,
+    main: () => $('#main'),
+    badge: (status, label) => `<span class="badge ${esc(status)}">${esc(label || statusNames[status] || status)}</span>`,
+    empty: (title = 'Không tìm thấy kết quả nào', description = '', action = '') =>
+      `<div class="empty">${icon('file')}<h3>${esc(title)}</h3>${description ? `<p>${esc(description)}</p>` : ''}${action}</div>`,
+    emptyInline: (title = 'Không tìm thấy kết quả nào') =>
+      `<div class="empty-inline">${icon('file')}<span>${esc(title)}</span></div>`,
+    pageHeader(title, description = '', actions = '') {
+      return `<div class="page-header"><div><h1>${esc(title)}</h1>${description ? `<p>${esc(description)}</p>` : ''}</div><div class="page-actions">${actions}</div></div>`;
+    },
+    toast(message, type = 'success') {
+      const box = $('#hrm-toasts');
+      if (!box) return;
+      const node = document.createElement('div');
+      node.className = `toast ${type}`;
+      node.innerHTML = icon(type === 'error' ? 'info' : 'check') + `<span>${esc(message)}</span>`;
+      box.append(node);
+      setTimeout(() => node.remove(), 4200);
+    },
+    closeAll() {
+      [...closeStack].reverse().forEach(close => close());
+      closePopovers();
+      closeFlyout();
+    },
+    openPopover,
+    closePopovers,
+    drawer(options) { return overlay(options, false); },
+    modal(options) { return overlay(options, true); },
+    confirmDialog({ title = 'Xác nhận', message = '', requireNote = false, confirmLabel = 'Xác nhận', danger = false } = {}) {
+      return new Promise(resolve => {
+        let done = false;
+        const view = ui.modal({
+          title,
+          content: `<p class="secondary">${esc(message)}</p>${requireNote ? '<div class="field"><label class="field-label" for="confirm-note">Ghi chú <span class="required">*</span></label><textarea id="confirm-note" rows="3"></textarea><div class="field-error" id="note-error"></div></div>' : ''}`,
+          footer: `<button class="button" data-no>Đóng</button><button class="button ${danger ? 'danger' : 'primary'}" data-yes>${esc(confirmLabel)}</button>`,
+          onClose: () => { if (!done) resolve(false); }
+        });
+        $('[data-no]', view.el).onclick = () => view.close();
+        $('[data-yes]', view.el).onclick = () => {
+          const note = $('#confirm-note', view.el)?.value.trim() || '';
+          if (requireNote && !note) { $('#note-error', view.el).textContent = 'Vui lòng nhập ghi chú.'; return; }
+          done = true;
+          view.close();
+          resolve(requireNote ? note : true);
+        };
+      });
+    },
+    tabs(container, items, onChange, active) {
+      const el = typeof container === 'string' ? $(container) : container;
+      el.innerHTML = `<div class="tabs" role="tablist">${items.map((item, i) => `<button type="button" role="tab" aria-selected="${(active ?? items[0]?.id) === item.id}" class="tab ${(active ?? items[0]?.id) === item.id ? 'active' : ''}" data-tab="${i}">${esc(item.label)}</button>`).join('')}</div>`;
+      $$('[data-tab]', el).forEach(button => {
+        button.onclick = () => {
+          const item = items[Number(button.dataset.tab)];
+          $$('[data-tab]', el).forEach(b => { b.classList.toggle('active', b === button); b.setAttribute('aria-selected', String(b === button)); });
+          onChange?.(item.id);
+        };
+      });
+    },
+    timeline(history) {
+      return `<div class="timeline">${arr(history).slice().reverse().map(h => `<div class="timeline-item">${avatar(h.by)}<div><p><strong>${esc(store.get('employees', h.by)?.name || 'Hệ thống')}</strong> · ${esc(h.action)}</p><small>${util.date(h.at)} ${esc(String(h.at || '').slice(11, 16))}</small>${h.note ? `<div class="timeline-note">${esc(h.note)}</div>` : ''}</div></div>`).join('') || ui.empty('Chưa có lịch sử')}</div>`;
+    },
+    downloadCSV(filename, columns, rows) {
+      const quote = v => `"${String(v ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
+      const data = '\ufeff' + [columns.map(c => quote(c.label)).join(','), ...rows.map(row => columns.map(c => quote(c.value ? c.value(row) : row[c.key])).join(','))].join('\r\n');
+      const url = URL.createObjectURL(new Blob([data], { type: 'text/csv;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    },
+    setHeader(config = {}) {
+      if (isSettingsMode) return;
+      const titleEl = $('#ws-title');
+      const addWrap = $('#ws-add-wrap');
+      const searchInput = $('#ws-search-input');
+      const filterBtn = $('#ws-search-filter');
+      if (titleEl) titleEl.textContent = config.title || modules.get(activeModule)?.label || 'HRM';
+      if (addWrap) {
+        const hasAdd = Boolean(config.onAdd || (Array.isArray(config.addMenu) && config.addMenu.length));
+        if (hasAdd) {
+          addWrap.innerHTML = `<button type="button" class="ws-plus-btn" id="ws-plus-btn" title="${esc(config.addTitle || 'Thêm mới')}" aria-label="${esc(config.addTitle || 'Thêm mới')}">${icon('plus')}</button>`;
+          $('#ws-plus-btn').onclick = e => {
+            e.stopPropagation();
+            if (Array.isArray(config.addMenu) && config.addMenu.length) {
+              const pop = openPopover(e.currentTarget, `<div class="popover-title">${esc(config.addTitle || 'Tạo mới')}</div><div class="popover-list">${config.addMenu.map((item, i) => `<button type="button" class="popover-item" data-add-idx="${i}">${item.marker || (item.icon ? icon(item.icon) : '')}<span>${esc(item.label)}</span></button>`).join('')}</div>`, { width: 250 });
+              $$('[data-add-idx]', pop).forEach(btn => {
+                btn.onclick = () => { closePopovers(); config.addMenu[Number(btn.dataset.addIdx)]?.onClick?.(); };
+              });
+            } else if (config.onAdd) {
+              config.onAdd();
+            }
+          };
+        } else {
+          addWrap.innerHTML = '';
+        }
+      }
+      if (searchInput) {
+        searchInput.placeholder = config.searchPlaceholder || 'Tìm kiếm';
+        if (config.searchValue !== undefined && searchInput.value !== config.searchValue) searchInput.value = config.searchValue;
+        else if (!config.onSearch && searchInput.value !== '') searchInput.value = '';
+        searchInput.oninput = () => {
+          if (config.onSearch) config.onSearch(searchInput.value);
+        };
+        searchInput.onkeydown = e => {
+          if (e.key === 'Enter' && !config.onSearch) {
+            e.preventDefault();
+            searchDialog(searchInput.value);
+          }
+        };
+      }
+      if (filterBtn) {
+        filterBtn.title = config.onFilterToggle ? 'Bộ lọc nâng cao' : 'Tìm kiếm nhanh (⌘K)';
+        filterBtn.onclick = e => {
+          e.stopPropagation();
+          if (config.onFilterToggle) config.onFilterToggle();
+          else searchDialog(searchInput?.value || '');
+        };
+      }
+    }
+  };
+
+  function overlay(options, modal) {
+    const previous = document.activeElement;
+    const el = document.createElement('div');
+    el.className = `overlay${modal ? ' modal-overlay' : ''}`;
+    el.innerHTML = `<section class="${modal ? 'modal' : 'drawer'}" role="dialog" aria-modal="true" tabindex="-1"><header class="drawer-header"><div>${options.subtitle ? `<small>${esc(options.subtitle)}</small>` : ''}<h2>${esc(options.title || 'Chi tiết')}</h2></div><button class="icon-button" aria-label="Đóng" data-overlay-close>${icon('close')}</button></header><div class="drawer-content"></div><footer class="drawer-footer">${options.footer || ''}</footer></section>`;
+    $('#hrm-overlays').append(el);
+    const body = $('.drawer-content', el);
+    if (typeof options.content === 'string') body.innerHTML = options.content;
+    else if (options.content) body.append(options.content);
+    document.body.style.overflow = 'hidden';
+    const api = {
+      el, body, footer: $('.drawer-footer', el),
+      close() {
+        if (!el.isConnected) return;
+        el.remove();
+        closeStack = closeStack.filter(fn => fn !== api.close);
+        if (!closeStack.length) document.body.style.overflow = '';
+        document.removeEventListener('keydown', keydown);
+        options.onClose?.();
+        if (previous?.isConnected) previous.focus();
+      }
+    };
+    function keydown(event) {
+      if (closeStack[closeStack.length - 1] !== api.close) return;
+      if (event.key === 'Escape') { event.preventDefault(); api.close(); }
+      if (event.key === 'Tab') {
+        const nodes = $$('button,input,select,textarea,a[href],[tabindex="0"]', el).filter(x => !x.disabled && x.getClientRects().length);
+        const first = nodes[0], last = nodes[nodes.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }
+    }
+    closeStack.push(api.close);
+    document.addEventListener('keydown', keydown);
+    $('[data-overlay-close]', el).onclick = api.close;
+    el.addEventListener('click', event => { if (event.target === el) api.close(); });
+    $('.drawer,.modal', el).focus();
+    return api;
+  }
+
+  ui.formBuilder = function (container, fields, values = {}) {
+    const el = document.createElement('form');
+    el.className = 'form-grid';
+    el.noValidate = true;
+    container.append(el);
+    const optionsOf = field => (typeof field.options === 'function' ? field.options() : arr(field.options)).map(o => (typeof o === 'object' ? { value: o.value ?? o.id, label: o.label ?? o.name } : { value: o, label: o }));
+    const fieldId = name => `f-${Math.random().toString(36).slice(2, 8)}-${name}`;
+    fields.forEach(field => {
+      if (field.type === 'section') { el.insertAdjacentHTML('beforeend', `<div class="form-section">${esc(field.label)}</div>`); return; }
+      const id = fieldId(field.name);
+      const value = values[field.name] ?? field.default ?? '';
+      const disabled = field.disabled ? ' disabled' : '';
+      const required = field.required ? ' required' : '';
+      let input = '';
+      const attrs = `id="${id}" name="${esc(field.name)}"${disabled}${required} aria-describedby="${id}-error"`;
+      if (field.type === 'textarea') input = `<textarea ${attrs} rows="${field.rows || 3}" placeholder="${esc(field.placeholder || '')}">${esc(value)}</textarea>`;
+      else if (field.type === 'select' || field.type === 'multiselect') input = `<select ${attrs}${field.type === 'multiselect' ? ' multiple' : ''}>${field.type === 'select' ? '<option value="">Chọn giá trị</option>' : ''}${optionsOf(field).map(o => `<option value="${esc(o.value)}" ${(Array.isArray(value) ? value.map(String).includes(String(o.value)) : String(value) === String(o.value)) ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`;
+      else if (field.type === 'radio') input = `<div class="radio-options">${optionsOf(field).map(o => `<label><input type="radio" name="${esc(field.name)}" value="${esc(o.value)}" ${String(value) === String(o.value) ? 'checked' : ''}${disabled}>${esc(o.label)}</label>`).join('')}</div>`;
+      else if (field.type === 'toggle') input = `<div class="toggle-line"><label class="switch"><input ${attrs} type="checkbox" ${value ? 'checked' : ''}><span class="switch-track"></span></label>${field.toggleLabel ? `<span>${esc(field.toggleLabel)}</span>` : '<span class="tg-on">Bật</span><span class="tg-off">Tắt</span>'}</div>`;
+      else if (field.type === 'employee') input = `<div class="employee-picker"><input type="hidden" ${attrs} value="${esc(value)}"><button type="button" class="picker-button" ${disabled} data-picker-open>${value ? `${avatar(String(value))}<span>${esc(store.get('employees', value)?.name || 'Chọn nhân viên')}</span>` : '<span>Chọn nhân viên</span>'}${icon('down')}</button><div class="picker-options" hidden><input type="search" placeholder="Tìm tên, mã nhân viên…" aria-label="Tìm nhân viên"><div class="picker-list"></div></div></div>`;
+      else if (field.type === 'file') input = `<label class="file-drop" for="${id}">${icon('download')}<span data-file-caption> Chọn tệp đính kèm (lưu tên tệp mô phỏng)</span><input ${attrs} type="file" multiple></label>`;
+      else input = `<input ${attrs} type="${field.type === 'money' ? 'text' : field.type || 'text'}" ${field.type === 'money' ? 'inputmode="numeric"' : ''} value="${esc(field.type === 'money' && value !== '' ? Number(value).toLocaleString('vi-VN') : value)}" ${field.min !== undefined ? `min="${esc(field.min)}"` : ''} ${field.max !== undefined ? `max="${esc(field.max)}"` : ''} ${field.type === 'number' ? `step="${field.step || 'any'}"` : ''} placeholder="${esc(field.placeholder || '')}">`;
+      el.insertAdjacentHTML('beforeend', `<div class="field ${field.full ? 'full' : ''}" data-field="${esc(field.name)}"><label class="field-label" for="${id}">${esc(field.label)}${field.required ? '<span class="required">*</span>' : ''}</label>${input}${field.hint ? `<div class="field-hint">${esc(field.hint)}</div>` : ''}<div class="field-error" id="${id}-error" aria-live="polite"></div></div>`);
+    });
+    $$('select[multiple]', el).forEach(select => {
+      select.hidden = true;
+      const box = document.createElement('div');
+      box.className = 'chip-select';
+      const many = select.options.length > 8;
+      box.innerHTML = `${many ? '<input type="search" class="chip-search" placeholder="Tìm để chọn…">' : ''}<div class="chip-list">${Array.from(select.options).map((o, i) => `<button type="button" class="chip-opt${o.selected ? ' on' : ''}" data-i="${i}"${select.disabled ? ' disabled' : ''}>${esc(o.text)}</button>`).join('')}</div>`;
+      select.after(box);
+      box.addEventListener('click', e => {
+        const b = e.target.closest('.chip-opt');
+        if (!b || b.disabled) return;
+        const o = select.options[+b.dataset.i];
+        o.selected = !o.selected;
+        b.classList.toggle('on', o.selected);
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      const q = box.querySelector('.chip-search');
+      if (q) q.oninput = () => {
+        const t = fold(q.value);
+        box.querySelectorAll('.chip-opt').forEach(b => { b.hidden = !!t && !fold(b.textContent).includes(t) && !b.classList.contains('on'); });
+      };
+    });
+
+    function getValues() {
+      const result = {};
+      fields.filter(f => f.name).forEach(f => {
+        const field = el.elements[f.name];
+        if (!field) return;
+        if (f.type === 'toggle') result[f.name] = field.checked;
+        else if (f.type === 'multiselect') result[f.name] = Array.from(field.selectedOptions).map(o => o.value);
+        else if (f.type === 'number' || f.type === 'money') result[f.name] = field.value === '' ? '' : Number(field.value.replace(f.type === 'money' ? /[^\d-]/g : /[^\d.-]/g, ''));
+        else if (f.type === 'file') result[f.name] = Array.from(field.files || []).map(file => ({ name: file.name, size: file.size, type: file.type }));
+        else result[f.name] = field.value;
+      });
+      return result;
+    }
+    function errors(map = {}) {
+      $$('[data-field]', el).forEach(w => {
+        const message = map[w.dataset.field];
+        w.classList.toggle('invalid', !!message);
+        $('.field-error', w).textContent = message || '';
+        $$('input,select,textarea', w).forEach(c => c.setAttribute('aria-invalid', String(!!message)));
+      });
+      if (map._form) ui.toast(map._form, 'error');
+    }
+    function validate() {
+      const vals = getValues(), map = {};
+      fields.forEach(f => {
+        if (!f.name || f.disabled) return;
+        const v = vals[f.name];
+        if (f.required && (v === '' || v == null || (Array.isArray(v) && !v.length))) map[f.name] = 'Vui lòng nhập ' + f.label.toLowerCase() + '.';
+        if ((f.type === 'number' || f.type === 'money') && v !== '' && (!Number.isFinite(v) || (f.min !== undefined && v < f.min) || (f.max !== undefined && v > f.max))) map[f.name] = 'Giá trị không nằm trong khoảng cho phép.';
+        if (f.type === 'date' && v && (Number.isNaN(+day(v)) || iso(day(v)) !== v)) map[f.name] = 'Ngày không hợp lệ.';
+      });
+      errors(map);
+      return map;
+    }
+    $$('[data-field]', el).forEach(wrapper => {
+      const field = fields.find(f => f.name === wrapper.dataset.field);
+      if (field.type === 'money') $('input', wrapper).addEventListener('blur', event => { const n = Number(event.target.value.replace(/\D/g, '')); event.target.value = n ? n.toLocaleString('vi-VN') : ''; });
+      if (field.type === 'file') $('input', wrapper).onchange = event => { $('[data-file-caption]', wrapper).textContent = Array.from(event.target.files).map(f => f.name).join(', ') || ' Chọn tệp đính kèm'; };
+      if (field.type === 'employee') {
+        const picker = $('.picker-options', wrapper), search = $('input[type=search]', picker), hidden = $('input[type=hidden]', wrapper), button = $('[data-picker-open]', wrapper);
+        function render() {
+          const rows = store.list('employees').filter(e => e.status !== 'nghi-viec' && (!field.employeeFilter || field.employeeFilter(e)) && fold(e.name + ' ' + e.code).includes(fold(search.value)));
+          $('.picker-list', picker).innerHTML = rows.map(e => `<button type="button" data-person="${esc(e.id)}">${avatar(e)}<span>${esc(e.name)}<small>${esc(e.code)} · ${esc(store.catalog('phong_ban').find(d => d.id === e.departmentId)?.name || '')}</small></span></button>`).join('') || '<p class="muted small">Không tìm thấy nhân viên</p>';
+          $$('[data-person]', picker).forEach(b => {
+            b.onclick = () => {
+              hidden.value = b.dataset.person;
+              button.innerHTML = `${avatar(hidden.value)}<span>${esc(store.get('employees', hidden.value)?.name)}</span>${icon('down')}`;
+              picker.hidden = true;
+              hidden.dispatchEvent(new Event('change', { bubbles: true }));
+            };
+          });
+        }
+        button.onclick = () => { picker.hidden = !picker.hidden; if (!picker.hidden) { render(); search.focus(); } };
+        search.oninput = render;
+        wrapper.addEventListener('focusout', e => { if (!wrapper.contains(e.relatedTarget)) picker.hidden = true; });
+      }
+    });
+    el.onsubmit = e => e.preventDefault();
+    return {
+      el, values: getValues, errors, validate,
+      set(name, value) { const f = el.elements[name]; if (f) f.type === 'checkbox' ? (f.checked = !!value) : (f.value = value); },
+      field: name => $$('[data-field]', el).find(x => x.dataset.field === name)
+    };
+  };
+
+  ui.dataTable = function (container, options) {
+    const columns = options.columns || [], selection = new Set();
+    let query = '', sortKey = '', direction = 1, page = 1, pageSize = options.pageSize || 10, filters = {}, visibleRows = [];
+    container.innerHTML = `<div class="panel"><div class="table-toolbar"><label class="input-search">${icon('search')}<input type="search" data-table-search placeholder="${esc(options.searchPlaceholder || 'Tìm kiếm…')}" aria-label="Tìm trong bảng"></label>${arr(options.filters).map((f, i) => `<label class="filter-label">${f.type === 'date' ? esc(f.label) + ' ' : ''}${f.type === 'date' ? `<input class="filter-date" type="date" data-filter="${i}" aria-label="${esc(f.label)}">` : `<select class="filter-select" data-filter="${i}" aria-label="${esc(f.label)}"><option value="">${esc(f.label)}</option>${arr(f.options).map(x => `<option value="${esc(x.value ?? x.id ?? x)}">${esc(x.label ?? x.name ?? x)}</option>`).join('')}</select>`}</label>`).join('')}<div class="table-toolbar-right">${options.importSpec ? `<button class="button small" type="button" data-import>${icon('import')}Import</button>` : ''}${options.export !== false ? `<button class="button small" type="button" data-export>${icon('export')}Export</button>` : ''}</div></div><div class="bulk-bar" hidden></div><div class="table-scroll"><table><thead><tr>${options.selectable === false ? '' : '<th style="width:40px"><input type="checkbox" data-select-all aria-label="Chọn tất cả trang này"></th>'}${columns.map((c, i) => `<th><button type="button" data-sort="${i}">${esc(c.label)}${c.sortable === false ? '' : icon('sort')}</button></th>`).join('')}</tr></thead><tbody></tbody></table></div><div data-empty></div><div class="table-footer"><span data-count></span><div class="pagination"><select data-page-size aria-label="Số dòng mỗi trang">${[10, 20, 50].map(n => `<option ${n === pageSize ? 'selected' : ''}>${n}</option>`).join('')}</select><button class="icon-button" data-prev aria-label="Trang trước">‹</button><span data-page></span><button class="icon-button" data-next aria-label="Trang sau">›</button></div></div></div>`;
+
+    function selectedUI() {
+      const all = $('[data-select-all]', container);
+      const onPage = visibleRows.slice((page - 1) * pageSize, page * pageSize);
+      if (all) {
+        all.checked = !!onPage.length && onPage.every(r => selection.has(r.id));
+        all.indeterminate = onPage.some(r => selection.has(r.id)) && !all.checked;
+      }
+      const bulk = $('.bulk-bar', container);
+      bulk.hidden = !selection.size;
+      bulk.innerHTML = `<strong>Đã chọn ${selection.size} bản ghi</strong><button class="button small" data-export-selected>Xuất mục đã chọn</button><button class="button small" data-clear-selected>Bỏ chọn</button>`;
+      $('[data-export-selected]', bulk).onclick = () => exportRows(visibleRows.filter(r => selection.has(r.id)));
+      $('[data-clear-selected]', bulk).onclick = () => { selection.clear(); render(); };
+      options.onSelection?.([...selection]);
+    }
+    function exportRows(rows) { ui.downloadCSV(options.filename || 'aceo-du-lieu.csv', columns, rows); }
+    function render() {
+      const source = typeof options.rows === 'function' ? options.rows() : arr(options.rows);
+      visibleRows = source.filter(row =>
+        (!query || fold(options.searchText ? options.searchText(row) : columns.map(c => (c.value ? c.value(row) : row[c.key])).join(' ')).includes(fold(query))) &&
+        arr(options.filters).every((f, i) => !filters[i] || (f.test ? f.test(row, filters[i]) : String(row[f.key]) === filters[i]))
+      );
+      if (sortKey) {
+        const col = columns.find(c => c.key === sortKey);
+        visibleRows.sort((a, b) => {
+          const av = col.value ? col.value(a) : a[sortKey], bv = col.value ? col.value(b) : b[sortKey];
+          return (typeof av === 'number' && typeof bv === 'number' ? av - bv : String(av ?? '').localeCompare(String(bv ?? ''), 'vi', { numeric: true })) * direction;
+        });
+      }
+      page = Math.max(1, Math.min(page, Math.ceil(visibleRows.length / pageSize) || 1));
+      const rows = visibleRows.slice((page - 1) * pageSize, page * pageSize);
+      $('tbody', container).innerHTML = rows.map((r, i) => `<tr data-row="${i}" tabindex="0" aria-label="Mở ${esc(r.code || r.name || 'chi tiết')}">${options.selectable === false ? '' : `<td><input type="checkbox" data-select="${i}" ${selection.has(r.id) ? 'checked' : ''} aria-label="Chọn ${esc(r.code || r.name || 'bản ghi')}"></td>`}${columns.map(c => `<td>${c.render ? c.render(r) : esc(c.value ? c.value(r) : r[c.key])}</td>`).join('')}</tr>`).join('');
+      $('[data-empty]', container).innerHTML = rows.length ? '' : ui.emptyInline('Không tìm thấy kết quả nào');
+      $('[data-count]', container).textContent = visibleRows.length ? `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, visibleRows.length)} trong ${visibleRows.length} bản ghi` : '0 bản ghi';
+      $('[data-page]', container).textContent = `${page} / ${Math.max(1, Math.ceil(visibleRows.length / pageSize))}`;
+      $('[data-prev]', container).disabled = page <= 1;
+      $('[data-next]', container).disabled = page * pageSize >= visibleRows.length;
+      $$('[data-row]', container).forEach(tr => {
+        const r = rows[Number(tr.dataset.row)];
+        tr.onclick = e => { if (e.target.closest('input,button,a')) return; options.onRow?.(r); };
+        tr.onkeydown = e => { if (e.target === tr && e.key === 'Enter') options.onRow?.(r); };
+      });
+      $$('[data-select]', container).forEach(c => {
+        c.onchange = () => { const r = rows[Number(c.dataset.select)]; c.checked ? selection.add(r.id) : selection.delete(r.id); selectedUI(); };
+      });
+      selectedUI();
+    }
+    $('[data-table-search]', container).oninput = e => { query = e.target.value; page = 1; render(); };
+    $$('[data-filter]', container).forEach(el => { el.onchange = () => { filters[el.dataset.filter] = el.value; page = 1; render(); }; });
+    $$('[data-sort]', container).forEach(b => { b.onclick = () => { const c = columns[Number(b.dataset.sort)]; if (c.sortable === false) return; direction = sortKey === c.key ? -direction : 1; sortKey = c.key; render(); }; });
+    if ($('[data-select-all]', container)) $('[data-select-all]', container).onchange = e => { visibleRows.slice((page - 1) * pageSize, page * pageSize).forEach(r => (e.target.checked ? selection.add(r.id) : selection.delete(r.id))); render(); };
+    $('[data-page-size]', container).onchange = e => { pageSize = Number(e.target.value); page = 1; render(); };
+    $('[data-prev]', container).onclick = () => { page--; render(); };
+    $('[data-next]', container).onclick = () => { page++; render(); };
+    if ($('[data-export]', container)) $('[data-export]', container).onclick = () => exportRows(visibleRows);
+    if ($('[data-import]', container) && options.importSpec) $('[data-import]', container).onclick = () => ui.openImportModal({ ...options.importSpec, onDone: () => { render(); options.importSpec.onDone?.(); } });
+    render();
+    return { refresh: render, get rows() { return visibleRows; }, selection };
+  };
+
+  /**
+   * Unified 4.png list workspace: tabs + side quick-filter + toolbar + advanced filter + column visibility + tags + CSV import/export + dense table.
+   */
+  ui.listWorkspace = function (container, config) {
+    const colStorageKey = `aceo-hrm-cols-${config.id || 'default'}`;
+    let hiddenCols = new Set();
+    try {
+      const saved = window.localStorage.getItem(colStorageKey);
+      if (saved) hiddenCols = new Set(JSON.parse(saved));
+      else arr(config.columns).filter(c => c.defaultHidden).forEach(c => hiddenCols.add(c.key));
+    } catch (_) {}
+    function saveCols() {
+      try { window.localStorage.setItem(colStorageKey, JSON.stringify([...hiddenCols])); } catch (_) {}
+    }
+
+    const visibleTabs = () => arr(config.tabs).filter(t => !t.visible || t.visible());
+    let activeTab = config.activeTab;
+    if (!visibleTabs().some(t => t.id === activeTab)) activeTab = visibleTabs()[0]?.id || '';
+    let searchQuery = '';
+    let sideOpen = false;
+    let advOpen = false;
+    let advValues = {};
+    let sideValues = {};
+    let quickDate = 'all';
+    let selectedTagFilter = '';
+    let sortKey = '';
+    let sortDir = 1;
+    let page = 1;
+    let pageSize = config.pageSize || 20;
+    const selection = new Set();
+
+    let activeYear = 'all';
+    if (config.yearFilter) {
+      const initRows = arr(typeof config.rows === 'function' ? config.rows() : config.rows);
+      const yrs = config.yearFilter.years(initRows);
+      const preferred = config.yearFilter.defaultYear || today().slice(0, 4);
+      activeYear = yrs.includes(preferred) ? preferred : (yrs[0] || 'all');
+    }
+
+    const quickOptions = [
+      { id: 'all', label: 'Tất cả thời gian' },
+      { id: 'today', label: 'Hôm nay' },
+      { id: 'this-week', label: 'Tuần này' },
+      { id: 'this-month', label: 'Tháng này' },
+      { id: 'last-month', label: 'Tháng trước' },
+      { id: 'this-quarter', label: 'Quý này' },
+      { id: 'this-year', label: 'Năm nay' }
+    ];
+
+    container.innerHTML = `
+      <div class="ws-tabs-bar">
+        <button type="button" class="ws-side-toggle" data-ws-side-toggle title="Đóng/mở bảng lọc nhanh" aria-label="Đóng/mở bảng lọc nhanh" aria-expanded="false">${icon('menu')}</button>
+        <div class="ws-tabs" role="tablist" data-ws-tabs></div>
+      </div>
+      <div class="ws-toolbar" data-ws-toolbar>
+        <div class="ws-toolbar-left">
+          <button type="button" class="ws-tool-btn" data-ws-adv-toggle title="Bộ lọc nâng cao">${icon('sliders')}<span class="ws-tool-dot" data-adv-dot hidden></span></button>
+          <button type="button" class="ws-tool-btn" data-ws-cols-toggle title="Ẩn / hiện cột">${icon('columns')}</button>
+          <div class="ws-toolbar-extra" data-ws-extra></div>
+        </div>
+        <div class="ws-toolbar-right">
+          ${config.yearFilter ? `<button type="button" class="ws-tool-btn text" data-ws-year>${icon('calendar')}<span data-year-label></span>${icon('down', 'xs')}</button>` : ''}
+          <button type="button" class="ws-tool-btn text" data-ws-quick>${icon('filter')}<span data-quick-label>Lọc nhanh</span>${icon('down', 'xs')}</button>
+          <button type="button" class="ws-tool-btn text" data-ws-tags>${icon('tag')}<span data-tag-label>Nhãn</span></button>
+          ${config.importSpec ? `<button type="button" class="ws-tool-btn text" data-ws-import>${icon('import')}<span>Import</span></button>` : ''}
+          <button type="button" class="ws-tool-btn text" data-ws-export>${icon('export')}<span>Export</span></button>
+          ${session.isHR && config.settingsPath ? `<a class="ws-tool-btn text" href="#/${esc(config.settingsPath)}">${icon('settings')}<span>Cài đặt</span></a>` : ''}
+        </div>
+      </div>
+      <div class="ws-adv-bar" data-ws-adv hidden></div>
+      <div data-ws-banner></div>
+      <div class="ws-body" data-ws-body>
+        <aside class="ws-side-panel" data-ws-side hidden></aside>
+        <div class="ws-table-wrap">
+          <div class="ws-table-card">
+            <div class="bulk-bar" data-ws-bulk hidden></div>
+            <div class="table-scroll">
+              <table class="dense-table">
+                <thead data-ws-thead></thead>
+                <tbody data-ws-tbody></tbody>
+              </table>
+            </div>
+            <div data-ws-empty></div>
+            <div class="table-footer">
+              <span data-ws-count></span>
+              <div class="pagination">
+                <select data-ws-page-size aria-label="Số dòng mỗi trang">${[10, 20, 50].map(n => `<option ${n === pageSize ? 'selected' : ''}>${n}</option>`).join('')}</select>
+                <button class="icon-button" data-ws-prev aria-label="Trang trước">‹</button>
+                <span data-ws-page></span>
+                <button class="icon-button" data-ws-next aria-label="Trang sau">›</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    if (config.toolbarExtra) {
+      $('[data-ws-extra]', container).innerHTML = config.toolbarExtra;
+      config.bindToolbarExtra?.($('[data-ws-extra]', container));
+    }
+
+    function updateHeader() {
+      const title = typeof config.title === 'function' ? config.title({ year: activeYear, tab: activeTab }) : config.title;
+      ui.setHeader({
+        title,
+        onAdd: config.onAdd,
+        addMenu: typeof config.addMenu === 'function' ? config.addMenu() : config.addMenu,
+        addTitle: config.addTitle,
+        searchPlaceholder: config.searchPlaceholder || 'Tìm kiếm',
+        searchValue: searchQuery,
+        onSearch: val => { searchQuery = val; page = 1; renderTable(); },
+        onFilterToggle: () => { advOpen = !advOpen; renderAdvBar(); }
+      });
+    }
+
+    function baseRows() {
+      let rows = arr(typeof config.rows === 'function' ? config.rows() : config.rows);
+      if (config.yearFilter && activeYear !== 'all') {
+        rows = rows.filter(r => config.yearFilter.test(r, activeYear));
+      }
+      return rows;
+    }
+
+    function filteredRows(ignoreTab = false) {
+      let rows = baseRows();
+      if (!ignoreTab) {
+        const tabObj = visibleTabs().find(t => t.id === activeTab);
+        if (tabObj?.test) rows = rows.filter(tabObj.test);
+      }
+      if (searchQuery.trim()) {
+        const q = fold(searchQuery.trim());
+        rows = rows.filter(r => {
+          const text = config.searchText ? config.searchText(r) : config.columns.map(c => (c.value ? c.value(r) : r[c.key])).join(' ');
+          return fold(text).includes(q);
+        });
+      }
+      if (quickDate !== 'all' && config.dateOf) {
+        rows = rows.filter(r => matchQuickDate(config.dateOf(r), quickDate));
+      }
+      if (selectedTagFilter && config.entity) {
+        rows = rows.filter(r => store.getRecordTags(config.entity, r.rootId || r.id).includes(selectedTagFilter));
+      }
+      arr(config.filters).forEach(f => {
+        const val = advValues[f.key];
+        if (!val) return;
+        rows = rows.filter(r => (f.test ? f.test(r, val) : String(r[f.key] ?? '') === String(val)));
+      });
+      arr(config.sideFilters).forEach(group => {
+        const val = sideValues[group.key];
+        if (!val) return;
+        rows = rows.filter(r => group.test(r, val));
+      });
+      return rows;
+    }
+
+    function activeColumns() {
+      const visible = config.columns.filter(c => !hiddenCols.has(c.key));
+      return visible.length ? visible : config.columns.slice(0, 1);
+    }
+
+    function renderTabs(allBase) {
+      const tabs = visibleTabs();
+      if (!tabs.some(t => t.id === activeTab)) activeTab = tabs[0]?.id || '';
+      const tabWrap = $('[data-ws-tabs]', container);
+      tabWrap.innerHTML = tabs.map(t => {
+        const count = t.test ? allBase.filter(t.test).length : allBase.length;
+        return `<button type="button" role="tab" class="ws-tab${t.id === activeTab ? ' active' : ''}" aria-selected="${t.id === activeTab}" data-tab-id="${esc(t.id)}">${esc(t.label)} <span class="ws-tab-count">(${count})</span></button>`;
+      }).join('');
+      $$('[data-tab-id]', tabWrap).forEach(btn => {
+        btn.onclick = () => {
+          activeTab = btn.dataset.tabId;
+          page = 1;
+          selection.clear();
+          config.onTabChange?.(activeTab);
+          renderAll();
+        };
+      });
+    }
+
+    function renderSidePanel(allBase) {
+      const side = $('[data-ws-side]', container);
+      const toggleBtn = $('[data-ws-side-toggle]', container);
+      side.hidden = !sideOpen;
+      toggleBtn.classList.toggle('active', sideOpen);
+      toggleBtn.setAttribute('aria-expanded', String(sideOpen));
+      if (!sideOpen) return;
+      const groups = arr(config.sideFilters);
+      if (!groups.length) {
+        side.innerHTML = '<div class="side-filter-empty muted small">Không có bộ lọc nhanh.</div>';
+        return;
+      }
+      side.innerHTML = `<div class="side-filter-head"><strong>Lọc nhanh</strong>${Object.values(sideValues).some(Boolean) ? '<button type="button" class="link-btn small" data-side-clear>Xoá chọn</button>' : ''}</div>` +
+        groups.map(g => {
+          const items = arr(typeof g.items === 'function' ? g.items(allBase) : g.items);
+          const cur = sideValues[g.key] || '';
+          return `<div class="side-filter-group"><div class="side-filter-title">${esc(g.title)}</div><button type="button" class="side-filter-item${!cur ? ' active' : ''}" data-sg="${esc(g.key)}" data-sv=""><span>Tất cả</span><span class="side-count">${allBase.length}</span></button>${items.map(it => `<button type="button" class="side-filter-item${cur === String(it.value) ? ' active' : ''}" data-sg="${esc(g.key)}" data-sv="${esc(it.value)}"><span>${esc(it.label)}</span><span class="side-count">${it.count}</span></button>`).join('')}</div>`;
+        }).join('');
+      if ($('[data-side-clear]', side)) $('[data-side-clear]', side).onclick = () => { sideValues = {}; page = 1; renderAll(); };
+      $$('[data-sg]', side).forEach(btn => {
+        btn.onclick = () => {
+          const k = btn.dataset.sg, v = btn.dataset.sv;
+          sideValues[k] = sideValues[k] === v ? '' : v;
+          page = 1;
+          renderAll();
+        };
+      });
+    }
+
+    function renderAdvBar() {
+      const bar = $('[data-ws-adv]', container);
+      const activeCount = Object.values(advValues).filter(Boolean).length + (selectedTagFilter ? 1 : 0) + (quickDate !== 'all' ? 1 : 0);
+      const dot = $('[data-adv-dot]', container);
+      if (dot) { dot.hidden = !activeCount; dot.textContent = activeCount; }
+      $('[data-ws-adv-toggle]', container)?.classList.toggle('active', advOpen || activeCount > 0);
+      bar.hidden = !advOpen;
+      if (!advOpen) return;
+      const fieldsHtml = arr(config.filters).map(f => {
+        const val = advValues[f.key] || '';
+        const opts = typeof f.options === 'function' ? f.options() : arr(f.options);
+        if (f.type === 'date') {
+          return `<label class="adv-field"><span>${esc(f.label)}</span><input type="date" class="filter-date" data-adv-key="${esc(f.key)}" value="${esc(val)}"></label>`;
+        }
+        return `<label class="adv-field"><span>${esc(f.label)}</span><select class="filter-select" data-adv-key="${esc(f.key)}"><option value="">Tất cả</option>${opts.map(o => `<option value="${esc(o.value ?? o.id ?? o)}" ${String(val) === String(o.value ?? o.id ?? o) ? 'selected' : ''}>${esc(o.label ?? o.name ?? o)}</option>`).join('')}</select></label>`;
+      }).join('');
+      bar.innerHTML = `<div class="adv-fields">${fieldsHtml}</div><div class="adv-actions"><button type="button" class="button small" data-adv-clear>Xoá bộ lọc</button><button type="button" class="button small" data-adv-close>Thu gọn</button></div>`;
+      $$('[data-adv-key]', bar).forEach(el => {
+        el.onchange = () => { advValues[el.dataset.advKey] = el.value; page = 1; renderTable(); renderAdvBar(); };
+      });
+      $('[data-adv-clear]', bar).onclick = () => { advValues = {}; quickDate = 'all'; selectedTagFilter = ''; sideValues = {}; page = 1; renderAll(); };
+      $('[data-adv-close]', bar).onclick = () => { advOpen = false; renderAdvBar(); };
+    }
+
+    function renderToolbarLabels() {
+      if (config.yearFilter) {
+        const yl = $('[data-year-label]', container);
+        if (yl) yl.textContent = activeYear === 'all' ? 'Tất cả năm' : activeYear;
+      }
+      const ql = $('[data-quick-label]', container);
+      if (ql) {
+        const cur = quickOptions.find(o => o.id === quickDate);
+        ql.textContent = quickDate === 'all' ? 'Lọc nhanh' : cur?.label || 'Lọc nhanh';
+        $('[data-ws-quick]', container)?.classList.toggle('active', quickDate !== 'all');
+      }
+      const tl = $('[data-tag-label]', container);
+      if (tl) {
+        const tag = store.tags().find(t => t.id === selectedTagFilter);
+        tl.textContent = tag ? `Nhãn: ${tag.name}` : 'Nhãn';
+        $('[data-ws-tags]', container)?.classList.toggle('active', !!tag);
+      }
+    }
+
+    function tagPillsHtml(row) {
+      if (!config.entity) return '';
+      const ids = store.getRecordTags(config.entity, row.rootId || row.id);
+      if (!ids.length) return '';
+      const allTags = store.tags();
+      return `<div class="row-tags">${ids.map(tid => {
+        const t = allTags.find(x => x.id === tid);
+        return t ? `<span class="tag-pill" style="--tag-c:${esc(t.color)}">${esc(t.name)}</span>` : '';
+      }).join('')}</div>`;
+    }
+
+    let currentVisibleRows = [];
+    function renderBulk() {
+      const bulk = $('[data-ws-bulk]', container);
+      bulk.hidden = !selection.size;
+      if (!selection.size) return;
+      bulk.innerHTML = `<strong>Đã chọn ${selection.size} bản ghi</strong>${config.entity ? '<button type="button" class="button small" data-bulk-tag>' + icon('tag') + 'Gắn nhãn</button>' : ''}<button type="button" class="button small" data-bulk-export>${icon('export')}Xuất đã chọn</button><button type="button" class="button small" data-bulk-clear>Bỏ chọn</button>`;
+      if ($('[data-bulk-tag]', bulk)) $('[data-bulk-tag]', bulk).onclick = e => { e.stopPropagation(); openTagsPopover(e.currentTarget); };
+      $('[data-bulk-export]', bulk).onclick = () => exportCurrent(true);
+      $('[data-bulk-clear]', bulk).onclick = () => { selection.clear(); renderTable(); };
+    }
+
+    function exportCurrent(onlySelected = false) {
+      const cols = activeColumns();
+      const rows = onlySelected ? currentVisibleRows.filter(r => selection.has(r.rootId || r.id)) : currentVisibleRows;
+      ui.downloadCSV(config.filename || 'aceo-du-lieu.csv', cols, rows);
+      ui.toast(`Đã xuất ${rows.length} bản ghi ra file CSV.`);
+    }
+
+    function renderTable() {
+      const cols = activeColumns();
+      let rows = filteredRows(false);
+      if (config.transformRows) rows = config.transformRows(rows);
+      if (sortKey) {
+        const col = config.columns.find(c => c.key === sortKey);
+        if (col) {
+          rows = rows.slice().sort((a, b) => {
+            const av = col.value ? col.value(a) : a[sortKey], bv = col.value ? col.value(b) : b[sortKey];
+            return (typeof av === 'number' && typeof bv === 'number' ? av - bv : String(av ?? '').localeCompare(String(bv ?? ''), 'vi', { numeric: true })) * sortDir;
+          });
+        }
+      }
+      currentVisibleRows = rows;
+      page = Math.max(1, Math.min(page, Math.ceil(rows.length / pageSize) || 1));
+      const slice = rows.slice((page - 1) * pageSize, page * pageSize);
+
+      $('[data-ws-thead]', container).innerHTML = `<tr><th style="width:38px"><input type="checkbox" data-ws-select-all aria-label="Chọn tất cả trang này"></th>${cols.map(c => `<th><button type="button" data-ws-sort="${esc(c.key)}">${esc(c.label)}${c.sortable === false ? '' : icon('sort')}</button></th>`).join('')}</tr>`;
+      $('[data-ws-tbody]', container).innerHTML = slice.map((r, i) => {
+        const recId = r.rootId || r.id;
+        return `<tr data-row="${i}" tabindex="0"><td><input type="checkbox" data-ws-select="${esc(recId)}" ${selection.has(recId) ? 'checked' : ''} aria-label="Chọn ${esc(r.code || r.name || 'bản ghi')}"></td>${cols.map((c, ci) => `<td>${c.render ? c.render(r) : esc(c.value ? c.value(r) : r[c.key])}${ci === 0 ? tagPillsHtml(r) : ''}</td>`).join('')}</tr>`;
+      }).join('');
+
+      $('[data-ws-empty]', container).innerHTML = slice.length ? '' : ui.emptyInline('Không tìm thấy kết quả nào');
+      $('[data-ws-count]', container).textContent = rows.length ? `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, rows.length)} trong ${rows.length} bản ghi` : '0 bản ghi';
+      $('[data-ws-page]', container).textContent = `${page} / ${Math.max(1, Math.ceil(rows.length / pageSize))}`;
+      $('[data-ws-prev]', container).disabled = page <= 1;
+      $('[data-ws-next]', container).disabled = page * pageSize >= rows.length;
+
+      const selectAll = $('[data-ws-select-all]', container);
+      if (selectAll) {
+        const pageIds = [...new Set(slice.map(r => r.rootId || r.id))];
+        selectAll.checked = !!pageIds.length && pageIds.every(id => selection.has(id));
+        selectAll.indeterminate = pageIds.some(id => selection.has(id)) && !selectAll.checked;
+        selectAll.onchange = () => {
+          pageIds.forEach(id => (selectAll.checked ? selection.add(id) : selection.delete(id)));
+          renderTable();
+        };
+      }
+      $$('[data-ws-sort]', container).forEach(b => {
+        b.onclick = () => {
+          const k = b.dataset.wsSort;
+          const col = config.columns.find(c => c.key === k);
+          if (col?.sortable === false) return;
+          sortDir = sortKey === k ? -sortDir : 1;
+          sortKey = k;
+          renderTable();
+        };
+      });
+      $$('[data-row]', container).forEach(tr => {
+        const r = slice[Number(tr.dataset.row)];
+        tr.onclick = e => { if (e.target.closest('input,button,a')) return; config.onRow?.(r); };
+        tr.onkeydown = e => { if (e.target === tr && e.key === 'Enter') config.onRow?.(r); };
+      });
+      $$('[data-ws-select]', container).forEach(cb => {
+        cb.onchange = () => {
+          const id = cb.dataset.wsSelect;
+          if (cb.checked) selection.add(id); else selection.delete(id);
+          renderBulk();
+          const sa = $('[data-ws-select-all]', container);
+          const pageIds = [...new Set(slice.map(r => r.rootId || r.id))];
+          if (sa) {
+            sa.checked = !!pageIds.length && pageIds.every(x => selection.has(x));
+            sa.indeterminate = pageIds.some(x => selection.has(x)) && !sa.checked;
+          }
+        };
+      });
+      renderBulk();
+    }
+
+    function openTagsPopover(trigger) {
+      const palette = ['#1463E6', '#E5484D', '#D99600', '#16A06B', '#7C50D9', '#0EA5E9'];
+      let chosenColor = palette[0];
+      const selectedIds = [...selection];
+      function renderPop(pop) {
+        const tags = store.tags();
+        pop.innerHTML = `
+          ${selectedIds.length && config.entity ? `<div class="popover-title">Gắn nhãn cho ${selectedIds.length} mục đã chọn</div><div class="popover-list">${tags.map(t => {
+            const allHave = selectedIds.every(id => store.getRecordTags(config.entity, id).includes(t.id));
+            return `<button type="button" class="popover-item${allHave ? ' active' : ''}" data-assign-tag="${esc(t.id)}"><span class="tag-dot" style="background:${esc(t.color)}"></span><span>${esc(t.name)}</span>${allHave ? icon('check', 'xs ml-auto') : ''}</button>`;
+          }).join('')}</div><hr class="popover-sep">` : ''}
+          <div class="popover-title">Lọc theo nhãn</div>
+          <div class="popover-list">
+            <button type="button" class="popover-item${!selectedTagFilter ? ' active' : ''}" data-filter-tag=""><span>Tất cả bản ghi</span>${!selectedTagFilter ? icon('check', 'xs ml-auto') : ''}</button>
+            ${tags.map(t => `<div class="popover-tag-row"><button type="button" class="popover-item${selectedTagFilter === t.id ? ' active' : ''}" data-filter-tag="${esc(t.id)}"><span class="tag-dot" style="background:${esc(t.color)}"></span><span>${esc(t.name)}</span>${selectedTagFilter === t.id ? icon('check', 'xs ml-auto') : ''}</button><button type="button" class="icon-button tiny" data-del-tag="${esc(t.id)}" title="Xoá nhãn">${icon('close', 'xs')}</button></div>`).join('')}
+          </div>
+          <hr class="popover-sep">
+          <div class="popover-new-tag">
+            <input type="text" placeholder="Tên nhãn mới…" data-new-tag-name maxlength="28">
+            <div class="tag-colors">${palette.map(c => `<button type="button" class="color-dot${c === chosenColor ? ' active' : ''}" style="background:${c}" data-tag-color="${c}" aria-label="Chọn màu ${c}"></button>`).join('')}</div>
+            <button type="button" class="button primary small" data-create-tag style="width:100%">Thêm nhãn</button>
+          </div>
+        `;
+        $$('[data-assign-tag]', pop).forEach(btn => {
+          btn.onclick = () => {
+            const tid = btn.dataset.assignTag;
+            const allHave = selectedIds.every(id => store.getRecordTags(config.entity, id).includes(tid));
+            store.toggleRecordTags(config.entity, selectedIds, tid, !allHave);
+            renderTable();
+            renderPop(pop);
+          };
+        });
+        $$('[data-filter-tag]', pop).forEach(btn => {
+          btn.onclick = () => {
+            selectedTagFilter = btn.dataset.filterTag;
+            page = 1;
+            closePopovers();
+            renderAll();
+          };
+        });
+        $$('[data-del-tag]', pop).forEach(btn => {
+          btn.onclick = () => {
+            const tid = btn.dataset.delTag;
+            if (selectedTagFilter === tid) selectedTagFilter = '';
+            store.removeTag(tid);
+            renderAll();
+            renderPop(pop);
+          };
+        });
+        $$('[data-tag-color]', pop).forEach(btn => {
+          btn.onclick = () => { chosenColor = btn.dataset.tagColor; $$('[data-tag-color]', pop).forEach(b => b.classList.toggle('active', b === btn)); };
+        });
+        $('[data-create-tag]', pop).onclick = () => {
+          const name = $('[data-new-tag-name]', pop).value.trim();
+          if (!name) return;
+          store.addTag(name, chosenColor);
+          renderPop(pop);
+        };
+      }
+      const pop = openPopover(trigger, '', { width: 255, align: 'right' });
+      renderPop(pop);
+      positionPopover(pop, trigger, { width: 255, align: 'right' });
+    }
+
+    function renderAll() {
+      const allBase = baseRows();
+      updateHeader();
+      renderTabs(allBase);
+      renderToolbarLabels();
+      renderAdvBar();
+      renderSidePanel(allBase);
+      if (config.banner) $('[data-ws-banner]', container).innerHTML = config.banner() || '';
+      renderTable();
+    }
+
+    $('[data-ws-side-toggle]', container).onclick = () => { sideOpen = !sideOpen; renderSidePanel(baseRows()); };
+    $('[data-ws-adv-toggle]', container).onclick = () => { advOpen = !advOpen; renderAdvBar(); };
+    $('[data-ws-cols-toggle]', container).onclick = e => {
+      e.stopPropagation();
+      const pop = openPopover(e.currentTarget, `<div class="popover-title">Hiển thị cột</div><div class="popover-cols">${config.columns.map(c => `<label class="popover-check"><input type="checkbox" data-col-key="${esc(c.key)}" ${!hiddenCols.has(c.key) ? 'checked' : ''}><span>${esc(c.label)}</span></label>`).join('')}</div><div class="popover-foot"><button type="button" class="link-btn small" data-cols-reset>Hiện tất cả</button></div>`, { width: 220 });
+      $$('[data-col-key]', pop).forEach(cb => {
+        cb.onchange = () => {
+          const k = cb.dataset.colKey;
+          if (!cb.checked && activeColumns().length <= 1) { cb.checked = true; return; }
+          if (cb.checked) hiddenCols.delete(k); else hiddenCols.add(k);
+          saveCols();
+          renderTable();
+        };
+      });
+      $('[data-cols-reset]', pop).onclick = () => { hiddenCols.clear(); saveCols(); closePopovers(); renderTable(); };
+    };
+    if ($('[data-ws-year]', container)) {
+      $('[data-ws-year]', container).onclick = e => {
+        e.stopPropagation();
+        const all = arr(typeof config.rows === 'function' ? config.rows() : config.rows);
+        const yrs = config.yearFilter.years(all);
+        const pop = openPopover(e.currentTarget, `<div class="popover-title">Chọn năm</div><div class="popover-list">${yrs.map(y => `<button type="button" class="popover-item${activeYear === y ? ' active' : ''}" data-pick-year="${esc(y)}"><span>Năm ${esc(y)}</span>${activeYear === y ? icon('check', 'xs ml-auto') : ''}</button>`).join('')}<button type="button" class="popover-item${activeYear === 'all' ? ' active' : ''}" data-pick-year="all"><span>Tất cả năm</span>${activeYear === 'all' ? icon('check', 'xs ml-auto') : ''}</button></div>`, { width: 170, align: 'right' });
+        $$('[data-pick-year]', pop).forEach(btn => {
+          btn.onclick = () => { activeYear = btn.dataset.pickYear; page = 1; closePopovers(); renderAll(); };
+        });
+      };
+    }
+    $('[data-ws-quick]', container).onclick = e => {
+      e.stopPropagation();
+      const pop = openPopover(e.currentTarget, `<div class="popover-title">Lọc nhanh theo thời gian</div><div class="popover-list">${quickOptions.map(o => `<button type="button" class="popover-item${quickDate === o.id ? ' active' : ''}" data-pick-quick="${esc(o.id)}"><span>${esc(o.label)}</span>${quickDate === o.id ? icon('check', 'xs ml-auto') : ''}</button>`).join('')}</div>`, { width: 200, align: 'right' });
+      $$('[data-pick-quick]', pop).forEach(btn => {
+        btn.onclick = () => { quickDate = btn.dataset.pickQuick; page = 1; closePopovers(); renderAll(); };
+      });
+    };
+    $('[data-ws-tags]', container).onclick = e => { e.stopPropagation(); openTagsPopover(e.currentTarget); };
+    if ($('[data-ws-import]', container) && config.importSpec) {
+      $('[data-ws-import]', container).onclick = () => ui.openImportModal({ ...config.importSpec, onDone: () => { renderAll(); config.importSpec.onDone?.(); } });
+    }
+    $('[data-ws-export]', container).onclick = () => exportCurrent(false);
+    $('[data-ws-page-size]', container).onchange = e => { pageSize = Number(e.target.value); page = 1; renderTable(); };
+    $('[data-ws-prev]', container).onclick = () => { page--; renderTable(); };
+    $('[data-ws-next]', container).onclick = () => { page++; renderTable(); };
+
+    renderAll();
+    return {
+      refresh: renderAll,
+      setTab(id) { activeTab = id; page = 1; renderAll(); },
+      getState: () => ({ activeTab, activeYear, searchQuery, quickDate, selectedTagFilter })
+    };
+  };
+
+  /**
+   * CSV Import Wizard Modal: download template -> upload or paste CSV -> preview with validation -> batch import.
+   */
+  ui.openImportModal = function (spec) {
+    if (!spec) return;
+    let parsedRows = [];
+    const view = ui.modal({
+      title: `Import CSV · ${spec.title || 'Dữ liệu'}`,
+      subtitle: 'Tải file mẫu, chọn tệp CSV và xem trước trước khi nhập',
+      footer: `<button type="button" class="button" data-imp-cancel>Đóng</button><button type="button" class="button primary" data-imp-run disabled>${icon('check')}Nhập dữ liệu</button>`
+    });
+    view.el.querySelector('.modal').style.width = '760px';
+    view.body.innerHTML = `
+      <div class="import-steps">
+        <div class="import-top-bar">
+          <div>
+            <strong>Bước 1:</strong> Tải tệp CSV mẫu đúng cấu trúc cột (${esc(arr(spec.columns).map(c => c.key).join(', '))}).
+          </div>
+          <button type="button" class="button small" data-imp-template>${icon('download')}Tải file mẫu (.csv)</button>
+        </div>
+        <div class="import-upload-box">
+          <label class="file-drop" for="imp-file-input">
+            ${icon('import')}
+            <span data-imp-file-name>Bước 2: Chọn tệp CSV từ máy tính (.csv)</span>
+            <input id="imp-file-input" type="file" accept=".csv,text/csv">
+          </label>
+          <details class="import-paste-details">
+            <summary>Hoặc dán trực tiếp nội dung CSV tại đây</summary>
+            <textarea rows="4" data-imp-paste placeholder="Dán dòng tiêu đề và dữ liệu CSV…"></textarea>
+            <button type="button" class="button small" data-imp-parse-paste>Xem trước dữ liệu dán</button>
+          </details>
+        </div>
+        <div data-imp-preview></div>
+      </div>
+    `;
+
+    function downloadTemplate() {
+      const cols = arr(spec.columns);
+      const samples = typeof spec.sampleRows === 'function' ? spec.sampleRows() : arr(spec.sampleRows);
+      ui.downloadCSV(spec.templateFilename || 'aceo-mau-import.csv', cols.map(c => ({ key: c.key, label: c.key })), samples);
+      ui.toast('Đã tải file CSV mẫu.');
+    }
+
+    function processCSVText(text) {
+      const matrix = parseCSV(text);
+      const previewEl = $('[data-imp-preview]', view.el);
+      const runBtn = $('[data-imp-run]', view.el);
+      if (matrix.length < 2) {
+        parsedRows = [];
+        previewEl.innerHTML = '<div class="info-banner warning">Tệp CSV cần có ít nhất 1 dòng tiêu đề và 1 dòng dữ liệu.</div>';
+        runBtn.disabled = true;
+        return;
+      }
+      const rawHeaders = matrix[0].map(h => String(h || '').trim());
+      const cols = arr(spec.columns);
+      const colIndexes = cols.map(c => {
+        const idx = rawHeaders.findIndex(h => fold(h) === fold(c.key) || fold(h) === fold(c.label));
+        return idx;
+      });
+      const existingCheck = new Set();
+      parsedRows = matrix.slice(1).map((line, i) => {
+        const obj = {};
+        cols.forEach((c, ci) => {
+          const idx = colIndexes[ci];
+          obj[c.key] = idx >= 0 ? String(line[idx] ?? '').trim() : '';
+        });
+        const checked = spec.validateRow(obj, i + 2, existingCheck);
+        return { lineNo: i + 2, raw: obj, record: checked.record, error: checked.error || '' };
+      });
+      const validCount = parsedRows.filter(r => !r.error).length;
+      const errCount = parsedRows.length - validCount;
+      previewEl.innerHTML = `
+        <div class="import-summary">
+          <strong>Xem trước (${parsedRows.length} dòng):</strong>
+          <span class="badge da-duyet">${validCount} hợp lệ</span>
+          ${errCount ? `<span class="badge khong-duyet">${errCount} lỗi (sẽ bỏ qua)</span>` : ''}
+        </div>
+        <div class="table-scroll import-preview-table">
+          <table class="dense-table">
+            <thead><tr><th>Dòng</th>${cols.slice(0, 6).map(c => `<th>${esc(c.label)}</th>`).join('')}<th>Kết quả kiểm tra</th></tr></thead>
+            <tbody>
+              ${parsedRows.slice(0, 50).map(r => `<tr class="${r.error ? 'row-err' : ''}"><td>${r.lineNo}</td>${cols.slice(0, 6).map(c => `<td>${esc(r.raw[c.key] || '—')}</td>`).join('')}<td>${r.error ? `<span class="err-text">${esc(r.error)}</span>` : '<span class="ok-text">Hợp lệ</span>'}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+        ${parsedRows.length > 50 ? `<p class="small muted">Đang hiển thị 50/${parsedRows.length} dòng đầu.</p>` : ''}
+      `;
+      runBtn.disabled = validCount === 0;
+      runBtn.innerHTML = `${icon('check')}Nhập ${validCount} dòng hợp lệ`;
+    }
+
+    $('[data-imp-template]', view.el).onclick = downloadTemplate;
+    $('#imp-file-input', view.el).onchange = e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      $('[data-imp-file-name]', view.el).textContent = `Đã chọn: ${file.name}`;
+      const reader = new FileReader();
+      reader.onload = () => processCSVText(String(reader.result || ''));
+      reader.readAsText(file, 'utf-8');
+    };
+    $('[data-imp-parse-paste]', view.el).onclick = () => processCSVText($('[data-imp-paste]', view.el).value);
+    $('[data-imp-cancel]', view.el).onclick = view.close;
+    $('[data-imp-run]', view.el).onclick = () => {
+      const valid = parsedRows.filter(r => !r.error).map(r => r.record);
+      if (!valid.length) return;
+      try {
+        const count = spec.commit(valid);
+        view.close();
+        ui.toast(`Đã nhập thành công ${count ?? valid.length} bản ghi.`);
+        spec.onDone?.();
+      } catch (err) {
+        ui.toast(err.message || 'Không thể nhập dữ liệu.', 'error');
+      }
+    };
+  };
+
+  /**
+   * Activity History Drawer for Settings & Catalog changes.
+   */
+  ui.openActivityDrawer = function (moduleId = activeModule) {
+    const view = ui.drawer({
+      title: 'Lịch sử hoạt động',
+      subtitle: `${modules.get(moduleId)?.label || 'HRM'} · Nhật ký thay đổi cài đặt & danh mục`,
+      footer: '<button type="button" class="button" data-act-close>Đóng</button>'
+    });
+    let filterMod = moduleId || 'all';
+    let q = '';
+    view.body.innerHTML = `
+      <div class="activity-filters">
+        <label class="input-search" style="flex:1">${icon('search')}<input type="search" data-act-q placeholder="Tìm theo cài đặt, người thực hiện…"></label>
+        <select class="filter-select" data-act-mod>
+          <option value="${esc(moduleId)}" ${filterMod === moduleId ? 'selected' : ''}>Phân hệ hiện tại</option>
+          <option value="all" ${filterMod === 'all' ? 'selected' : ''}>Tất cả phân hệ</option>
+        </select>
+      </div>
+      <div data-act-list></div>
+    `;
+    function render() {
+      const logs = store.activityLogs(filterMod === 'all' ? null : filterMod).filter(item => {
+        if (!q.trim()) return true;
+        const emp = store.get('employees', item.by)?.name || '';
+        const text = `${emp} ${item.section} ${item.action} ${item.detail} ${arr(item.changes).map(c => `${c.field} ${c.from} ${c.to}`).join(' ')}`;
+        return fold(text).includes(fold(q.trim()));
+      });
+      $('[data-act-list]', view.el).innerHTML = logs.length
+        ? `<div class="timeline">${logs.map(h => `
+            <div class="timeline-item">
+              ${avatar(h.by)}
+              <div style="flex:1;min-width:0">
+                <p><strong>${esc(store.get('employees', h.by)?.name || 'Hệ thống')}</strong> · ${esc(h.action)}${h.section ? ` <span class="muted">(${esc(h.section)})</span>` : ''}</p>
+                <small>${util.dateTime(h.at)}</small>
+                ${h.detail ? `<div class="timeline-note">${esc(h.detail)}</div>` : ''}
+                ${arr(h.changes).length ? `<div class="activity-diffs">${h.changes.map(c => `<div class="diff-row"><span class="diff-field">${esc(c.field)}:</span> <span class="diff-old">${esc(formatVal(c.from))}</span> → <span class="diff-new">${esc(formatVal(c.to))}</span></div>`).join('')}</div>` : ''}
+              </div>
+            </div>
+          `).join('')}</div>`
+        : ui.empty('Chưa có lịch sử thay đổi', 'Mọi thao tác cập nhật cài đặt, quy trình duyệt hoặc danh mục sẽ được ghi lại tại đây.');
+    }
+    $('[data-act-q]', view.el).oninput = e => { q = e.target.value; render(); };
+    $('[data-act-mod]', view.el).onchange = e => { filterMod = e.target.value; render(); };
+    $('[data-act-close]', view.el).onclick = view.close;
+    render();
+  };
+
+  function catalogImportSpec(key, fields, moduleId) {
+    const title = HRM.catalogLabels?.[key] || key;
+    const cols = [
+      { key: 'code', label: 'Mã danh mục' },
+      { key: 'name', label: 'Tên danh mục' },
+      ...arr(fields).map(f => ({ key: f.name, label: f.label })),
+      { key: 'active', label: 'Trạng thái (true/false)' },
+      { key: 'note', label: 'Ghi chú' }
+    ];
+    return {
+      title,
+      templateFilename: `aceo-mau-${key}.csv`,
+      columns: cols,
+      sampleRows: () => [
+        Object.fromEntries(cols.map(c => [c.key, c.key === 'code' ? 'MA_MAU_1' : c.key === 'name' ? `${title} mẫu 1` : c.key === 'active' ? 'true' : c.key === 'note' ? 'Dữ liệu nhập mẫu' : (fields.find(f => f.name === c.key)?.default ?? '')])),
+        Object.fromEntries(cols.map(c => [c.key, c.key === 'code' ? 'MA_MAU_2' : c.key === 'name' ? `${title} mẫu 2` : c.key === 'active' ? 'true' : c.key === 'note' ? '' : (fields.find(f => f.name === c.key)?.default ?? '')]))
+      ],
+      validateRow(raw, lineNo, seen) {
+        const code = String(raw.code || '').trim().toUpperCase();
+        const name = String(raw.name || '').trim();
+        if (!code) return { error: 'Thiếu mã danh mục' };
+        if (!name) return { error: 'Thiếu tên danh mục' };
+        if (seen.has(fold(code)) || store.catalog(key).some(r => fold(r.code) === fold(code))) return { error: `Mã ${code} đã tồn tại` };
+        seen.add(fold(code));
+        const record = { code, name, note: raw.note || '', active: !['false', '0', 'khong', 'no', 'ngung'].includes(fold(raw.active || 'true')) };
+        for (const f of arr(fields)) {
+          const val = raw[f.name];
+          if (f.type === 'toggle') record[f.name] = ['true', '1', 'co', 'yes', 'bat'].includes(fold(val || String(f.default ?? false)));
+          else if (f.type === 'number' || f.type === 'money') {
+            if (val === '' || val === undefined) {
+              if (f.required) return { error: `Thiếu ${f.label}` };
+              record[f.name] = f.default ?? '';
+            } else {
+              const num = Number(String(val).replace(/[^\d.-]/g, ''));
+              if (!Number.isFinite(num)) return { error: `${f.label} không phải số` };
+              record[f.name] = num;
+            }
+          } else {
+            if (f.required && !val) return { error: `Thiếu ${f.label}` };
+            record[f.name] = val || f.default || '';
+          }
+        }
+        return { record };
+      },
+      commit(records) {
+        store.transaction(() => {
+          records.forEach(r => store.insert(`catalogs.${key}`, r));
+          store.logActivity({
+            module: moduleId || activeModule,
+            section: title,
+            action: `Import CSV (${records.length} mục)`,
+            detail: records.map(r => `${r.code} – ${r.name}`).slice(0, 6).join(', ')
+          });
+        });
+        return records.length;
+      }
+    };
+  }
+
+  ui.catalogPage = function (key, columns = [], fields = [], opts = {}) {
+    const target = opts.container || ui.main();
+    if (!session.isHR) { target.innerHTML = ui.empty('Cần quyền HR / Quản trị', 'Đổi người đăng nhập để quản lý danh mục.'); return null; }
+    const title = HRM.catalogLabels?.[key] || key;
+    const modId = opts.moduleId || activeModule;
+    target.innerHTML = `
+      <div class="settings-card-header">
+        <div><h2>${esc(title)}</h2><p class="setting-desc">Quản lý danh mục dùng chung trong biểu mẫu và báo cáo.</p></div>
+        <button class="button primary small" type="button" data-add>${icon('plus')}Thêm mới</button>
+      </div>
+      <div data-catalog-table></div>
+    `;
+    const baseFields = [
+      { name: 'code', label: 'Mã danh mục', required: true },
+      { name: 'name', label: 'Tên danh mục', required: true },
+      { name: 'note', label: 'Ghi chú', type: 'textarea', full: true },
+      { name: 'active', label: 'Trạng thái sử dụng', type: 'toggle', default: true }
+    ];
+    function edit(record) {
+      const view = ui.drawer({
+        title: record ? 'Chỉnh sửa danh mục' : 'Thêm ' + title,
+        subtitle: title,
+        footer: `${record ? `<button class="button danger" data-delete style="margin-right:auto">${icon('trash')}Xoá</button>` : ''}<button class="button" data-cancel>Đóng</button><button class="button primary" data-save>Lưu danh mục</button>`
+      });
+      const form = ui.formBuilder(view.body, [...baseFields.slice(0, 2), ...fields, ...baseFields.slice(2)], record || {});
+      $('[data-cancel]', view.el).onclick = view.close;
+      $('[data-save]', view.el).onclick = () => {
+        const errors = form.validate(), values = form.values();
+        values.code = String(values.code || '').trim().toUpperCase();
+        values.name = String(values.name || '').trim();
+        if (!values.code) errors.code = 'Vui lòng nhập mã.';
+        if (!values.name) errors.name = 'Vui lòng nhập tên.';
+        if (store.catalog(key).some(r => fold(r.code).trim() === fold(values.code) && r.id !== record?.id)) errors.code = 'Mã danh mục đã tồn tại. Vui lòng chọn mã khác.';
+        if (key === 'ca_lam_viec' && !(util.hours(values.start, values.end) > 0)) errors.end = 'Giờ kết thúc phải sau giờ bắt đầu.';
+        form.errors(errors);
+        if (Object.keys(errors).length) return;
+        store.transaction(() => {
+          if (record) {
+            const changes = [];
+            [...baseFields, ...fields].forEach(f => {
+              if (JSON.stringify(record[f.name]) !== JSON.stringify(values[f.name])) {
+                changes.push({ field: f.label, from: record[f.name], to: values[f.name] });
+              }
+            });
+            store.update(`catalogs.${key}`, record.id, values);
+            store.logActivity({ module: modId, section: title, action: `Cập nhật danh mục ${values.code}`, detail: values.name, changes });
+          } else {
+            store.insert(`catalogs.${key}`, values);
+            store.logActivity({ module: modId, section: title, action: `Thêm danh mục ${values.code}`, detail: values.name });
+          }
+        });
+        view.close();
+        ui.toast('Đã lưu danh mục.');
+        table.refresh();
+        opts.onChange?.();
+      };
+      if (record) {
+        $('[data-delete]', view.el).onclick = async () => {
+          if (store.isUsed(record.id, key)) {
+            const ok = await ui.confirmDialog({ title: 'Danh mục đang được sử dụng', message: 'Mục này đã liên kết với dữ liệu khác. Bạn có thể ngừng sử dụng để giữ lịch sử.', confirmLabel: 'Ngừng sử dụng' });
+            if (ok) {
+              store.transaction(() => {
+                store.update(`catalogs.${key}`, record.id, { active: false });
+                store.logActivity({ module: modId, section: title, action: `Ngừng sử dụng ${record.code}`, detail: record.name, changes: [{ field: 'Trạng thái', from: true, to: false }] });
+              });
+              view.close();
+              table.refresh();
+              opts.onChange?.();
+              ui.toast('Đã ngừng sử dụng danh mục.');
+            }
+            return;
+          }
+          if (await ui.confirmDialog({ title: 'Xoá danh mục', message: `Xoá “${record.name}”?`, confirmLabel: 'Xoá', danger: true })) {
+            store.transaction(() => {
+              store.remove(`catalogs.${key}`, record.id);
+              store.logActivity({ module: modId, section: title, action: `Xoá danh mục ${record.code}`, detail: record.name });
+            });
+            view.close();
+            table.refresh();
+            opts.onChange?.();
+            ui.toast('Đã xoá danh mục.');
+          }
+        };
+      }
+    }
+    const table = ui.dataTable($('[data-catalog-table]', target), {
+      rows: () => store.catalog(key),
+      filename: `aceo-${key}.csv`,
+      importSpec: opts.importSpec || catalogImportSpec(key, fields, modId),
+      columns: [
+        { key: 'code', label: 'Mã' },
+        { key: 'name', label: 'Tên danh mục' },
+        ...columns,
+        { key: 'active', label: 'Trạng thái', value: r => (r.active !== false ? 'Đang sử dụng' : 'Ngừng sử dụng'), render: r => ui.badge(r.active !== false ? 'active' : 'inactive') },
+        { key: 'note', label: 'Ghi chú' }
+      ],
+      filters: [{ key: 'active', label: 'Trạng thái', options: [{ value: 'yes', label: 'Đang sử dụng' }, { value: 'no', label: 'Ngừng sử dụng' }], test: (r, v) => (r.active !== false) === (v === 'yes') }],
+      onRow: edit
+    });
+    $('[data-add]', target).onclick = () => edit();
+    return table;
+  };
+
+  function smartPlaceholder(item) {
+    if (item.placeholder) return item.placeholder;
+    if (item.key === 'so_ngay_toi_thieu') return 'Số ngày tối thiểu';
+    if (item.key === 'so_ngay_toi_da') return 'Số ngày tối đa';
+    if (item.key === 'so_ngay_tu_dong_khong_duyet') return 'Số ngày tự động không duyệt';
+    if (item.key === 'so_lan_toi_da_moi_thang') return 'Số lần tối đa';
+    if (item.unit) return `Nhập số ${item.unit}`;
+    return 'Nhập giá trị';
+  }
+
+  /**
+   * 5.png card-based settings renderer (1 card or multi-card long page + optional sticky TOC + sticky unsaved bar + activity logging).
+   */
+  ui.settingsCardsPage = function ({ moduleId = activeModule, sections = [], showToc = false, focusId = '' } = {}) {
+    const main = ui.main();
+    if (!session.isHR) { main.innerHTML = ui.empty('Cần quyền HR / Quản trị'); return; }
+    const sectionControllers = [];
+    const dirtySections = new Set();
+
+    main.innerHTML = `
+      <div class="settings-layout${showToc ? ' with-toc' : ''}">
+        <div class="settings-cards" data-cards></div>
+        ${showToc ? `<aside class="settings-toc" aria-label="Mục lục cài đặt"><div class="toc-title">Mục lục nhanh</div><nav data-toc-links>${sections.map((s, i) => `<button type="button" class="toc-link${i === 0 ? ' active' : ''}" data-toc-id="${esc(s.id)}">${esc(s.title)}</button>`).join('')}</nav></aside>` : ''}
+      </div>
+      <div class="settings-sticky-bar" data-sticky-bar hidden>
+        <span data-sticky-msg></span>
+        <div class="actions">
+          <button type="button" class="button small" data-sticky-discard>Huỷ thay đổi</button>
+          <button type="button" class="button primary small btn-cap-nhat" data-sticky-save>CẬP NHẬT TẤT CẢ</button>
+        </div>
+      </div>
+    `;
+
+    const cardsWrap = $('[data-cards]', main);
+    const stickyBar = $('[data-sticky-bar]', main);
+
+    function updateStickyBar() {
+      const n = dirtySections.size;
+      stickyBar.hidden = n === 0;
+      if (n > 0) $('[data-sticky-msg]', stickyBar).textContent = `Có ${n} thẻ cài đặt có thay đổi chưa lưu`;
+    }
+
+    sections.forEach(sec => {
+      const items = arr(sec.items);
+      const card = document.createElement('section');
+      card.className = 'settings-card';
+      card.id = `settings-card-${sec.id}`;
+      card.dataset.cardId = sec.id;
+      card.innerHTML = `
+        <header class="settings-card-head">
+          <h2>${esc(sec.title)}</h2>
+          <span class="card-status" data-card-status></span>
+        </header>
+        <div class="settings-card-body" data-rows></div>
+        <footer class="settings-card-foot">
+          <button type="button" class="button primary btn-cap-nhat" data-card-save>CẬP NHẬT</button>
+        </footer>
+      `;
+      cardsWrap.append(card);
+
+      const rowsWrap = $('[data-rows]', card);
+      const controls = new Map();
+      const matrices = new Map();
+
+      items.forEach(item => {
+        const value = store.setting(`${sec.path}.${item.key}`, item.default);
+        const row = document.createElement('div');
+        row.className = `setting-row${item.dependsOn ? ' dependent' : ''}${item.control === 'matrix' ? ' matrix-row' : ''}`;
+        row.dataset.setting = item.key;
+        if (item.dependsOn) row.dataset.dependsOn = item.dependsOn;
+        row.innerHTML = `
+          <div class="setting-copy">
+            <div class="setting-title">${esc(item.label)}</div>
+            ${item.description ? `<p class="setting-desc">${esc(item.description)}</p>` : ''}
+            ${item.example ? `<p class="setting-desc">VD: ${esc(item.example)}</p>` : ''}
+          </div>
+          <div class="setting-control"></div>
+        `;
+        rowsWrap.append(row);
+        const controlEl = $('.setting-control', row);
+
+        if (item.control === 'link') {
+          controlEl.innerHTML = `<a class="setting-link" href="#/${esc(item.target)}">Thiết lập danh mục ${icon('chevron', 'xs')}</a>`;
+          return;
+        }
+        if (item.control === 'matrix') {
+          controlEl.innerHTML = '<button class="button small" type="button" data-add-limit>Thêm phạm vi</button>';
+          const wrap = document.createElement('div');
+          wrap.className = 'matrix-wrap';
+          row.append(wrap);
+          let rows = clone(arr(value));
+          matrices.set(item.key, { get: () => rows, label: item.label });
+          function renderMatrix() {
+            wrap.innerHTML = `<table class="matrix-table"><thead><tr><th>Phạm vi áp dụng</th>${['Ngày', 'Tuần', 'Tháng', 'Năm'].map(x => `<th>${x} (giờ)</th>`).join('')}<th></th></tr></thead><tbody>${rows.map((r, i) => `<tr data-limit="${i}"><td><select data-scope aria-label="Phạm vi"><option value="Toàn hệ thống">Toàn công ty</option>${store.catalog('phong_ban').map(d => `<option value="${esc(d.id)}" ${r.pham_vi === d.id || r.pham_vi === d.name ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}${r.pham_vi && !['Toàn hệ thống', ...store.catalog('phong_ban').flatMap(d => [d.id, d.name])].includes(r.pham_vi) ? `<option selected value="${esc(r.pham_vi)}">${esc(r.pham_vi)}</option>` : ''}</select></td>${['ngay', 'tuan', 'thang', 'nam'].map(k => `<td><input type="number" min="0" step="0.25" value="${Number(r[k] || 0)}" data-limit-key="${k}" aria-label="Hạn mức ${k}"></td>`).join('')}<td><button class="icon-button" type="button" data-remove-limit aria-label="Xoá hạn mức">${icon('trash')}</button></td></tr>`).join('')}</tbody></table>`;
+            $$('[data-limit]', wrap).forEach(tr => {
+              const i = Number(tr.dataset.limit);
+              const sel = $('[data-scope]', tr);
+              sel.value = store.catalog('phong_ban').find(d => d.name === rows[i].pham_vi)?.id || rows[i].pham_vi;
+              sel.onchange = e => { rows[i].pham_vi = e.target.value; markDirty(); };
+              $$('[data-limit-key]', tr).forEach(inp => { inp.oninput = () => { rows[i][inp.dataset.limitKey] = inp.value === '' ? 0 : Number(inp.value); markDirty(); }; });
+              $('[data-remove-limit]', tr).onclick = () => { rows.splice(i, 1); renderMatrix(); markDirty(); };
+            });
+          }
+          renderMatrix();
+          $('[data-add-limit]', controlEl).onclick = () => { rows.push({ pham_vi: 'Toàn hệ thống', ngay: 0, tuan: 0, thang: 0, nam: 0 }); renderMatrix(); markDirty(); };
+          return;
+        }
+        if (item.control === 'toggle') {
+          controlEl.innerHTML = `<label class="switch"><input type="checkbox" name="${esc(item.key)}" ${value ? 'checked' : ''} aria-label="${esc(item.label)}"><span class="switch-track"></span></label>`;
+          const input = $('input', controlEl);
+          controls.set(item.key, {
+            item,
+            get: () => input.checked,
+            set: v => { input.checked = !!v; },
+            validate: () => null
+          });
+          return;
+        }
+        const field = {
+          ...item,
+          name: item.key,
+          type: item.control,
+          label: item.label,
+          full: true,
+          min: item.min ?? 0,
+          step: item.step ?? 1,
+          placeholder: smartPlaceholder(item),
+          required: item.control === 'number' && item.min > 0
+        };
+        if (item.key === 'nguoi_duoc_phep_tao_ho') {
+          field.options = [{ value: 'all', label: 'Tất cả nhân sự' }, ...store.list('employees').filter(e => e.status !== 'nghi-viec').map(e => ({ value: e.id, label: `${e.code} · ${e.name}` }))];
+        }
+        const builder = ui.formBuilder(controlEl, [field], { [item.key]: value });
+        $('.field-label', builder.el)?.remove();
+        builder.el.style.display = 'block';
+        controls.set(item.key, {
+          item,
+          builder,
+          get: () => {
+            const v = builder.values()[item.key];
+            if (item.control === 'number' && v === '') return 0;
+            return v;
+          },
+          set: v => builder.set(item.key, v),
+          validate: () => {
+            const errs = builder.validate();
+            const val = builder.values()[item.key];
+            const numVal = item.control === 'number' && val === '' ? 0 : val;
+            if (item.control === 'number' && (!Number.isInteger(numVal) || numVal < (item.min ?? 0) || (item.max !== undefined && numVal > item.max))) {
+              errs[item.key] = item.max !== undefined ? `Nhập số nguyên từ ${item.min ?? 0} đến ${item.max}.` : 'Nhập số nguyên không âm.';
+            }
+            builder.errors(errs);
+            return Object.keys(errs).length ? errs[item.key] : null;
+          }
+        });
+      });
+
+      function updateDependencies() {
+        const vals = Object.fromEntries([...controls].map(([k, c]) => [k, c.get()]));
+        items.forEach(item => {
+          const row = $$('[data-setting]', card).find(r => r.dataset.setting === item.key);
+          if (!row) return;
+          let disabled = Boolean(item.dependsOn && vals[item.dependsOn] === false);
+          if (item.key === 'tinh_cong_theo_ngay_thuc_te' && (vals.chan_ngay_chua_phan_ca || vals.chan_ngay_nghi_tuan_le)) {
+            disabled = true;
+            controls.get(item.key)?.set(false);
+          }
+          row.classList.toggle('is-disabled', disabled);
+          $$('input,select,textarea,button', row).forEach(el => { el.disabled = disabled; });
+        });
+      }
+
+      function markDirty() {
+        dirtySections.add(sec.id);
+        $('[data-card-status]', card).innerHTML = '<span class="status-unsaved">Chưa lưu</span>';
+        updateStickyBar();
+      }
+
+      function saveSection(silent = false) {
+        let invalid = false;
+        for (const [, ctrl] of controls) {
+          if (ctrl.validate()) invalid = true;
+        }
+        for (const [, m] of matrices) {
+          if (m.get().some(r => !r.pham_vi || ['ngay', 'tuan', 'thang', 'nam'].some(k => !Number.isFinite(Number(r[k])) || Number(r[k]) < 0))) {
+            ui.toast(`Hạn mức ở "${sec.title}" phải là số không âm và có phạm vi.`, 'error');
+            invalid = true;
+          }
+        }
+        if (invalid) return false;
+        const changes = [];
+        store.transaction(() => {
+          controls.forEach((ctrl, k) => {
+            const prev = store.setting(`${sec.path}.${k}`, ctrl.item.default);
+            const next = ctrl.get();
+            if (JSON.stringify(prev) !== JSON.stringify(next)) {
+              changes.push({ field: ctrl.item.label, from: prev, to: next });
+            }
+            store.saveSetting(`${sec.path}.${k}`, next);
+          });
+          matrices.forEach((m, k) => {
+            const prev = store.setting(`${sec.path}.${k}`, []);
+            const next = m.get();
+            if (JSON.stringify(prev) !== JSON.stringify(next)) {
+              changes.push({ field: m.label, from: `${arr(prev).length} dòng`, to: `${arr(next).length} dòng` });
+            }
+            store.saveSetting(`${sec.path}.${k}`, next);
+          });
+          if (changes.length) {
+            store.logActivity({
+              module: moduleId,
+              section: sec.title,
+              action: 'Cập nhật cài đặt',
+              changes
+            });
+          }
+        });
+        dirtySections.delete(sec.id);
+        $('[data-card-status]', card).innerHTML = '<span class="status-saved">Đã cập nhật</span>';
+        updateStickyBar();
+        if (!silent) ui.toast(changes.length ? `Đã cập nhật cài đặt ${sec.title}.` : `Đã lưu ${sec.title} (không có thay đổi).`);
+        return true;
+      }
+
+      card.addEventListener('change', () => { markDirty(); updateDependencies(); });
+      card.addEventListener('input', () => { markDirty(); });
+      $('[data-card-save]', card).onclick = () => saveSection(false);
+      updateDependencies();
+      sectionControllers.push({ id: sec.id, save: saveSection });
+    });
+
+    if (showToc) {
+      $$('[data-toc-id]', main).forEach(btn => {
+        btn.onclick = () => {
+          const target = $(`#settings-card-${btn.dataset.tocId}`, main);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          $$('[data-toc-id]', main).forEach(b => b.classList.toggle('active', b === btn));
+        };
+      });
+    }
+
+    $('[data-sticky-discard]', stickyBar).onclick = () => route();
+    $('[data-sticky-save]', stickyBar).onclick = () => {
+      let ok = true;
+      sectionControllers.filter(c => dirtySections.has(c.id)).forEach(c => { if (!c.save(true)) ok = false; });
+      if (ok) ui.toast('Đã cập nhật toàn bộ cài đặt.');
+    };
+
+    if (focusId) {
+      setTimeout(() => {
+        const target = $(`#settings-card-${focusId}`, main);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          target.classList.add('card-highlight');
+          setTimeout(() => target.classList.remove('card-highlight'), 2200);
+          $$('[data-toc-id]', main).forEach(b => b.classList.toggle('active', b.dataset.tocId === focusId));
+        }
+      }, 60);
+    }
+  };
+
+  ui.settingsPage = function (defs) {
+    if (Array.isArray(defs)) defs = { items: defs, title: 'Cài đặt chung', path: 'donTu' };
+    ui.settingsCardsPage({
+      moduleId: activeModule,
+      sections: [{ id: defs.id || 'main', title: defs.title || 'Cài đặt chung', path: defs.path, items: defs.items }],
+      showToc: false
+    });
+  };
+
+  function getRailItems(module) {
+    return typeof module?.rail === 'function' ? module.rail(HRM) : arr(module?.rail);
+  }
+  function getSettingsTree(module) {
+    return typeof module?.settings?.tree === 'function' ? module.settings.tree(HRM) : arr(module?.settings?.tree);
+  }
+
+  function renderTopRightControls() {
+    const count = store.list('requests').filter(r => session.canApprove(r)).length;
+    const bell = $('#notification-button');
+    if (bell) {
+      bell.innerHTML = icon('bell') + (count ? `<span class="notification-count">${count}</span>` : '');
+      bell.setAttribute('aria-label', `${count} đơn chờ bạn duyệt`);
+      bell.title = count ? `${count} đơn chờ bạn duyệt` : 'Thông báo phê duyệt';
+    }
+    const userBtn = $('#user-button');
+    if (userBtn) {
+      userBtn.innerHTML = `${avatar(session.employee)}`;
+      userBtn.title = `${session.employee.name} (${roleLabels[session.role]}) — Bấm để đổi tài khoản`;
+    }
+  }
+
+  function renderWorkspaceShell(module) {
+    const items = getRailItems(module);
+    const currentPath = `${activeModule}/${activeRelative.split('?')[0]}`;
+    const isRailActive = item => {
+      if (currentPath === item.path) return true;
+      if (arr(item.match).some(prefix => currentPath === prefix || currentPath.startsWith(prefix + '/'))) return true;
+      return false;
+    };
+    $('#hrm-app').innerHTML = `
+      <div class="app-shell">
+        <aside class="rail" aria-label="Điều hướng phân hệ">
+          <button type="button" class="rail-launcher" id="app-launcher" title="Chuyển phân hệ" aria-label="Chuyển phân hệ">${icon('grid9')}</button>
+          <nav class="rail-nav" id="rail-nav">
+            ${items.map(item => {
+              const cnt = typeof item.count === 'function' ? item.count() : item.count;
+              return `<a class="rail-item${isRailActive(item) ? ' active' : ''}" href="#/${esc(item.path)}" title="${esc(item.label)}">
+                <span class="rail-icon-wrap">${icon(item.icon || 'file')}${cnt ? `<span class="rail-badge">${esc(cnt)}</span>` : ''}</span>
+                <span class="rail-label">${esc(item.label)}</span>
+              </a>`;
+            }).join('')}
+          </nav>
+          <div class="rail-footer">
+            <button type="button" class="rail-item rail-help" id="rail-help" title="Hướng dẫn chạy thử & Phím tắt">
+              <span class="rail-icon-wrap">${icon('help')}</span>
+              <span class="rail-label">Hỗ trợ</span>
+            </button>
+          </div>
+        </aside>
+        <div class="workspace-shell">
+          <header class="ws-header">
+            <div class="ws-header-left">
+              <div id="ws-add-wrap"></div>
+              <h1 class="ws-title" id="ws-title">${esc(module?.label || 'ACEO HRM')}</h1>
+            </div>
+            <div class="ws-header-right">
+              <div class="ws-search">
+                ${icon('search', 'ws-search-icon')}
+                <input type="search" id="ws-search-input" placeholder="Tìm kiếm" aria-label="Tìm kiếm">
+                <button type="button" class="ws-search-filter" id="ws-search-filter" title="Bộ lọc nâng cao" aria-label="Bộ lọc nâng cao">${icon('sliders', 'xs')}</button>
+              </div>
+              <button type="button" class="icon-button" id="notification-button" aria-label="Đơn chờ duyệt"></button>
+              <button type="button" class="avatar-trigger" id="user-button" aria-label="Tài khoản và đổi người đăng nhập"></button>
+            </div>
+          </header>
+          <main id="main" class="ws-main" tabindex="-1"></main>
+        </div>
+      </div>
+    `;
+    $('#app-launcher').onclick = e => { e.stopPropagation(); openAppSwitcher(e.currentTarget); };
+    $('#rail-help').onclick = () => openHelpModal();
+    $('#notification-button').onclick = e => { e.stopPropagation(); openNotificationsPopover(e.currentTarget); };
+    $('#user-button').onclick = e => { e.stopPropagation(); openUserMenu(e.currentTarget); };
+    renderTopRightControls();
+  }
+
+  function renderSettingsShell(module) {
+    const backPath = module?.settings?.backPath || `${activeModule}/danh-sach`;
+    $('#hrm-app').innerHTML = `
+      <div class="settings-mode-shell">
+        <div class="sidebar-mask" data-settings-mask></div>
+        <aside class="settings-sidebar" aria-label="Menu cài đặt">
+          <div class="settings-sidebar-top">
+            <a class="settings-back" href="#/${esc(backPath)}">${icon('chevronLeft', 'xs')}<span>Quay lại phân hệ</span></a>
+          </div>
+          <nav class="settings-nav" id="settings-nav"></nav>
+        </aside>
+        <div class="settings-shell">
+          <header class="settings-header">
+            <button type="button" class="icon-button mobile-only" data-settings-drawer-toggle aria-label="Mở menu cài đặt">${icon('menu')}</button>
+            <h1 class="settings-module-title">${esc(module?.label || 'Cài đặt')}</h1>
+            <div class="ws-header-right">
+              <button type="button" class="icon-button" id="notification-button" aria-label="Đơn chờ duyệt"></button>
+              <button type="button" class="avatar-trigger" id="user-button" aria-label="Tài khoản"></button>
+            </div>
+          </header>
+          <div class="settings-content-wrap">
+            <div class="settings-util-bar">
+              ${session.isHR ? `<button type="button" class="activity-btn" data-activity-history>${icon('history', 'sm')}<span>Lịch sử hoạt động</span></button>` : ''}
+            </div>
+            <main id="main" class="settings-main" tabindex="-1"></main>
+          </div>
+        </div>
+      </div>
+    `;
+    renderSettingsTreeOnly(module);
+    $('[data-settings-drawer-toggle]').onclick = () => document.body.classList.toggle('settings-drawer-open');
+    $('[data-settings-mask]').onclick = () => document.body.classList.remove('settings-drawer-open');
+    if ($('[data-activity-history]')) $('[data-activity-history]').onclick = () => ui.openActivityDrawer(activeModule);
+    $('#notification-button').onclick = e => { e.stopPropagation(); openNotificationsPopover(e.currentTarget); };
+    $('#user-button').onclick = e => { e.stopPropagation(); openUserMenu(e.currentTarget); };
+    renderTopRightControls();
+  }
+
+  function renderSettingsTreeOnly(module) {
+    const nav = $('#settings-nav');
+    if (!nav) return;
+    const tree = getSettingsTree(module);
+    const currentHash = `#/${activeModule}/${activeRelative.split('?')[0]}`;
+    const registry = [];
+    let idx = 0;
+    const allowed = item => !item.hrOnly || session.isHR;
+    const isSelected = item => (item.path && currentHash === `#/${item.path}`) || arr(item.children).some(isSelected);
+    function renderNode(item, isTreeChild = false) {
+      if (!allowed(item)) return '';
+      const i = idx++;
+      registry[i] = item;
+      const children = arr(item.children).filter(allowed);
+      const key = `set:${activeModule}:${item.id || item.label}`;
+      const isFlyout = item.flyout === true;
+      const expanded = expandedBranches.has(key) ? expandedBranches.get(key) : item.expanded !== false;
+      let html = '';
+      if (children.length && isFlyout) {
+        html = `<button type="button" class="set-row set-flyout-trigger${isSelected(item) ? ' active' : ''}" data-set-fly="${i}" aria-expanded="false"><span>${esc(item.label)}</span>${icon('chevron', 'xs set-chev')}</button>`;
+      } else if (children.length) {
+        html = `<button type="button" class="set-group-head" data-set-branch="${i}" aria-expanded="${expanded}">${item.icon ? icon(item.icon) : ''}<span>${esc(item.label)}</span>${icon(expanded ? 'down' : 'chevron', 'xs set-chev')}</button>`;
+        if (expanded) html += `<div class="set-tree">${children.map(c => renderNode(c, true)).join('')}</div>`;
+      } else {
+        const active = item.path && (currentHash === `#/${item.path}` || (item.matchPrefix && currentHash.startsWith(`#/${item.matchPrefix}`)));
+        html = `<a class="set-row${active ? ' active' : ''}" href="#/${esc(item.path)}"><span>${esc(item.label)}</span></a>`;
+      }
+      return `<div class="${isTreeChild ? 'set-tree-item' : 'set-group'}">${html}</div>`;
+    }
+    nav.innerHTML = tree.map(n => renderNode(n, false)).join('');
+    $$('[data-set-branch]', nav).forEach(btn => {
+      const item = registry[Number(btn.dataset.setBranch)];
+      const key = `set:${activeModule}:${item.id || item.label}`;
+      btn.onclick = () => {
+        expandedBranches.set(key, btn.getAttribute('aria-expanded') !== 'true');
+        closeFlyout();
+        renderSettingsTreeOnly(module);
+      };
+    });
+    bindSettingsFlyouts(registry);
+  }
+
+  function bindSettingsFlyouts(registry) {
+    const nav = $('#settings-nav');
+    if (!nav) return;
+    $$('[data-set-fly]', nav).forEach(btn => {
+      const item = registry[Number(btn.dataset.setFly)];
+      btn.onclick = e => {
+        e.stopPropagation();
+        if (btn.classList.contains('fly-active')) closeFlyout();
+        else openFlyout(item, btn);
+      };
+      btn.onpointerenter = e => { if (e.pointerType !== 'touch' && window.innerWidth >= 900) openFlyout(item, btn); };
+      btn.onpointerleave = () => { if (window.innerWidth >= 900) flyTimer = setTimeout(closeFlyout, 200); };
+    });
+  }
+
+  function openAppSwitcher(trigger) {
+    const list = [...modules.values()].sort((a, b) => (a.id === 'don-tu' ? -1 : b.id === 'don-tu' ? 1 : 0));
+    const upward = window.innerWidth < 900;
+    const pop = openPopover(trigger, `
+      <div class="switcher-head">
+        <img src="assets/images/brand/logo-aceo.png" alt="ACEO" class="switcher-logo">
+        <span class="prototype-tag">HRM</span>
+      </div>
+      <div class="switcher-grid">
+        ${list.map(m => `
+          <a class="switcher-tile${m.id === activeModule ? ' active' : ''}" href="#/${esc(m.defaultRoute || `${m.id}/danh-sach`)}">
+            <span class="switcher-icon" style="background:${esc(m.color || '#1463E6')}">${icon(m.icon || 'file')}</span>
+            <span class="switcher-name">${esc(m.label)}</span>
+          </a>
+        `).join('')}
+      </div>
+    `, { width: 290, upward, className: 'app-switcher-pop' });
+    $$('a', pop).forEach(a => { a.onclick = () => closePopovers(); });
+  }
+
+  function openNotificationsPopover(trigger) {
+    const pending = store.list('requests').filter(r => session.canApprove(r));
+    const pop = openPopover(trigger, `
+      <div class="popover-title">Đơn chờ bạn duyệt (${pending.length})</div>
+      <div class="notif-list">
+        ${pending.slice(0, 8).map(r => {
+          const emp = store.get('employees', r.employeeId);
+          const { steps, index, step } = currentRequestStep(r);
+          return `<button type="button" class="notif-item" data-notif-req="${esc(r.id)}">
+            ${avatar(emp)}
+            <div>
+              <strong>${esc(r.code)} · ${esc(emp?.name || 'Nhân viên')}</strong>
+              <small>${esc(HRM.donTu?.types?.[r.type]?.short || r.type)}${steps.length > 1 ? ` · Bước ${index + 1}/${steps.length} (${esc(step.label)})` : ''}</small>
+            </div>
+          </button>`;
+        }).join('') || '<p class="muted small" style="padding:14px 12px;margin:0">Không có đơn nào chờ bạn duyệt.</p>'}
+      </div>
+      <div class="popover-foot">
+        <a href="#/don-tu/danh-sach?tab=can-duyet" data-notif-all>Xem danh sách chờ duyệt ›</a>
+      </div>
+    `, { width: 320, align: 'right' });
+    $$('[data-notif-req]', pop).forEach(btn => {
+      btn.onclick = () => {
+        closePopovers();
+        if (HRM.donTu?.detailDrawer) HRM.donTu.detailDrawer(btn.dataset.notifReq);
+        else HRM.navigate(`don-tu/chi-tiet/${btn.dataset.notifReq}`);
+      };
+    });
+    $('[data-notif-all]', pop).onclick = () => closePopovers();
+  }
+
+  function openUserMenu(trigger) {
+    const pop = openPopover(trigger, `
+      <div class="cell-person" style="padding:4px 0 10px">${avatar(session.employee, true)}<div><strong>${esc(session.employee.name)}</strong><small>${esc(session.employee.email || session.employee.code)} · ${esc(roleLabels[session.role])}</small></div></div>
+      <div class="menu-label">ĐỔI NGƯỜI ĐANG ĐĂNG NHẬP</div>
+      <p class="small muted" style="margin:0 0 10px">Mô phỏng vai trò để thử quy trình duyệt nhiều bước & phân quyền.</p>
+      <div class="field">
+        <label class="field-label" for="session-employee">Nhân viên</label>
+        <select id="session-employee">${store.list('employees').filter(e => e.status !== 'nghi-viec').map(e => `<option value="${esc(e.id)}" ${e.id === session.employeeId ? 'selected' : ''}>${esc(e.code)} · ${esc(e.name)}</option>`).join('')}</select>
+      </div>
+      <div class="radio-options" style="margin-top:6px">
+        ${Object.entries(roleLabels).map(([key, label]) => `<label><input type="radio" name="session-role" value="${key}" ${session.role === key ? 'checked' : ''}>${label}</label>`).join('')}
+      </div>
+      <button class="button primary" data-switch style="width:100%;margin-top:8px">Đăng nhập vai trò này</button>
+      <hr class="section-divider" style="margin:14px 0">
+      <button class="button" data-reset style="width:100%">${icon('refresh')}Khôi phục dữ liệu mẫu</button>
+    `, { width: 320, align: 'right', className: 'user-menu-pop' });
+    $('[data-switch]', pop).onclick = () => {
+      session.switch($('#session-employee', pop).value, $('input[name=session-role]:checked', pop).value);
+      ui.toast(`Đang đăng nhập: ${session.employee.name} · ${roleLabels[session.role]}`);
+    };
+    $('[data-reset]', pop).onclick = async () => {
+      closePopovers();
+      if (await ui.confirmDialog({ title: 'Khôi phục dữ liệu mẫu', message: 'Toàn bộ thay đổi đang lưu trong trình duyệt sẽ được thay bằng dữ liệu mẫu.', confirmLabel: 'Khôi phục', danger: true })) {
+        store.reset();
+        ui.closeAll();
+        route();
+        ui.toast('Đã khôi phục dữ liệu mẫu.');
+      }
+    };
+  }
+
+  function openHelpModal() {
+    const view = ui.modal({
+      title: 'Không gian chạy thử ACEO HRM',
+      subtitle: 'Dữ liệu lưu cục bộ trên trình duyệt của bạn',
+      content: `
+        <div class="help-body">
+          <p><strong>Chuyển phân hệ:</strong> Bấm biểu tượng lưới 3×3 góc trên bên trái để chuyển giữa <em>Đơn từ</em> và <em>Hồ sơ nhân sự</em>.</p>
+          <p><strong>Thử quy trình duyệt & phân quyền:</strong> Bấm ảnh đại diện góc trên phải để đổi nhân viên hoặc vai trò (Nhân viên / Quản lý / HR).</p>
+          <p><strong>Cài đặt phân hệ:</strong> Khi đăng nhập quyền HR, bấm nút <em>⚙ Cài đặt</em> trên thanh công cụ để thiết lập loại đơn, danh mục, quy trình duyệt nhiều bước và đối tượng hồ sơ.</p>
+          <p><strong>Phím tắt:</strong> Nhấn <kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd> để tìm nhanh nhân viên và đơn từ ở mọi màn hình.</p>
+        </div>
+      `,
+      footer: '<button type="button" class="button primary" data-help-close>Đã hiểu</button>'
+    });
+    $('[data-help-close]', view.el).onclick = view.close;
+  }
+
+  function searchDialog(initialQuery = '') {
+    const view = ui.modal({
+      title: 'Tìm kiếm nhanh',
+      content: `<label class="input-search" style="width:100%">${icon('search')}<input type="search" data-global-query style="width:100%" value="${esc(initialQuery)}" placeholder="Nhập tên, mã nhân viên hoặc mã đơn…" aria-label="Từ khoá tìm kiếm"></label><div data-global-results></div>`
+    });
+    view.el.querySelector('.modal').style.width = '620px';
+    const input = $('[data-global-query]', view.el), result = $('[data-global-results]', view.el);
+    function search() {
+      const q = fold(input.value.trim());
+      const employees = store.list('employees').filter(e => fold(`${e.code} ${e.name}`).includes(q) && (session.isHR || session.isManager || e.id === session.employeeId)).slice(0, 6);
+      const requests = store.list('requests').filter(r => session.canSee(r) && fold(`${r.code} ${store.get('employees', r.employeeId)?.name} ${r.description}`).includes(q)).slice(0, 8);
+      result.innerHTML = `<div class="search-heading">NHÂN VIÊN</div>${employees.map(e => `<a class="search-result" href="#/ho-so/chi-tiet/${esc(e.id)}">${avatar(e)}<span>${esc(e.name)}<small>${esc(e.code)} · ${esc(store.catalog('phong_ban').find(d => d.id === e.departmentId)?.name || '')}</small></span></a>`).join('')}<div class="search-heading">ĐƠN TỪ</div>${requests.map(r => `<a class="search-result" href="#/don-tu/chi-tiet/${esc(r.id)}">${icon('file')}<span>${esc(r.code)} · ${esc(store.get('employees', r.employeeId)?.name)}<small>${esc(r.description || 'Xem chi tiết')}</small></span>${ui.badge(r.status)}</a>`).join('')}${!employees.length && !requests.length ? ui.emptyInline('Không tìm thấy kết quả nào') : ''}`;
+      $$('a', result).forEach(a => { a.onclick = view.close; });
+    }
+    input.oninput = search;
+    search();
+    input.focus();
+  }
+
+  function refreshNavigation() {
+    if (!booted) return;
+    renderTopRightControls();
+    const module = modules.get(activeModule);
+    if (!module) return;
+    if (isSettingsMode) {
+      renderSettingsTreeOnly(module);
+    } else {
+      const railNav = $('#rail-nav');
+      if (railNav) {
+        const items = getRailItems(module);
+        const currentPath = `${activeModule}/${activeRelative.split('?')[0]}`;
+        const isRailActive = item => currentPath === item.path || arr(item.match).some(p => currentPath === p || currentPath.startsWith(p + '/'));
+        railNav.innerHTML = items.map(item => {
+          const cnt = typeof item.count === 'function' ? item.count() : item.count;
+          return `<a class="rail-item${isRailActive(item) ? ' active' : ''}" href="#/${esc(item.path)}" title="${esc(item.label)}"><span class="rail-icon-wrap">${icon(item.icon || 'file')}${cnt ? `<span class="rail-badge">${esc(cnt)}</span>` : ''}</span><span class="rail-label">${esc(item.label)}</span></a>`;
+        }).join('');
+      }
+    }
+  }
+
+  function route() {
+    if (!booted) return;
+    let rawHash;
+    try { rawHash = decodeURIComponent(location.hash.replace(/^#\/?/, '')); } catch (_) { rawHash = ''; }
+    if (!rawHash) { location.replace('#/don-tu/danh-sach'); return; }
+    ui.closeAll();
+    document.body.classList.remove('settings-drawer-open');
+
+    const [pathOnly, queryStr = ''] = rawHash.split('?');
+    const parts = pathOnly.split('/').filter(Boolean);
+    activeModule = parts.shift() || 'don-tu';
+    const module = modules.get(activeModule);
+    const defaultRel = module?.defaultRoute ? module.defaultRoute.replace(`${activeModule}/`, '') : 'danh-sach';
+    const relPath = parts.join('/') || defaultRel;
+    activeRelative = queryStr ? `${relPath}?${queryStr}` : relPath;
+    const query = new URLSearchParams(queryStr);
+
+    isSettingsMode = relPath === 'cai-dat' || relPath.startsWith('cai-dat/');
+    document.body.classList.toggle('in-settings', isSettingsMode);
+
+    if (isSettingsMode) renderSettingsShell(module);
+    else renderWorkspaceShell(module);
+
+    let matched = false;
+    if (module) {
+      for (const [pattern, handler] of Object.entries(module.routes || {})) {
+        const p = pattern.split('/'), r = relPath.split('/');
+        if (p.length !== r.length || p.some((v, i) => !v.startsWith(':') && v !== r[i])) continue;
+        const params = {};
+        p.forEach((v, i) => { if (v.startsWith(':')) params[v.slice(1)] = r[i]; });
+        try {
+          handler({ params, query, container: ui.main(), hrm: HRM });
+        } catch (error) {
+          console.error(error);
+          ui.main().innerHTML = ui.empty('Không mở được màn hình', 'Dữ liệu không đầy đủ. Hãy thử mở lại hoặc khôi phục dữ liệu mẫu.');
+        }
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) {
+      ui.setHeader({ title: module?.label || 'Không tìm thấy trang' });
+      ui.main().innerHTML = `<div class="ws-content-pad"><div class="panel">${ui.empty('Không tìm thấy trang', 'Chọn một chức năng trong thanh điều hướng.')}</div></div>`;
+    }
+    ui.main()?.focus({ preventScroll: true });
+    window.scrollTo?.({ top: 0, behavior: 'instant' });
+  }
+
+  const HRM = window.HRM = {
+    registerModule(module) {
+      if (!module?.id) return;
+      modules.set(module.id, module);
+      if (booted) {
+        if (activeModule === module.id) route();
+        else refreshNavigation();
+      }
+    },
+    store, ui, util, session, modules,
+    refresh: () => refreshNavigation(),
+    navigate: path => { location.hash = `#/${path}`; },
+    replace: path => { location.replace(`#/${path}`); },
+    route
+  };
+
+  function boot() {
+    if (booted || !$('#hrm-app')) return;
+    booted = true;
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#hrm-flyout,[data-set-fly]')) closeFlyout();
+      if (!e.target.closest('.hrm-popover,#app-launcher,#user-button,#notification-button,#ws-plus-btn,[data-ws-cols-toggle],[data-ws-year],[data-ws-quick],[data-ws-tags],[data-bulk-tag]')) closePopovers();
+      if (e.target.closest('#settings-nav a')) document.body.classList.remove('settings-drawer-open');
+    });
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); searchDialog(); }
+      if (e.key === 'Escape') { closeFlyout(); closePopovers(); document.body.classList.remove('settings-drawer-open'); }
+    });
+    window.addEventListener('hashchange', route);
+    window.addEventListener('resize', () => { closeFlyout(); closePopovers(); });
+    store.onChange(() => refreshNavigation());
+    route();
+    if (storageError) ui.toast('Trình duyệt không cho lưu dữ liệu. Thay đổi chỉ giữ trong phiên này.', 'error');
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else setTimeout(boot, 0);
+  }
 })(window);
