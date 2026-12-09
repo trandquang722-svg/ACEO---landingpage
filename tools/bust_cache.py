@@ -5,7 +5,7 @@ import hashlib, re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-pat = re.compile(r'((?:href|src)=")(assets/(?:redesign|hrm)/[\w/.-]+\.(?:css|js))(?:\?v=[0-9a-f]+)?(")')
+pat = re.compile(r'((?:href|src)=")(assets/(?:redesign|hrm|hrm-app)/[\w/.-]+\.(?:css|js))(?:\?v=[0-9a-f]+)?(")')
 
 def ver(rel: str) -> str:
     f = ROOT / rel
