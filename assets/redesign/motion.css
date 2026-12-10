@@ -555,3 +555,14 @@
   outline-offset: -3px;
   border-radius: 4px;
 }
+
+/* COLOR-DEEPEN — giữ chữ trên các thẻ timeline trang chủ đủ tương phản.
+   Vẫn giữ scale, chuyển động và thẻ được focus; không làm mờ chữ thẻ còn lại. */
+.js .home-color .timeline-card-scene.has-focus .visual-card:not(.is-focus) {
+  opacity: 1;
+  filter: none;
+}
+.js .home-color .flow-step.is-running .flow-step-chip {
+  background: var(--c-pill);
+  color: color-mix(in srgb, var(--c-ember) 85%, var(--c-deep));
+}

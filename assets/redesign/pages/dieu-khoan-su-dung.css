@@ -1,22 +1,76 @@
 /* Chỉ áp dụng cho nội dung trang; kế thừa token và thành phần của site.css. */
 .content-page { overflow-wrap: anywhere; }
-.content-page .page-hero { padding-block: 56px 40px; background: var(--g-pastel-soft); }
+.content-page .eyebrow { color: color-mix(in srgb, var(--c-ember) 80%, var(--c-deep)); font-weight: 700; }
+.content-page > section {
+  --b1c: color-mix(in srgb, var(--c-ember) 26%, transparent);
+  --b2c: color-mix(in srgb, var(--m-people) 18%, transparent);
+}
+.content-page > section:nth-child(even) {
+  --b1c: color-mix(in srgb, var(--c-sunrise) 27%, transparent);
+  --b2c: color-mix(in srgb, var(--c-saffron) 18%, transparent);
+}
+.content-page > section::before {
+  background-image: radial-gradient(color-mix(in srgb, var(--c-ember) 38%, transparent) 1.3px, transparent 1.6px);
+}
+.content-page > section:nth-child(3n)::before {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--c-ember) 15%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--c-ember) 15%, transparent) 1px, transparent 1px);
+}
+.content-page > section::after {
+  background:
+    radial-gradient(circle 380px at var(--rx) var(--ry), transparent 377px, color-mix(in srgb, var(--c-ember) 24%, transparent) 378px 379.5px, transparent 380.5px),
+    radial-gradient(circle 250px at var(--rx) var(--ry), transparent 247px, color-mix(in srgb, var(--c-sunrise) 21%, transparent) 248px 249.5px, transparent 250.5px),
+    radial-gradient(40% 46% at var(--b1x) var(--b1y), var(--b1c), transparent 70%),
+    radial-gradient(36% 42% at var(--b2x) var(--b2y), var(--b2c), transparent 70%);
+}
+.content-page .page-hero {
+  padding-block: 56px 40px;
+  background:
+    radial-gradient(52% 64% at 88% 12%, color-mix(in srgb, var(--c-sunrise) 18%, transparent), transparent 72%),
+    radial-gradient(46% 58% at 12% 18%, color-mix(in srgb, var(--c-ember) 12%, transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c-pill) 28%, var(--c-band)) 0%, var(--c-surface) 48%, var(--c-canvas) 100%);
+  border-bottom: 1px solid color-mix(in srgb, var(--c-ember) 16%, var(--c-border));
+}
+.content-page .page-hero.band {
+  background:
+    radial-gradient(52% 64% at 88% 12%, color-mix(in srgb, var(--c-sunrise) 20%, transparent), transparent 72%),
+    radial-gradient(46% 58% at 12% 18%, color-mix(in srgb, var(--c-ember) 14%, transparent), transparent 72%),
+    var(--g-band);
+  border-bottom: 1px solid color-mix(in srgb, var(--c-ember) 20%, var(--c-border));
+}
 .content-page .page-hero h1 { max-width: 960px; margin: 0 auto; font-size: clamp(2rem, 4vw, 3.25rem); }
 .content-page .lead { max-width: 780px; margin: 20px auto 0; }
 .content-page h2 { font-size: clamp(1.6rem, 3vw, 2.375rem); }
 .content-page h3 { font-size: 1.25rem; }
 .content-page .page-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.content-page .page-panel { min-width: 0; padding: 30px; border: 1px solid var(--c-border); border-radius: 24px; background: var(--g-pastel); }
+.content-page .page-panel {
+  min-width: 0;
+  padding: 30px;
+  border: 1px solid color-mix(in srgb, var(--c-ember) 16%, var(--c-border));
+  border-radius: 24px;
+  background: var(--g-pastel);
+  box-shadow: var(--shadow-card);
+}
 .content-page .page-panel > .app-icon { margin-bottom: 20px; }
-.content-page .page-panel h2, .content-page .page-panel h3 { margin-bottom: 14px; }
+.content-page .page-panel h2, .content-page .page-panel h3 { margin-bottom: 14px; color: var(--c-ink); }
 .content-page .page-panel p + p { margin-top: 12px; }
 .content-page .page-panel dl { margin: 20px 0 0; }
-.content-page .page-panel dt { font-weight: 600; margin-top: 16px; }
+.content-page .page-panel dt { font-weight: 600; margin-top: 16px; color: var(--c-ink); }
 .content-page .page-panel dd { margin: 4px 0 0; color: var(--c-ink-2); }
 .content-page .page-panel p, .content-page .page-panel li { color: var(--c-ink-2); }
-.content-page .page-panel a:not(.button) { color: var(--c-ember); text-decoration: underline; text-underline-offset: 3px; }
+.content-page .page-panel a:not(.button) { color: color-mix(in srgb, var(--c-ember) 78%, var(--c-deep)); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+.content-page .page-panel a:not(.button):hover { color: var(--c-deep); }
 .content-page .page-jump { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 28px; }
-.content-page .page-jump a, .content-page .page-chip { padding: 10px 16px; border-radius: var(--radius-pill); border: 1px solid var(--c-border); background: var(--c-card); font: inherit; color: var(--c-ember); }
+.content-page .page-jump a, .content-page .page-chip {
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid color-mix(in srgb, var(--c-ember) 22%, var(--c-border));
+  background: var(--c-pill);
+  font: inherit;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--c-ember) 72%, var(--c-deep));
+}
 .content-page [id] { scroll-margin-top: 100px; }
 .content-page .page-cta { text-align: center; }
 .content-page .page-cta .button-row { margin-top: 24px; }
@@ -35,4 +89,11 @@
 
 .legal-content { max-width: 960px; display: grid; gap: 24px; }
 .legal-content h2 { font-size: clamp(1.25rem, 2vw, 1.65rem); }
-.draft-notice { margin-top: 20px; border-left: 4px solid var(--c-ember) !important; }
+.content-page .draft-notice {
+  margin-top: 20px;
+  background: var(--c-pill);
+  border-color: color-mix(in srgb, var(--c-ember) 28%, var(--c-border));
+  border-left: 4px solid var(--c-ember) !important;
+  box-shadow: var(--shadow-card);
+}
+.content-page .draft-notice strong { color: var(--c-deep); }

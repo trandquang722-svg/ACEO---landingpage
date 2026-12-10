@@ -2038,3 +2038,158 @@ main > section::after {
 @media (prefers-reduced-motion: reduce) {
   main > section::after { animation: none; }
 }
+
+/* Lớp nền dùng chung (đặt bằng class trên <section>):
+   .band = dải xanh nhạt xen kẽ; .band-deep = tuyến nhấn nền xanh đậm, chữ trắng. */
+main > section.band { background: var(--g-band); }
+main > section.band-deep { background: var(--g-deep); color: #fff; }
+main > section.band-deep :is(h1, h2, h3, h4, strong) { color: #fff; }
+main > section.band-deep :is(p, li, dd, .lead, .section-lead) { color: var(--c-on-deep-2); }
+main > section.band-deep .eyebrow { color: #FFC24A; }
+main > section.band-deep::before { background-image: radial-gradient(rgba(255, 255, 255, .22) 1.3px, transparent 1.6px); }
+main > section.band-deep::after {
+  background:
+    radial-gradient(circle 380px at var(--rx) var(--ry), transparent 377px, rgba(255, 255, 255, .18) 378px 379.5px, transparent 380.5px),
+    radial-gradient(circle 250px at var(--rx) var(--ry), transparent 247px, rgba(124, 203, 245, .22) 248px 249.5px, transparent 250.5px),
+    radial-gradient(40% 46% at var(--b1x) var(--b1y), rgba(30, 167, 239, .35), transparent 70%),
+    radial-gradient(36% 42% at var(--b2x) var(--b2y), rgba(124, 110, 255, .30), transparent 70%);
+}
+
+/* COLOR-DEEPEN — chỉ trang chủ; .home-color chỉ được gắn trong index.html.
+   Giữ nguyên token, bố cục, nội dung và các khối shared. */
+body:has(> main > .home-color.home-hero) {
+  background: linear-gradient(180deg, #E3EDFF, var(--c-canvas) 650px) no-repeat;
+}
+main > .home-color.home-hero {
+  background: linear-gradient(180deg, #E3EDFF 0%, var(--c-canvas) 100%);
+}
+main > .home-color.ecosystem { background: var(--c-canvas); }
+.home-color .hero-canvas {
+  background-image:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--c-ember) 15%, transparent) 1px, transparent 0),
+    radial-gradient(60% 65% at 55% 45%, color-mix(in srgb, var(--c-ember) 21%, transparent), color-mix(in srgb, var(--c-sunrise) 15%, transparent) 50%, transparent 80%),
+    var(--g-pastel);
+  border-color: var(--c-border);
+  box-shadow: var(--shadow-float);
+}
+
+/* Thẻ pastel trên trắng, thẻ trắng trên band; không thay kích thước viền. */
+.home-color :is(.insight-card, .module-group-card, .trust-card, .bento-card, .resource-card, .case-card, .department-panel, .service-offers, .method-steps > li, .pricing-frame) {
+  background: var(--g-pastel);
+  border-color: var(--c-border);
+  box-shadow: var(--shadow-card);
+}
+.home-color .hero-pillars > div {
+  background: var(--g-pastel);
+  box-shadow: var(--shadow-card), inset 0 0 0 1px var(--c-border);
+}
+.home-color.band :is(.insight-card, .module-group-card, .trust-card, .department-panel, .service-offers, .method-steps > li) {
+  background: var(--c-card);
+}
+.home-color .plan.featured { background: var(--c-card); border-color: var(--c-ember); }
+.home-color :is(.art-note, .card-ellipsis) { color: var(--c-ink-2); }
+.home-color .visual-card-top > span:not(.data-icon):not(.card-ellipsis),
+.home-color .hero-facts > span { color: var(--c-ink-2); }
+.home-color .depth-back { opacity: 1; filter: none; }
+.home-color .eyebrow { color: var(--c-ember); font-weight: 700; }
+.home-color :is(.hero-pillars strong, .text-link, .resource-link, .bento-number, .pricing-link, .time-entry time, .time-tag, .hero-metrics dt) {
+  color: color-mix(in srgb, var(--c-ember) 85%, var(--c-deep));
+}
+
+/* #1463E6 / #DCE8FF = 4.30:1: pha nhẹ xanh đậm cho chữ pill đạt AA.
+   Giữ xanh hành động nguyên bản ở nút, link và eyebrow trên nền đủ sáng. */
+.home-color :is(.data-chip, .flow-step-chip, .step-num, .case-chips span, .module-links a, .roadmap-badge, .module-badge, .orbit-legend li) {
+  background: var(--c-pill);
+  color: color-mix(in srgb, var(--c-ember) 85%, var(--c-deep));
+  font-weight: 700;
+}
+.home-color .orbit-legend li strong { color: inherit; }
+.home-color .avatar-berry { color: var(--c-ink); }
+
+/* Phủ xanh đậm trên gradient gốc: C9DAFF vẫn đạt AA ở đầu sáng và trên kính. */
+main > .home-color.band-deep {
+  background:
+    linear-gradient(color-mix(in srgb, var(--c-deep) 80%, transparent), color-mix(in srgb, var(--c-deep) 80%, transparent)),
+    var(--g-deep);
+  color: var(--c-card);
+}
+.home-color.band-deep .insight-card {
+  background: color-mix(in srgb, var(--c-card) 8%, transparent);
+  border-color: color-mix(in srgb, var(--c-card) 18%, transparent);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(12px);
+}
+.home-color.band-deep :is(h2, h3, strong) { color: var(--c-card); }
+.home-color.band-deep :is(p, li, dd) { color: var(--c-on-deep-2); }
+.home-color.band-deep .eyebrow { color: #FFC24A; }
+.home-color.band-deep .primary { background: var(--c-card); color: var(--c-ember); }
+.home-color.band-deep .primary:hover { background: var(--c-surface); }
+.home-color.band-deep .secondary {
+  background: transparent;
+  border-color: var(--c-card);
+  color: var(--c-card);
+}
+.home-color.band-deep .secondary:hover { background: color-mix(in srgb, var(--c-card) 8%, transparent); }
+.home-color.band-deep .cta-promises .ico { color: var(--c-on-deep-2); }
+.home-color.band-deep :focus-visible { outline-color: var(--c-card); }
+
+/* Cường độ chấm/lưới/vòng/quầng ×1.5; biến cục bộ giữ trang con nguyên trạng. */
+main > .home-color {
+  --b1c: color-mix(in srgb, var(--c-ember) 25.5%, transparent);
+  --b2c: color-mix(in srgb, var(--m-people) 18%, transparent);
+  --home-pattern: color-mix(in srgb, var(--c-ember) 39%, transparent);
+  --home-grid: color-mix(in srgb, var(--c-ember) 15%, transparent);
+  --home-ring-1: color-mix(in srgb, var(--c-ember) 24%, transparent);
+  --home-ring-2: color-mix(in srgb, var(--c-sunrise) 21%, transparent);
+}
+main > .home-color:nth-child(even) {
+  --b1c: color-mix(in srgb, var(--c-sunrise) 27%, transparent);
+  --b2c: color-mix(in srgb, var(--c-saffron) 18%, transparent);
+}
+main > .home-color.band-deep {
+  --b1c: color-mix(in srgb, var(--c-sunrise) 52.5%, transparent);
+  --b2c: color-mix(in srgb, var(--c-saffron) 27%, transparent);
+  --home-pattern: color-mix(in srgb, var(--c-card) 33%, transparent);
+  --home-grid: color-mix(in srgb, var(--c-card) 15%, transparent);
+  --home-ring-1: color-mix(in srgb, var(--c-card) 27%, transparent);
+  --home-ring-2: color-mix(in srgb, var(--c-on-deep-2) 33%, transparent);
+}
+main > section.home-color::before {
+  background-image: radial-gradient(var(--home-pattern) 1.3px, transparent 1.6px);
+}
+main > section.home-color:nth-child(3n):not(.band-deep)::before {
+  background-image:
+    linear-gradient(var(--home-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--home-grid) 1px, transparent 1px);
+}
+main > section.home-color::after {
+  background:
+    radial-gradient(circle 380px at var(--rx) var(--ry), transparent 377px, var(--home-ring-1) 378px 379.5px, transparent 380.5px),
+    radial-gradient(circle 250px at var(--rx) var(--ry), transparent 247px, var(--home-ring-2) 248px 249.5px, transparent 250.5px),
+    radial-gradient(40% 46% at var(--b1x) var(--b1y), var(--b1c), transparent 70%),
+    radial-gradient(36% 42% at var(--b2x) var(--b2y), var(--b2c), transparent 70%);
+}
+main > section.home-color.band-deep::after {
+  -webkit-mask-image: linear-gradient(90deg, #000, transparent 12%, transparent 88%, #000);
+          mask-image: linear-gradient(90deg, #000, transparent 12%, transparent 88%, #000);
+}
+/* Giữ vùng chữ hero sạch; điểm nhấn màu tập trung quanh minh họa. */
+main > section.home-color.home-hero::before,
+main > section.home-color.home-hero::after {
+  -webkit-mask-image: linear-gradient(90deg, transparent 42%, #000 70%);
+          mask-image: linear-gradient(90deg, transparent 42%, #000 70%);
+}
+@media (max-width: 767px) {
+  main > section.home-color::after {
+    background:
+      radial-gradient(60% 40% at var(--b1x) var(--b1y), var(--b1c), transparent 70%),
+      radial-gradient(60% 40% at var(--b2x) var(--b2y), var(--b2c), transparent 70%);
+  }
+  main > section.home-color.home-hero::before,
+  main > section.home-color.home-hero::after {
+    -webkit-mask-image: linear-gradient(180deg, transparent 620px, #000 900px);
+            mask-image: linear-gradient(180deg, transparent 620px, #000 900px);
+  }
+  .home-color .pricing-frame { background: transparent; box-shadow: none; }
+  .home-color .plan:not(.featured) { background: var(--g-pastel); }
+}
