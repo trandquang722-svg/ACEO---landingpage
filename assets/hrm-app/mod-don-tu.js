@@ -101,16 +101,16 @@
   };
 
   const types = {
-    'xin-nghi': { label: 'Đơn xin nghỉ', short: 'Xin nghỉ', mark: 'NP', color: '#1463E6', reason: 'ly_do_xin_nghi' },
-    'vang-mat': { label: 'Đơn vắng mặt', short: 'Vắng mặt', mark: 'VM', color: '#B36B21', reason: 'ly_do_vang_mat' },
-    'lam-them': { label: 'Đơn làm thêm (OT)', short: 'Làm thêm', mark: 'OT', color: '#7C50D9', reason: 'ly_do_lam_them' },
-    'checkin-out': { label: 'Đơn checkin/out', short: 'Checkin/out', mark: 'CC', color: '#1799A6', reason: 'ly_do_checkin_out' },
-    'doi-ca': { label: 'Đơn đổi ca', short: 'Đổi ca', mark: 'ĐC', color: '#E27F43' },
-    'tang-ca': { label: 'Đơn tăng ca', short: 'Tăng ca', mark: 'TC', color: '#536DD9', reason: 'ly_do_lam_them' },
-    'dang-ky-ca': { label: 'Đơn đăng ký ca', short: 'Đăng ký ca', mark: 'CA', color: '#31977E' },
-    'cong-tac': { label: 'Đơn công tác', short: 'Công tác', mark: 'CT', color: '#308BB8', reason: 'ly_do_cong_tac' },
-    'che-do': { label: 'Đơn làm theo chế độ', short: 'Theo chế độ', mark: 'CĐ', color: '#B6549A', reason: 'ly_do_che_do' },
-    'thoi-viec': { label: 'Đơn thôi việc', short: 'Thôi việc', mark: 'TV', color: '#D05D69', reason: 'ly_do_thoi_viec' }
+    'xin-nghi': { label: 'Đơn xin nghỉ', short: 'Xin nghỉ', mark: 'NP', color: 'var(--aceo-brand)', reason: 'ly_do_xin_nghi' },
+    'vang-mat': { label: 'Đơn vắng mặt', short: 'Vắng mặt', mark: 'VM', color: 'var(--aceo-warning)', reason: 'ly_do_vang_mat' },
+    'lam-them': { label: 'Đơn làm thêm (OT)', short: 'Làm thêm', mark: 'OT', color: 'var(--aceo-purple)', reason: 'ly_do_lam_them' },
+    'checkin-out': { label: 'Đơn checkin/out', short: 'Checkin/out', mark: 'CC', color: 'var(--aceo-brand)', reason: 'ly_do_checkin_out' },
+    'doi-ca': { label: 'Đơn đổi ca', short: 'Đổi ca', mark: 'ĐC', color: 'var(--aceo-warning)' },
+    'tang-ca': { label: 'Đơn tăng ca', short: 'Tăng ca', mark: 'TC', color: 'var(--aceo-brand)', reason: 'ly_do_lam_them' },
+    'dang-ky-ca': { label: 'Đơn đăng ký ca', short: 'Đăng ký ca', mark: 'CA', color: 'var(--aceo-success)' },
+    'cong-tac': { label: 'Đơn công tác', short: 'Công tác', mark: 'CT', color: 'var(--aceo-brand)', reason: 'ly_do_cong_tac' },
+    'che-do': { label: 'Đơn làm theo chế độ', short: 'Theo chế độ', mark: 'CĐ', color: 'var(--aceo-purple)', reason: 'ly_do_che_do' },
+    'thoi-viec': { label: 'Đơn thôi việc', short: 'Thôi việc', mark: 'TV', color: 'var(--aceo-danger)', reason: 'ly_do_thoi_viec' }
   };
 
   const catalogs = {
@@ -137,7 +137,7 @@
 
   const options = key => store.catalog(key).filter(x => x.active !== false).map(x => ({ value: x.id, label: x.name }));
   const catalogName = (key, id) => (key && id ? store.catalog(key).find(x => x.id === id)?.name || '—' : '—');
-  const typeMarker = type => { const t = types[type] || { mark: 'ĐT', color: '#1463E6' }; return `<span class="type-marker" style="--tone:${t.color};--tint:${t.color}16">${t.mark}</span>`; };
+  const typeMarker = type => { const t = types[type] || { mark: 'ĐT', color: 'var(--aceo-brand)' }; return `<span class="type-marker" style="--tone:${t.color};--tint:color-mix(in srgb, ${t.color} 10%, var(--aceo-surface))">${t.mark}</span>`; };
   const settingKey = type => `su_dung_don_${type.replace(/-/g, '_')}`;
   function settings(type) {
     const result = {};
@@ -658,7 +658,7 @@
     const defaultSingle = isDefaultSingleManagerWorkflow(wf);
 
     const view = ui.drawer({
-      title: `${record && !copy ? 'Chỉnh sửa' : copy ? 'Sao chép' : 'Tạo'} ${types[type].label.charAt(0).toLowerCase() + types[type].label.slice(1)}`,
+      title: `THÔNG TIN ${types[type].label.toLocaleUpperCase('vi-VN')}`,
       subtitle: record && !copy ? record.code : 'ĐƠN TỪ / TẠO ĐƠN',
       footer: `<button class="button" data-cancel>Đóng</button><button class="button primary" data-submit>${ui.icon('check')}Gửi duyệt</button>`
     });
@@ -787,7 +787,7 @@
     const approveLabel = steps.length > 1 ? `Duyệt bước ${index + 1}/${steps.length}` : 'Duyệt';
 
     const view = ui.drawer({
-      title: type.label,
+      title: `THÔNG TIN ${type.label.toLocaleUpperCase('vi-VN')}`,
       subtitle: r.code,
       footer: `
         ${canAct ? `<button class="button success" data-action="da-duyet">${ui.icon('check')}${esc(approveLabel)}</button><button class="button danger" data-action="khong-duyet">Không duyệt</button>` : ''}
@@ -944,7 +944,7 @@
 
   function requestColumns() {
     return [
-      { key: 'code', label: 'Mã đơn', render: r => `<span style="color:#1463E6;font-weight:500">${esc(r.code)}</span>${r.lineCount ? `<small class="muted" style="display:block;margin-top:2px">Dòng ${r.lineNumber}/${r.lineCount}</small>` : ''}` },
+      { key: 'code', label: 'Mã đơn', render: r => `<span style="color:var(--aceo-brand);font-weight:500">${esc(r.code)}</span>${r.lineCount ? `<small class="muted" style="display:block;margin-top:2px">Dòng ${r.lineNumber}/${r.lineCount}</small>` : ''}` },
       { key: 'type', label: 'Loại đơn', value: r => types[r.type]?.label || r.type, render: r => `<span class="cell-type">${typeMarker(r.type)}${esc(types[r.type]?.short || r.type)}</span>` },
       { key: 'employeeId', label: 'Nhân viên', value: r => person(r.employeeId)?.name || r.employeeId, render: r => `<div class="cell-person">${ui.avatar(r.employeeId)}<span>${esc(person(r.employeeId)?.name || r.employeeId)}<small>${esc(catalogName('phong_ban', person(r.employeeId)?.departmentId))}</small></span></div>` },
       { key: 'date', label: 'Thời gian', value: r => startDate(r), render: r => `<span style="font-size:12.5px">${esc(dateLabel(r))}</span>` },
@@ -1072,6 +1072,7 @@
       rows: () => visible().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))),
       transformRows: splitRows,
       activeTab: allowedTab,
+      tabIconPosition: 'top',
       dateOf: r => startDate(r) || String(r.createdAt || '').slice(0, 10),
       yearFilter: {
         defaultYear: u.today().slice(0, 4),
@@ -1083,11 +1084,11 @@
         test: (r, year) => String(startDate(r) || r.createdAt || '').slice(0, 4) === year
       },
       tabs: [
-        { id: 'can-duyet', icon: 'approve', label: 'Đơn từ bạn duyệt - Chờ duyệt', test: r => session.canApprove(r) },
+        { id: 'can-duyet', icon: 'approve', label: 'Chờ bạn duyệt', test: r => session.canApprove(r) },
         { id: 'cho-duyet', icon: 'clock', label: 'Chờ duyệt', test: r => r.status === 'cho-duyet' },
         { id: 'da-duyet', icon: 'check', label: 'Đã duyệt', test: r => r.status === 'da-duyet' },
-        { id: 'cua-ban', icon: 'user', label: 'Đơn từ của bạn', test: r => r.employeeId === session.employeeId || r.createdBy === session.employeeId },
-        { id: 'phong-ban', icon: 'users', label: 'Đơn từ phòng ban bạn', test: r => person(r.employeeId)?.departmentId === session.employee.departmentId },
+        { id: 'cua-ban', icon: 'user', label: 'Đơn của bạn', test: r => r.employeeId === session.employeeId || r.createdBy === session.employeeId },
+        { id: 'phong-ban', icon: 'users', label: 'Phòng ban bạn', test: r => person(r.employeeId)?.departmentId === session.employee.departmentId },
         { id: 'tat-ca', icon: 'menu', label: 'Tất cả', visible: () => session.role !== 'employee', test: () => true }
       ],
       sideFilters: [
@@ -1178,10 +1179,10 @@
     const kindNames = { ngay: 'ngày', tuan: 'tuần', thang: 'tháng', nam: 'năm' };
     ui.main().innerHTML = `<div class="ws-content-pad">
       <div class="stats-grid">
-        <div class="panel stat-card"><span class="stat-icon" style="--tone:#D99600;--tint:#FFF6DF">${ui.icon('clock')}</span><div><div class="stat-label">Chờ duyệt quá 2 ngày</div><div class="stat-value">${data.overduePending.length}</div><div class="stat-note">Cần nhắc người duyệt</div></div></div>
-        <div class="panel stat-card"><span class="stat-icon" style="--tone:#E5484D;--tint:#FFF0F0">${ui.icon('alert')}</span><div><div class="stat-label">Sắp tự động không duyệt</div><div class="stat-value">${data.autoRejectSoon.length}</div><div class="stat-note">Thuộc kỳ đã chốt</div></div></div>
-        <div class="panel stat-card"><span class="stat-icon" style="--tone:#7C50D9;--tint:#F2EDFC">${ui.icon('briefcase')}</span><div><div class="stat-label">Vượt / tiệm cận giới hạn OT</div><div class="stat-value">${data.otAlerts.length}</div><div class="stat-note">Từ 80% hạn mức trở lên</div></div></div>
-        <div class="panel stat-card"><span class="stat-icon" style="--tone:#1463E6;--tint:#EEF4FF">${ui.icon('users')}</span><div><div class="stat-label">Quỹ phép âm / sắp hết</div><div class="stat-value">${data.quotaAlerts.length}</div><div class="stat-note">Âm hoặc còn ≤ 1 ngày</div></div></div>
+        <div class="panel stat-card"><span class="stat-icon" style="--tone:var(--aceo-warning);--tint:var(--aceo-warning-soft)">${ui.icon('clock')}</span><div><div class="stat-label">Chờ duyệt quá 2 ngày</div><div class="stat-value">${data.overduePending.length}</div><div class="stat-note">Cần nhắc người duyệt</div></div></div>
+        <div class="panel stat-card"><span class="stat-icon" style="--tone:var(--aceo-danger);--tint:var(--aceo-danger-soft)">${ui.icon('alert')}</span><div><div class="stat-label">Sắp tự động không duyệt</div><div class="stat-value">${data.autoRejectSoon.length}</div><div class="stat-note">Thuộc kỳ đã chốt</div></div></div>
+        <div class="panel stat-card"><span class="stat-icon" style="--tone:var(--aceo-purple);--tint:var(--aceo-surface-muted)">${ui.icon('briefcase')}</span><div><div class="stat-label">Vượt / tiệm cận giới hạn OT</div><div class="stat-value">${data.otAlerts.length}</div><div class="stat-note">Từ 80% hạn mức trở lên</div></div></div>
+        <div class="panel stat-card"><span class="stat-icon" style="--tone:var(--aceo-brand);--tint:var(--aceo-brand-soft)">${ui.icon('users')}</span><div><div class="stat-label">Quỹ phép âm / sắp hết</div><div class="stat-value">${data.quotaAlerts.length}</div><div class="stat-note">Âm hoặc còn ≤ 1 ngày</div></div></div>
       </div>
       <div class="alert-groups">
         <section class="alert-card">
@@ -1223,10 +1224,10 @@
     const ot = rows.filter(r => ['lam-them', 'tang-ca'].includes(r.type) && r.status === 'da-duyet' && String(r.data?.date).slice(0, 7) === month).reduce((sum, r) => sum + Number(r.data?.hours || 0), 0);
     const mine = rows.filter(r => session.canApprove(r));
     const stats = [
-      { label: 'Đơn đang chờ duyệt', value: pending.length, note: 'Cần được xử lý', icon: 'clock', tone: '#D99600', tint: '#FFF6DF' },
-      { label: 'Đã duyệt tháng này', value: approved.length, note: `Tháng ${month.split('-').reverse().join('/')}`, icon: 'check', tone: '#16A06B', tint: '#E8F8F1' },
-      { label: 'Đơn không được duyệt', value: rejected.length, note: 'Trong phạm vi bạn được xem', icon: 'file', tone: '#E5484D', tint: '#FFF0F0' },
-      { label: 'Giờ OT đã duyệt tháng', value: u.number(ot), note: 'Gồm làm thêm và tăng ca', icon: 'briefcase', tone: '#7C50D9', tint: '#F2EDFC' }
+      { label: 'Đơn đang chờ duyệt', value: pending.length, note: 'Cần được xử lý', icon: 'clock', tone: 'var(--aceo-warning)', tint: 'var(--aceo-warning-soft)' },
+      { label: 'Đã duyệt tháng này', value: approved.length, note: `Tháng ${month.split('-').reverse().join('/')}`, icon: 'check', tone: 'var(--aceo-success)', tint: 'var(--aceo-success-soft)' },
+      { label: 'Đơn không được duyệt', value: rejected.length, note: 'Trong phạm vi bạn được xem', icon: 'file', tone: 'var(--aceo-danger)', tint: 'var(--aceo-danger-soft)' },
+      { label: 'Giờ OT đã duyệt tháng', value: u.number(ot), note: 'Gồm làm thêm và tăng ca', icon: 'briefcase', tone: 'var(--aceo-purple)', tint: 'var(--aceo-surface-muted)' }
     ];
     const counts = Object.keys(types).map(type => ({ type, count: rows.filter(r => r.type === type && String(r.createdAt).slice(0, 7) === month).length }));
     const max = Math.max(1, ...counts.map(x => x.count));
@@ -1251,6 +1252,7 @@
 
     ui.dataTable($('[data-overview-requests]', ui.main()), {
       rows: () => visible().filter(r => session.canApprove(r)),
+      rowActions: requestActions(),
       columns: requestColumns().filter(c => !['reason', 'createdAt'].includes(c.key)),
       filters: [],
       pageSize: 10,
@@ -1488,7 +1490,7 @@
     id: 'don-tu',
     label: 'Đơn từ',
     icon: 'doc',
-    color: '#1463E6',
+    color: 'var(--aceo-brand)',
     defaultRoute: 'don-tu/danh-sach',
     rail: () => [
       { id: 'tong-quan', label: 'Dashboard', icon: 'dashboard', path: 'don-tu/tong-quan' },

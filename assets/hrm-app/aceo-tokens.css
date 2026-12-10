@@ -1,0 +1,202 @@
+/**
+ * ACEO Design System Tokens cho phân hệ HRM (/phanhehrm)
+ * Nguồn trích xuất:
+ * - docs/hrm-app/ref/aceo/*.tokens.json & *.png
+ * - docs/hrm-app/ref/aceo2/*.tokens.json & *.png
+ * Tài liệu đặc tả: docs/hrm-app/ACEO-DESIGN.md
+ *
+ * Lưu ý: Tệp này CHỈ khai báo biến CSS trong :root (--aceo-*), không chứa selector khác.
+ */
+
+:root {
+  /* =========================================================================
+     1. MÀU THƯƠNG HIỆU & HÀNH ĐỘNG CHÍNH (Brand & Primary Actions)
+     ========================================================================= */
+  --aceo-brand: #0A74BB;                 /* rgb(10, 116, 187)  — 00-home.tokens.json (tên tổ chức header, sidebar active) */
+  --aceo-brand-table: #0685D6;           /* rgb(6, 133, 214)   — aceo2/02-cskh, 03-bao-gia, 08-kho-hang (nền th bảng) */
+  --aceo-brand-dark: #0072C6;            /* rgb(0, 114, 198)   — 15-bao-cao-cong-viec, 03-lich-lam-viec (nút Đồng ý, kính lúp, link tab) */
+  --aceo-brand-v2: #0070BA;              /* rgb(0, 112, 186)   — 06-quan-ly-nguoi-vao-ra-v2 (nút hành động V2 / hover đậm) */
+  --aceo-brand-tab: #007BFF;             /* rgb(0, 123, 255)   — aceo2/05-hop-dong, 06-so-thu-chi (tab phân loại active) */
+  --aceo-brand-page: #0284C7;            /* rgb(2, 132, 199)   — aceo2/08-kho-hang (trang phân trang active) */
+  --aceo-brand-classic: #337AB7;         /* rgb(51, 122, 183)  — 15-bao-cao-cong-viec (nút + Thêm mới Bootstrap) */
+  --aceo-brand-classic-border: #2E6DA4;  /* rgb(46, 109, 164)  — 15-bao-cao-cong-viec (viền nút #337AB7) */
+  --aceo-brand-modern: #2563EB;          /* rgb(37, 99, 235)   — aceo2/10-phieu-yeu-cau (nút tìm kiếm / lập phiếu mới) */
+  --aceo-brand-soft: #E0F2FE;            /* rgb(224, 242, 254) — aceo2/08-kho-hang (nền dòng nhóm bảng, nhấn nhẹ) */
+  --aceo-brand-soft-text: #0369A1;       /* rgb(3, 105, 161)   — aceo2/08-kho-hang (chữ trên nền --aceo-brand-soft) */
+  --aceo-brand-hover-row: #F0F7FF;       /* Hiện đại hoá nhẹ từ trục xanh ACEO — nền hover dòng bảng */
+  --aceo-brand-focus-ring: rgba(10, 116, 187, 0.25);
+
+  /* =========================================================================
+     2. MÀU NGỮ NGHĨA, TIỆN ÍCH & CỘT THAO TÁC (Semantic & Row Actions)
+     ========================================================================= */
+  --aceo-cta-red: #E53935;               /* Ảnh chụp 05-hop-dong, 02-cskh, 01-cham-cong-03..07 (viền & chữ + Thêm mới ▾) */
+  --aceo-cta-red-soft: #FFF5F5;          /* Ảnh chụp — nền hover nút viền đỏ */
+  --aceo-teal: #17B799;                  /* rgb(23, 183, 153)  — 15-bao-cao-cong-viec (nhãn tab chấm công/đơn từ, tiêu đề cây) */
+  --aceo-reload-bg: #BAEBE1;             /* rgb(186, 235, 225) — 15-bao-cao-cong-viec (nền & viền nút Tải lại) */
+  --aceo-reload-text: #444444;           /* rgb(68, 68, 68)    — 15-bao-cao-cong-viec (chữ nút Tải lại) */
+  --aceo-export-bg: #5CB85C;             /* Ảnh chụp 01-cham-cong-09..11 (nút Xuất dữ liệu, Tiện ích ▾) */
+  --aceo-export-hover: #4CAE4C;          /* Sắc đậm hơn của #5CB85C khi hover */
+
+  --aceo-success: #13864F;               /* Chuẩn HRM + ảnh 10-phieu-yeu-cau (duyệt, gia hạn HĐ, khen thưởng) */
+  --aceo-success-soft: #E8F8F1;          /* Nền badge Đã duyệt / Hiệu lực / Đang sử dụng */
+  --aceo-warning: #BD7600;               /* Ảnh 10-phieu-yeu-cau + chuẩn HRM (chờ duyệt, kỷ luật, miễn nhiệm, huỷ, tạm dừng) */
+  --aceo-warning-soft: #FFF6DF;          /* Nền badge Chờ duyệt / Thử việc / cảnh báo */
+  --aceo-toast-bg: #FFE58F;              /* Ảnh chụp aceo2/01-cham-cong-02 (toast Tải dữ liệu thành công) */
+  --aceo-toast-border: #E6B84C;          /* Ảnh chụp aceo2/01-cham-cong-02 (viền toast vàng) */
+  --aceo-danger: #DB3543;                /* Chuẩn HRM + ảnh chụp (không duyệt, thôi việc, chấm dứt HĐ, xoá) */
+  --aceo-danger-soft: #FFF0F0;           /* Nền badge Không duyệt / Hết hạn / Nghỉ việc */
+  --aceo-purple: #7952B3;                /* Chuẩn HRM (bổ nhiệm, sao chép đơn) */
+  --aceo-urgent-red: #FF0000;            /* rgb(255, 0, 0)     — 03-lich-lam-viec (nhấn ngày hôm nay trên lịch) */
+
+  /* Alias ngữ nghĩa cho cột THAO TÁC (hiển thị sẵn bên phải dòng) */
+  --aceo-action-blue: var(--aceo-brand);
+  --aceo-action-green: var(--aceo-success);
+  --aceo-action-orange: var(--aceo-warning);
+  --aceo-action-red: var(--aceo-danger);
+  --aceo-action-purple: var(--aceo-purple);
+  --aceo-action-gray: var(--aceo-text-muted);
+
+  /* =========================================================================
+     3. MÀU TRUNG TÍNH — NỀN, CHỮ, VIỀN (Neutrals: Surfaces, Text, Borders)
+     ========================================================================= */
+  --aceo-surface: #FFFFFF;               /* rgb(255, 255, 255) — 00-home (nền nội dung, bảng, input, drawer, modal) */
+  --aceo-surface-subtle: #F9FAFB;        /* rgb(249, 250, 251) — aceo2/10-phieu-yeu-cau (nền ô tìm kiếm hiện đại) */
+  --aceo-surface-alt: #F8FAFC;           /* rgb(248, 250, 252) — 06-vao-ra-v2, 08-kho-hang (nền th phụ, input V2, nút disabled) */
+  --aceo-zebra: #F5F5F5;                 /* rgb(245, 245, 245) — aceo2/08-kho-hang (dòng chẵn sọc ngựa vằn) */
+  --aceo-surface-muted: #F1F5F9;         /* rgb(241, 245, 249) — aceo2/08-kho-hang (nền nút Xóa bộ lọc, khu phụ) */
+  --aceo-tab-active-bg: #F1F1F1;         /* rgb(241, 241, 241) — 15-bao-cao-cong-viec (nền tab active cổ điển) */
+  --aceo-sidebar-bg: #E9EAED;            /* rgb(233, 234, 237) — 15-bao-cao-cong-viec body.bg (nền sidebar trái & canvas) */
+  --aceo-sidebar-sub-bg: #F3F4F6;        /* Ảnh chụp sidebar — nền mục con xổ dọc */
+  --aceo-sidebar-sub-active: #D8DCE0;    /* Ảnh chụp sidebar — nền mục con đang chọn */
+  --aceo-avatar-bg: #263238;             /* Ảnh chụp header — nền vòng tròn avatar mặc định */
+  --aceo-backdrop: rgba(0, 0, 0, 0.4);   /* Ảnh chụp 08-cskh (lớp phủ mờ sau modal/drawer) */
+
+  --aceo-border-soft: #E5E7EB;           /* rgb(229, 231, 235) — aceo2/06-so-thu-chi, 07-trien-khai, 10-phieu-yeu-cau */
+  --aceo-border: #DDDDDD;                /* rgb(221, 221, 221) — 00-home, 02-cskh, 05-hop-dong (viền chuẩn 1px) */
+  --aceo-border-input: #D1D5DB;          /* rgb(209, 213, 219) — aceo2/10-phieu-yeu-cau (viền ô tìm kiếm hiện đại) */
+  --aceo-border-strong: #CCCCCC;         /* rgb(204, 204, 204) — 03-lich, 04-tu-tai-lieu, 15-bao-cao (viền nút phụ/input) */
+  --aceo-border-slate: #CBD5E1;          /* rgb(203, 213, 225) — aceo2/08-kho-hang (viền nút phân trang, bộ lọc) */
+  --aceo-border-th: rgba(255, 255, 255, 0.28); /* Đường phân cột dịu mắt trên nền th xanh #0685D6 */
+
+  --aceo-text-inverse: #FFFFFF;          /* rgb(255, 255, 255) — chữ trên nền xanh ACEO / nút chính */
+  --aceo-text-muted: #64748B;            /* rgb(100, 116, 139) — 06-vao-ra-v2 (chữ trạng thái trống, ghi chú) */
+  --aceo-text-input-muted: #555555;      /* rgb(85, 85, 85)    — 15-bao-cao-cong-viec (chữ ô nhập phụ) */
+  --aceo-text-secondary: #475569;        /* rgb(71, 85, 105)   — 06-vao-ra-v2, 08-kho-hang (nhãn, th phụ, nút Xóa bộ lọc) */
+  --aceo-text-slate: #334155;            /* rgb(51, 65, 85)    — aceo2/08-kho-hang (chữ ô bảng & phân trang) */
+  --aceo-text: #333333;                  /* rgb(51, 51, 51)    — toàn bộ *.tokens.json (chữ nội dung chính toàn hệ thống) */
+  --aceo-text-modal: #252525;            /* rgb(37, 37, 37)    — 15-bao-cao-cong-viec (tiêu đề hộp Thông báo, nút ×) */
+  --aceo-text-ink: #1E293B;              /* rgb(30, 41, 59)    — 06-vao-ra-v2, 08-kho-hang (chữ input hiện đại) */
+  --aceo-text-strong: #0F172A;           /* rgb(15, 23, 42)    — 06-vao-ra-v2 (chữ ngày tháng đậm) */
+  --aceo-text-heading: #0B1F3A;          /* rgb(11, 31, 58)    — 06-vao-ra-v2 (tiêu đề trang cỡ lớn) */
+  --aceo-text-black: #000000;            /* rgb(0, 0, 0)       — 03-lich, 04-tu-tai-lieu, 15-bao-cao */
+
+  /* =========================================================================
+     4. FONT CHỮ, CỠ CHỮ, ĐỘ ĐẬM (Typography)
+     ========================================================================= */
+  --aceo-font-sans: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; /* 16/17 phân hệ trong *.tokens.json */
+  --aceo-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --aceo-text-xs: 11px;                  /* 15-bao-cao-cong-viec (th 11.05px), nhãn badge nhỏ */
+  --aceo-text-sm: 12px;                  /* 06-vao-ra-v2, 08-kho-hang, 15-bao-cao (th, nút phụ, ghi chú) */
+  --aceo-text-base: 13px;                /* Toàn bộ *.tokens.json (body, td, input, tab chuẩn ACEO) */
+  --aceo-text-md: 14px;                  /* 00-home (tên công ty header, tiêu đề trang chuẩn ACEO) */
+  --aceo-text-lg: 16px;                  /* Tiêu đề thẻ cài đặt / tiêu đề drawer */
+  --aceo-text-xl: 18px;                  /* 06-vao-ra-v2 (tiêu đề trang cỡ lớn QUẢN LÝ RA/VÀO) */
+  --aceo-text-modal-title: 24px;         /* 15-bao-cao-cong-viec (tiêu đề hộp Thông báo gốc) */
+
+  --aceo-weight-regular: 400;            /* body, td, input chuẩn */
+  --aceo-weight-medium: 500;             /* 02-cskh, 05-hop-dong (tab thường, liên kết) */
+  --aceo-weight-semibold: 600;           /* 05-hop-dong, 08-kho-hang (tab active, nút chính) */
+  --aceo-weight-bold: 700;               /* 00-home, 06-vao-ra-v2, 08-kho-hang (tiêu đề, th, trang active) */
+  --aceo-weight-extrabold: 800;          /* 06-vao-ra-v2 (tiêu đề V2) */
+
+  --aceo-leading-tight: 1.25;
+  --aceo-leading-base: 1.45;
+  --aceo-leading-relaxed: 1.55;
+
+  /* =========================================================================
+     5. BO GÓC (Border Radius)
+     ========================================================================= */
+  --aceo-radius-none: 0px;               /* Bảng lưới th/td, tab cổ điển (00-home, 02-cskh, 05-hop-dong) */
+  --aceo-radius-xs: 2px;                 /* Nút icon thao tác dòng */
+  --aceo-radius-sm: 3px;                 /* 15-bao-cao-cong-viec (nút Tải lại, Thêm mới, input chuẩn ACEO) */
+  --aceo-radius-md: 4px;                 /* 08-kho-hang (nút phân trang, badge, tab bo trên) */
+  --aceo-radius-lg: 6px;                 /* 08-kho-hang, 10-phieu-yeu-cau (input hiện đại hoá, nút Xóa bộ lọc, modal) */
+  --aceo-radius-xl: 8px;                 /* 04-tu-tai-lieu, 06-vao-ra-v2, 08-kho-hang (card, nút V2) */
+  --aceo-radius-pill: 999px;             /* Avatar tròn, badge đếm thông báo, công tắc switch */
+
+  /* =========================================================================
+     6. KHOẢNG CÁCH & ĐỆM (Spacing & Padding)
+     ========================================================================= */
+  --aceo-space-1: 4px;
+  --aceo-space-2: 8px;
+  --aceo-space-3: 12px;
+  --aceo-space-4: 16px;
+  --aceo-space-5: 20px;
+  --aceo-space-6: 24px;
+
+  --aceo-pad-cell: 8px 10px;             /* aceo2/02-cskh.tokens.json (padding th & td chuẩn ACEO) */
+  --aceo-pad-cell-dense: 6px 8px;        /* aceo2/03-bao-gia.tokens.json (6.5px 7.8px 5.2px — bảng mật độ cao) */
+  --aceo-pad-cell-modern: 10px 12px;     /* aceo2/08-kho-hang.tokens.json (padding th hiện đại) */
+  --aceo-pad-btn: 5px 10px;              /* 15-bao-cao-cong-viec (nút chuẩn 30px) */
+  --aceo-pad-btn-md: 7px 14px;           /* Nút vừa 34px */
+  --aceo-pad-btn-lg: 10px 20px;          /* 05-hop-dong, 15-bao-cao (nút modal Đồng ý & tab chính) */
+  --aceo-pad-page-btn: 3px 9px;          /* aceo2/08-kho-hang (nút phân trang) */
+  --aceo-pad-input: 4px 10px;            /* 15-bao-cao-cong-viec (5px 10px) */
+  --aceo-pad-tab: 8px 12px;              /* aceo2/02-cskh (10px), 15-bao-cao (10px) */
+  --aceo-pad-drawer: 16px 20px;          /* Khoảng đệm đầu/thân/chân drawer trượt phải */
+
+  /* =========================================================================
+     7. CHIỀU CAO & KÍCH THƯỚC KHUNG (Heights & Layout Dimensions)
+     ========================================================================= */
+  --aceo-header-h: 50px;                 /* Ảnh chụp toàn bộ phân hệ (thanh đầu trang toàn cục) */
+  --aceo-sidebar-w: 220px;               /* Ảnh chụp toàn bộ phân hệ (menu trái mở rộng) */
+  --aceo-sidebar-collapsed-w: 56px;      /* Menu trái khi thu gọn */
+  --aceo-pagebar-h: 44px;                /* Thanh tiêu đề + tìm kiếm + nút Thêm mới */
+
+  --aceo-input-h: 30px;                  /* 00-home, 02-cskh, 05-hop-dong, 15-bao-cao (input chuẩn ACEO) */
+  --aceo-input-h-md: 32px;               /* aceo2/10-phieu-yeu-cau (ô tìm kiếm hiện đại) */
+  --aceo-input-h-lg: 36px;               /* aceo2/08-kho-hang (input form thoải mái) */
+
+  --aceo-btn-h: 30px;                    /* 15-bao-cao-cong-viec (Tải lại, Thêm mới) */
+  --aceo-btn-h-md: 32px;                 /* aceo2/10-phieu-yeu-cau, 06-vao-ra-v2 (32–33px) */
+  --aceo-btn-h-lg: 39px;                 /* 15-bao-cao-cong-viec (nút Đồng ý modal) */
+  --aceo-page-btn-h: 26px;               /* aceo2/08-kho-hang (nút phân trang) */
+
+  --aceo-tab-h: 38px;                    /* aceo2/02-cskh (34–38px) */
+  --aceo-tab-pill-h: 42px;               /* aceo2/05-hop-dong, 06-so-thu-chi (tab HỢP ĐỒNG MUA, THU) */
+  --aceo-tab-icon-h: 52px;               /* Ảnh chụp 05-hop-dong, 07-trien-khai (tab có icon xếp trên nhãn) */
+
+  --aceo-th-h: 38px;                     /* Trung vị giữa 03-bao-gia (31px), 08-kho-hang (39px), 06-vao-ra-v2 (44px) */
+  --aceo-td-h: 38px;                     /* aceo2/02-cskh (36px), 08-kho-hang (41px) */
+  --aceo-td-h-comfortable: 44px;         /* Dòng bảng có 2 dòng thông tin (Tên + Phòng ban) */
+
+  --aceo-row-action-size: 28px;          /* Kích thước nút icon trong cột THAO TÁC (28×28px) */
+  --aceo-row-action-compact: 24px;       /* Khi màn hẹp <= 1280px */
+  --aceo-icon-xs: 14px;
+  --aceo-icon-sm: 16px;                  /* Icon trong nút & cột THAO TÁC */
+  --aceo-icon-md: 18px;                  /* Icon tab trạng thái */
+  --aceo-icon-lg: 20px;                  /* Icon phân hệ ở menu trái & header */
+
+  --aceo-drawer-w: 720px;                /* Chiều rộng tối đa drawer trượt phải THÔNG TIN … */
+  --aceo-modal-w: 480px;                 /* Chiều rộng tối đa hộp Thông báo / Xác nhận */
+
+  /* =========================================================================
+     8. ĐỔ BÓNG & LỚP HIỂN THỊ (Shadows & Z-Index)
+     ========================================================================= */
+  --aceo-shadow-none: none;
+  --aceo-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --aceo-shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.08);
+  --aceo-shadow-popover: 0 8px 24px rgba(15, 23, 42, 0.14);
+  --aceo-shadow-drawer: -6px 0 24px rgba(15, 23, 42, 0.16);
+  --aceo-shadow-modal: 0 12px 32px rgba(15, 23, 42, 0.2);
+  --aceo-shadow-sticky-col: -4px 0 8px -4px rgba(15, 23, 42, 0.12); /* Bóng ngăn nhẹ bên trái cột THAO TÁC ghim phải */
+
+  --aceo-z-sticky: 20;
+  --aceo-z-header: 40;
+  --aceo-z-sidebar: 50;
+  --aceo-z-popover: 80;
+  --aceo-z-drawer: 90;
+  --aceo-z-modal: 100;
+  --aceo-z-toast: 180;
+}
