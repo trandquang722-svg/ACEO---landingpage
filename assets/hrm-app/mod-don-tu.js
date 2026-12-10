@@ -898,6 +898,50 @@
     });
   }
 
+  const originalRequest = r => store.get('requests', r.rootId || r.id);
+  const canCancel = r => !!r && ((r.status === 'cho-duyet' && (session.isHR || r.createdBy === session.employeeId || r.employeeId === session.employeeId)) || (r.status === 'da-duyet' && session.isHR));
+  async function quickTransition(row, target) {
+    const r = originalRequest(row);
+    if (!r || !session.canSee(r)) return;
+    const { steps, index } = session.currentRequestStep(r);
+    const signature = JSON.stringify([r.status, r.currentStep, r.approvalSteps, r.approverId]);
+    const hrOverride = r.status === 'cho-duyet' && !session.isCurrentApprover(r) && session.isHR;
+    const approved = r.status === 'da-duyet';
+    let note = '';
+    if (target !== 'da-duyet' || hrOverride) {
+      const result = await ui.confirmDialog({
+        title: target === 'da-duyet' ? 'HR duyệt thay bước hiện tại' : target === 'huy' ? 'Huỷ đơn' : approved ? 'Thu hồi phê duyệt' : 'Không duyệt đơn',
+        message: `${r.code} · ${person(r.employeeId)?.name} · Bước ${index + 1}/${steps.length}${approved ? ' · Hoàn quỹ phép nếu đã trừ.' : ''}`,
+        requireNote: target === 'khong-duyet' || approved,
+        confirmLabel: target === 'da-duyet' ? 'Duyệt thay (HR)' : target === 'huy' ? 'Huỷ đơn' : 'Không duyệt', danger: target !== 'da-duyet'
+      });
+      if (!result) return;
+      note = typeof result === 'string' ? result : '';
+    }
+    const latest = originalRequest(row);
+    if (!latest || signature !== JSON.stringify([latest.status, latest.currentStep, latest.approvalSteps, latest.approverId])) {
+      ui.toast('Đơn đã chuyển bước hoặc trạng thái. Vui lòng kiểm tra lại.', 'error'); refreshPage(); return;
+    }
+    const result = transition(r.id, target, note, { hrOverride });
+    if (result.error) { ui.toast(result.error, 'error'); refreshPage(); return; }
+    refreshPage();
+    ui.toast(result.advanced ? `Đã duyệt bước ${index + 1}/${steps.length}. Chờ ${person(result.nextStep?.approverId)?.name || result.nextStep?.label}.` : 'Đã cập nhật trạng thái đơn.');
+  }
+  function requestActions() {
+    const applicable = (row, test) => { const r = originalRequest(row); return !!r && session.canSee(r) && test(r); };
+    return [
+      { id: 'view', icon: 'eye', label: 'Xem', tone: 'blue', group: 'view', onClick: row => detailDrawer(row.rootId || row.id) },
+      { id: 'approve', icon: 'approve', label: row => {
+        const r = originalRequest(row), { index, steps } = session.currentRequestStep(r);
+        return `${session.isCurrentApprover(r) ? 'Duyệt' : 'Duyệt thay (HR)'} · Bước ${index + 1}/${steps.length}`;
+      }, tone: 'green', group: 'approval', visible: row => applicable(row, r => r.status === 'cho-duyet' && (session.isCurrentApprover(r) || session.isHR)), onClick: row => quickTransition(row, 'da-duyet') },
+      { id: 'reject', icon: 'reject', label: row => originalRequest(row)?.status === 'da-duyet' ? 'Không duyệt (thu hồi phê duyệt)' : 'Không duyệt', tone: 'red', group: 'approval', visible: row => applicable(row, r => (r.status === 'cho-duyet' && (session.isCurrentApprover(r) || session.isHR)) || (r.status === 'da-duyet' && session.isHR)), onClick: row => quickTransition(row, 'khong-duyet') },
+      { id: 'edit', icon: 'edit', label: 'Sửa', tone: 'blue', group: 'edit', visible: row => applicable(row, r => enabled(r.type) && canEdit(r)), onClick: row => { const r = originalRequest(row); requestForm(r.type, { record: r }); } },
+      { id: 'cancel', icon: 'close', label: 'Huỷ', tone: 'orange', group: 'edit', visible: row => applicable(row, canCancel), onClick: row => quickTransition(row, 'huy') },
+      { id: 'copy', icon: 'copy', label: 'Sao chép', tone: 'purple', group: 'copy', visible: row => applicable(row, r => enabled(r.type)), onClick: row => { const r = originalRequest(row); requestForm(r.type, { record: r, copy: true }); } }
+    ];
+  }
+
   function requestColumns() {
     return [
       { key: 'code', label: 'Mã đơn', render: r => `<span style="color:#1463E6;font-weight:500">${esc(r.code)}</span>${r.lineCount ? `<small class="muted" style="display:block;margin-top:2px">Dòng ${r.lineNumber}/${r.lineCount}</small>` : ''}` },
@@ -1039,12 +1083,12 @@
         test: (r, year) => String(startDate(r) || r.createdAt || '').slice(0, 4) === year
       },
       tabs: [
-        { id: 'can-duyet', label: 'Đơn từ bạn duyệt - Chờ duyệt', test: r => session.canApprove(r) },
-        { id: 'cho-duyet', label: 'Chờ duyệt', test: r => r.status === 'cho-duyet' },
-        { id: 'da-duyet', label: 'Đã duyệt', test: r => r.status === 'da-duyet' },
-        { id: 'cua-ban', label: 'Đơn từ của bạn', test: r => r.employeeId === session.employeeId || r.createdBy === session.employeeId },
-        { id: 'phong-ban', label: 'Đơn từ phòng ban bạn', test: r => person(r.employeeId)?.departmentId === session.employee.departmentId },
-        { id: 'tat-ca', label: 'Tất cả', visible: () => session.role !== 'employee', test: () => true }
+        { id: 'can-duyet', icon: 'approve', label: 'Đơn từ bạn duyệt - Chờ duyệt', test: r => session.canApprove(r) },
+        { id: 'cho-duyet', icon: 'clock', label: 'Chờ duyệt', test: r => r.status === 'cho-duyet' },
+        { id: 'da-duyet', icon: 'check', label: 'Đã duyệt', test: r => r.status === 'da-duyet' },
+        { id: 'cua-ban', icon: 'user', label: 'Đơn từ của bạn', test: r => r.employeeId === session.employeeId || r.createdBy === session.employeeId },
+        { id: 'phong-ban', icon: 'users', label: 'Đơn từ phòng ban bạn', test: r => person(r.employeeId)?.departmentId === session.employee.departmentId },
+        { id: 'tat-ca', icon: 'menu', label: 'Tất cả', visible: () => session.role !== 'employee', test: () => true }
       ],
       sideFilters: [
         {
@@ -1066,6 +1110,7 @@
         { key: 'to', label: 'Đến ngày', type: 'date', test: (r, v) => startDate(r) <= v }
       ],
       columns: requestColumns(),
+      rowActions: requestActions(),
       toolbarExtra: session.isHR ? `<button type="button" class="ws-tool-btn text" data-close-period>${ui.icon('calendar')}<span>Chốt kỳ tháng</span></button>` : '',
       bindToolbarExtra: el => { if ($('[data-close-period]', el)) $('[data-close-period]', el).onclick = closePeriodDialog; },
       banner: () => closures().length ? `<div style="padding:10px 16px 0"><div class="info-banner" style="margin:0">${ui.icon('info')}<span>Kỳ đã chốt: ${closures().map(c => `${esc(c.month)} (tự động xử lý từ ${u.date(c.dueAt)})`).join(' · ')}</span></div></div>` : '',
@@ -1143,13 +1188,13 @@
           <div class="alert-card-head"><h2>${ui.icon('clock')} Đơn chờ duyệt quá 2 ngày</h2><span class="badge cho-duyet">${data.overduePending.length}</span></div>
           ${data.overduePending.map(({ request: r, days }) => {
             const { steps, index, step } = session.currentRequestStep(r);
-            return `<button type="button" class="alert-row" data-open-req="${esc(r.id)}"><div class="alert-row-main">${typeMarker(r.type)}<div><strong>${esc(r.code)} · ${esc(person(r.employeeId)?.name)} (${esc(types[r.type]?.short)})</strong><small>Tạo ngày ${u.date(r.createdAt)} · Đang chờ: ${esc(person(step?.approverId || r.approverId)?.name || '—')}${steps.length > 1 ? ` (Bước ${index + 1}/${steps.length} – ${esc(step.label)})` : ''}</small></div></div><span class="alert-pill warn">Chờ ${days} ngày</span></button>`;
+            return `<div class="alert-row"><button type="button" class="alert-row-link" data-open-req="${esc(r.id)}"><div class="alert-row-main">${typeMarker(r.type)}<div><strong>${esc(r.code)} · ${esc(person(r.employeeId)?.name)} (${esc(types[r.type]?.short)})</strong><small>Tạo ngày ${u.date(r.createdAt)} · Đang chờ: ${esc(person(step?.approverId || r.approverId)?.name || '—')}${steps.length > 1 ? ` (Bước ${index + 1}/${steps.length} – ${esc(step.label)})` : ''}</small></div></div><span class="alert-pill warn">Chờ ${days} ngày</span></button><div data-request-actions="${esc(r.id)}">${ui.rowActionsHTML(requestActions(), r)}</div></div>`;
           }).join('') || ui.emptyInline('Không có đơn chờ duyệt quá 2 ngày')}
         </section>
 
         <section class="alert-card">
           <div class="alert-card-head"><h2>${ui.icon('alert')} Đơn sắp bị tự động không duyệt</h2><span class="badge khong-duyet">${data.autoRejectSoon.length}</span></div>
-          ${data.autoRejectSoon.map(({ request: r, closure, daysLeft }) => `<button type="button" class="alert-row" data-open-req="${esc(r.id)}"><div class="alert-row-main">${typeMarker(r.type)}<div><strong>${esc(r.code)} · ${esc(person(r.employeeId)?.name)}</strong><small>Kỳ ${esc(closure.month)} đã chốt · Hạn xử lý ${u.date(closure.dueAt)}</small></div></div><span class="alert-pill danger">${daysLeft <= 0 ? 'Đến hạn hôm nay' : `Còn ${daysLeft} ngày`}</span></button>`).join('') || ui.emptyInline('Không có đơn chờ thuộc kỳ đã chốt')}
+          ${data.autoRejectSoon.map(({ request: r, closure, daysLeft }) => `<div class="alert-row"><button type="button" class="alert-row-link" data-open-req="${esc(r.id)}"><div class="alert-row-main">${typeMarker(r.type)}<div><strong>${esc(r.code)} · ${esc(person(r.employeeId)?.name)}</strong><small>Kỳ ${esc(closure.month)} đã chốt · Hạn xử lý ${u.date(closure.dueAt)}</small></div></div><span class="alert-pill danger">${daysLeft <= 0 ? 'Đến hạn hôm nay' : `Còn ${daysLeft} ngày`}</span></button><div data-request-actions="${esc(r.id)}">${ui.rowActionsHTML(requestActions(), r)}</div></div>`).join('') || ui.emptyInline('Không có đơn chờ thuộc kỳ đã chốt')}
         </section>
 
         <section class="alert-card">
@@ -1163,6 +1208,7 @@
         </section>
       </div>
     </div>`;
+    $$('[data-request-actions]', ui.main()).forEach(el => ui.bindRowActions(el, requestActions(), [store.get('requests', el.dataset.requestActions)]));
     $$('[data-open-req]', ui.main()).forEach(btn => { btn.onclick = () => detailDrawer(btn.dataset.openReq); });
   }
 
@@ -1436,7 +1482,7 @@
     H.refresh();
   }
 
-  H.donTu = { types, definitions, settings, normalizeData, validate, saveRequest, transition, processClosures, canProxy, shiftFor, splitRows, requestForm, detailDrawer, periodKey, workflowFor, buildApprovalSteps, saveWorkflow };
+  H.donTu = { requestActions, quickTransition, canEdit, types, definitions, settings, normalizeData, validate, saveRequest, transition, processClosures, canProxy, shiftFor, splitRows, requestForm, detailDrawer, periodKey, workflowFor, buildApprovalSteps, saveWorkflow };
 
   H.registerModule({
     id: 'don-tu',

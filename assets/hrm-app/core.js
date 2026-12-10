@@ -425,6 +425,20 @@
   };
 
   const iconPaths = {
+    contract: '<path d="M14 3H5v18h14V8zM14 3v5h5M8 12h8M8 16h4"/><path d="m14 18 2 2 5-5"/>',
+    renew: '<path d="M20 8a8 8 0 1 0 0 8M20 3v5h-5"/><path d="M12 7v5l3 2"/>',
+    reward: '<circle cx="12" cy="8" r="5"/><path d="m8 12-2 9 6-3 6 3-2-9"/>',
+    discipline: '<path d="m12 3 9 17H3zM12 9v4m0 3h.01"/>',
+    transfer: '<path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/>',
+    appoint: '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 12-5M18 21V11m-4 4 4-4 4 4"/>',
+    dismiss: '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 12-5M18 11v10m-4-4 4 4 4-4"/>',
+    offboard: '<path d="M10 3H3v18h7M10 12h11m-4-4 4 4-4 4"/>',
+    approve: '<circle cx="12" cy="12" r="9"/><path d="m7 12 3 3 7-7"/>',
+    reject: '<circle cx="12" cy="12" r="9"/><path d="m8 8 8 8m-8 0 8-8"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    send: '<path d="m22 2-7 20-4-9-9-4zM11 13 22 2"/>',
+    pause: '<path d="M8 5v14M16 5v14"/>',
+    play: '<path d="m7 4 14 8-14 8z"/>',
     grid9: '<rect x="3" y="3" width="4" height="4" rx="1"/><rect x="10" y="3" width="4" height="4" rx="1"/><rect x="17" y="3" width="4" height="4" rx="1"/><rect x="3" y="10" width="4" height="4" rx="1"/><rect x="10" y="10" width="4" height="4" rx="1"/><rect x="17" y="10" width="4" height="4" rx="1"/><rect x="3" y="17" width="4" height="4" rx="1"/><rect x="10" y="17" width="4" height="4" rx="1"/><rect x="17" y="17" width="4" height="4" rx="1"/>',
     grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     dashboard: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 14l3-3 3 2 4-5"/>',
@@ -618,7 +632,7 @@
     },
     tabs(container, items, onChange, active) {
       const el = typeof container === 'string' ? $(container) : container;
-      el.innerHTML = `<div class="tabs" role="tablist">${items.map((item, i) => `<button type="button" role="tab" aria-selected="${(active ?? items[0]?.id) === item.id}" class="tab ${(active ?? items[0]?.id) === item.id ? 'active' : ''}" data-tab="${i}">${esc(item.label)}</button>`).join('')}</div>`;
+      el.innerHTML = `<div class="tabs" role="tablist">${items.map((item, i) => `<button type="button" role="tab" aria-selected="${(active ?? items[0]?.id) === item.id}" class="tab ${item.iconPosition === 'top' ? 'icon-top ' : ''}${(active ?? items[0]?.id) === item.id ? 'active' : ''}" data-tab="${i}">${item.icon ? icon(item.icon) : ''}<span>${esc(item.label)}${item.count !== undefined ? ` (${esc(typeof item.count === 'function' ? item.count() : item.count)})` : ''}</span></button>`).join('')}</div>`;
       $$('[data-tab]', el).forEach(button => {
         button.onclick = () => {
           const item = items[Number(button.dataset.tab)];
@@ -652,8 +666,9 @@
       if (addWrap) {
         const hasAdd = Boolean(config.onAdd || (Array.isArray(config.addMenu) && config.addMenu.length));
         if (hasAdd) {
-          addWrap.innerHTML = `<button type="button" class="ws-plus-btn" id="ws-plus-btn" title="${esc(config.addTitle || 'Thêm mới')}" aria-label="${esc(config.addTitle || 'Thêm mới')}">${icon('plus')}</button>`;
-          $('#ws-plus-btn').onclick = e => {
+          addWrap.innerHTML = `<div class="ws-add-split"><button type="button" class="button primary" id="ws-add-primary" title="${esc(config.addTitle || 'Thêm mới')}">${icon('plus')}Thêm mới</button>${config.addMenu?.length ? `<button type="button" class="button primary" id="ws-plus-btn" aria-label="Chọn chức năng thêm mới" aria-haspopup="menu">${icon('down')}</button>` : ''}</div>`;
+          $('#ws-add-primary').onclick = () => (config.onAdd || config.addMenu?.[0]?.onClick)?.();
+          if ($('#ws-plus-btn')) $('#ws-plus-btn').onclick = e => {
             e.stopPropagation();
             if (Array.isArray(config.addMenu) && config.addMenu.length) {
               const pop = openPopover(e.currentTarget, `<div class="popover-title">${esc(config.addTitle || 'Tạo mới')}</div><div class="popover-list">${config.addMenu.map((item, i) => `<button type="button" class="popover-item" data-add-idx="${i}">${item.marker || (item.icon ? icon(item.icon) : '')}<span>${esc(item.label)}</span></button>`).join('')}</div>`, { width: 250 });
@@ -844,10 +859,31 @@
     };
   };
 
+  const actionValue = (value, row) => typeof value === 'function' ? value(row) : value;
+  ui.rowActionsHTML = function (actions, row, rowIndex = 0) {
+    return `<div class="row-actions">${arr(actions).map((a, index) => {
+      const divider = index > 0 && a.group !== actions[index - 1].group ? ' action-divider' : '';
+      if (a.visible && !a.visible(row)) return `<span class="row-action-slot${divider}" aria-hidden="true"></span>`;
+      const label = actionValue(a.label, row) || a.id;
+      const tone = actionValue(a.tone, row) || 'blue';
+      return `<button type="button" class="row-action tone-${esc(tone)}${divider}" data-row-action="${index}" data-action-row="${rowIndex}" data-action-id="${esc(a.id)}" title="${esc(label)}" aria-label="${esc(label)}" ${a.disabled?.(row) ? 'disabled' : ''}>${icon(actionValue(a.icon, row))}</button>`;
+    }).join('')}</div>`;
+  };
+  ui.bindRowActions = function (container, actions, rows) {
+    $$('[data-row-action]', container).forEach(button => {
+      button.onclick = event => {
+        event.stopPropagation();
+        const a = actions[Number(button.dataset.rowAction)], row = rows[Number(button.dataset.actionRow)];
+        if (!row || !a || (a.visible && !a.visible(row)) || a.disabled?.(row)) return;
+        return a.onClick?.(row);
+      };
+    });
+  };
+
   ui.dataTable = function (container, options) {
     const columns = options.columns || [], selection = new Set();
     let query = '', sortKey = '', direction = 1, page = 1, pageSize = options.pageSize || 10, filters = {}, visibleRows = [];
-    container.innerHTML = `<div class="panel"><div class="table-toolbar"><label class="input-search">${icon('search')}<input type="search" data-table-search placeholder="${esc(options.searchPlaceholder || 'Tìm kiếm…')}" aria-label="Tìm trong bảng"></label>${arr(options.filters).map((f, i) => `<label class="filter-label">${f.type === 'date' ? esc(f.label) + ' ' : ''}${f.type === 'date' ? `<input class="filter-date" type="date" data-filter="${i}" aria-label="${esc(f.label)}">` : `<select class="filter-select" data-filter="${i}" aria-label="${esc(f.label)}"><option value="">${esc(f.label)}</option>${arr(f.options).map(x => `<option value="${esc(x.value ?? x.id ?? x)}">${esc(x.label ?? x.name ?? x)}</option>`).join('')}</select>`}</label>`).join('')}<div class="table-toolbar-right">${options.importSpec ? `<button class="button small" type="button" data-import>${icon('import')}Import</button>` : ''}${options.export !== false ? `<button class="button small" type="button" data-export>${icon('export')}Export</button>` : ''}</div></div><div class="bulk-bar" hidden></div><div class="table-scroll"><table><thead><tr>${options.selectable === false ? '' : '<th style="width:40px"><input type="checkbox" data-select-all aria-label="Chọn tất cả trang này"></th>'}${columns.map((c, i) => `<th><button type="button" data-sort="${i}">${esc(c.label)}${c.sortable === false ? '' : icon('sort')}</button></th>`).join('')}</tr></thead><tbody></tbody></table></div><div data-empty></div><div class="table-footer"><span data-count></span><div class="pagination"><select data-page-size aria-label="Số dòng mỗi trang">${[10, 20, 50].map(n => `<option ${n === pageSize ? 'selected' : ''}>${n}</option>`).join('')}</select><button class="icon-button" data-prev aria-label="Trang trước">‹</button><span data-page></span><button class="icon-button" data-next aria-label="Trang sau">›</button></div></div></div>`;
+    container.innerHTML = `<div class="panel"><div class="table-toolbar"><label class="input-search">${icon('search')}<input type="search" data-table-search placeholder="${esc(options.searchPlaceholder || 'Tìm kiếm…')}" aria-label="Tìm trong bảng"></label>${arr(options.filters).map((f, i) => `<label class="filter-label">${f.type === 'date' ? esc(f.label) + ' ' : ''}${f.type === 'date' ? `<input class="filter-date" type="date" data-filter="${i}" aria-label="${esc(f.label)}">` : `<select class="filter-select" data-filter="${i}" aria-label="${esc(f.label)}"><option value="">${esc(f.label)}</option>${arr(f.options).map(x => `<option value="${esc(x.value ?? x.id ?? x)}">${esc(x.label ?? x.name ?? x)}</option>`).join('')}</select>`}</label>`).join('')}<div class="table-toolbar-right">${options.importSpec ? `<button class="button small" type="button" data-import>${icon('import')}Import</button>` : ''}${options.export !== false ? `<button class="button small" type="button" data-export>${icon('export')}Export</button>` : ''}</div></div><div class="bulk-bar" hidden></div><div class="table-scroll"><table><thead><tr>${options.selectable === false ? '' : '<th style="width:40px"><input type="checkbox" data-select-all aria-label="Chọn tất cả trang này"></th>'}${columns.map((c, i) => `<th><button type="button" data-sort="${i}">${esc(c.label)}${c.sortable === false ? '' : icon('sort')}</button></th>`).join('')}${arr(options.rowActions).length ? '<th class="row-actions-cell" scope="col">THAO TÁC</th>' : ''}</tr></thead><tbody></tbody></table></div><div data-empty></div><div class="table-footer"><span data-count></span><div class="pagination"><select data-page-size aria-label="Số dòng mỗi trang">${[10, 20, 50].map(n => `<option ${n === pageSize ? 'selected' : ''}>${n}</option>`).join('')}</select><button class="icon-button" data-prev aria-label="Trang trước">‹</button><span data-page></span><button class="icon-button" data-next aria-label="Trang sau">›</button></div></div></div>`;
 
     function selectedUI() {
       const all = $('[data-select-all]', container);
@@ -879,7 +915,8 @@
       }
       page = Math.max(1, Math.min(page, Math.ceil(visibleRows.length / pageSize) || 1));
       const rows = visibleRows.slice((page - 1) * pageSize, page * pageSize);
-      $('tbody', container).innerHTML = rows.map((r, i) => `<tr data-row="${i}" tabindex="0" aria-label="Mở ${esc(r.code || r.name || 'chi tiết')}">${options.selectable === false ? '' : `<td><input type="checkbox" data-select="${i}" ${selection.has(r.id) ? 'checked' : ''} aria-label="Chọn ${esc(r.code || r.name || 'bản ghi')}"></td>`}${columns.map(c => `<td>${c.render ? c.render(r) : esc(c.value ? c.value(r) : r[c.key])}</td>`).join('')}</tr>`).join('');
+      $('tbody', container).innerHTML = rows.map((r, i) => `<tr data-row="${i}" tabindex="0" aria-label="Mở ${esc(r.code || r.name || 'chi tiết')}">${options.selectable === false ? '' : `<td><input type="checkbox" data-select="${i}" ${selection.has(r.id) ? 'checked' : ''} aria-label="Chọn ${esc(r.code || r.name || 'bản ghi')}"></td>`}${columns.map(c => `<td>${c.render ? c.render(r) : esc(c.value ? c.value(r) : r[c.key])}</td>`).join('')}${arr(options.rowActions).length ? `<td class="row-actions-cell">${ui.rowActionsHTML(options.rowActions, r, i)}</td>` : ''}</tr>`).join('');
+      ui.bindRowActions($('tbody', container), options.rowActions || [], rows);
       $('[data-empty]', container).innerHTML = rows.length ? '' : ui.emptyInline('Không tìm thấy kết quả nào');
       $('[data-count]', container).textContent = visibleRows.length ? `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, visibleRows.length)} trong ${visibleRows.length} bản ghi` : '0 bản ghi';
       $('[data-page]', container).textContent = `${page} / ${Math.max(1, Math.ceil(visibleRows.length / pageSize))}`;
@@ -929,7 +966,7 @@
     let searchQuery = '';
     let sideOpen = false;
     let advOpen = false;
-    let advValues = {};
+    let advValues = { ...config.initialFilters };
     let sideValues = {};
     let quickDate = 'all';
     let selectedTagFilter = '';
@@ -937,7 +974,7 @@
     let sortDir = 1;
     let page = 1;
     let pageSize = config.pageSize || 20;
-    const selection = new Set();
+    const selection = new Set(), expanded = new Set(arr(config.expandedRows));
 
     let activeYear = 'all';
     if (config.yearFilter) {
@@ -1075,7 +1112,7 @@
       const tabWrap = $('[data-ws-tabs]', container);
       tabWrap.innerHTML = tabs.map(t => {
         const count = t.test ? allBase.filter(t.test).length : allBase.length;
-        return `<button type="button" role="tab" class="ws-tab${t.id === activeTab ? ' active' : ''}" aria-selected="${t.id === activeTab}" data-tab-id="${esc(t.id)}">${esc(t.label)} <span class="ws-tab-count">(${count})</span></button>`;
+        return `<button type="button" role="tab" class="ws-tab${t.icon ? ' has-icon' : ''}${(t.iconPosition || config.tabIconPosition) === 'top' ? ' icon-top' : ''}${t.id === activeTab ? ' active' : ''}" aria-selected="${t.id === activeTab}" data-tab-id="${esc(t.id)}">${t.icon ? icon(t.icon) : ''}<span>${esc(t.label)} <span class="ws-tab-count">(${count})</span></span></button>`;
       }).join('');
       $$('[data-tab-id]', tabWrap).forEach(btn => {
         btn.onclick = () => {
@@ -1206,11 +1243,22 @@
       page = Math.max(1, Math.min(page, Math.ceil(rows.length / pageSize) || 1));
       const slice = rows.slice((page - 1) * pageSize, page * pageSize);
 
-      $('[data-ws-thead]', container).innerHTML = `<tr><th style="width:38px"><input type="checkbox" data-ws-select-all aria-label="Chọn tất cả trang này"></th>${cols.map(c => `<th><button type="button" data-ws-sort="${esc(c.key)}">${esc(c.label)}${c.sortable === false ? '' : icon('sort')}</button></th>`).join('')}</tr>`;
+      $('[data-ws-thead]', container).innerHTML = `<tr>${config.renderExpanded ? '<th class="row-expand-cell" aria-label="Mở rộng"></th>' : ''}<th style="width:38px"><input type="checkbox" data-ws-select-all aria-label="Chọn tất cả trang này"></th>${cols.map(c => `<th><button type="button" data-ws-sort="${esc(c.key)}">${esc(c.label)}${c.sortable === false ? '' : icon('sort')}</button></th>`).join('')}${arr(config.rowActions).length ? '<th class="row-actions-cell" scope="col">THAO TÁC</th>' : ''}</tr>`;
       $('[data-ws-tbody]', container).innerHTML = slice.map((r, i) => {
         const recId = r.rootId || r.id;
-        return `<tr data-row="${i}" tabindex="0"><td><input type="checkbox" data-ws-select="${esc(recId)}" ${selection.has(recId) ? 'checked' : ''} aria-label="Chọn ${esc(r.code || r.name || 'bản ghi')}"></td>${cols.map((c, ci) => `<td>${c.render ? c.render(r) : esc(c.value ? c.value(r) : r[c.key])}${ci === 0 ? tagPillsHtml(r) : ''}</td>`).join('')}</tr>`;
+        return `<tr data-row="${i}" tabindex="0">${config.renderExpanded ? `<td class="row-expand-cell"><button type="button" class="row-action" data-expand="${i}" aria-expanded="${expanded.has(r.id)}" aria-label="${expanded.has(r.id) ? 'Thu gọn' : 'Mở rộng'} ${esc(r.name || r.code)}">${icon(expanded.has(r.id) ? 'down' : 'chevron')}</button></td>` : ''}<td><input type="checkbox" data-ws-select="${esc(recId)}" ${selection.has(recId) ? 'checked' : ''} aria-label="Chọn ${esc(r.code || r.name || 'bản ghi')}"></td>${cols.map((c, ci) => `<td>${c.render ? c.render(r) : esc(c.value ? c.value(r) : r[c.key])}${ci === 0 ? tagPillsHtml(r) : ''}</td>`).join('')}${arr(config.rowActions).length ? `<td class="row-actions-cell">${ui.rowActionsHTML(config.rowActions, r, i)}</td>` : ''}</tr>${config.renderExpanded && expanded.has(r.id) ? `<tr class="expanded-row"><td colspan="${cols.length + 2 + (arr(config.rowActions).length ? 1 : 0)}"><div data-expanded-row="${i}"></div></td></tr>` : ''}`;
       }).join('');
+      ui.bindRowActions($('[data-ws-tbody]', container), config.rowActions || [], slice);
+      $$('[data-expand]', container).forEach(button => {
+        button.onclick = event => {
+          event.stopPropagation();
+          const row = slice[Number(button.dataset.expand)];
+          expanded.has(row.id) ? expanded.delete(row.id) : expanded.add(row.id);
+          renderTable();
+          $(`[data-expand="${button.dataset.expand}"]`, container)?.focus();
+        };
+      });
+      $$('[data-expanded-row]', container).forEach(el => config.renderExpanded(el, slice[Number(el.dataset.expandedRow)]));
 
       $('[data-ws-empty]', container).innerHTML = slice.length ? '' : ui.emptyInline('Không tìm thấy kết quả nào');
       $('[data-ws-count]', container).textContent = rows.length ? `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, rows.length)} trong ${rows.length} bản ghi` : '0 bản ghi';
@@ -1238,7 +1286,7 @@
           renderTable();
         };
       });
-      $$('[data-row]', container).forEach(tr => {
+      $$('[data-ws-tbody] > tr[data-row]', container).forEach(tr => {
         const r = slice[Number(tr.dataset.row)];
         tr.onclick = e => { if (e.target.closest('input,button,a')) return; config.onRow?.(r); };
         tr.onkeydown = e => { if (e.target === tr && e.key === 'Enter') config.onRow?.(r); };
@@ -1608,6 +1656,31 @@
     };
   }
 
+  ui.catalogRowActions = function (key, moduleId, title, edit, onChange) {
+    return [
+      { id: 'edit', icon: 'edit', label: 'Sửa', tone: 'blue', visible: () => session.isHR, onClick: edit },
+      { id: 'toggle', icon: r => r.active !== false ? 'pause' : 'play', label: r => r.active !== false ? 'Ngừng sử dụng' : 'Dùng lại', tone: 'orange', visible: () => session.isHR, onClick: r => {
+        if (!session.isHR) return;
+        const active = r.active === false;
+        store.transaction(() => {
+          store.update(`catalogs.${key}`, r.id, { active });
+          store.logActivity({ module: moduleId, section: title, action: `${active ? 'Dùng lại' : 'Ngừng sử dụng'} ${r.code}`, detail: r.name });
+        });
+        onChange?.();
+      } },
+      { id: 'delete', icon: 'trash', label: 'Xoá', tone: 'red', visible: r => session.isHR && !store.isUsed(r.id, key), onClick: async r => {
+        if (!session.isHR || store.isUsed(r.id, key)) return;
+        if (!await ui.confirmDialog({ title: 'Xoá danh mục', message: `Xoá “${r.name}”?`, confirmLabel: 'Xoá', danger: true })) return;
+        if (!session.isHR || store.isUsed(r.id, key)) return;
+        store.transaction(() => {
+          store.remove(`catalogs.${key}`, r.id);
+          store.logActivity({ module: moduleId, section: title, action: `Xoá danh mục ${r.code}`, detail: r.name });
+        });
+        onChange?.();
+      } }
+    ];
+  };
+
   ui.catalogPage = function (key, columns = [], fields = [], opts = {}) {
     const target = opts.container || ui.main();
     if (!session.isHR) { target.innerHTML = ui.empty('Cần quyền HR / Quản trị', 'Đổi người đăng nhập để quản lý danh mục.'); return null; }
@@ -1695,6 +1768,7 @@
     }
     const table = ui.dataTable($('[data-catalog-table]', target), {
       rows: () => store.catalog(key),
+      rowActions: ui.catalogRowActions(key, modId, title, edit, () => { table.refresh(); opts.onChange?.(); }),
       filename: `aceo-${key}.csv`,
       importSpec: opts.importSpec || catalogImportSpec(key, fields, modId),
       columns: [
@@ -2034,7 +2108,6 @@
         <div class="workspace-shell">
           <header class="ws-header">
             <div class="ws-header-left">
-              <div id="ws-add-wrap"></div>
               <h1 class="ws-title" id="ws-title">${esc(module?.label || 'ACEO HRM')}</h1>
             </div>
             <div class="ws-header-right">
@@ -2043,6 +2116,7 @@
                 <input type="search" id="ws-search-input" placeholder="Tìm kiếm" aria-label="Tìm kiếm">
                 <button type="button" class="ws-search-filter" id="ws-search-filter" title="Bộ lọc nâng cao" aria-label="Bộ lọc nâng cao">${icon('sliders', 'xs')}</button>
               </div>
+              <div id="ws-add-wrap"></div>
               <button type="button" class="icon-button" id="notification-button" aria-label="Đơn chờ duyệt"></button>
               <button type="button" class="avatar-trigger" id="user-button" aria-label="Tài khoản và đổi người đăng nhập"></button>
             </div>

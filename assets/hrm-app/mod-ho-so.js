@@ -311,11 +311,85 @@
     const certificates = repeatedRows(extra, 'Chứng chỉ', [selectField('typeId', 'Loại chứng chỉ', 'loai_chung_chi', true), { name: 'issuedDate', label: 'Ngày cấp', type: 'date', required: true }], record?.certificates);
   }
 
+  const employeeContracts = id => store.list('contracts').filter(c => c.employeeId === id);
+  const employeeDecisions = id => store.list('decisions').filter(d => d.employeeId === id);
+  function currentContract(e) {
+    const rows = employeeContracts(e.id).filter(c => c.status !== 'cham-dut');
+    const effective = c => contractState(c) === 'hieu-luc' && c.startDate <= u.today();
+    return rows.sort((a, b) => Number(effective(b)) - Number(effective(a)) || b.startDate.localeCompare(a.startDate) || String(b.signedDate || '').localeCompare(String(a.signedDate || '')))[0];
+  }
+  const renewableContract = c => !!c && session.isHR && canSeeSalary(c.employeeId) && person(c.employeeId)?.status !== 'nghi-viec' && !!c.endDate && !c.renewedContractId && !['nhap', 'cham-dut'].includes(contractState(c));
+  const editableContract = c => session.isHR && canSeeSalary(c.employeeId) && (c.status === 'nhap' || (contractState(c) === 'hieu-luc' && settings('contract').editActive));
+  function employeeHasData(e) {
+    const contains = value => Array.isArray(value) ? value.some(contains) : value && typeof value === 'object' ? Object.values(value).some(contains) : value === e.id;
+    return !!(arr(e.workHistory).length || arr(e.certificates).length || Object.keys(e.procedures || {}).length ||
+      ['requests', 'contracts', 'decisions', 'activityLogs'].some(key => contains(store.list(key))) ||
+      contains(store.list('employees').filter(x => x.id !== e.id)) || contains(store.data.settings) || contains(store.data.catalogs));
+  }
+  async function deleteEmployee(e) {
+    if (!session.isHR || employeeHasData(e) || e.id === session.employeeId) return;
+    if (!await ui.confirmDialog({ title: 'Xoá nhân sự', message: `Xoá hồ sơ ${e.code} · ${e.name}?`, confirmLabel: 'Xoá', danger: true })) return;
+    if (!session.isHR || employeeHasData(e) || e.id === session.employeeId) return;
+    store.remove('employees', e.id); refresh(); ui.toast('Đã xoá hồ sơ nhân sự.');
+  }
+  function employeeActions() {
+    const workingHR = e => session.isHR && e.status !== 'nghi-viec';
+    return [
+      { id: 'view', icon: 'eye', label: 'Xem hồ sơ', tone: 'blue', group: 'profile', onClick: e => H.navigate(`ho-so/chi-tiet/${e.id}`) },
+      { id: 'edit', icon: 'edit', label: 'Sửa hồ sơ', tone: 'blue', group: 'profile', visible: canEditEmployee, onClick: e => employeeForm(e) },
+      { id: 'contract', icon: 'contract', label: 'Tạo hợp đồng', tone: 'blue', group: 'contract', visible: e => workingHR(e) && canSeeSalary(e.id), onClick: e => contractForm(null, e.id) },
+      { id: 'renew', icon: 'renew', label: 'Gia hạn HĐ', tone: 'green', group: 'contract', visible: e => workingHR(e) && contractState(currentContract(e) || {}) === 'hieu-luc' && renewableContract(currentContract(e)), onClick: e => contractForm(null, e.id, currentContract(e)) },
+      ...['khen-thuong', 'ky-luat', 'dieu-chuyen', 'bo-nhiem', 'mien-nhiem'].map((kind, i) => ({ id: kind, icon: ['reward', 'discipline', 'transfer', 'appoint', 'dismiss'][i], label: kinds[kind].label, tone: ['green', 'orange', 'blue', 'purple', 'orange'][i], group: 'decision', visible: workingHR, onClick: e => decisionForm(kind, null, e.id) })),
+      { id: 'offboard', icon: 'offboard', label: 'Cho thôi việc (chấm dứt HĐLĐ)', tone: 'red', group: 'end', visible: workingHR, onClick: e => decisionForm('cham-dut-hdld', null, e.id, true) },
+      { id: 'delete', icon: 'trash', label: 'Xoá', tone: 'red', group: 'end', visible: e => session.isHR && e.id !== session.employeeId && !employeeHasData(e), onClick: deleteEmployee }
+    ];
+  }
+  function contractActions() {
+    return [
+      { id: 'view', icon: 'eye', label: 'Xem', tone: 'blue', onClick: c => contractDetail(c.id) },
+      { id: 'print', icon: 'file', label: 'Xem / In', tone: 'gray', onClick: contractPrint },
+      { id: 'edit', icon: 'edit', label: 'Sửa', tone: 'blue', visible: editableContract, onClick: c => contractForm(c) },
+      { id: 'renew', icon: 'renew', label: 'Gia hạn', tone: 'green', visible: renewableContract, onClick: c => contractForm(null, c.employeeId, c) },
+      { id: 'terminate', icon: 'offboard', label: 'Chấm dứt', tone: 'red', visible: c => session.isHR && person(c.employeeId)?.status !== 'nghi-viec' && contractState(c) === 'hieu-luc', onClick: c => decisionForm('cham-dut-hdld', null, c.employeeId, true) }
+    ];
+  }
+  async function changeDecision(d, target) {
+    const label = { 'cho-duyet': 'Gửi duyệt', 'da-duyet': 'Duyệt', huy: 'Huỷ' }[target];
+    const note = await ui.confirmDialog({ title: `${label} quyết định`, message: `${d.code} · ${person(d.employeeId)?.name}`, confirmLabel: label, requireNote: target === 'huy', danger: target === 'huy' });
+    if (!note) return;
+    const result = transitionDecision(d.id, target, typeof note === 'string' ? note : '');
+    if (result.error) return fail(result.error);
+    refresh(); ui.toast(result.scheduled ? 'Đã duyệt. Chờ ngày hiệu lực để áp dụng.' : 'Đã cập nhật quyết định và hồ sơ.');
+  }
+  function decisionActions() {
+    return [
+      { id: 'view', icon: 'eye', label: 'Xem', tone: 'blue', onClick: d => decisionDetail(d.id) },
+      { id: 'edit', icon: 'edit', label: 'Sửa', tone: 'blue', visible: d => session.isHR && d.status === 'nhap', onClick: d => decisionForm(d.kind, d) },
+      { id: 'send', icon: 'send', label: 'Gửi duyệt', tone: 'blue', visible: d => session.isHR && d.status === 'nhap', onClick: d => changeDecision(d, 'cho-duyet') },
+      { id: 'approve', icon: 'approve', label: 'Duyệt', tone: 'green', visible: d => session.isHR && (d.status === 'cho-duyet' || (d.status === 'nhap' && !settings('decision').requireApproval)), onClick: d => changeDecision(d, 'da-duyet') },
+      { id: 'cancel', icon: 'reject', label: 'Huỷ', tone: 'red', visible: d => session.isHR && (['nhap', 'cho-duyet'].includes(d.status) || (d.status === 'da-duyet' && d.managedByHoSo && !d.appliedAt && d.effectiveDate > u.today())), onClick: d => changeDecision(d, 'huy') }
+    ];
+  }
+  function employeeExpanded(target, e) {
+    target.innerHTML = '<div class="hs-expanded-block"><h3>Hợp đồng</h3><div data-employee-contracts></div></div><div class="hs-expanded-block"><h3>Quyết định</h3><div data-employee-decisions></div></div>';
+    ui.dataTable($('[data-employee-contracts]', target), { rows: () => employeeContracts(e.id), columns: contractColumns().filter(c => !['employeeId', 'baseSalary', 'allowances', 'warning'].includes(c.key)), rowActions: contractActions(), selectable: false, export: false, onRow: c => contractDetail(c.id) });
+    ui.dataTable($('[data-employee-decisions]', target), { rows: () => employeeDecisions(e.id), columns: decisionColumns().filter(c => !['employeeId', 'reasonId', 'signerId', 'applied'].includes(c.key)), rowActions: decisionActions(), selectable: false, export: false, onRow: d => decisionDetail(d.id) });
+  }
   function employeeColumns() {
     return [
-      { key: 'code', label: 'Mã NV', render: e => `<span style="color:#1463E6;font-weight:500">${esc(e.code)}</span>` },
-      { key: 'name', label: 'Họ tên', render: e => `<div class="cell-person">${ui.avatar(e)}<span>${esc(e.name)}<small>${esc(e.email || '')}</small></span></div>` },
-      ...[['departmentId', 'Phòng ban', 'phong_ban'], ['positionId', 'Vị trí', 'vi_tri_cong_viec'], ['titleId', 'Chức vụ', 'chuc_vu'], ['workplaceId', 'Nơi làm việc', 'noi_lam_viec'], ['laborTypeId', 'Loại lao động', 'loai_lao_dong']].map(([key, label, catalog]) => ({ key, label, value: e => name(catalog, e[key]) })),
+      { key: 'code', label: 'Mã' },
+      { key: 'name', label: 'Họ tên', render: e => `<div class="cell-person">${ui.avatar(e)}<span>${esc(e.name)}<small>${esc(name('phong_ban', e.departmentId))}</small></span></div>` },
+      { key: 'positionId', label: 'Vị trí / Chức vụ', value: e => `${name('vi_tri_cong_viec', e.positionId)} / ${name('chuc_vu', e.titleId)}`, render: e => `<span>${esc(name('vi_tri_cong_viec', e.positionId))}<small class="cell-subline">${esc(name('chuc_vu', e.titleId))}</small></span>` },
+      { key: 'currentContract', label: 'Hợp đồng hiện tại', value: e => currentContract(e)?.code || 'Chưa có HĐ', render: e => {
+        const c = currentContract(e);
+        if (!c) return '<span class="muted">Chưa có HĐ</span>';
+        const days = c.endDate ? u.diffDays(c.endDate, u.today()) : null;
+        return `<strong>${esc(c.code)}</strong><small class="cell-subline">${esc(name('loai_hop_dong', c.typeId))}</small><small class="cell-subline">${c.endDate ? `đến ${u.date(c.endDate)}` : 'Không xác định thời hạn'}</small>${c.status === 'nhap' ? ui.badge('nhap') : c.startDate > u.today() ? ui.badge('nhap', 'Chưa đến hiệu lực') : ''}${c.status !== 'nhap' && days !== null && days <= 30 ? `<span class="alert-pill ${days < 0 ? 'danger' : 'warn'}">${days < 0 ? 'Đã hết hạn' : `Còn ${days} ngày`}</span>` : ''}`;
+      } },
+      { key: 'latestDecision', label: 'Quyết định gần nhất', value: e => employeeDecisions(e.id).slice().sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate))[0]?.code || '', render: e => {
+        const rows = employeeDecisions(e.id), latest = rows.slice().sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate))[0], pending = rows.filter(d => d.status === 'cho-duyet').length;
+        return `${latest ? `${esc(kinds[latest.kind]?.label)}<small class="cell-subline">${u.date(latest.effectiveDate)}</small>` : '<span class="muted">Chưa có QĐ</span>'}${pending ? ui.badge('cho-duyet', `${pending} chờ duyệt`) : ''}`;
+      } },
       { key: 'startDate', label: 'Ngày vào', value: e => u.date(e.startDate) },
       { key: 'status', label: 'Trạng thái', value: e => employeeStatuses[e.status], render: e => ui.badge(e.status, employeeStatuses[e.status]) }
     ];
@@ -394,9 +468,15 @@
     };
   }
 
-  function employeeList(initialTab = 'dang-lam-viec') {
-    ui.listWorkspace(ui.main(), {
+  function employeeList(initialTab = 'dang-lam-viec', query = new URLSearchParams()) {
+    const workspace = ui.listWorkspace(ui.main(), {
       id: 'ho-so-employees',
+      rowActions: employeeActions(),
+      renderExpanded: employeeExpanded,
+      expandedRows: query.get('employee') ? [query.get('employee')] : [],
+      tabIconPosition: 'top',
+      onTabChange: tab => { query.delete('employee'); query.set('tab', tab); window.history.replaceState(null, '', `#/ho-so/danh-sach?${query}`); },
+      initialFilters: { contractState: query.get('contract') || '', decisionKind: query.get('decision') || '' },
       entity: 'employees',
       title: 'Danh sách nhân sự',
       addTitle: 'Thêm nhân sự',
@@ -406,14 +486,17 @@
       ] : null,
       searchPlaceholder: 'Tìm kiếm',
       searchText: e => `${e.code} ${e.name} ${e.email} ${e.phone} ${name('phong_ban', e.departmentId)} ${name('vi_tri_cong_viec', e.positionId)}`,
-      rows: visibleEmployees,
+      rows: () => visibleEmployees().filter(e => !query.get('employee') || e.id === query.get('employee')),
       activeTab: initialTab,
       dateOf: e => e.startDate,
       tabs: [
-        { id: 'dang-lam-viec', label: 'Đang làm việc', test: e => e.status !== 'nghi-viec' },
-        { id: 'thu-viec', label: 'Thử việc', test: e => e.status === 'thu-viec' },
-        { id: 'nghi-viec', label: 'Nghỉ việc', test: e => e.status === 'nghi-viec' },
-        { id: 'tat-ca', label: 'Tất cả', test: () => true }
+        { id: 'dang-lam-viec', label: 'Đang làm việc', icon: 'users', test: e => e.status !== 'nghi-viec' },
+        { id: 'thu-viec', label: 'Thử việc', icon: 'clock', test: e => e.status === 'thu-viec' },
+        { id: 'hd-sap-het-han', label: 'HĐ sắp hết hạn', icon: 'contract', test: e => e.status !== 'nghi-viec' && expiring(currentContract(e) || {}, 30) },
+        { id: 'chua-co-hd', label: 'Chưa có HĐ', icon: 'alert', test: e => e.status !== 'nghi-viec' && !currentContract(e) },
+        { id: 'qd-cho-duyet', label: 'QĐ chờ duyệt', icon: 'approve', test: e => employeeDecisions(e.id).some(d => d.status === 'cho-duyet') },
+        { id: 'nghi-viec', label: 'Nghỉ việc', icon: 'offboard', test: e => e.status === 'nghi-viec' },
+        { id: 'tat-ca', label: 'Tất cả', icon: 'menu', test: () => true }
       ],
       sideFilters: [
         {
@@ -433,18 +516,26 @@
         }
       ],
       filters: [
+        { key: 'contractState', label: 'Hợp đồng', options: Object.entries(contractStatuses).map(([value, label]) => ({ value, label })), test: (e, value) => employeeContracts(e.id).some(c => contractState(c) === value) },
+        { key: 'decisionKind', label: 'Loại quyết định', options: Object.entries(kinds).map(([value, k]) => ({ value, label: k.label })), test: (e, value) => employeeDecisions(e.id).some(d => d.kind === value) },
         { key: 'departmentId', label: 'Phòng ban', options: () => opts('phong_ban') },
         { key: 'workplaceId', label: 'Nơi làm việc', options: () => opts('noi_lam_viec') },
         { key: 'titleId', label: 'Chức vụ', options: () => opts('chuc_vu') },
         { key: 'from', label: 'Vào làm từ', type: 'date', test: (e, v) => e.startDate >= v },
         { key: 'to', label: 'Vào làm đến', type: 'date', test: (e, v) => e.startDate <= v }
       ],
+      toolbarExtra: session.isHR ? `<button type="button" class="ws-tool-btn text" data-hs-import-contracts>${ui.icon('import')}<span>Nhập HĐ</span></button><button type="button" class="ws-tool-btn text" data-hs-import-decisions>${ui.icon('import')}<span>Nhập QĐ</span></button>` : '',
+      bindToolbarExtra: el => {
+        if ($('[data-hs-import-contracts]', el)) $('[data-hs-import-contracts]', el).onclick = () => ui.openImportModal({ ...contractImportSpec(), onDone: refresh });
+        if ($('[data-hs-import-decisions]', el)) $('[data-hs-import-decisions]', el).onclick = () => ui.openImportModal({ ...decisionImportSpec(), onDone: refresh });
+      },
       columns: employeeColumns(),
       importSpec: session.isHR ? employeeImportSpec() : null,
       filename: 'aceo-nhan-su.csv',
       settingsPath: 'ho-so/cai-dat/danh-muc/vi-tri-cong-viec',
       onRow: e => H.navigate(`ho-so/chi-tiet/${e.id}`)
     });
+    currentRender = () => workspace.refresh();
   }
 
   /* ========== EMPLOYEE DETAIL (PRESERVED) ========== */
@@ -493,10 +584,12 @@
     if (!canSeeEmployee(e)) { ui.setHeader({ title: 'Hồ sơ nhân sự' }); return denied('Không có quyền xem hồ sơ này'); }
     ui.setHeader({ title: `Hồ sơ · ${e.name}`, onAdd: session.isHR ? () => employeeForm() : null, addTitle: 'Thêm nhân sự mới' });
     ui.main().innerHTML = `<div class="ws-content-pad">
-      ${ui.pageHeader(e.name, `${e.code} · ${name('vi_tri_cong_viec', e.positionId)} · ${name('phong_ban', e.departmentId)}`, `<a class="button small" href="#/ho-so/danh-sach">‹ Danh sách nhân sự</a>${canEditEmployee(e) ? action('Chỉnh sửa', 'edit') : ''}${session.isHR && e.status !== 'nghi-viec' ? action('Cho thôi việc', 'offboard') : ''}`)}
+      ${ui.pageHeader(e.name, `${e.code} · ${name('vi_tri_cong_viec', e.positionId)} · ${name('phong_ban', e.departmentId)}`, `<a class="button small" href="#/ho-so/danh-sach">‹ Danh sách nhân sự</a>`)}
+      <div class="hs-profile-actions" data-hs-profile-actions>${ui.rowActionsHTML(employeeActions(), e)}</div>
       <div class="panel panel-pad hs-profile"><div class="cell-person">${ui.avatar(e, true)}<div><h2>${esc(e.name)}</h2><p>${esc(name('vi_tri_cong_viec', e.positionId))} · ${esc(name('phong_ban', e.departmentId))}</p><span class="muted small">${esc(e.email || e.phone || e.code)}</span></div></div>${ui.badge(e.status, employeeStatuses[e.status])}</div>
       <div data-hs-tabs></div><div data-hs-content></div>
     </div>`;
+    ui.bindRowActions($('[data-hs-profile-actions]'), employeeActions(), [e]);
     const content = $('[data-hs-content]');
     const renderTab = tab => {
       if (tab === 'general') employeeGeneral(person(id), content);
@@ -519,8 +612,6 @@
     };
     ui.tabs($('[data-hs-tabs]'), [{ id: 'general', label: 'Thông tin chung' }, { id: 'work', label: 'Công việc' }, { id: 'contracts', label: 'Hợp đồng' }, { id: 'decisions', label: 'Quyết định' }, { id: 'requests', label: 'Đơn từ' }, { id: 'procedures', label: 'Thủ tục' }], renderTab, 'general');
     renderTab('general');
-    if (canEditEmployee(e)) $('[data-hs-edit]').onclick = () => employeeForm(e);
-    if ($('[data-hs-offboard]')) $('[data-hs-offboard]').onclick = () => decisionForm('cham-dut-hdld', null, id, true);
   }
 
   /* ========== CONTRACTS ========== */
@@ -543,6 +634,7 @@
     const table = ui.dataTable($('[data-hs-contract-table]', container), {
       rows: () => store.list('contracts').filter(c => (!employeeId || c.employeeId === employeeId) && canSeeEmployee(person(c.employeeId))),
       columns: contractColumns(),
+      rowActions: contractActions(),
       filename: 'aceo-hop-dong.csv',
       searchText: c => `${c.code} ${person(c.employeeId)?.name} ${person(c.employeeId)?.code} ${name('loai_hop_dong', c.typeId)}`,
       filters: [
@@ -685,7 +777,7 @@
       if (renewFrom) { values.startDate = u.addDays(renewFrom.endDate, 1); values.endDate = contractEndDate(values.startDate, lookup('loai_hop_dong', values.typeId)?.months); values.signedDate = u.today(); values.status = 'nhap'; }
     }
     const fields = [
-      { name: 'code', label: 'Số hợp đồng', required: true }, { name: 'employeeId', label: 'Nhân sự', type: 'select', options: employeeOptions().filter(o => person(o.value)?.status !== 'nghi-viec' && canSeeSalary(o.value)), required: true, disabled: !!record || !!renewFrom },
+      { name: 'code', label: 'Số hợp đồng', required: true }, { name: 'employeeId', label: 'Nhân sự', type: 'select', options: employeeOptions().filter(o => person(o.value)?.status !== 'nghi-viec' && canSeeSalary(o.value)), required: true, disabled: !!record || !!renewFrom || !!employeeId },
       selectField('typeId', 'Loại hợp đồng', 'loai_hop_dong', true), { name: 'signedDate', label: 'Ngày ký', type: 'date', required: true },
       { name: 'startDate', label: 'Từ ngày', type: 'date', required: true }, { name: 'endDate', label: 'Đến ngày', type: 'date', hint: 'Tự tính theo số tháng; không thời hạn để trống.', disabled: true },
       selectField('salaryFormId', 'Hình thức lương', 'hinh_thuc_luong', true), selectField('gradeId', 'Ngạch bậc lương', 'ngach_bac_luong'),
@@ -693,7 +785,7 @@
       { name: 'status', label: 'Trạng thái', type: 'select', options: [{ value: 'nhap', label: 'Bản nháp' }, { value: 'hieu-luc', label: 'Hiệu lực' }], required: true }
     ];
     const dialog = formDialog(renewFrom ? `Gia hạn ${renewFrom.code}` : record ? 'Chỉnh sửa hợp đồng' : 'Tạo hợp đồng lao động', fields, values, (v, errors, view) => {
-      if (record || renewFrom) v.employeeId = source.employeeId;
+      if (record || renewFrom || employeeId) v.employeeId = source?.employeeId || employeeId;
       if (!canSeeSalary(v.employeeId)) errors._form = 'Không có quyền lương trong phòng ban này.';
       v.endDate = contractEndDate(v.startDate, lookup('loai_hop_dong', v.typeId)?.months);
       v.code = String(v.code).trim(); v.allowances = allowances.values();
@@ -772,7 +864,7 @@
     const initialEmployee = employeeId || record?.employeeId;
     const values = record || { code: nextCode('decisions', s[`prefix_${kind}`], 3, true), employeeId: initialEmployee || '', effectiveDate: u.today(), signerId: s.defaultSigner || '', amount: 0, fromDepartmentId: person(initialEmployee)?.departmentId || '', content: offboarding ? 'Chấm dứt hợp đồng lao động và thực hiện bàn giao theo quy trình.' : '' };
     const fields = [
-      { name: 'code', label: 'Số quyết định', required: true }, { name: 'employeeId', label: 'Nhân sự', type: 'select', options: employeeOptions(), required: true },
+      { name: 'code', label: 'Số quyết định', required: true }, { name: 'employeeId', label: 'Nhân sự', type: 'select', options: employeeOptions(), required: true, disabled: !!record || !!employeeId },
       selectField('reasonId', reward ? 'Hình thức' : 'Lý do', k.catalog, true),
       { name: 'effectiveDate', label: 'Ngày hiệu lực', type: 'date', required: true },
       { name: 'signerId', label: 'Người ký', type: 'select', options: employeeOptions(), required: true }
@@ -785,6 +877,7 @@
     fields.push({ name: 'content', label: 'Nội dung', type: 'textarea', full: true, required: true });
     const dialog = formDialog(record ? `Sửa quyết định ${k.label}` : `Tạo quyết định ${k.label}`, fields, { ...values, procedureId: values.procedureId || cat('thu_tuc_thoi_viec').find(r => r.active !== false)?.id }, (v, errors, view) => {
       v.kind = kind; v.code = v.code.trim();
+      if (record || employeeId) v.employeeId = record?.employeeId || employeeId;
       if (kind === 'dieu-chuyen') v.fromDepartmentId = person(v.employeeId)?.departmentId;
       if (reward) v.formId = v.reasonId;
       Object.assign(errors, decisionValidation(v));
@@ -820,6 +913,7 @@
     return ui.dataTable(container, {
       rows: () => store.list('decisions').filter(d => (!kind || d.kind === kind) && (!employeeId || d.employeeId === employeeId) && canSeeEmployee(person(d.employeeId))),
       columns: decisionColumns(),
+      rowActions: decisionActions(),
       filename: 'aceo-quyet-dinh.csv',
       searchText: d => `${d.code} ${person(d.employeeId)?.name} ${d.content}`,
       filters: [{ key: 'status', label: 'Trạng thái', options: [{ value: 'nhap', label: 'Bản nháp' }, { value: 'cho-duyet', label: 'Chờ duyệt' }, { value: 'da-duyet', label: 'Đã duyệt' }, { value: 'huy', label: 'Đã huỷ' }] }],
@@ -1006,7 +1100,7 @@
       <div class="alert-groups">
         <section class="alert-card">
           <div class="alert-card-head"><h2>${ui.icon('file')} Hợp đồng sắp hết hạn</h2><span class="badge cho-duyet">${data.expiringContracts.length}</span></div>
-          ${data.expiringContracts.map(({ contract: c, daysLeft }) => `<button type="button" class="alert-row" data-open-contract="${esc(c.id)}"><div class="alert-row-main">${ui.avatar(c.employeeId)}<div><strong>${esc(c.code)} · ${esc(person(c.employeeId)?.name)}</strong><small>${esc(name('loai_hop_dong', c.typeId))} · Hết hạn ${u.date(c.endDate)}</small></div></div><span class="alert-pill ${daysLeft <= 10 ? 'danger' : 'warn'}">Còn ${daysLeft} ngày</span></button>`).join('') || ui.emptyInline('Không có hợp đồng sắp hết hạn')}
+          ${data.expiringContracts.map(({ contract: c, daysLeft }) => `<div class="alert-row"><a class="alert-row-link" href="#/ho-so/danh-sach?tab=hd-sap-het-han"><div class="alert-row-main">${ui.avatar(c.employeeId)}<div><strong>${esc(c.code)} · ${esc(person(c.employeeId)?.name)}</strong><small>${esc(name('loai_hop_dong', c.typeId))} · Hết hạn ${u.date(c.endDate)}</small></div></div><span class="alert-pill ${daysLeft <= 10 ? 'danger' : 'warn'}">Còn ${daysLeft} ngày</span></a><div data-contract-actions="${esc(c.id)}">${ui.rowActionsHTML(contractActions(), c)}</div></div>`).join('') || ui.emptyInline('Không có hợp đồng sắp hết hạn')}
         </section>
 
         <section class="alert-card">
@@ -1016,7 +1110,7 @@
 
         <section class="alert-card">
           <div class="alert-card-head"><h2>${ui.icon('briefcase')} Quyết định chờ duyệt</h2><span class="badge cho-duyet">${data.pendingDecisions.length}</span></div>
-          ${data.pendingDecisions.map(d => `<button type="button" class="alert-row" data-open-decision="${esc(d.id)}"><div class="alert-row-main">${ui.avatar(d.employeeId)}<div><strong>${esc(d.code)} · ${esc(kinds[d.kind]?.label)} — ${esc(person(d.employeeId)?.name)}</strong><small>Ngày hiệu lực ${u.date(d.effectiveDate)} · ${esc(d.content.slice(0, 80))}</small></div></div><span class="alert-pill warn">Chờ duyệt</span></button>`).join('') || ui.emptyInline('Không có quyết định chờ duyệt')}
+          ${data.pendingDecisions.map(d => `<div class="alert-row"><a class="alert-row-link" href="#/ho-so/danh-sach?tab=qd-cho-duyet"><div class="alert-row-main">${ui.avatar(d.employeeId)}<div><strong>${esc(d.code)} · ${esc(kinds[d.kind]?.label)} — ${esc(person(d.employeeId)?.name)}</strong><small>Ngày hiệu lực ${u.date(d.effectiveDate)} · ${esc(d.content.slice(0, 80))}</small></div></div><span class="alert-pill warn">Chờ duyệt</span></a><div data-decision-actions="${esc(d.id)}">${ui.rowActionsHTML(decisionActions(), d)}</div></div>`).join('') || ui.emptyInline('Không có quyết định chờ duyệt')}
         </section>
 
         <section class="alert-card">
@@ -1025,8 +1119,8 @@
         </section>
       </div>
     </div>`;
-    $$('[data-open-contract]', ui.main()).forEach(btn => { btn.onclick = () => contractDetail(btn.dataset.openContract); });
-    $$('[data-open-decision]', ui.main()).forEach(btn => { btn.onclick = () => decisionDetail(btn.dataset.openDecision); });
+    $$('[data-contract-actions]').forEach(el => ui.bindRowActions(el, contractActions(), [store.get('contracts', el.dataset.contractActions)]));
+    $$('[data-decision-actions]').forEach(el => ui.bindRowActions(el, decisionActions(), [store.get('decisions', el.dataset.decisionActions)]));
   }
 
   function overview() {
@@ -1066,13 +1160,13 @@
           ${settings('employee').birthdayReminder ? working.filter(e => String(e.dob).slice(5, 7) === today.slice(5, 7)).sort((a, b) => a.dob.slice(8).localeCompare(b.dob.slice(8))).map(e => `<a class="hs-birthday" href="#/ho-so/chi-tiet/${esc(e.id)}"><span class="cell-person">${ui.avatar(e)}<span>${esc(e.name)}<small>${esc(name('phong_ban', e.departmentId))}</small></span></span><strong>${u.date(e.dob).slice(0, 5)}</strong></a>`).join('') || ui.emptyInline('Không có sinh nhật tháng này') : '<p class="muted">Nhắc sinh nhật đã tắt trong cài đặt hồ sơ.</p>'}
         </section>
       </div>
-      <div class="hs-section-title"><h2>Hợp đồng sắp hết hạn</h2><a href="#/ho-so/hop-dong">Xem tất cả</a></div>
+      <div class="hs-section-title"><h2>Hợp đồng sắp hết hạn</h2><a href="#/ho-so/danh-sach?tab=hd-sap-het-han">Xem tất cả</a></div>
       <div data-hs-expiring></div>
-      <div class="hs-section-title"><h2>Quyết định chờ duyệt</h2><a href="#/ho-so/quyet-dinh">Xem tất cả</a></div>
+      <div class="hs-section-title"><h2>Quyết định chờ duyệt</h2><a href="#/ho-so/danh-sach?tab=qd-cho-duyet">Xem tất cả</a></div>
       <div data-hs-pending></div>
     </div>`;
-    ui.dataTable($('[data-hs-expiring]'), { rows: exp, columns: contractColumns().filter(c => !['baseSalary', 'allowances', 'status'].includes(c.key)), onRow: c => contractDetail(c.id), selectable: false, export: false });
-    ui.dataTable($('[data-hs-pending]'), { rows: decisions.filter(d => d.status === 'cho-duyet'), columns: decisionColumns().filter(c => !['reasonId', 'applied'].includes(c.key)), onRow: d => decisionDetail(d.id), selectable: false, export: false });
+    ui.dataTable($('[data-hs-expiring]'), { rows: exp, rowActions: contractActions(), columns: contractColumns().filter(c => !['baseSalary', 'allowances', 'status'].includes(c.key)), onRow: c => contractDetail(c.id), selectable: false, export: false });
+    ui.dataTable($('[data-hs-pending]'), { rows: decisions.filter(d => d.status === 'cho-duyet'), rowActions: decisionActions(), columns: decisionColumns().filter(c => !['reasonId', 'applied'].includes(c.key)), onRow: d => decisionDetail(d.id), selectable: false, export: false });
   }
 
   /* ========== SETTINGS & CATALOGS ========== */
@@ -1225,6 +1319,7 @@
     }
     const table = ui.dataTable($('[data-hs-catalog]'), {
       rows: () => cat(key),
+      rowActions: ui.catalogRowActions(key, 'ho-so', labels[key], edit, () => table.refresh()),
       filename: `aceo-${key}.csv`,
       importSpec: structuredCatalogImportSpec(key, isSteps, spec),
       columns: [
@@ -1327,7 +1422,7 @@
   const catalogLink = key => ({ label: labels[key], path: `ho-so/cai-dat/danh-muc/${key.replace(/_/g, '-')}` });
   const settingsLink = group => ({ label: 'Cài đặt chung', path: `ho-so/cai-dat/${group}` });
 
-  H.hoSo = { kinds, definitions, settings, ensureDefaults, canSeeEmployee, canSeeSalary, nextCode, contractEndDate, minimumSalary, checkMinimumSalary, validateContract, contractState, expiring, decisionValidation, transitionDecision, processDueDecisions, procedureSnapshot, startProcedure, employeeForm, employeeDetail, contractForm, contractDetail, decisionForm, decisionDetail };
+  H.hoSo = { employeeActions, contractActions, decisionActions, employeeColumns, currentContract, employeeHasData, employeeExpanded, kinds, definitions, settings, ensureDefaults, canSeeEmployee, canSeeSalary, nextCode, contractEndDate, minimumSalary, checkMinimumSalary, validateContract, contractState, expiring, decisionValidation, transitionDecision, processDueDecisions, procedureSnapshot, startProcedure, employeeForm, employeeDetail, contractForm, contractDetail, decisionForm, decisionDetail };
   ensureDefaults();
 
   H.registerModule({
@@ -1339,8 +1434,6 @@
     rail: () => [
       { id: 'tong-quan', label: 'Dashboard', icon: 'dashboard', path: 'ho-so/tong-quan' },
       { id: 'danh-sach', label: 'Nhân sự', icon: 'users', path: 'ho-so/danh-sach', match: ['ho-so/danh-sach', 'ho-so/quan-ly-nhan-su', 'ho-so/chi-tiet'] },
-      { id: 'hop-dong', label: 'Hợp đồng', icon: 'file', path: 'ho-so/hop-dong', match: ['ho-so/hop-dong'] },
-      { id: 'quyet-dinh', label: 'Quyết định', icon: 'briefcase', path: 'ho-so/quyet-dinh', match: ['ho-so/quyet-dinh'], count: () => (session.isHR ? store.list('decisions').filter(d => d.status === 'cho-duyet').length || '' : '') },
       { id: 'canh-bao', label: 'Cảnh báo', icon: 'alert', path: 'ho-so/canh-bao', count: () => computeAlerts().total || '' }
     ],
     settings: {
@@ -1382,18 +1475,18 @@
     },
     routes: {
       'tong-quan': () => page(overview),
-      'danh-sach': ({ query }) => page(() => employeeList(query.get('tab') || 'dang-lam-viec')),
+      'danh-sach': ({ query }) => page(() => employeeList(query.get('tab') || 'dang-lam-viec', query)),
       'quan-ly-nhan-su': () => H.replace('ho-so/danh-sach'),
       'chi-tiet/:id': ({ params }) => page(() => employeeDetail(params.id)),
-      'hop-dong': ({ query }) => page(() => contractsPage(query.get('tab') || 'hieu-luc')),
+      'hop-dong': ({ query }) => H.replace(`ho-so/danh-sach?tab=${query.get('tab') === 'sap-het-han' ? 'hd-sap-het-han' : 'tat-ca'}${contractStatuses[query.get('tab') || 'hieu-luc'] ? `&contract=${query.get('tab') || 'hieu-luc'}` : ''}`),
       'hop-dong/:id': ({ params }) => {
-        if (['hieu-luc', 'sap-het-han', 'het-han', 'cham-dut', 'tat-ca'].includes(params.id)) H.replace(`ho-so/hop-dong?tab=${params.id}`);
-        else { page(() => contractsPage('tat-ca')); contractDetail(params.id); }
+        const c = store.get('contracts', params.id);
+        H.replace(`ho-so/danh-sach?tab=${params.id === 'sap-het-han' ? 'hd-sap-het-han' : 'tat-ca'}${contractStatuses[params.id] ? `&contract=${params.id}` : ''}${c && canSeeEmployee(person(c.employeeId)) ? `&employee=${encodeURIComponent(c.employeeId)}` : ''}`);
       },
-      'quyet-dinh': ({ query }) => page(() => decisionsPage(query.get('tab') || 'tat-ca')),
+      'quyet-dinh': ({ query }) => H.replace(`ho-so/danh-sach?tab=${query.get('tab') === 'cho-duyet' ? 'qd-cho-duyet' : 'tat-ca'}${kinds[query.get('tab')] ? `&decision=${query.get('tab')}` : ''}`),
       'quyet-dinh/:id': ({ params }) => {
-        if (params.id === 'tat-ca' || kinds[params.id]) H.replace(`ho-so/quyet-dinh?tab=${params.id}`);
-        else { page(() => decisionsPage('tat-ca')); decisionDetail(params.id); }
+        const d = store.get('decisions', params.id);
+        H.replace(`ho-so/danh-sach?tab=${params.id === 'cho-duyet' ? 'qd-cho-duyet' : 'tat-ca'}${kinds[params.id] ? `&decision=${params.id}` : ''}${d && canSeeEmployee(person(d.employeeId)) ? `&employee=${encodeURIComponent(d.employeeId)}` : ''}`);
       },
       'canh-bao': () => page(alertsPage),
       // Settings routes
