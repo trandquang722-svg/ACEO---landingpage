@@ -648,20 +648,22 @@
     return fields;
   }
 
-  function requestForm(type, { record = null, copy = false } = {}) {
+  function requestForm(type, { record = null, copy = false, popup = null, onBack = null } = {}) {
     if (!types[type]) { ui.toast('Loại đơn không tồn tại.', 'error'); return; }
     if (!enabled(type)) { ui.toast('Loại đơn này đã ngừng sử dụng trong cài đặt.', 'error'); return; }
     if (record && !copy && !canEdit(record)) { ui.toast('Đơn này không được phép chỉnh sửa.', 'error'); return; }
+    if (record && !copy && !popup) return detailDrawer(record.id, false, null, true);
     const employeeId = copy ? session.employeeId : record?.employeeId || session.employeeId;
     const employee = person(employeeId), source = record ? clone(record) : {};
     const wf = workflowFor(type);
     const defaultSingle = isDefaultSingleManagerWorkflow(wf);
 
-    const view = ui.drawer({
-      title: `THÔNG TIN ${types[type].label.toLocaleUpperCase('vi-VN')}`,
-      subtitle: record && !copy ? record.code : 'ĐƠN TỪ / TẠO ĐƠN',
-      footer: `<button class="button" data-cancel>Đóng</button><button class="button primary" data-submit>${ui.icon('check')}Gửi duyệt</button>`
-    });
+    const view = popup || ui.recordPopup({ size: 'lg' });
+    view.setSize('lg'); view.setNav(null); view.setShortcuts({});
+    view.setTitle(`${record && !copy ? 'Sửa' : 'Tạo'} ${types[type].label.toLocaleLowerCase('vi-VN')}`, record && !copy ? record.code : 'Đơn từ / Tạo đơn');
+    view.setBack(onBack ? { label: 'Quay lại chi tiết', onClick: onBack } : null);
+    view.setFooter('', `<button type="button" class="button" data-cancel>Huỷ</button><button type="button" class="button primary" data-submit>${ui.icon('check')}${record && !copy ? 'Lưu thay đổi' : 'Gửi đơn'}</button>`);
+    const chatButton = $('[data-rp-chat]', view.el); if (chatButton) chatButton.hidden = true;
     view.body.innerHTML = `<div class="info-banner">${ui.icon('info')}<div>Đơn được chuyển duyệt theo quy trình cấu hình. Quỹ phép chỉ bị trừ sau khi duyệt bước cuối.${type === 'checkin-out' ? ' Bổ sung chấm công được tính theo ngày cần bổ sung.' : ''}</div></div><div data-form-workflow></div><div data-form-summary></div><div data-request-form></div><div data-costs></div><div class="field-error" data-general-error role="alert" style="margin-top:12px"></div>`;
 
     const common = [
@@ -742,7 +744,7 @@
     form.el.addEventListener('input', event => { if (event.target.type !== 'search') conditional(); });
     conditional();
 
-    $('[data-cancel]', view.el).onclick = view.close;
+    $('[data-cancel]', view.el).onclick = onBack || view.close;
     $('[data-submit]', view.el).onclick = () => {
       const request = gather(), errors = form.validate();
       if (type === 'xin-nghi' && request.data.part !== 'theo-gio') { delete errors.fromTime; delete errors.toTime; }
@@ -769,36 +771,45 @@
         $('[data-general-error]', view.el).textContent = Object.values(result.errors).join(' ');
         return;
       }
-      view.close();
-      ui.toast('Đã gửi đơn theo quy trình phê duyệt.');
-      if (currentPage === 'list' && listWs) listWs.refresh();
-      else H.navigate('don-tu/danh-sach?tab=cua-ban');
+      ui.toast(record && !copy ? 'Đã lưu thay đổi đơn.' : 'Đã gửi đơn theo quy trình phê duyệt.');
+      refreshPage();
+      detailDrawer(result.request.id, false, view);
     };
+    return view;
   }
 
-  function detailDrawer(id) {
+  function detailDrawer(id, openChat = false, existingView = null, edit = false, navigationIds = null) {
     const request = store.get('requests', id);
     if (!request || !session.canSee(request)) { ui.toast('Không tìm thấy đơn hoặc bạn không có quyền xem.', 'error'); return; }
+    const ids = navigationIds || [...new Set((currentPage === 'list' && listWs && window.location.hash.startsWith('#/don-tu/') ? listWs.rows : [request]).map(row => row.rootId || row.id))];
+    if (!ids.includes(id)) ids.push(id);
     const r = request, d = r.data || {}, type = types[r.type] || { label: r.type };
     const { steps, index, step } = session.currentRequestStep(r);
-    const canAct = session.isCurrentApprover(r);
+    const canAct = session.isCurrentApprover(r) && r.status === 'cho-duyet';
     const canHrOverride = !canAct && session.isHR && r.status === 'cho-duyet';
-    const owner = r.createdBy === session.employeeId || r.employeeId === session.employeeId;
-    const approveLabel = steps.length > 1 ? `Duyệt bước ${index + 1}/${steps.length}` : 'Duyệt';
-
-    const view = ui.drawer({
-      title: `THÔNG TIN ${type.label.toLocaleUpperCase('vi-VN')}`,
-      subtitle: r.code,
-      footer: `
-        ${canAct ? `<button class="button success" data-action="da-duyet">${ui.icon('check')}${esc(approveLabel)}</button><button class="button danger" data-action="khong-duyet">Không duyệt</button>` : ''}
-        ${canHrOverride ? `<button class="button primary" data-action="da-duyet" data-hr-override="1">${ui.icon('check')}Duyệt thay (HR)</button><button class="button danger" data-action="khong-duyet" data-hr-override="1">Không duyệt (HR)</button>` : ''}
-        ${r.status === 'da-duyet' && session.isHR ? '<button class="button danger" data-action="khong-duyet">Thu hồi duyệt</button>' : ''}
-        ${((r.status === 'cho-duyet' && (owner || session.isHR)) || (r.status === 'da-duyet' && session.isHR)) ? '<button class="button danger" data-action="huy">Huỷ đơn</button>' : ''}
-        ${canEdit(r) ? `<button class="button" data-edit>${ui.icon('edit')}Sửa</button>` : ''}
-        <button class="button" data-copy>${ui.icon('copy')}Sao chép</button>
-      `
-    });
-
+    let chatOpen = openChat, chatApi = null;
+    const view = existingView || ui.recordPopup({ size: openChat ? 'xl' : 'lg', headerActions: '<button type="button" class="button small rp-chat-toggle" data-rp-chat></button>' });
+    const rerender = (next = id) => { chatApi?.destroy(); return detailDrawer(next, chatOpen, view, false, ids); };
+    const position = ids.indexOf(id);
+    view.setTitle(`${r.code} · ${type.label}`, `${person(r.employeeId)?.name || ''} · ${catalogName('phong_ban', person(r.employeeId)?.departmentId)}`, ui.badge(r.status));
+    view.setBack(null); view.setSize(chatOpen ? 'xl' : 'lg');
+    view.el.querySelector('.record-popup').classList.remove('rp-chat-full');
+    view.setNav({ index: position, total: ids.length, onPrev: () => rerender(ids[position - 1]), onNext: () => rerender(ids[position + 1]) });
+    let chatButton = $('[data-rp-chat]', view.el);
+    if (!chatButton) { chatButton = document.createElement('button'); chatButton.type = 'button'; chatButton.className = 'button small rp-chat-toggle'; chatButton.dataset.rpChat = ''; $('[data-rp-nav]', view.el).before(chatButton); }
+    chatButton.hidden = false;
+    function updateChatButton() { const count = ui.chatUnread(store.get('requests', id)); chatButton.innerHTML = `${ui.icon('chat')}Chat ACEO${count ? `<span class="action-count">${count}</span>` : ''}`; chatButton.setAttribute('aria-expanded', String(chatOpen)); }
+    const nextPending = () => ids.slice(position + 1).find(eid => { const row = store.get('requests', eid); return row && session.canSee(row) && row.status === 'cho-duyet' && (session.isCurrentApprover(row) || session.isHR); });
+    view.setFooter(`${canEdit(r) ? '<button type="button" class="button" data-edit>Sửa (E)</button>' : ''}${canCancel(r) ? '<button type="button" class="button" data-cancel-request>Huỷ đơn</button>' : ''}<button type="button" class="button" data-copy>Sao chép</button><button type="button" class="button" data-print>${ui.icon('print')}In</button><small class="rp-shortcuts">← → chuyển đơn · A duyệt · R không duyệt · E sửa · Esc đóng</small>`,
+      `${canAct || canHrOverride ? `<div class="rp-approval-note"><input type="text" data-approval-note placeholder="Ghi chú duyệt (bắt buộc khi không duyệt)" aria-label="Ghi chú duyệt (bắt buộc khi không duyệt)" aria-describedby="approval-error-${esc(id)}"><div class="field-error" id="approval-error-${esc(id)}" data-approval-error role="alert"></div></div><button type="button" class="button danger" data-reject>Không duyệt (R)</button><button type="button" class="button success" data-approve>${canHrOverride ? 'Duyệt thay HR (A)' : 'Duyệt (A)'}</button>${nextPending() ? '<button type="button" class="button primary" data-approve-next>Duyệt & sang đơn tiếp ›</button>' : ''}` : r.status === 'da-duyet' && session.isHR ? '<button type="button" class="button danger" data-revoke>Thu hồi phê duyệt</button>' : ''}`);
+    const warnings = [], timeErrors = {};
+    checkTimeWindow(r, String(r.createdAt || '').slice(0, 10), timeErrors);
+    warnings.push(...Object.values(timeErrors));
+    const leave = store.catalog('loai_nghi').find(row => row.id === d.leaveTypeId);
+    if (r.type === 'xin-nghi' && r.status === 'cho-duyet' && leave?.useLeaveQuota && Number(d.days) > Number(person(r.employeeId)?.leaveQuota || 0)) warnings.push(`Vượt quỹ phép: cần ${u.number(d.days)} ngày, còn ${u.number(person(r.employeeId)?.leaveQuota)} ngày.`);
+    const overlaps = store.list('requests').filter(row => row.id !== id && row.employeeId === r.employeeId && row.type === r.type && active(row) && startDate(row) && startDate(row) <= endDate(r) && endDate(row) >= startDate(r));
+    if (overlaps.length) warnings.push(`Trùng thời gian với đơn: ${overlaps.map(row => row.code).join(', ')}. Kiểm tra trước khi duyệt.`);
+    const warningsHTML = warnings.length ? `<div class="info-banner warning">${ui.icon('alert')}<div>${[...new Set(warnings)].map(esc).join('<br>')}</div></div>` : '';
     const field = (label, value, full = false) => `<div class="detail-field${full ? ' full' : ''}"><label>${esc(label)}</label><div>${value}</div></div>`;
     let extra = '';
     const schema = fieldsFor(r.type, r.employeeId);
@@ -814,7 +825,7 @@
       extra += field(f.label, esc(value));
     });
 
-    const stepperHtml = `<div class="approval-stepper">
+    const stepperHtml = `<div class="approval-stepper rp-horizontal-steps">
       <div class="approval-stepper-title">Tiến trình phê duyệt (${steps.length} bước)</div>
       ${steps.map((st, idx) => {
         const isCurrent = r.status === 'cho-duyet' && idx === index;
@@ -833,15 +844,14 @@
       }).join('')}
     </div>`;
 
-    view.body.innerHTML = `
+    const mainHTML = `
       <div class="detail-summary">
-        <div class="cell-person">${ui.avatar(r.employeeId, true)}<div><strong>${esc(person(r.employeeId)?.name || 'Nhân viên')}</strong><p class="small muted" style="margin:4px 0 0">${esc(person(r.employeeId)?.code)} · ${esc(catalogName('phong_ban', person(r.employeeId)?.departmentId))}</p></div></div>
+        <div class="cell-person">${ui.avatar(r.employeeId, true)}<div><strong>${esc(person(r.employeeId)?.name || 'Nhân viên')}</strong><p class="small muted" style="margin:4px 0 0">${esc(person(r.employeeId)?.code)} · ${esc(catalogName('phong_ban', person(r.employeeId)?.departmentId))} · ${esc(catalogName('chuc_vu', person(r.employeeId)?.titleId))}${r.type === 'xin-nghi' ? `<br>Quỹ phép còn lại: ${u.number(person(r.employeeId)?.leaveQuota)} ngày` : ''}</p></div></div>
         <div>${ui.badge(r.status)}${r.status === 'cho-duyet' && steps.length > 1 ? `<span class="step-sub-badge">Bước ${index + 1}/${steps.length} – ${esc(step.label)}</span>` : ''}</div>
       </div>
-      ${isClosed(r) ? '<div class="info-banner warning">Kỳ đơn đã chốt; các đơn chờ duyệt sẽ tự động chuyển Không duyệt khi hết thời gian chờ.</div>' : ''}
+      ${warningsHTML}${isClosed(r) ? '<div class="info-banner warning">Kỳ đơn đã chốt; các đơn chờ duyệt sẽ tự động chuyển Không duyệt khi hết thời gian chờ.</div>' : ''}
       ${canHrOverride ? `<div class="info-banner">Đang chờ <strong>${esc(person(step.approverId)?.name || step.label)}</strong> duyệt (Bước ${index + 1}/${steps.length}). Đổi tài khoản góc trên phải để duyệt đúng vai trò, hoặc dùng quyền HR duyệt thay bước này.</div>` : ''}
-      ${stepperHtml}
-      <div data-detail-tabs></div>
+
       <div data-detail-info>
         <div class="detail-grid">
           ${field('Thời gian', esc(dateLabel(r)))}
@@ -856,35 +866,44 @@
         </div>
         ${r.type === 'cong-tac' && arr(d.costs).length ? `<hr class="section-divider"><h3>Công tác phí</h3><div class="table-scroll"><table><thead><tr><th>Chi phí</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>${d.costs.map(c => `<tr><td>${esc(catalogName('cong_tac_phi', c.costId))}</td><td>${u.number(c.qty)}</td><td>${u.money(c.amount)}</td><td>${u.money(c.qty * c.amount)}</td></tr>`).join('')}</tbody></table></div><p style="text-align:right"><strong>Tổng: ${u.money(d.costs.reduce((sum, c) => sum + c.qty * c.amount, 0))}</strong></p>` : ''}
       </div>
-      <div data-detail-history hidden>${ui.timeline(r.history)}</div>
+      ${stepperHtml}<h3>Lịch sử xử lý</h3><div data-detail-history>${ui.timeline(r.history)}</div>
     `;
-
-    ui.tabs($('[data-detail-tabs]', view.el), [{ id: 'info', label: 'Thông tin đơn' }, { id: 'history', label: `Lịch sử xử lý (${arr(r.history).length})` }], tabId => {
-      $('[data-detail-info]', view.el).hidden = tabId !== 'info';
-      $('[data-detail-history]', view.el).hidden = tabId !== 'history';
-    }, 'info');
-
-    $$('[data-action]', view.el).forEach(button => {
-      button.onclick = async () => {
-        const status = button.dataset.action, approved = r.status === 'da-duyet', hrOverride = button.dataset.hrOverride === '1';
-        const result = await ui.confirmDialog({
-          title: status === 'da-duyet' ? (hrOverride ? 'HR duyệt thay bước hiện tại' : approveLabel) : status === 'huy' ? 'Huỷ đơn' : approved ? 'Thu hồi phê duyệt' : 'Không duyệt đơn',
-          message: `${r.code} · ${person(r.employeeId)?.name}${approved ? ' — sẽ hoàn quỹ phép nếu đơn đã trừ phép.' : ''}`,
-          requireNote: status === 'khong-duyet' || approved,
-          confirmLabel: status === 'da-duyet' ? approveLabel : status === 'huy' ? 'Huỷ đơn' : 'Không duyệt',
-          danger: status !== 'da-duyet'
-        });
-        if (!result) return;
-        const change = transition(r.id, status, typeof result === 'string' ? result : '', { hrOverride });
-        if (change.error) { ui.toast(change.error, 'error'); return; }
-        view.close();
-        ui.toast(change.advanced ? `Đã duyệt bước ${index + 1}/${steps.length}. Chuyển tiếp tới ${person(change.nextStep?.approverId)?.name || change.nextStep?.label}.` : 'Đã cập nhật trạng thái đơn.');
-        refreshPage();
-        detailDrawer(r.id);
-      };
-    });
-    if ($('[data-edit]', view.el)) $('[data-edit]', view.el).onclick = () => { view.close(); requestForm(r.type, { record: r }); };
-    $('[data-copy]', view.el).onclick = () => { view.close(); requestForm(r.type, { record: r, copy: true }); };
+    view.setContent(`<div data-request-layout><div class="rp-main">${mainHTML}</div><aside class="rp-side" data-chat-side hidden></aside></div>`);
+    function toggleChat(force) {
+      chatApi?.destroy(); chatApi = null; chatOpen = force ?? !chatOpen;
+      const layout = $('[data-request-layout]', view.el), side = $('[data-chat-side]', view.el);
+      layout.classList.toggle('rp-split', chatOpen); side.hidden = !chatOpen;
+      view.setSize(chatOpen ? 'xl' : 'lg');
+      if (chatOpen) chatApi = ui.chatPanel(side, { entity: 'requests', id, title: `${type.label} ${r.code} · ${person(r.employeeId)?.name || ''}` });
+      updateChatButton(); if (currentPage === 'list' && window.location.hash.startsWith('#/don-tu/')) listWs?.refresh();
+    }
+    chatButton.onclick = () => toggleChat();
+    $('[data-chat-side]', view.el).addEventListener('chat:close', () => toggleChat(false));
+    toggleChat(chatOpen);
+    const noteInput = $('[data-approval-note]', view.el);
+    if (noteInput) noteInput.oninput = () => { $('[data-approval-error]', view.el).textContent = ''; noteInput.setAttribute('aria-invalid', 'false'); };
+    const signature = JSON.stringify([r.status, r.currentStep, r.approvalSteps, r.approverId]);
+    async function approve(target, advance = false) {
+      const noteInput = $('[data-approval-note]', view.el), note = noteInput?.value.trim() || '';
+      if (target === 'khong-duyet' && !note) { $('[data-approval-error]', view.el).textContent = 'Vui lòng nhập ghi chú không duyệt.'; noteInput.setAttribute('aria-invalid', 'true'); noteInput.focus(); return; }
+      if (canHrOverride && !(await ui.confirmDialog({ title: 'HR duyệt thay bước hiện tại', message: `${r.code} đang chờ ${person(step?.approverId)?.name || step?.label}. Xác nhận xử lý thay bằng quyền HR.`, confirmLabel: target === 'da-duyet' ? 'Duyệt thay (HR)' : 'Không duyệt thay (HR)', danger: target !== 'da-duyet' }))) return;
+      const latest = store.get('requests', id);
+      if (!latest || signature !== JSON.stringify([latest.status, latest.currentStep, latest.approvalSteps, latest.approverId])) { ui.toast('Đơn đã chuyển bước hoặc trạng thái. Vui lòng kiểm tra lại.', 'error'); rerender(); return; }
+      const next = advance ? nextPending() : null;
+      const result = transition(id, target, note, { hrOverride: canHrOverride });
+      if (result.error) { ui.toast(result.error, 'error'); return; }
+      ui.toast(result.advanced ? `Đã duyệt bước ${index + 1}/${steps.length}. Đơn đã chuyển tới bước tiếp theo.` : target === 'da-duyet' ? 'Đã duyệt đơn.' : 'Đã không duyệt đơn.');
+      refreshPage(); rerender(next || id);
+    }
+    const editRecord = () => { if (!canEdit(store.get('requests', id))) return; chatApi?.destroy(); requestForm(r.type, { record: store.get('requests', id), popup: view, onBack: () => rerender() }); };
+    const bind = (selector, handler) => { const button = $(selector, view.el); if (button) button.onclick = handler; };
+    bind('[data-edit]', editRecord); bind('[data-copy]', () => { chatApi?.destroy(); requestForm(r.type, { record: store.get('requests', id), copy: true, popup: view, onBack: () => rerender() }); });
+    bind('[data-print]', () => window.print());
+    bind('[data-cancel-request]', async () => { await quickTransition(store.get('requests', id), 'huy'); rerender(); });
+    bind('[data-revoke]', async () => { await quickTransition(store.get('requests', id), 'khong-duyet'); rerender(); });
+    bind('[data-approve]', () => approve('da-duyet')); bind('[data-reject]', () => approve('khong-duyet')); bind('[data-approve-next]', () => approve('da-duyet', true));
+    view.setShortcuts({ a: () => $('[data-approve]', view.el)?.click(), r: () => $('[data-reject]', view.el)?.click(), e: editRecord });
+    if (edit) editRecord();
     return view;
   }
 
@@ -931,6 +950,7 @@
     const applicable = (row, test) => { const r = originalRequest(row); return !!r && session.canSee(r) && test(r); };
     return [
       { id: 'view', icon: 'eye', label: 'Xem', tone: 'blue', group: 'view', onClick: row => detailDrawer(row.rootId || row.id) },
+      { id: 'chat', icon: 'chat', label: 'Trao đổi (Chat ACEO)', tone: 'blue', group: 'view', visible: row => applicable(row, () => true), badge: row => ui.chatUnread(originalRequest(row)), onClick: row => detailDrawer(row.rootId || row.id, true) },
       { id: 'approve', icon: 'approve', label: row => {
         const r = originalRequest(row), { index, steps } = session.currentRequestStep(r);
         return `${session.isCurrentApprover(r) ? 'Duyệt' : 'Duyệt thay (HR)'} · Bước ${index + 1}/${steps.length}`;
@@ -1478,6 +1498,9 @@
   }
 
   function refreshPage() {
+    if (!window.location.hash.startsWith('#/don-tu/')) {
+      document.dispatchEvent(new CustomEvent('hrm:requests-changed')); H.refresh(); return;
+    }
     if (currentPage === 'overview') overview();
     else if (currentPage === 'alerts') alertsPage();
     else if (currentPage === 'list' && listWs) listWs.refresh();

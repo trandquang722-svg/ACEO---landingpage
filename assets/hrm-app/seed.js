@@ -869,3 +869,23 @@ window.HRM_SEED = {
     donTu: {}
   }
 };
+
+// Luồng Chat ACEO minh hoạ; chỉ bổ sung trường chat vào các đơn có sẵn.
+['DT001', 'DT002', 'DT003', 'DT005', 'DT007', 'DT014'].forEach((id, index) => {
+  const record = window.HRM_SEED.requests.find(row => row.id === id);
+  if (!record) return;
+  const at = minutes => new Date(Date.parse(record.createdAt) + minutes * 60000).toISOString();
+  const creator = record.createdBy || record.employeeId, approver = record.approverId;
+  record.chat = {
+    status: 'dang-xu-ly', priority: index === 4 ? 'gap' : 'binh-thuong',
+    deadlineFrom: record.createdAt, deadlineTo: at(2880),
+    to: [...new Set([creator, approver])], cc: ['E001'],
+    messages: [
+      { id: `${id}-CHAT-1`, by: creator, at: at(5), to: [approver], cc: ['E001'], text: 'Em đã gửi đơn và cập nhật nội dung bàn giao. Nhờ anh/chị xem giúp, em cảm ơn ạ.', files: [] },
+      { id: `${id}-CHAT-2`, by: 'E001', at: at(35), to: [creator], cc: [approver], text: 'HCNS đã nhận thông tin. Bạn bổ sung tài liệu bàn giao vào luồng này để phòng mình tiện theo dõi nhé.', files: [] },
+      { id: `${id}-CHAT-3`, by: creator, at: at(75), to: ['E001', approver], cc: [], text: 'Em gửi kèm bản bàn giao đã thống nhất với đồng nghiệp. Phần việc còn lại em sẽ hoàn thành đúng lịch.', files: [{ name: `Ban-giao-${record.code}.pdf` }] },
+      ...(index % 2 ? [{ id: `${id}-CHAT-4`, by: approver, at: at(110), to: [creator], cc: ['E001'], text: 'Anh/chị đã kiểm tra lịch của nhóm và nội dung bàn giao. HCNS hỗ trợ kiểm tra hồ sơ trước khi xử lý bước tiếp theo nhé.', files: [] }] : [])
+    ]
+  };
+  record.chatRead = { [creator]: at(120), E001: index < 4 ? at(40) : at(120) };
+});

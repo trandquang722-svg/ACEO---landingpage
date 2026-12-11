@@ -425,6 +425,11 @@
   };
 
   const iconPaths = {
+    chat: '<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H7l-5 3 2-6a8.5 8.5 0 1 1 17-5.5z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/>',
+    'arrow-left': '<path d="M20 12H4m6-6-6 6 6 6"/>',
+    keyboard: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10"/>',
+    print: '<path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11h.01"/>',
+    'user-plus': '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M20 7v8m-4-4h8"/>',
     contract: '<path d="M14 3H5v18h14V8zM14 3v5h5M8 12h8M8 16h4"/><path d="m14 18 2 2 5-5"/>',
     renew: '<path d="M20 8a8 8 0 1 0 0 8M20 3v5h-5"/><path d="M12 7v5l3 2"/>',
     reward: '<circle cx="12" cy="8" r="5"/><path d="m8 12-2 9 6-3 6 3-2-9"/>',
@@ -609,8 +614,9 @@
     },
     openPopover,
     closePopovers,
-    drawer(options) { return overlay(options, false); },
-    modal(options) { return overlay(options, true); },
+    recordPopup(options = {}) { return overlay(options); },
+    drawer(options = {}) { return ui.recordPopup({ size: 'lg', ...options }); },
+    modal(options = {}) { return ui.recordPopup({ size: 'md', ...options }); },
     confirmDialog({ title = 'Xác nhận', message = '', requireNote = false, confirmLabel = 'Đồng ý', danger = false } = {}) {
       return new Promise(resolve => {
         let done = false;
@@ -667,11 +673,11 @@
         const hasAdd = Boolean(config.onAdd || (Array.isArray(config.addMenu) && config.addMenu.length));
         if (hasAdd) {
           addWrap.innerHTML = `<div class="ws-add-split"><button type="button" class="button primary" id="ws-add-primary" title="${esc(config.addTitle || 'Thêm mới')}">${icon('plus')}Thêm mới</button>${(config.addMenu?.length || config.onAdd) ? `<button type="button" class="button primary" id="ws-plus-btn" aria-label="Chọn chức năng thêm mới" aria-haspopup="menu">${icon('down')}</button>` : ''}</div>`;
-          $('#ws-add-primary').onclick = () => (config.onAdd || config.addMenu?.[0]?.onClick)?.();
+          $('#ws-add-primary').onclick = () => (config.onAdd || config.addMenu?.find(item => !item.heading)?.onClick)?.();
           if ($('#ws-plus-btn')) $('#ws-plus-btn').onclick = e => {
             e.stopPropagation();
             if (Array.isArray(config.addMenu) && config.addMenu.length) {
-              const pop = openPopover(e.currentTarget, `<div class="popover-title">${esc(config.addTitle || 'Tạo mới')}</div><div class="popover-list">${config.addMenu.map((item, i) => `<button type="button" class="popover-item" data-add-idx="${i}">${item.marker || (item.icon ? icon(item.icon) : '')}<span>${esc(item.label)}</span></button>`).join('')}</div>`, { width: 250 });
+              const pop = openPopover(e.currentTarget, `<div class="popover-title">${esc(config.addTitle || 'Tạo mới')}</div><div class="popover-list">${config.addMenu.map((item, i) => item.heading ? `<div class="popover-title popover-group">${esc(item.heading)}</div>` : `<button type="button" class="popover-item" data-add-idx="${i}">${item.marker || (item.icon ? icon(item.icon) : '')}<span>${esc(item.label)}</span></button>`).join('')}</div>`, { width: 250 });
               $$('[data-add-idx]', pop).forEach(btn => {
                 btn.onclick = () => { closePopovers(); config.addMenu[Number(btn.dataset.addIdx)]?.onClick?.(); };
               });
@@ -713,45 +719,163 @@
     }
   };
 
-  function overlay(options, modal) {
+  let popupSequence = 0;
+  function overlay(options = {}) {
     const previous = document.activeElement;
-    const el = document.createElement('div');
-    el.className = `overlay${modal ? ' modal-overlay' : ''}`;
-    el.innerHTML = `<section class="${modal ? 'modal' : 'drawer'}" role="dialog" aria-modal="true" aria-labelledby="overlay-title-${closeStack.length}" tabindex="-1"><header class="drawer-header"><div><h2 id="overlay-title-${closeStack.length}">${esc(options.title || 'Chi tiết')}</h2>${options.subtitle ? `<small>${esc(options.subtitle)}</small>` : ''}</div><button class="icon-button" aria-label="Đóng" data-overlay-close>${icon('close')}</button></header><div class="drawer-content"></div><footer class="drawer-footer">${options.footer || ''}</footer></section>`;
+    const el = document.createElement('div'), titleId = `record-popup-${++popupSequence}`;
+    let nav = options.nav, back = options.back, shortcuts = options.shortcuts || {};
+    el.className = 'overlay record-overlay';
+    el.style.zIndex = String(Math.max(90, ...$$('.record-overlay').map(node => Number(node.style.zIndex) || 90)) + 10);
+    // Keep the legacy content/footer selectors for existing consumers.
+    el.innerHTML = `<section class="modal record-popup" role="dialog" aria-modal="true" aria-labelledby="${titleId}" tabindex="-1"><header class="drawer-header rp-header"><div class="rp-heading"><div data-rp-back></div><div class="rp-title-line"><h2 id="${titleId}"></h2><span data-rp-badge></span></div><small data-rp-subtitle></small></div><div class="rp-header-actions">${options.headerActions || ''}<div class="rp-nav" data-rp-nav></div><button type="button" class="icon-button" aria-label="Đóng" data-overlay-close>${icon('close')}</button></div></header><div class="drawer-content rp-body"></div><footer class="drawer-footer rp-footer"></footer></section>`;
     $('#hrm-overlays').append(el);
-    const body = $('.drawer-content', el);
-    if (typeof options.content === 'string') body.innerHTML = options.content;
-    else if (options.content) body.append(options.content);
+    const body = $('.rp-body', el), footer = $('.rp-footer', el), dialog = $('.record-popup', el);
     document.body.style.overflow = 'hidden';
     const api = {
-      el, body, footer: $('.drawer-footer', el),
+      el, body, footer,
+      setTitle(title, subtitle = '', badgeHtml = '') {
+        $('h2', el).textContent = title || 'Chi tiết';
+        $('[data-rp-subtitle]', el).textContent = subtitle;
+        $('[data-rp-subtitle]', el).hidden = !subtitle;
+        $('[data-rp-badge]', el).innerHTML = badgeHtml || '';
+      },
+      setContent(content) { el.dispatchEvent(new CustomEvent('rp:content')); body.replaceChildren(); if (typeof content === 'string') body.innerHTML = content; else if (content) body.append(content); body.scrollTop = 0; },
+      setFooter(left = '', right = '') { footer.innerHTML = `<div class="rp-footer-left">${left}</div><div class="rp-footer-right">${right}</div>`; },
+      setSize(size) { dialog.style.width = ({ md: '720px', lg: '980px', xl: '1200px' })[size] || '980px'; },
+      setNav(value) {
+        nav = value;
+        const box = $('[data-rp-nav]', el); box.hidden = !nav;
+        box.innerHTML = nav ? `<button type="button" class="icon-button" data-rp-prev aria-label="Bản ghi trước" ${nav.index <= 0 ? 'disabled' : ''}>‹</button><span>${Number(nav.index) + 1} / ${Number(nav.total)}</span><button type="button" class="icon-button" data-rp-next aria-label="Bản ghi tiếp theo" ${nav.index >= nav.total - 1 ? 'disabled' : ''}>›</button>` : '';
+        if (nav) { $('[data-rp-prev]', el).onclick = () => nav.index > 0 && nav.onPrev?.(); $('[data-rp-next]', el).onclick = () => nav.index < nav.total - 1 && nav.onNext?.(); }
+      },
+      setBack(value) {
+        back = value;
+        const box = $('[data-rp-back]', el);
+        box.innerHTML = back ? `<button type="button" class="link-btn rp-back">‹ ${esc(back.label)}</button>` : '';
+        if (back) $('button', box).onclick = () => back.onClick?.();
+      },
+      setShortcuts(map) { shortcuts = map || {}; },
       close() {
         if (!el.isConnected) return;
-        el.remove();
-        closeStack = closeStack.filter(fn => fn !== api.close);
+        const wasTop = closeStack[closeStack.length - 1] === api.close;
+        el.dispatchEvent(new CustomEvent('rp:close'));
+        el.remove(); closeStack = closeStack.filter(fn => fn !== api.close);
         if (!closeStack.length) document.body.style.overflow = '';
         document.removeEventListener('keydown', keydown);
         options.onClose?.();
-        if (previous?.isConnected) previous.focus();
+        if (wasTop) { const dialogs = $$('.record-popup'); (previous?.isConnected ? previous : dialogs[dialogs.length - 1] || ui.main())?.focus(); }
       }
     };
     function keydown(event) {
-      if (closeStack[closeStack.length - 1] !== api.close) return;
-      if (event.key === 'Escape') { event.preventDefault(); api.close(); }
+      if (closeStack[closeStack.length - 1] !== api.close || event.defaultPrevented) return;
+      if (event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); api.close(); return; }
       if (event.key === 'Tab') {
         const nodes = $$('button,input,select,textarea,a[href],[tabindex="0"]', el).filter(x => !x.disabled && x.getClientRects().length);
         const first = nodes[0], last = nodes[nodes.length - 1];
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+        if (!nodes.length) { event.preventDefault(); dialog.focus(); }
+        else if (event.shiftKey && (document.activeElement === first || !nodes.includes(document.activeElement))) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && (document.activeElement === last || !nodes.includes(document.activeElement))) { event.preventDefault(); first.focus(); }
       }
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.isComposing || event.target.isContentEditable || event.target.closest('input,textarea,select,[contenteditable],[role="textbox"]')) return;
+      let fn = shortcuts[event.key.toLowerCase()];
+      if (event.key === 'ArrowLeft' && nav && nav.index > 0) fn = nav.onPrev;
+      if (event.key === 'ArrowRight' && nav && nav.index < nav.total - 1) fn = nav.onNext;
+      if (fn) { event.preventDefault(); fn(); }
     }
-    closeStack.push(api.close);
-    document.addEventListener('keydown', keydown);
+    api.setSize(options.size || 'lg'); api.setTitle(options.title, options.subtitle, options.badge);
+    api.setContent(options.content); api.setFooter(options.footerLeft, options.footerRight ?? options.footer);
+    api.setNav(nav); api.setBack(back);
+    closeStack.push(api.close); document.addEventListener('keydown', keydown);
     $('[data-overlay-close]', el).onclick = api.close;
     el.addEventListener('click', event => { if (event.target === el) api.close(); });
-    $('.drawer,.modal', el).focus();
-    return api;
+    dialog.focus(); return api;
   }
+
+  const chatMessages = record => arr(Array.isArray(record?.chat) ? record.chat : record?.chat?.messages);
+  ui.chatUnread = record => chatMessages(record).filter(m => m.by !== session.employeeId && Date.parse(m.at) > (Date.parse(record?.chatRead?.[session.employeeId]) || 0)).length;
+  ui.chatPanel = function (container, { entity, id, title }) {
+    const record = store.get(entity, id);
+    if (!record) return;
+    const previousRead = record.chatRead?.[session.employeeId] || '';
+    const names = ids => arr(ids).map(eid => store.get('employees', eid)?.name || eid).join(', ') || '—';
+    const localInput = value => { const date = new Date(value); return Number.isNaN(+date) ? '' : `${iso(date)}T${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`; };
+    const stamp = (at, full = false) => { const local = localInput(at); return local ? `${util.date(local).slice(0, full ? 10 : 5)} ${local.slice(11, 16)}` : '—'; };
+    const current = () => {
+      const r = store.get(entity, id), old = Array.isArray(r.chat) ? { messages: r.chat } : r.chat || {};
+      return { status: 'dang-xu-ly', priority: 'binh-thuong', deadlineFrom: r.createdAt || new Date().toISOString(), deadlineTo: '', to: [...new Set([r.createdBy || r.employeeId, session.currentRequestStep(r)?.step?.approverId || r.approverId].filter(Boolean))], cc: [], ...clone(old), messages: clone(arr(old.messages)) };
+    };
+    let chat = current(), draftTo = [...chat.to], draftCc = [...chat.cc], files = [], disposed = false;
+    const markRead = () => { const r = store.get(entity, id); store.update(entity, id, { chatRead: { ...r.chatRead, [session.employeeId]: new Date().toISOString() } }); };
+    const persist = patch => { chat = { ...current(), ...patch }; store.update(entity, id, { chat }); };
+    container.classList.add('aceo-chat');
+    container.innerHTML = `<div class="chat-heading"><strong>${esc(title || 'Chat ACEO')}</strong><div class="chat-window-actions"><button type="button" class="icon-button" data-chat-close title="Đóng khung chat" aria-label="Đóng khung chat">✖</button><button type="button" class="icon-button" data-chat-full title="Phóng to / thu nhỏ" aria-label="Phóng to / thu nhỏ">⤢</button><button type="button" class="icon-button" data-chat-collapse title="Thu gọn / mở rộng" aria-label="Thu gọn / mở rộng">⌄</button></div><small>Chat ACEO · tạo bởi <b>${esc(names([record.createdBy || record.employeeId]))}</b> <i>${stamp(record.createdAt)}</i></small></div>
+      <div class="chat-properties"><label class="chat-deadline">${icon('calendar')}<span data-chat-dates></span><input type="datetime-local" data-chat-from aria-label="Bắt đầu xử lý"><span>~</span><input type="datetime-local" data-chat-to aria-label="Hạn xử lý"></label><select data-chat-priority aria-label="Mức độ"><option value="binh-thuong">! Bình thường</option><option value="gap">! Gấp</option></select><label class="chat-state"><span class="chat-status-dot"></span><select data-chat-status aria-label="Trạng thái luồng trao đổi"><option value="dang-xu-ly">Đang xử lý</option><option value="da-xu-ly">Đã xử lý</option><option value="hoan-thanh">Hoàn thành</option></select></label></div>
+      <div class="chat-recipients"><div data-chat-recipient="to"></div><div data-chat-recipient="cc"></div></div>
+      <div class="chat-messages" role="log" aria-label="Luồng trao đổi Chat ACEO" aria-live="polite"></div>
+      <div class="chat-composer">${session.isHR ? `<div class="chat-quick">${['Đã nhận, đang xử lý', 'Vui lòng bổ sung giấy tờ', 'Đã duyệt, chúc bạn nghỉ vui vẻ'].map(t => `<button type="button" class="chip" data-chat-quick="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}<div class="chat-reply-hint" data-chat-reply hidden></div><div class="chat-format" hidden><button type="button" data-format="bold" aria-label="Chữ đậm"><b>B</b></button><button type="button" data-format="italic" aria-label="Chữ nghiêng"><i>I</i></button><button type="button" data-format="list">• Danh sách</button></div><textarea data-chat-text rows="3" placeholder="Nhập nội dung công việc hoặc email" aria-label="Nội dung công việc hoặc email"></textarea><div class="chat-files" data-chat-files></div><div class="field-error" data-chat-error role="alert"></div><div class="chat-compose-tools"><button type="button" class="button primary" data-chat-send>Gửi</button><button type="button" class="icon-button chat-format-toggle" data-chat-format title="Định dạng" aria-label="Định dạng"><u>A</u></button><button type="button" class="icon-button" data-chat-attach title="Đính kèm tệp (mô phỏng)" aria-label="Đính kèm tệp (mô phỏng)">📎</button><input type="file" multiple data-chat-file-input hidden><span class="muted small">Ctrl/⌘ + Enter</span><button type="button" class="icon-button chat-discard" data-chat-discard title="Xoá nháp" aria-label="Xoá nháp">${icon('trash')}</button></div></div>`;
+    const textarea = $('[data-chat-text]', container), messagesBox = $('.chat-messages', container), popup = container.closest('.record-popup');
+    function recipients() {
+      ['to', 'cc'].forEach(key => {
+        const ids = key === 'to' ? draftTo : draftCc, box = $(`[data-chat-recipient="${key}"]`, container);
+        box.innerHTML = `<span>${key === 'to' ? 'Tới:' : 'Cc:'}</span>${ids.map(eid => `<button type="button" class="chip" data-remove="${esc(eid)}" title="Bỏ người nhận ${esc(names([eid]))}">${esc(names([eid]))} ×</button>`).join('')}<button type="button" class="icon-button" data-add title="Thêm người nhận" aria-label="Thêm người nhận ${key === 'to' ? 'Tới' : 'Cc'}">${icon('user-plus')}</button>`;
+        $$('[data-remove]', box).forEach(b => b.onclick = () => { if (key === 'to') draftTo = draftTo.filter(x => x !== b.dataset.remove); else draftCc = draftCc.filter(x => x !== b.dataset.remove); persist({ to: draftTo, cc: draftCc }); recipients(); });
+        $('[data-add]', box).onclick = () => {
+          const picker = ui.recordPopup({ size: 'md', title: 'Thêm người nhận', footerRight: '<button type="button" class="button primary" data-chat-pick>Thêm</button>' });
+          const form = ui.formBuilder(picker.body, [{ name: 'employeeId', label: 'Nhân sự', type: 'employee', required: true }]);
+          $('[data-chat-pick]', picker.el).onclick = () => { if (Object.keys(form.validate()).length) return; const eid = form.values().employeeId; if (key === 'to') draftTo = [...new Set([...draftTo, eid])]; else draftCc = [...new Set([...draftCc, eid])]; persist({ to: draftTo, cc: draftCc }); recipients(); picker.close(); };
+        };
+      });
+    }
+    const filesHTML = list => arr(list).map(f => `<span class="chip">📎 ${esc(f.name)} <small>(mô phỏng)</small></span>`).join('');
+    // Render only escaped text, including the small subset of composer formatting.
+    const messageHTML = text => esc(text).replace(/\*\*([^\n]+?)\*\*/g, '<strong>$1</strong>').replace(/_([^\n]+?)_/g, '<em>$1</em>').replace(/\n/g, '<br>');
+    function renderMessages() {
+      chat = current();
+      const messages = chat.messages.slice().sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+      messagesBox.innerHTML = messages.map((m, i) => `<article class="chat-mail${m.by !== session.employeeId && Date.parse(m.at) > (Date.parse(previousRead) || 0) ? ' unread' : ''}"><header>${avatar(m.by)}<div><strong>${esc(names([m.by]))}</strong><small>Tới: ${esc(names(m.to))}${arr(m.cc).length ? ` · Cc: ${esc(names(m.cc))}` : ''}</small></div><time>${stamp(m.at)}</time></header><div class="chat-mail-text">${messageHTML(m.text || '')}</div><div class="chat-files">${filesHTML(m.files)}</div><div class="chat-mail-reply"><button type="button" class="link-btn" data-reply="${i}">↩ Trả lời</button><button type="button" class="link-btn" data-reply-all="${i}">↩↩ Trả lời tất cả</button></div></article>`).join('') || '<p class="muted chat-empty">Chưa có trao đổi. Gửi tin đầu tiên cho luồng công việc này.</p>';
+      function reply(m, all) {
+        draftTo = [...new Set([m.by, ...(all ? arr(m.to) : [])].filter(eid => eid && eid !== session.employeeId))];
+        draftCc = all ? arr(m.cc).filter(eid => eid !== session.employeeId && !draftTo.includes(eid)) : [];
+        recipients(); const hint = $('[data-chat-reply]', container); hint.hidden = false; hint.textContent = `Đang trả lời ${names([m.by])} · ${stamp(m.at)}`; textarea.focus();
+      }
+      $$('[data-reply]', container).forEach(b => b.onclick = () => reply(messages[Number(b.dataset.reply)], false));
+      $$('[data-reply-all]', container).forEach(b => b.onclick = () => reply(messages[Number(b.dataset.replyAll)], true));
+      messagesBox.scrollTop = messagesBox.scrollHeight;
+    }
+    function clearDraft() { textarea.value = ''; files = []; $('[data-chat-files]', container).innerHTML = ''; $('[data-chat-error]', container).textContent = ''; $('[data-chat-reply]', container).hidden = true; $('[data-chat-file-input]', container).value = ''; }
+    function send() {
+      const text = textarea.value.trim();
+      if ((!text && !files.length) || !draftTo.length) { $('[data-chat-error]', container).textContent = !draftTo.length ? 'Chọn ít nhất một người nhận.' : 'Nhập nội dung hoặc đính kèm tệp.'; textarea.focus(); return; }
+      const latest = current(), message = { id: `CHAT-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, by: session.employeeId, at: new Date().toISOString(), to: [...draftTo], cc: [...draftCc], text, files: clone(files) };
+      persist({ to: draftTo, cc: draftCc, messages: [...latest.messages, message] }); markRead(); clearDraft(); renderMessages(); textarea.focus();
+    }
+    $('[data-chat-send]', container).onclick = send;
+    textarea.onkeydown = e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); send(); } };
+    $('[data-chat-discard]', container).onclick = clearDraft;
+    $('[data-chat-format]', container).onclick = () => { const bar = $('.chat-format', container); bar.hidden = !bar.hidden; };
+    $$('[data-format]', container).forEach(b => b.onclick = () => { const from = textarea.selectionStart, to = textarea.selectionEnd, value = textarea.value.slice(from, to) || 'Nội dung', token = b.dataset.format; textarea.setRangeText(token === 'bold' ? `**${value}**` : token === 'italic' ? `_${value}_` : `• ${value.replace(/\n/g, '\n• ')}`, from, to, 'select'); textarea.focus(); });
+    $$('[data-chat-quick]', container).forEach(b => b.onclick = () => { textarea.value = b.dataset.chatQuick; textarea.focus(); });
+    $('[data-chat-attach]', container).onclick = () => $('[data-chat-file-input]', container).click();
+    $('[data-chat-file-input]', container).onchange = e => { files.push(...Array.from(e.target.files).map(f => ({ name: f.name }))); $('[data-chat-files]', container).innerHTML = filesHTML(files); };
+    function propertyValues() {
+      chat = current();
+      $('[data-chat-priority]', container).value = chat.priority; $('[data-chat-status]', container).value = chat.status;
+      $('[data-chat-from]', container).value = localInput(chat.deadlineFrom); $('[data-chat-to]', container).value = localInput(chat.deadlineTo);
+      $('[data-chat-dates]', container).textContent = `${stamp(chat.deadlineFrom, true)} ~ ${stamp(chat.deadlineTo, true)}`;
+    }
+    [['priority', 'priority'], ['status', 'status'], ['from', 'deadlineFrom'], ['to', 'deadlineTo']].forEach(([selector, key]) => { $(`[data-chat-${selector}]`, container).onchange = e => { const value = e.target.value; persist({ [key]: ['deadlineFrom', 'deadlineTo'].includes(key) && value ? new Date(value).toISOString() : value }); propertyValues(); }; });
+    $('[data-chat-full]', container).onclick = () => popup?.classList.toggle('rp-chat-full');
+    $('[data-chat-collapse]', container).onclick = () => { container.classList.toggle('chat-collapsed'); };
+    $('[data-chat-close]', container).onclick = () => { popup?.classList.remove('rp-chat-full'); container.dispatchEvent(new CustomEvent('chat:close', { bubbles: true })); };
+    let signature = JSON.stringify(chatMessages(record));
+    const unsubscribe = store.onChange(() => { if (disposed || !container.isConnected) return; const next = JSON.stringify(chatMessages(store.get(entity, id))); if (next !== signature) { signature = next; renderMessages(); markRead(); } });
+    const overlayEl = container.closest('.overlay');
+    const destroy = () => { if (disposed) return; disposed = true; unsubscribe(); popup?.classList.remove('rp-chat-full'); overlayEl?.removeEventListener('rp:close', destroy); overlayEl?.removeEventListener('rp:content', destroy); };
+    overlayEl?.addEventListener('rp:close', destroy, { once: true });
+    overlayEl?.addEventListener('rp:content', destroy, { once: true });
+    recipients(); propertyValues(); renderMessages(); markRead();
+    return { destroy, focus: () => textarea.focus() };
+  };
 
   ui.formBuilder = function (container, fields, values = {}) {
     const el = document.createElement('form');
@@ -871,7 +995,7 @@
       if (a.visible && !a.visible(row)) return `<span class="row-action-slot${divider}" aria-hidden="true"></span>`;
       const label = actionValue(a.label, row) || a.id;
       const tone = actionValue(a.tone, row) || 'blue';
-      return `<button type="button" class="row-action tone-${esc(tone)}${divider}" data-row-action="${index}" data-action-row="${rowIndex}" data-action-id="${esc(a.id)}" title="${esc(label)}" aria-label="${esc(label)}" ${a.disabled?.(row) ? 'disabled' : ''}>${icon(actionValue(a.icon, row))}</button>`;
+      return `<button type="button" class="row-action tone-${esc(tone)}${divider}" data-row-action="${index}" data-action-row="${rowIndex}" data-action-id="${esc(a.id)}" title="${esc(label)}" aria-label="${esc(label)}" ${a.disabled?.(row) ? 'disabled' : ''}>${icon(actionValue(a.icon, row))}${Number(actionValue(a.badge, row)) > 0 ? `<span class="action-count">${Number(actionValue(a.badge, row))}</span>` : ''}</button>`;
     }).join('')}</div>`;
   };
   ui.bindRowActions = function (container, actions, rows) {
@@ -989,7 +1113,7 @@
     if (!visibleTabs().some(t => t.id === activeTab)) activeTab = visibleTabs()[0]?.id || '';
     let searchQuery = '';
     let sideOpen = false;
-    let advOpen = false;
+    let advOpen = false, advancedPopup = null;
     let advValues = { ...config.initialFilters };
     let sideValues = {};
     let quickDate = 'all';
@@ -1035,7 +1159,6 @@
           <button type="button" class="ws-tool-btn text" data-ws-tags>${icon('tag')}<span data-tag-label>Nhãn</span></button>
           ${config.importSpec ? `<button type="button" class="ws-tool-btn text" data-ws-import>${icon('upload')}<span>Nhập liệu excel</span></button><button type="button" class="ws-tool-btn text" data-ws-template>${icon('download')}<span>Tải file excel mẫu</span></button>` : ''}
           <button type="button" class="ws-tool-btn text export-btn" data-ws-export>${icon('download')}<span>Xuất dữ liệu</span></button>
-          ${session.isHR && config.settingsPath ? `<a class="ws-tool-btn text" href="#/${esc(config.settingsPath)}">${icon('settings')}<span>Cài đặt</span></a>` : ''}
         </div>
       </div>
       <div class="ws-adv-bar" data-ws-adv hidden></div>
@@ -1179,13 +1302,14 @@
     }
 
     function renderAdvBar() {
-      const bar = $('[data-ws-adv]', container);
+      const inlineBar = $('[data-ws-adv]', container); inlineBar.hidden = true;
       const activeCount = Object.values(advValues).filter(Boolean).length + (selectedTagFilter ? 1 : 0) + (quickDate !== 'all' ? 1 : 0);
       const dot = $('[data-adv-dot]', container);
       if (dot) { dot.hidden = !activeCount; dot.textContent = activeCount; }
       $('[data-ws-adv-toggle]', container)?.classList.toggle('active', advOpen || activeCount > 0);
-      bar.hidden = !advOpen;
-      if (!advOpen) return;
+      if (!advOpen) { advancedPopup?.close(); return; }
+      if (!advancedPopup?.el.isConnected) advancedPopup = ui.recordPopup({ size: 'md', title: 'Bộ lọc nâng cao', onClose: () => { advancedPopup = null; advOpen = false; renderAdvBar(); } });
+      const bar = advancedPopup.body;
       const fieldsHtml = arr(config.filters).map(f => {
         const val = advValues[f.key] || '';
         const opts = typeof f.options === 'function' ? f.options() : arr(f.options);
@@ -1194,12 +1318,13 @@
         }
         return `<label class="adv-field"><span>${esc(f.label)}</span><select class="filter-select" data-adv-key="${esc(f.key)}"><option value="">Tất cả</option>${opts.map(o => `<option value="${esc(o.value ?? o.id ?? o)}" ${String(val) === String(o.value ?? o.id ?? o) ? 'selected' : ''}>${esc(o.label ?? o.name ?? o)}</option>`).join('')}</select></label>`;
       }).join('');
-      bar.innerHTML = `<div class="adv-fields">${fieldsHtml}</div><div class="adv-actions"><button type="button" class="button small" data-adv-clear>Xoá bộ lọc</button><button type="button" class="button small" data-adv-close>Thu gọn</button></div>`;
+      bar.innerHTML = `<div class="adv-fields">${fieldsHtml}</div>`;
+      advancedPopup.setFooter('<button type="button" class="button" data-adv-clear>Xoá bộ lọc</button>', '<button type="button" class="button primary" data-adv-close>Áp dụng</button>');
       $$('[data-adv-key]', bar).forEach(el => {
-        el.onchange = () => { advValues[el.dataset.advKey] = el.value; page = 1; renderTable(); renderAdvBar(); };
+        el.onchange = () => { advValues[el.dataset.advKey] = el.value; page = 1; renderTable(); renderToolbarLabels(); const dot = $('[data-adv-dot]', container); const count = Object.values(advValues).filter(Boolean).length + (selectedTagFilter ? 1 : 0) + (quickDate !== 'all' ? 1 : 0); if (dot) { dot.hidden = !count; dot.textContent = count; } };
       });
-      $('[data-adv-clear]', bar).onclick = () => { advValues = {}; quickDate = 'all'; selectedTagFilter = ''; sideValues = {}; page = 1; renderAll(); };
-      $('[data-adv-close]', bar).onclick = () => { advOpen = false; renderAdvBar(); };
+      $('[data-adv-clear]', advancedPopup.el).onclick = () => { advValues = {}; quickDate = 'all'; selectedTagFilter = ''; sideValues = {}; page = 1; renderAll(); };
+      $('[data-adv-close]', advancedPopup.el).onclick = () => { advOpen = false; renderAdvBar(); };
     }
 
     function renderToolbarLabels() {
@@ -1457,6 +1582,7 @@
     renderAll();
     return {
       refresh: renderAll,
+      get rows() { return currentVisibleRows.slice(); },
       setTab(id) { activeTab = id; page = 1; renderAll(); },
       getState: () => ({ activeTab, activeYear, searchQuery, quickDate, selectedTagFilter })
     };
@@ -2357,7 +2483,7 @@
         <div class="help-body">
           <p><strong>Chuyển phân hệ:</strong> Chọn phân hệ trên menu trái để chuyển giữa <em>Đơn từ</em> và <em>Hồ sơ nhân sự</em>.</p>
           <p><strong>Thử quy trình duyệt & phân quyền:</strong> Bấm ảnh đại diện góc trên phải để đổi nhân viên hoặc vai trò (Nhân viên / Quản lý / HR).</p>
-          <p><strong>Cài đặt phân hệ:</strong> Khi đăng nhập quyền HR, bấm nút <em>⚙ Cài đặt</em> trên thanh công cụ để thiết lập loại đơn, danh mục, quy trình duyệt nhiều bước và đối tượng hồ sơ.</p>
+          <p><strong>Cài đặt phân hệ:</strong> Khi đăng nhập quyền HR, bấm mục <em>Cài đặt</em> ở menu trái để thiết lập loại đơn, danh mục, quy trình duyệt nhiều bước và đối tượng hồ sơ.</p>
           <p><strong>Phím tắt:</strong> Nhấn <kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd> để tìm nhanh nhân viên và đơn từ ở mọi màn hình.</p>
         </div>
       `,
@@ -2441,7 +2567,8 @@
       ui.setHeader({ title: module?.label || 'Không tìm thấy trang' });
       ui.main().innerHTML = `<div class="ws-content-pad"><div class="panel">${ui.empty('Không tìm thấy trang', 'Chọn một chức năng trong thanh điều hướng.')}</div></div>`;
     }
-    ui.main()?.focus({ preventScroll: true });
+    const dialogs = $$('.record-popup');
+    (dialogs[dialogs.length - 1] || ui.main())?.focus({ preventScroll: true });
     window.scrollTo?.({ top: 0, behavior: 'instant' });
   }
 
