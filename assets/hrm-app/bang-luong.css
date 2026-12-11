@@ -176,3 +176,33 @@ small.bl-muted { display: block; margin-top: var(--aceo-space-1); }
 .bl-step-line { display: block; margin-top: 2px; white-space: normal; }
 .bl-matrix tbody tr[data-bl-employee] { cursor: pointer; }
 .bl-month input[type="month"] { min-width: 150px; }
+
+/* Pha 3 · nhập kết quả và các bảng xem trước dùng cùng mật độ của bảng lương. */
+.bl-results-table, .bl-jobs-table { min-width: 1000px; }
+.bl-results-table td:nth-child(2) { min-width: 170px; }
+.bl-results-table td:nth-child(5) { min-width: 155px; }
+.bl-results-table td:nth-child(6) { min-width: 200px; }
+.bl-inline-number, .bl-inline-note, .bl-retro-table input[type="month"] {
+  width: 100%; min-width: 100px; height: var(--aceo-input-h-md);
+  padding: var(--aceo-pad-input); border: 1px solid var(--aceo-border-input);
+  border-radius: var(--aceo-radius-sm); background: var(--aceo-surface); color: var(--aceo-text); font: inherit;
+}
+.bl-inline-number { text-align: right; font-variant-numeric: tabular-nums; }
+.bl-inline-number:focus, .bl-inline-note:focus { outline: 2px solid var(--aceo-brand-soft); border-color: var(--aceo-brand); }
+.bl-inline-number[aria-invalid="true"] { border-color: var(--aceo-danger); }
+.bl-inline-number:disabled, .bl-inline-note:disabled { background: var(--aceo-surface-muted); color: var(--aceo-text-secondary); }
+.bl-missing { display: block; margin-top: var(--aceo-space-1); color: var(--aceo-warning); font-weight: var(--aceo-weight-semibold); }
+.bl-coefficients { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--aceo-space-2) var(--aceo-space-4); }
+.bl-coefficient { display: flex; align-items: center; justify-content: space-between; gap: var(--aceo-space-2); min-width: 0; }
+.bl-coefficient span { overflow-wrap: anywhere; }
+.bl-coefficient .bl-inline-number { width: 100px; flex-shrink: 0; }
+.bl-job-form input[name="quantity"], .bl-job-form input[name="unitPrice"] { text-align: right; font-variant-numeric: tabular-nums; }
+.bl-report-table { min-width: 760px; }
+.bl-retro-table { min-width: 760px; }
+.bl-retro-table td:nth-child(3) { min-width: 150px; }
+.bl-retro-table td:nth-child(4) { min-width: 200px; }
+.bl-slip-details { margin-top: var(--aceo-space-3); padding: var(--aceo-space-2); border-left: 3px solid var(--aceo-brand); background: var(--aceo-surface-alt); }
+.bl-slip-details summary { cursor: pointer; font-weight: var(--aceo-weight-semibold); }
+@media (max-width: 760px) {
+  .bl-coefficients { grid-template-columns: minmax(0, 1fr); }
+}

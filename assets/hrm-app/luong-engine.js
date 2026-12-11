@@ -36,6 +36,7 @@
     { key: 'standard', label: 'Công chuẩn', group: 'cong' }, { key: 'paidDays', label: 'Công hưởng lương', group: 'cong' },
     { key: 'salary', label: 'Lương theo công', group: 'thu-nhap' }, { key: 'ot', label: 'Làm thêm', group: 'thu-nhap' }, { key: 'night', label: 'Phụ trội làm đêm', group: 'thu-nhap' },
     { key: 'allowance', label: 'Phụ cấp', group: 'thu-nhap' }, { key: 'chuyenCan', label: 'Chuyên cần', group: 'thu-nhap' }, { key: 'bonus', label: 'Thưởng', group: 'thu-nhap' },
+    { key: 'variable', label: 'Lương biến đổi', group: 'thu-nhap' }, { key: 'retro', label: 'Truy lĩnh/thu', group: 'thu-nhap' },
     { key: 'gross', label: 'Tổng thu nhập', group: 'thu-nhap' },
     { key: 'insNV', label: 'BH người lao động', group: 'khau-tru' }, { key: 'tax', label: 'Thuế TNCN', group: 'khau-tru' }, { key: 'advance', label: 'Tạm ứng', group: 'khau-tru' }, { key: 'deductOther', label: 'Khấu trừ khác', group: 'khau-tru' },
     { key: 'net', label: 'Thực lĩnh', group: 'thuc-linh' },
@@ -44,6 +45,17 @@
   const RELATIONS = { con: 'Con', 'vo-chong': 'Vợ/chồng', 'cha-me': 'Cha/mẹ', khac: 'Khác' };
 
   /* ---------- migrate dữ liệu cũ ---------- */
+  function migrateV2() {
+    if (Number(store.setting('bangLuong.seedVersion', 0)) >= 2) return;
+    const seed = window.HRM_SEED || {};
+    store.transaction(() => {
+      arr(seed.contracts).forEach(src => { const row = store.get('contracts', src.id); if (row) ['kpiTarget', 'commissionRate', 'pieceRate', 'pieceMode'].forEach(f => { if (row[f] === undefined && src[f] !== undefined) row[f] = src[f]; }); });
+      if (!store.list('payResults').length) arr(seed.payResults).forEach(r => store.list('payResults').push(clone(r)));
+      if (!store.list('pieceJobs').length) arr(seed.pieceJobs).forEach(r => store.list('pieceJobs').push(clone(r)));
+      arr(seed.requests).filter(r => r.type === 'tam-ung').forEach(r => { if (!store.get('requests', r.id)) store.list('requests').push(clone(r)); });
+      store.saveSetting('bangLuong.seedVersion', 2);
+    });
+  }
   function migrate() {
     if (Number(store.setting('bangLuong.seedVersion', 0)) >= 1) return;
     const seed = window.HRM_SEED || {}, cats = seed.catalogs || {};
@@ -242,9 +254,46 @@
       if (col.kind === 'khau-tru') { customDeduct += v; ex('khau-tru', col.label, 'Cột nhập tay', v); }
       else { customIncome += v; if (!col.taxable) customExempt += v; ex('thu-nhap', col.label, `Cột nhập tay${col.taxable ? '' : ' · không chịu thuế'}`, v); }
     });
+    // lương biến đổi theo hình thức lương (pha 3) và truy lĩnh / truy thu
+    income.variable = []; income.retro = [];
+    const V = variable(), lastC = segs[segs.length - 1]?.contract || null, formCode = lastC?.salaryFormId || '', res = result(employeeId, month), timePay = income.salary;
+    const varAdd = (kind, label, amount, formula) => { if (!R(amount)) return; income.variable.push({ kind, label, amount: R(amount), formula }); ex('thu-nhap', label, formula, amount); };
+    const varOn = month >= (V.from || '2026-12');
+    if (varOn && lastC?.pieceMode === 'to') {
+      let share = 0; const used = [];
+      pieceJobs(month).filter(j => arr(j.memberIds).includes(employeeId)).forEach(j => { const split = jobSplit(j), me = split.find(x => x.employeeId === employeeId), total = split.reduce((t, x) => t + x.points, 0); if (me?.share) { share += me.share; used.push(`${j.code}: ${vn(me.points)}/${vn(total)} điểm × ${vn(j.amount)}`); if (j.status !== 'nghiem-thu' && !flags.includes('khoan-chua-nghiem-thu')) flags.push('khoan-chua-nghiem-thu'); } });
+      if (used.length) {
+        if (share > timePay) varAdd('khoan-to', 'Lương khoán tổ (phần vượt công nhật)', share - timePay, `Khoán ${vn(R(share))} (${used.join('; ')}) − lương công nhật ${vn(R(timePay))}`);
+        else ex('thu-nhap', 'Lương khoán tổ', `Khoán ${vn(R(share))} thấp hơn lương công nhật nên giữ mức công nhật bảo đảm`, 0);
+      }
+    }
+    if (varOn && formCode === 'HTL04') {
+      const rate = Number(lastC.pieceRate || V.pieceRate || 0), out = Number(res?.output || 0);
+      if (out > 0 && rate > 0) {
+        const piece = out * rate, floor = (P.minWage[region] || 0) * (standard ? Math.min(1, paidDays / standard) : 0), pay = Math.max(piece, floor);
+        varAdd('san-pham', 'Điều chỉnh theo lương sản phẩm', pay - timePay, `${vn(out)} sản phẩm × ${vn(rate)} = ${vn(R(piece))}${pay > piece ? ` (nâng lên tối thiểu vùng ${vn(R(floor))})` : ''} − lương thời gian ${vn(R(timePay))}`);
+      } else flags.push('thieu-san-luong');
+    }
+    if (varOn && formCode === 'HTL02') {
+      const target = Number(lastC.kpiTarget || R((segs[segs.length - 1]?.salary || 0) * V.kpiTargetPct)), kpi = res?.kpi;
+      if (kpi !== undefined && kpi !== null && kpi !== '') varAdd('p3', 'Lương hiệu suất P3 theo KPI', target * Number(kpi) / 100 * (standard ? Math.min(1, paidDays / standard) : 0), `${vn(target)} × KPI ${vn(kpi)}% × ${vn(paidDays)}/${vn(standard)} công`);
+      else flags.push('thieu-kpi');
+    }
+    if (varOn && formCode === 'HTL03') {
+      const rate = Number(lastC.commissionRate ?? V.commissionRate), sales = Number(res?.sales || 0);
+      if (sales > 0) varAdd('hoa-hong', 'Hoa hồng doanh số', sales * rate, `Doanh số ${vn(sales)} × ${vn(rate * 100)}%`);
+      else flags.push('thieu-doanh-so');
+    }
+    arr(adj.retro).forEach(r => {
+      const amt = Number(r.amount || 0); if (!amt) return;
+      const sign = r.kind === 'truy-thu' ? -1 : 1;
+      income.retro.push({ refMonth: r.refMonth || '', kind: sign > 0 ? 'truy-linh' : 'truy-thu', amount: R(sign * amt), note: r.note || '' });
+      ex('thu-nhap', `${sign > 0 ? 'Truy lĩnh' : 'Truy thu'} lương tháng ${fm(r.refMonth || month)}`, r.note || (sign > 0 ? 'Bổ sung khoản trả thiếu kỳ trước; tính thuế ở kỳ chi trả' : 'Thu hồi khoản trả thừa kỳ trước'), sign * amt);
+    });
+    const variableTotal = income.variable.reduce((t, x) => t + x.amount, 0), retroTotal = income.retro.reduce((t, x) => t + x.amount, 0);
     income.salary = R(income.salary); income.ot = R(income.ot); income.night = R(income.night);
     const allowanceTotal = income.allowances.reduce((s, a) => s + a.amount, 0);
-    const gross = R(income.salary + income.ot + income.night + allowanceTotal + income.chuyenCan + income.bonusDecision + income.bonusOther + customIncome);
+    const gross = R(income.salary + income.ot + income.night + allowanceTotal + income.chuyenCan + income.bonusDecision + income.bonusOther + customIncome + variableTotal + retroTotal);
     exempt.ot = R(exempt.ot); exempt.night = R(exempt.night); exempt.allowances = R(exempt.allowances);
     exempt.total = R(exempt.ot + exempt.night + exempt.allowances + customExempt);
     const taxableIncome = Math.max(0, gross - exempt.total);
@@ -253,7 +302,8 @@
     const lastSeg = segs[segs.length - 1], ctype = lastSeg ? store.catalog('loai_hop_dong').find(t => t.id === lastSeg.contract.typeId) : null;
     const insAllow = lastSeg ? lastSeg.allowances.filter(a => allowCat.get(a.typeId)?.insurance).reduce((s, a) => s + Number(a.amount || 0), 0) : 0;
     const base = Number(emp.insuranceSalary) > 0 ? Number(emp.insuranceSalary) : lastSeg ? (lastSeg.kind === 'cong-nhat' ? lastSeg.dailyRate * 26 : lastSeg.salary + insAllow) : 0;
-    const unpaidWorkDays = dates.filter(d => C.plannedShift(employeeId, d) && (!days[d].employed || days[d].paid === 0) && !days[d].holiday).length;
+    const today = u.today(); // kỳ đang chạy: ngày chưa tới chưa tính là không làm việc
+    const unpaidWorkDays = dates.filter(d => d <= today && C.plannedShift(employeeId, d) && (!days[d].employed || days[d].paid === 0) && !days[d].holiday).length;
     let applies = !!lastSeg, reason = '';
     if (!lastSeg) reason = 'Không có hợp đồng hiệu lực trong tháng';
     else if (ctype && ctype.insurance === false) { applies = false; reason = `${ctype.name}: không thuộc diện đóng bảo hiểm bắt buộc`; }
@@ -295,8 +345,9 @@
       ex('thue', 'Thu nhập tính thuế', `${vn(taxableIncome)} − ${vn(deduction.total)}`, assessable);
       ex('thue', 'Thuế TNCN (biểu lũy tiến 5 bậc)', t.rows.length ? t.rows.map(b => `${vn(b.to - b.from)} × ${b.rate * 100}%`).join(' + ') : 'Thu nhập tính thuế bằng 0: không phải nộp', t.amount);
     }
-    const advance = Number(adj.advance || 0), deductOther = Number(adj.deductOther || 0);
-    if (advance) ex('khau-tru', 'Tạm ứng đã nhận', 'Khấu trừ sau thuế', advance);
+    const advanceItems = [...advances(employeeId, month).filter(a => a.status === 'da-duyet').map(a => ({ code: a.code, amount: a.amount, date: a.date, source: 'don' })), ...(Number(adj.advance || 0) ? [{ code: '', amount: Number(adj.advance), date: '', source: 'tay' }] : [])];
+    const advance = advanceItems.reduce((t, a) => t + a.amount, 0), deductOther = Number(adj.deductOther || 0);
+    advanceItems.forEach(a => ex('khau-tru', a.source === 'don' ? `Tạm ứng theo đơn ${a.code}` : 'Tạm ứng (nhập tay)', a.source === 'don' ? `Nhận ngày ${u.date(a.date)} · khấu trừ sau thuế` : 'Khấu trừ sau thuế', a.amount));
     if (deductOther) ex('khau-tru', 'Khấu trừ khác', adj.note || 'Nhập tay', deductOther);
     const net = R(gross - nv.total - tax.amount - advance - deductOther - customDeduct);
     if (!emp.taxCode) flags.push('thieu-mst');
@@ -313,7 +364,8 @@
       standard, paidDays: r2(paidDays), workDays: r2(workDays), projectDays, segments: segOut,
       income, allowanceTotal, gross, exempt, taxableIncome,
       insurance: { applies, reason, base: R(base), capBHXH, capBHTN, region, unpaidWorkDays, nv, dn },
-      dependents: deps, deduction, assessable, tax, advance, deductOther, customDeduct, net, employerCost: R(gross + dn.total),
+      dependents: deps, deduction, assessable, tax, advance, advanceItems, deductOther, customDeduct, net, employerCost: R(gross + dn.total),
+      variableTotal: R(variableTotal), retroTotal: R(retroTotal), formCode, pieceMode: lastC?.pieceMode || '',
       flags, explain, adjust: clone(adj), computedAt: new Date().toISOString()
     };
   }
@@ -324,6 +376,7 @@
       case 'salary': return line.income.salary; case 'ot': return line.income.ot; case 'night': return line.income.night;
       case 'allowance': return line.allowanceTotal; case 'chuyenCan': return line.income.chuyenCan; case 'bonus': return line.income.bonusDecision + line.income.bonusOther;
       case 'gross': return line.gross; case 'insNV': return line.insurance.nv.total; case 'tax': return line.tax.amount; case 'advance': return line.advance;
+      case 'variable': return Number(line.variableTotal || 0); case 'retro': return Number(line.retroTotal || 0);
       case 'deductOther': return line.deductOther + (line.customDeduct || 0); case 'net': return line.net; case 'insDN': return line.insurance.dn.total; case 'employerCost': return line.employerCost;
       default: return Number(arr(line.income.custom).find(c => c.key === key)?.amount || 0);
     }
@@ -345,7 +398,7 @@
     const lines = buildLines(block, month);
     if (!lines.length) return null;
     return store.insert('payrollSheets', {
-      id: `BL-${month}-${block.code}`, code: `BL-${month.replace('-', '')}-${block.code}`, month, blockId: block.id, name: `Bảng lương tháng ${fm(month)} · ${block.name}`,
+      id: `BL-${month}-${block.code}`, code: `BL-${month.replace('-', '')}-${block.code}`, type: 'luong', month, blockId: block.id, name: `Bảng lương tháng ${fm(month)} · ${block.name}`,
       status: 'da-tinh', steps: arr(block.approvalFlow).map(s => ({ label: s.label, employeeId: s.employeeId, status: 'cho', at: null, by: null, note: '' })), currentStep: 0,
       lines, adjustments: {}, totals: totalsOf(lines), computedAt: at, submittedAt: null, approvedAt: null, paidAt: null, sentAt: null,
       history: [{ at, by: session.employeeId, action: 'Tạo và tính bảng lương', note: CC().isClosed(month) ? '' : 'Tạm tính: chấm công tháng chưa chốt' }]
@@ -356,7 +409,7 @@
     if (!/^\d{4}-\d{2}$/.test(month || '')) throw new Error('Tháng không hợp lệ.');
     const out = [];
     store.transaction(() => {
-      blocks().forEach(b => { const ex = sheetsAll().find(s => s.month === month && s.blockId === b.id); if (ex) out.push(ex); else { const s = createSheet(b, month); if (s) out.push(s); } });
+      blocks().forEach(b => { const ex = sheetsAll().find(s => s.month === month && s.blockId === b.id && (s.type || 'luong') === 'luong'); if (ex) out.push(ex); else { const s = createSheet(b, month); if (s) out.push(s); } });
       log('Kỳ lương', `Tạo kỳ lương tháng ${fm(month)}`, `${out.length} bảng lương`);
     });
     return out;
@@ -368,7 +421,7 @@
     if (!s) throw new Error('Không tìm thấy bảng lương.');
     if (!editable(s)) throw new Error('Bảng lương đã gửi duyệt, không tính lại được. Mở lại trước.');
     const block = store.catalog('khoi_luong').find(b => b.id === s.blockId);
-    const lines = buildLines(block, s.month, s.adjustments || {});
+    const lines = (s.type || 'luong') === 'thuong' ? bonusLines(s.month, s.bonus || {}) : buildLines(block, s.month, s.adjustments || {});
     store.transaction(() => {
       store.update('payrollSheets', s.id, { lines, totals: totalsOf(lines), computedAt: now(), status: 'da-tinh', history: [...arr(s.history), { at: now(), by: session.employeeId, action: 'Tính lại bảng lương', note: CC().isClosed(s.month) ? '' : 'Tạm tính' }] });
       log('Kỳ lương', 'Tính lại bảng lương', s.name);
@@ -385,6 +438,8 @@
     nums.forEach(k => { if (patch[k] !== undefined) { const v = Number(patch[k] || 0); if (!(v >= 0)) throw new Error('Số tiền không hợp lệ.'); adj[k] = v; } });
     if (patch.custom) adj.custom = { ...(adj.custom || {}), ...Object.fromEntries(Object.entries(patch.custom).map(([k, v]) => [k, Number(v || 0)])) };
     if (patch.note !== undefined) adj.note = String(patch.note || '').trim();
+    if (patch.retro !== undefined) adj.retro = arr(patch.retro).filter(r => Number(r.amount) > 0).map(r => ({ refMonth: /^\d{4}-\d{2}$/.test(r.refMonth || '') ? r.refMonth : '', kind: r.kind === 'truy-thu' ? 'truy-thu' : 'truy-linh', amount: Number(r.amount), note: String(r.note || '').trim() }));
+    if ((s.type || 'luong') === 'thuong') throw new Error('Bảng thưởng không điều chỉnh từng dòng; tạo lại kỳ thưởng nếu cần.');
     const line = computeLine(employeeId, s.month, adj);
     const lines = arr(s.lines).map(l => (l.employeeId === employeeId ? line : l));
     if (!lines.some(l => l.employeeId === employeeId)) lines.push(line);
@@ -402,7 +457,7 @@
     const s = sheet(sheetId);
     if (!s) throw new Error('Không tìm thấy bảng lương.');
     if (!['nhap', 'da-tinh', 'tu-choi'].includes(s.status)) throw new Error('Chỉ gửi duyệt bảng lương ở trạng thái Nháp, Đã tính hoặc Từ chối.');
-    if (!CC().isClosed(s.month)) throw new Error(`Chấm công tháng ${fm(s.month)} chưa chốt. Chốt công trước khi gửi duyệt bảng lương.`);
+    if ((s.type || 'luong') === 'luong' && !CC().isClosed(s.month)) throw new Error(`Chấm công tháng ${fm(s.month)} chưa chốt. Chốt công trước khi gửi duyệt bảng lương.`);
     const fresh = recompute(sheetId);
     store.transaction(() => {
       store.update('payrollSheets', s.id, { status: 'cho-duyet', currentStep: 0, submittedAt: now(), steps: arr(fresh.steps).map(x => ({ ...x, status: 'cho', at: null, by: null, note: '' })), history: [...arr(fresh.history), { at: now(), by: session.employeeId, action: 'Gửi duyệt', note }] });
@@ -420,7 +475,7 @@
     const last = cur.index >= steps.length - 1;
     store.transaction(() => {
       store.update('payrollSheets', s.id, { steps, currentStep: last ? cur.index : cur.index + 1, status: last ? 'da-duyet' : 'cho-duyet', approvedAt: last ? now() : null, history: [...arr(s.history), { at: now(), by: session.employeeId, action: `Duyệt bước ${cur.index + 1}/${steps.length} – ${cur.step.label}${override ? ' (HR duyệt thay)' : ''}`, note }] });
-      if (last) lockMonth(s.month);
+      if (last && (s.type || 'luong') === 'luong') lockMonth(s.month);
       log('Kỳ lương', last ? 'Duyệt bảng lương' : 'Duyệt một bước', `${s.name} · ${cur.step.label}`);
     });
     return sheet(sheetId);
@@ -490,6 +545,192 @@
   const bankRows = sheetId => arr(sheet(sheetId)?.lines).map(l => { const e = person(l.employeeId) || {}; return { code: e.code, name: e.name, bankName: e.bankName || '', bankAccount: e.bankAccount || '', amount: l.net, note: `Luong thang ${fm(l.month)}` }; });
   const lockedMonths = () => arr(store.setting('bangLuong.lockedMonths', []));
 
+  /* ---------- pha 3: lương biến đổi, kết quả kỳ, khoán tổ, tạm ứng, thưởng, báo cáo ---------- */
+  function variable() { return { kpiTargetPct: 0.15, commissionRate: 0.02, pieceRate: 2500, from: '2026-12', ...(store.setting('bangLuong.variable') || {}) }; }
+  function saveVariable(patch = {}) {
+    requireHR();
+    const next = { ...variable(), ...patch };
+    if (!(next.kpiTargetPct >= 0 && next.kpiTargetPct <= 1) || !(next.commissionRate >= 0 && next.commissionRate <= 1) || !(next.pieceRate >= 0)) throw new Error('Tỷ lệ phải từ 0 đến 100% và đơn giá không âm.');
+    store.transaction(() => { store.saveSetting('bangLuong.variable', next); log('Lương biến đổi', 'Lưu mặc định lương biến đổi', `P3 ${next.kpiTargetPct * 100}% · hoa hồng ${next.commissionRate * 100}% · đơn giá ${vn(next.pieceRate)}`); });
+    return next;
+  }
+  const results = month => store.list('payResults').filter(r => !month || r.month === month);
+  const result = (employeeId, month) => store.get('payResults', `${month}_${employeeId}`) || null;
+  function saveResult({ employeeId, month, kpi, sales, output, note } = {}, source = 'tay') {
+    requireHR();
+    if (!person(employeeId)) throw new Error('Không tìm thấy nhân sự.');
+    if (!/^\d{4}-\d{2}$/.test(month || '')) throw new Error('Tháng không hợp lệ.');
+    if (lockedMonths().includes(month)) throw new Error(`Bảng lương tháng ${fm(month)} đã duyệt, không sửa kết quả kỳ được.`);
+    const parse = v => { if (typeof v === 'number') return v; const t = String(v).trim().replace(/\s|₫|đ/g, ''); if (t.includes(',')) return Number(t.replace(/\./g, '').replace(',', '.')); if (/^\d{1,3}(\.\d{3})+$/.test(t)) return Number(t.replace(/\./g, '')); return Number(t); };
+    const num = (v, max) => { if (v === undefined) return undefined; if (v === '' || v === null) return null; const n = parse(v); if (!(n >= 0) || (max && n > max)) throw new Error(max ? `Giá trị phải từ 0 đến ${max}.` : 'Giá trị không hợp lệ.'); return n; };
+    const id = `${month}_${employeeId}`, prev = store.get('payResults', id) || {};
+    const data = { month, employeeId, ...(kpi !== undefined ? { kpi: num(kpi, 200) } : {}), ...(sales !== undefined ? { sales: num(sales) } : {}), ...(output !== undefined ? { output: num(output) } : {}), ...(note !== undefined ? { note: String(note || '').trim() } : {}), source, updatedAt: now(), by: session.employeeId };
+    let rec;
+    store.transaction(() => { rec = prev.id ? store.update('payResults', id, data) : store.insert('payResults', { id, code: '', ...data }); log('Kết quả kỳ', 'Cập nhật kết quả kỳ', `${person(employeeId).name} · ${fm(month)}`); });
+    return rec;
+  }
+  function importResults(month, rows = []) {
+    requireHR();
+    let inserted = 0, updated = 0; const errors = [];
+    arr(rows).forEach((row, i) => {
+      try {
+        const emp = store.list('employees').find(e => e.code === String(row.code || '').trim());
+        if (!emp) throw new Error('Không tìm thấy mã nhân sự.');
+        const existed = !!result(emp.id, month);
+        const pick = k => (row[k] === undefined || row[k] === '' ? undefined : row[k]);
+        saveResult({ employeeId: emp.id, month, kpi: pick('kpi'), sales: pick('sales'), output: pick('output'), note: row.note }, 'import');
+        existed ? updated++ : inserted++;
+      } catch (e) { errors.push({ row: i + 1, message: e.message }); }
+    });
+    return { inserted, updated, errors };
+  }
+  function resultNeeds(month) {
+    const map = { HTL02: ['3p', 'kpi'], HTL03: ['doanh-so', 'sales'], HTL04: ['san-pham', 'output'] };
+    return employeesInMonth(month).map(e => {
+      const segs = segments(e.id, month), c = segs[segs.length - 1]?.contract, m = map[c?.salaryFormId];
+      if (!m) return null;
+      const r = result(e.id, month);
+      return { employee: e, form: m[0], field: m[1], contractCode: c.code, has: r && r[m[1]] !== undefined && r[m[1]] !== null, value: r?.[m[1]] ?? null, result: r };
+    }).filter(Boolean);
+  }
+  const pieceJobs = month => store.list('pieceJobs').filter(j => !month || j.month === month).sort((a, b) => String(a.code).localeCompare(String(b.code)));
+  function jobSplit(job) {
+    const j = typeof job === 'string' ? store.get('pieceJobs', job) : job, C = CC();
+    if (!j || !C || !/^\d{4}-\d{2}$/.test(j.month || '')) return [];
+    const dates = C.monthDates(j.month);
+    const rows = arr(j.memberIds).map(id => {
+      const workDays = dates.reduce((t, d) => { const r = C.computeDay(id, d); return t + (r.projectId === j.projectId && r.work > 0 ? r.work : 0); }, 0);
+      const coefficient = Number(j.coefficients?.[id] ?? 1) || 0;
+      return { employeeId: id, workDays: r2(workDays), coefficient, points: r2(workDays * coefficient) };
+    });
+    const total = rows.reduce((t, r) => t + r.points, 0), amount = Number(j.amount ?? (Number(j.quantity || 0) * Number(j.unitPrice || 0)));
+    rows.forEach(r => { r.share = total ? R(amount * r.points / total) : 0; });
+    return rows;
+  }
+  function saveJob(obj = {}) {
+    requireHR();
+    if (!/^\d{4}-\d{2}$/.test(obj.month || '')) throw new Error('Chọn tháng.');
+    if (lockedMonths().includes(obj.month)) throw new Error(`Bảng lương tháng ${fm(obj.month)} đã duyệt.`);
+    if (!store.catalog('cong_trinh').some(p => p.id === obj.projectId)) throw new Error('Chọn công trình.');
+    if (!arr(obj.memberIds).length) throw new Error('Chọn ít nhất một thành viên.');
+    const quantity = Number(obj.quantity), unitPrice = Number(obj.unitPrice);
+    if (!(quantity > 0) || !(unitPrice > 0)) throw new Error('Khối lượng và đơn giá phải lớn hơn 0.');
+    const data = { month: obj.month, projectId: obj.projectId, team: String(obj.team || '').trim() || 'Tổ khoán', memberIds: arr(obj.memberIds), item: String(obj.item || '').trim() || 'Hạng mục khoán', unit: String(obj.unit || '').trim() || 'm²', quantity, unitPrice, amount: R(quantity * unitPrice), coefficients: Object.fromEntries(arr(obj.memberIds).map(id => [id, Number(obj.coefficients?.[id] ?? 1) || 1])), status: obj.status === 'nghiem-thu' ? 'nghiem-thu' : 'nhap', note: String(obj.note || '').trim(), by: session.employeeId, at: now() };
+    let rec;
+    store.transaction(() => {
+      if (obj.id && store.get('pieceJobs', obj.id)) rec = store.update('pieceJobs', obj.id, data);
+      else { const n = pieceJobs(obj.month).length + 1; rec = store.insert('pieceJobs', { id: `KT-${obj.month}-${Date.now().toString(36)}`, code: `KT-${obj.month.replace('-', '')}-${String(n).padStart(2, '0')}`, ...data }); }
+      log('Khoán tổ', obj.id ? 'Sửa khoán tổ' : 'Tạo khoán tổ', `${rec.code} · ${rec.item} · ${vn(rec.amount)}`);
+    });
+    return rec;
+  }
+  function removeJob(id, reason = '') {
+    requireHR();
+    const j = store.get('pieceJobs', id);
+    if (!j) throw new Error('Không tìm thấy khoán tổ.');
+    if (!String(reason).trim()) throw new Error('Nhập lý do xoá.');
+    if (lockedMonths().includes(j.month)) throw new Error('Bảng lương tháng này đã duyệt.');
+    store.transaction(() => { store.remove('pieceJobs', id); log('Khoán tổ', 'Xoá khoán tổ', `${j.code} · ${reason}`); });
+    return true;
+  }
+  const advances = (employeeId, month) => store.list('requests').filter(r => r.type === 'tam-ung' && r.employeeId === employeeId && r.data?.deductMonth === month && ['da-duyet', 'cho-duyet'].includes(r.status))
+    .map(r => ({ requestId: r.id, code: r.code, amount: Number(r.data?.amount || 0), date: r.data?.date || '', status: r.status }));
+
+  function bonusLine(employeeId, month, cfg = {}) {
+    const emp = person(employeeId), P = params(`${month}-28`), year = Number(cfg.year || (Number(month.slice(0, 4)) - (month.slice(5) === '12' ? 0 : 1)));
+    const explain = [], flags = [];
+    let amount = 0, formula = '';
+    if (cfg.kind === 'co-dinh') { amount = Number(cfg.amount || 0); formula = 'Số tiền cố định theo quyết định thưởng'; }
+    else {
+      const c = contractOn(employeeId, `${year}-12-31`) || store.list('contracts').filter(x => x.employeeId === employeeId && usable(x)).sort((a, b) => String(b.startDate).localeCompare(String(a.startDate)))[0];
+      const monthly = c ? (FORM_KIND[c.salaryFormId] === 'cong-nhat' ? Number(c.dailyRate || c.baseSalary) * 26 : Number(c.baseSalary || 0)) : 0;
+      const start = emp.startDate || `${year}-01-01`;
+      let months = start < `${year}-01-01` ? 12 : start > `${year}-12-31` ? 0 : 12 - Number(start.slice(5, 7)) + (Number(start.slice(8, 10)) <= 15 ? 1 : 0);
+      const end = CC()?.termDate?.(employeeId);
+      if (end && end <= `${year}-12-31`) months = Math.max(0, months - (12 - Number(end.slice(5, 7)) + 1));
+      amount = R(monthly * months / 12); formula = `${vn(monthly)} × ${months}/12 tháng làm việc năm ${year}`;
+    }
+    explain.push({ group: 'thu-nhap', label: cfg.kind === 'co-dinh' ? 'Thưởng' : `Lương tháng 13 năm ${year}`, formula, amount: R(amount) });
+    const ctype = (() => { const c = contractOn(employeeId, `${month}-28`); return c ? store.catalog('loai_hop_dong').find(t => t.id === c.typeId) : null; })();
+    const short = ctype && ctype.months != null && Number(ctype.months) < 3;
+    const sal = sheetsAll().filter(x => x.month === month && (x.type || 'luong') === 'luong').flatMap(x => arr(x.lines)).find(l => l.employeeId === employeeId);
+    let tax = { method: 'luy-tien', amount: 0, brackets: [] };
+    if (short) { tax = emp.commit08 || amount < P.flatThreshold ? { method: 'khong', amount: 0, brackets: [] } : { method: '10%', amount: R(amount * P.flatRate), brackets: [] }; explain.push({ group: 'thue', label: 'Thuế TNCN', formula: tax.method === '10%' ? `Hợp đồng dưới 3 tháng: ${vn(amount)} × 10%` : 'Không khấu trừ', amount: tax.amount }); }
+    else if (sal && sal.tax?.method === 'luy-tien') { const combined = Math.max(0, sal.taxableIncome + amount - sal.deduction.total), t = taxBrackets(combined, P.brackets); tax = { method: 'luy-tien', amount: Math.max(0, t.amount - sal.tax.amount), brackets: t.rows }; explain.push({ group: 'thue', label: 'Thuế TNCN (gộp với lương cùng tháng)', formula: `(Thu nhập chịu thuế lương ${vn(sal.taxableIncome)} + thưởng ${vn(amount)} − giảm trừ ${vn(sal.deduction.total)}) → thuế ${vn(t.amount)} − thuế lương đã khấu trừ ${vn(sal.tax.amount)}`, amount: tax.amount }); }
+    else { const t = taxBrackets(amount, P.brackets); tax = { method: 'luy-tien', amount: t.amount, brackets: t.rows }; flags.push('thue-uoc-tinh'); explain.push({ group: 'thue', label: 'Thuế TNCN (ước tính)', formula: 'Chưa có bảng lương cùng tháng: tính lũy tiến trên tiền thưởng; quyết toán năm sẽ điều chỉnh', amount: tax.amount }); }
+    explain.push({ group: 'khau-tru', label: 'Bảo hiểm bắt buộc', formula: 'Thưởng không tính đóng bảo hiểm', amount: 0 });
+    if (!emp.bankAccount) flags.push('thieu-tk');
+    const zero = { bhxh: 0, bhyt: 0, bhtn: 0, total: 0 };
+    return { employeeId, month, kind: 'thuong', blockId: blockFor(employeeId)?.id || null, contractCodes: [], standard: 0, paidDays: 0, workDays: 0, projectDays: 0, segments: [],
+      income: { salary: 0, ot: 0, otItems: [], night: 0, allowances: [], chuyenCan: 0, bonusDecision: 0, bonusOther: R(amount), custom: [], variable: [], retro: [] }, allowanceTotal: 0, variableTotal: 0, retroTotal: 0,
+      gross: R(amount), exempt: { ot: 0, night: 0, allowances: 0, total: 0 }, taxableIncome: R(amount),
+      insurance: { applies: false, reason: 'Thưởng không tính đóng bảo hiểm', base: 0, nv: { ...zero }, dn: { ...zero, kpcd: 0 } }, dependents: 0, deduction: { self: 0, dependents: 0, insurance: 0, total: 0 }, assessable: R(amount),
+      tax, advance: 0, advanceItems: [], deductOther: 0, customDeduct: 0, net: R(amount - tax.amount), employerCost: R(amount), flags, explain, adjust: {}, computedAt: now() };
+  }
+  function bonusLines(month, cfg) { return employeesInMonth(month).map(e => bonusLine(e.id, month, cfg)).filter(l => l.gross > 0); }
+  function createBonusSheet(month, cfg = {}) {
+    requireHR();
+    if (!/^\d{4}-\d{2}$/.test(month || '')) throw new Error('Tháng không hợp lệ.');
+    const kind = cfg.kind === 'co-dinh' ? 'co-dinh' : 'thang-13';
+    if (kind === 'co-dinh' && !(Number(cfg.amount) > 0)) throw new Error('Nhập số tiền thưởng mỗi người.');
+    const bonus = { kind, amount: Number(cfg.amount || 0), year: Number(cfg.year || (Number(month.slice(0, 4)) - (month.slice(5) === '12' ? 0 : 1))) };
+    const lines = bonusLines(month, bonus);
+    if (!lines.length) throw new Error('Không có nhân sự đủ điều kiện nhận thưởng.');
+    const flowBlock = blocks().find(b => b.code === 'VP') || blocks()[0], n = sheetsAll().filter(x => x.month === month && x.type === 'thuong').length + 1, at = now();
+    let rec;
+    store.transaction(() => {
+      rec = store.insert('payrollSheets', { id: `BT-${month}-${Date.now().toString(36)}`, code: `BT-${month.replace('-', '')}-${String(n).padStart(2, '0')}`, type: 'thuong', bonus, month, blockId: flowBlock?.id || null,
+        name: String(cfg.name || '').trim() || (kind === 'thang-13' ? `Thưởng tháng 13 năm ${bonus.year}` : `Thưởng tháng ${fm(month)}`), status: 'da-tinh',
+        steps: arr(flowBlock?.approvalFlow).map(x => ({ label: x.label, employeeId: x.employeeId, status: 'cho', at: null, by: null, note: '' })), currentStep: 0,
+        lines, adjustments: {}, totals: totalsOf(lines), computedAt: at, submittedAt: null, approvedAt: null, paidAt: null, sentAt: null,
+        history: [{ at, by: session.employeeId, action: 'Tạo kỳ thưởng', note: kind === 'thang-13' ? `Lương tháng 13 theo số tháng làm việc năm ${bonus.year}` : `${vn(bonus.amount)} mỗi người` }] });
+      log('Kỳ thưởng', 'Tạo kỳ thưởng', `${rec.name} · ${lines.length} người`);
+    });
+    return rec;
+  }
+  const salaryLinesOf = month => { const lines = sheetsAll().filter(x => x.month === month && (x.type || 'luong') === 'luong').flatMap(x => arr(x.lines)); return lines; };
+  function allocation(month) {
+    const C = CC(), src = salaryLinesOf(month), map = new Map();
+    const add = (key, name, line, frac, days) => {
+      const row = map.get(key) || { projectId: key, name, people: new Set(), days: 0, gross: 0, employerCost: 0 };
+      row.people.add(line.employeeId); row.days += days; row.gross += line.gross * frac; row.employerCost += line.employerCost * frac; map.set(key, row);
+    };
+    src.forEach(l => {
+      const per = {}; let worked = 0;
+      C.monthDates(month).forEach(d => { const r = C.computeDay(l.employeeId, d); if (r.work > 0) { worked += r.work; if (r.projectId) per[r.projectId] = (per[r.projectId] || 0) + r.work; } });
+      const projTotal = Object.values(per).reduce((a, b) => a + b, 0);
+      Object.entries(per).forEach(([pid, w]) => add(pid, store.catalog('cong_trinh').find(p => p.id === pid)?.name || pid, l, worked ? w / worked : 0, w));
+      const rest = worked ? (worked - projTotal) / worked : 1;
+      if (rest > 0.0001) add(null, 'Chi phí chung (không gắn công trình)', l, rest, worked - projTotal);
+    });
+    const rows = [...map.values()].map(r => ({ ...r, people: r.people.size, days: r2(r.days), gross: R(r.gross), employerCost: R(r.employerCost) })).sort((a, b) => b.employerCost - a.employerCost);
+    return { rows, total: { people: new Set(src.map(l => l.employeeId)).size, gross: rows.reduce((t, r) => t + r.gross, 0), employerCost: rows.reduce((t, r) => t + r.employerCost, 0) }, source: src.length ? 'bang-luong' : 'trong' };
+  }
+  const prevMonthOf = m => { const [y, mo] = m.split('-').map(Number); return mo === 1 ? `${y - 1}-12` : `${y}-${String(mo - 1).padStart(2, '0')}`; };
+  function insuranceRows(month) {
+    const cur = new Map(salaryLinesOf(month).map(l => [l.employeeId, l])), prevLines = salaryLinesOf(prevMonthOf(month)), baseline = prevLines.length > 0, prev = new Map(prevLines.map(l => [l.employeeId, l]));
+    const ids = [...new Set([...cur.keys(), ...[...prev.keys()].filter(id => prev.get(id).insurance.applies)])];
+    return ids.map(id => {
+      const l = cur.get(id), p = prev.get(id), e = person(id) || {};
+      const on = !!l?.insurance.applies, was = !!p?.insurance.applies;
+      const change = !baseline ? '' : on && !was ? 'tang' : !on && was ? 'giam' : on && was && l.insurance.base !== p.insurance.base ? 'dieu-chinh' : '';
+      if (!on && !was) return null;
+      return { code: e.code, name: e.name, bhxhNo: e.bhxhNo || '', base: on ? l.insurance.base : 0, nv: on ? l.insurance.nv.total : 0, dn: on ? l.insurance.dn.total : 0, total: on ? l.insurance.nv.total + l.insurance.dn.total : 0, change,
+        note: !baseline ? 'Chưa có kỳ trước để so sánh tăng/giảm' : change === 'tang' ? 'Báo tăng' : change === 'giam' ? (l ? l.insurance.reason || 'Báo giảm' : 'Báo giảm: không còn trong bảng lương') : change === 'dieu-chinh' ? `Điều chỉnh mức đóng ${vn(p.insurance.base)} → ${vn(l.insurance.base)}` : '' };
+    }).filter(Boolean).sort((a, b) => String(a.code).localeCompare(String(b.code), 'vi', { numeric: true }));
+  }
+  function taxRows(month) {
+    const map = new Map();
+    sheetsAll().filter(x => x.month === month).flatMap(x => arr(x.lines)).forEach(l => {
+      const r = map.get(l.employeeId) || { employeeId: l.employeeId, method: l.tax.method, gross: 0, taxable: 0, deduction: 0, assessable: 0, tax: 0 };
+      r.gross += l.gross; r.taxable += l.taxableIncome; r.tax += l.tax.amount;
+      if (l.kind !== 'thuong') { r.deduction += l.deduction.total; r.assessable += l.assessable; r.method = l.tax.method; } else r.assessable += l.assessable;
+      map.set(l.employeeId, r);
+    });
+    return [...map.values()].map(r => { const e = person(r.employeeId) || {}; return { code: e.code, name: e.name, taxCode: e.taxCode || '', method: r.method, gross: R(r.gross), taxable: R(r.taxable), deduction: R(r.deduction), assessable: R(r.assessable), tax: R(r.tax) }; })
+      .sort((a, b) => String(a.code).localeCompare(String(b.code), 'vi', { numeric: true }));
+  }
+
   /* ---------- dữ liệu mẫu: kỳ 11/2026 ---------- */
   function ensureDemo() {
     if (Number(store.setting('bangLuong.demoVersion', 0)) >= 1) return;
@@ -526,8 +767,10 @@
     segments, computeLine, columnValue, employeesInMonth,
     months, sheets, sheet, periodSummary, ensurePeriod, recompute, setAdjustment, submit, approve, reject, markPaid, reopen,
     canSee, canApprove, canMarkPaid, currentStep,
-    payslip, myPayslips, sendPayslips, payslipThread, bankRows, lockedMonths
+    payslip, myPayslips, sendPayslips, payslipThread, bankRows, lockedMonths,
+    variable, saveVariable, results, result, saveResult, importResults, resultNeeds, pieceJobs, saveJob, removeJob, jobSplit, advances,
+    createBonusSheet, allocation, insuranceRows, taxRows
   };
 
-  try { migrate(); ensureDemo(); } catch (error) { console.error('Bảng lương: không khởi tạo được dữ liệu', error); }
+  try { migrate(); migrateV2(); ensureDemo(); } catch (error) { console.error('Bảng lương: không khởi tạo được dữ liệu', error); }
 })(window);

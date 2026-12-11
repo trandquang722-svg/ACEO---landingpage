@@ -93,6 +93,12 @@
       { key: 'so_ngay_toi_da', label: 'Số ngày tối đa tính từ thời điểm thôi việc, nhân viên được phép làm đơn', control: 'number', default: 0, placeholder: 'Số ngày tối đa', description: 'Số ngày được tạo muộn tính từ ngày thôi việc; 0 để không cho tạo đơn trước hôm nay.', dependsOn: 'su_dung_don_thoi_viec', unit: 'ngày' },
       { key: 'bat_buoc_mo_ta', label: 'Mô tả đơn thôi việc khi tạo đơn', control: 'toggle', default: false, description: 'Khi bật, người tạo phải nhập mô tả đơn thôi việc để gửi đơn thành công.', dependsOn: 'su_dung_don_thoi_viec' }
     ],
+    'tam-ung': [
+      { key: 'su_dung_don_tam_ung', label: 'Sử dụng đơn tạm ứng lương', control: 'toggle', default: true, description: 'Đơn đã duyệt tự vào cột Tạm ứng của bảng lương tháng được chọn để khấu trừ.' },
+      { key: 'ty_le_toi_da', label: 'Mức tạm ứng tối đa so với lương cơ bản', control: 'number', default: 50, placeholder: 'Phần trăm', description: 'Ví dụ 50: được tạm ứng tối đa 50% lương cơ bản theo hợp đồng đang hiệu lực.', dependsOn: 'su_dung_don_tam_ung', unit: '%' },
+      { key: 'so_lan_toi_da_moi_thang', label: 'Số lần tạm ứng tối đa mỗi tháng lương', control: 'number', default: 1, placeholder: 'Số lần', description: 'Đếm đơn chờ duyệt và đã duyệt khấu trừ cùng một tháng lương.', dependsOn: 'su_dung_don_tam_ung' },
+      { key: 'bat_buoc_mo_ta', label: 'Mô tả đơn tạm ứng khi tạo đơn', control: 'toggle', default: true, description: 'Khi bật, người tạo phải nêu lý do tạm ứng.', dependsOn: 'su_dung_don_tam_ung' }
+    ],
     'cai-dat-khac': [
       { key: 'so_ngay_tu_dong_khong_duyet', label: 'Thời gian để hệ thống tự động chuyển đơn chờ duyệt sang không duyệt sau khi chốt đơn từ', control: 'number', default: 3, placeholder: 'Số ngày chờ xử lý', description: 'Tuỳ chỉnh thời gian tự chuyển đơn còn Chờ duyệt sang Không duyệt, tính từ lúc chốt đơn từ.', unit: 'ngày' },
       { key: 'chan_sua_qua_han_tao', label: 'Không cho phép người dùng sửa đơn khi đã quá thời gian tạo đơn', control: 'toggle', default: false, description: 'Khi bật, chặn sửa nếu thời điểm sửa nằm ngoài khung được phép tạo của loại đơn tương ứng.' },
@@ -110,7 +116,8 @@
     'dang-ky-ca': { label: 'Đơn đăng ký ca', short: 'Đăng ký ca', mark: 'CA', color: 'var(--aceo-success)' },
     'cong-tac': { label: 'Đơn công tác', short: 'Công tác', mark: 'CT', color: 'var(--aceo-brand)', reason: 'ly_do_cong_tac' },
     'che-do': { label: 'Đơn làm theo chế độ', short: 'Theo chế độ', mark: 'CĐ', color: 'var(--aceo-purple)', reason: 'ly_do_che_do' },
-    'thoi-viec': { label: 'Đơn thôi việc', short: 'Thôi việc', mark: 'TV', color: 'var(--aceo-danger)', reason: 'ly_do_thoi_viec' }
+    'thoi-viec': { label: 'Đơn thôi việc', short: 'Thôi việc', mark: 'TV', color: 'var(--aceo-danger)', reason: 'ly_do_thoi_viec' },
+    'tam-ung': { label: 'Đơn tạm ứng lương', short: 'Tạm ứng', mark: 'TU', color: 'var(--aceo-success)' }
   };
 
   const catalogs = {
@@ -154,7 +161,8 @@
       : ['lam-them', 'tang-ca'].includes(request.type) ? `${u.number(request.data?.hours)} giờ`
         : request.type === 'vang-mat' ? `${u.number(Math.max(0, u.hours(request.data?.fromTime, request.data?.toTime) || 0))} giờ`
           : ['cong-tac', 'dang-ky-ca'].includes(request.type) ? `${u.workingDays(startDate(request), endDate(request))} ngày`
-            : '—';
+            : request.type === 'tam-ung' ? `${u.money(request.data?.amount)} · trừ lương ${String(request.data?.deductMonth || '').split('-').reverse().join('/')}`
+              : '—';
   const dateLabel = r => u.date(startDate(r)) + (endDate(r) !== startDate(r) ? ` – ${u.date(endDate(r))}` : '');
   const person = id => store.get('employees', id);
   const visible = () => store.list('requests').filter(r => session.canSee(r));
@@ -423,8 +431,9 @@
       'dang-ky-ca': ['from', 'to', 'shiftId', 'weekdays'],
       'cong-tac': ['reasonId', 'from', 'to', 'place', 'vehicleId'],
       'che-do': ['reasonId', 'from', 'to'],
-      'thoi-viec': ['reasonId', 'lastDay']
-    }[r.type];
+      'thoi-viec': ['reasonId', 'lastDay'],
+      'tam-ung': ['amount', 'date', 'deductMonth']
+    }[r.type] || [];
     required.forEach(k => { if (d[k] === undefined || d[k] === null || d[k] === '' || (Array.isArray(d[k]) && !d[k].length)) errors[k] = 'Vui lòng điền trường này.'; });
     ['from', 'to', 'date', 'lastDay'].forEach(k => { if (d[k] && (Number.isNaN(+u.day(d[k])) || u.iso(u.day(d[k])) !== d[k])) errors[k] = 'Ngày không hợp lệ.'; });
     ['fromTime', 'toTime', 'checkinTime', 'checkoutTime'].forEach(k => { if (d[k] && !Number.isFinite(u.hours('00:00', d[k]))) errors[k] = 'Giờ phải hợp lệ trong khoảng 00:00–23:59.'; });
@@ -455,6 +464,16 @@
       if ((leave?.symbol === 'NB' || leave?.code === 'NGHI_BU') && d.days * 8 > Number(person(r.employeeId)?.compLeaveHours || 0) + 0.001) errors.leaveTypeId = `Quỹ nghỉ bù còn ${u.number(person(r.employeeId)?.compLeaveHours || 0)} giờ; đơn cần ${u.number(d.days * 8)} giờ.`;
     }
     if (r.type === 'doi-ca' && d.fromShiftId && d.fromShiftId === d.toShiftId) errors.toShiftId = 'Ca mới phải khác ca hiện tại.';
+    if (r.type === 'tam-ung') {
+      const amount = Number(d.amount || 0), contract = store.list('contracts').filter(c => c.employeeId === r.employeeId && c.status === 'hieu-luc').sort((a, b) => String(b.startDate).localeCompare(String(a.startDate)))[0];
+      const salary = Number(contract?.salaryFormId === 'HTL05' ? Number(contract.dailyRate || contract.baseSalary) * 26 : contract?.baseSalary || 0), cap = salary * Number(s.ty_le_toi_da || 0) / 100;
+      if (!(amount > 0)) errors.amount = 'Nhập số tiền tạm ứng.';
+      else if (cap > 0 && amount > cap) errors.amount = `Tối đa ${s.ty_le_toi_da}% lương cơ bản: ${u.money(cap)}.`;
+      if (!/^\d{4}-\d{2}$/.test(d.deductMonth || '')) errors.deductMonth = 'Chọn tháng khấu trừ.';
+      const count = store.list('requests').filter(x => x.id !== r.id && x.type === 'tam-ung' && x.employeeId === r.employeeId && active(x) && x.data?.deductMonth === d.deductMonth).length;
+      if (Number(s.so_lan_toi_da_moi_thang) > 0 && count >= Number(s.so_lan_toi_da_moi_thang)) errors.deductMonth = `Đã có ${count} đơn tạm ứng trừ vào tháng này (tối đa ${s.so_lan_toi_da_moi_thang}).`;
+      if (H.bangLuong?.lockedMonths?.().includes(d.deductMonth)) errors.deductMonth = 'Bảng lương tháng này đã duyệt, chọn tháng sau.';
+    }
     if (r.type === 'dang-ky-ca' && arr(d.weekdays).some(n => !Number.isInteger(n) || n < 0 || n > 6)) errors.weekdays = 'Ngày trong tuần không hợp lệ.';
     if (r.type === 'che-do' && !(d.days > 0)) errors.to = 'Khoảng chế độ không có ngày làm việc.';
     if (['lam-them', 'tang-ca'].includes(r.type)) {
@@ -661,6 +680,7 @@
     if (type === 'dang-ky-ca') fields = [dateField('from', 'Từ ngày'), dateField('to', 'Đến ngày'), select('shiftId', 'Ca đăng ký', 'ca_lam_viec'), { name: 'weekdays', label: 'Ngày trong tuần', type: 'multiselect', required: true, default: ['1', '2', '3', '4', '5', '6'], options: [1, 2, 3, 4, 5, 6].map(n => ({ value: String(n), label: `Thứ ${n + 1}` })), hint: 'Bấm vào các ngày áp dụng.' }];
     if (type === 'cong-tac') fields = [select('reasonId', 'Lý do công tác', 'ly_do_cong_tac'), select('vehicleId', 'Phương tiện', 'phuong_tien_cong_tac'), dateField('from', 'Từ ngày'), dateField('to', 'Đến ngày'), { name: 'place', label: 'Địa điểm công tác', required: true, full: true }];
     if (type === 'che-do') fields = [select('reasonId', 'Lý do đơn theo chế độ', 'ly_do_che_do'), dateField('from', 'Từ ngày'), dateField('to', 'Đến ngày')];
+    if (type === 'tam-ung') fields = [{ name: 'amount', label: 'Số tiền tạm ứng (VNĐ)', type: 'money', min: 0, required: true }, dateField('date', 'Ngày nhận tiền'), { name: 'deductMonth', label: 'Khấu trừ vào lương tháng', type: 'month', required: true, default: date.slice(0, 7), hint: 'Đơn đã duyệt tự vào cột Tạm ứng của bảng lương tháng này.' }];
     if (type === 'thoi-viec') fields = [select('reasonId', 'Lý do thôi việc', 'ly_do_thoi_viec'), dateField('lastDay', 'Ngày làm việc cuối cùng'), { name: 'handoverTo', label: 'Người nhận bàn giao', type: 'employee', employeeFilter: e => e.id !== employeeId }];
     return fields;
   }
@@ -839,6 +859,8 @@
       if (f.type === 'radio') value = arr(f.options).find(o => o.value === value)?.label || value;
       if (f.type === 'employee') value = person(value)?.name || '—';
       if (f.type === 'date') value = u.date(value);
+      if (f.type === 'money' && value !== '' && value != null) value = u.money(value);
+      if (f.type === 'month' && /^\d{4}-\d{2}$/.test(value || '')) value = `Tháng ${value.slice(5)}/${value.slice(0, 4)}`;
       if (f.type === 'toggle') value = value ? 'Có' : 'Không';
       if (f.type === 'multiselect') value = arr(value).map(v => arr(f.options).find(o => String(o.value) === String(v))?.label || v).join(', ');
       extra += field(f.label, esc(value));
