@@ -737,6 +737,8 @@
     plannedShift, shiftFor, setShift, setShiftBulk,
     logs, addLog, removeLog, simulateScan, importLogs,
     computeDay, computeMonth, standardDays, employeesInScope, employed, projectSummary, dayStats, alerts,
+    employeesInMonth: month => store.list('employees').filter(e => inMonth(e.id, month)).sort((a, b) => String(a.code).localeCompare(String(b.code), 'vi', { numeric: true })),
+    termDate,
     saveEdit, edits,
     stopWorks, saveStopWork, removeStopWork,
     isClosed, closeInfo, closeCheck, closePeriod, reopenPeriod, canReopen,

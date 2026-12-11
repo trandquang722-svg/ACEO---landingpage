@@ -92,6 +92,7 @@
         { id: 'hoc-van', label: 'Học vấn' },
         { id: 'cong-viec', label: 'Công việc' },
         { id: 'che-do', label: 'Chế độ' },
+        { id: 'thue-bh', label: 'Thuế, bảo hiểm & thanh toán' },
         { id: 'khac', label: 'Khác' }
       ],
       fields: [
@@ -110,8 +111,6 @@
         { name: 'cccdPlace', label: 'Nơi cấp CCCD', type: 'text', group: 'giay-to', system: true, visible: true, required: false, inList: false },
         { name: 'passportNumber', label: 'Số hộ chiếu', type: 'text', group: 'giay-to', system: true, visible: true, required: false, inList: false },
         { name: 'passportIssuerId', label: 'Nơi cấp hộ chiếu', type: 'catalog', catalog: 'noi_cap_ho_chieu', group: 'giay-to', system: true, visible: true, required: false, inList: false },
-        { name: 'cf_ma_so_thue', label: 'Mã số thuế cá nhân', type: 'text', group: 'giay-to', system: false, visible: false, required: false, inList: false, hint: '10 chữ số đăng ký với cơ quan thuế' },
-        { name: 'cf_so_bhxh', label: 'Số sổ BHXH', type: 'text', group: 'giay-to', system: false, visible: false, required: false, inList: false, hint: 'Mã số BHXH 10 chữ số dùng khi báo tăng/giảm' },
 
         { name: 'educationId', label: 'Trình độ học vấn', type: 'catalog', catalog: 'trinh_do_hoc_van', group: 'hoc-van', system: true, visible: true, required: false, inList: false },
 
@@ -125,7 +124,13 @@
         { name: 'status', label: 'Trạng thái', type: 'select', group: 'cong-viec', system: true, visible: true, required: true, inList: false, lockVisible: true, lockRequired: true },
 
         { name: 'leaveQuota', label: 'Quỹ phép còn lại (ngày)', type: 'number', group: 'che-do', system: true, visible: true, required: false, inList: false },
-        { name: 'cf_tai_khoan_ngan_hang', label: 'Tài khoản ngân hàng', type: 'text', group: 'che-do', system: false, visible: false, required: false, inList: false, hint: 'Số tài khoản – Tên ngân hàng – Chi nhánh nhận lương' },
+
+        { name: 'taxCode', label: 'Mã số thuế cá nhân', type: 'text', group: 'thue-bh', system: true, visible: true, required: false, inList: false, hint: '10 chữ số, dùng khi khai và quyết toán thuế' },
+        { name: 'bhxhNo', label: 'Mã số BHXH', type: 'text', group: 'thue-bh', system: true, visible: true, required: false, inList: false, hint: 'Dùng khi báo tăng, giảm lao động' },
+        { name: 'bankName', label: 'Ngân hàng', type: 'text', group: 'thue-bh', system: true, visible: true, required: false, inList: false },
+        { name: 'bankAccount', label: 'Số tài khoản nhận lương', type: 'text', group: 'thue-bh', system: true, visible: true, required: false, inList: false },
+        { name: 'commit08', label: 'Cam kết thu nhập thấp (mẫu 08)', type: 'toggle', group: 'thue-bh', system: true, visible: true, required: false, inList: false, hint: 'Hợp đồng dưới 3 tháng đã nộp cam kết thì không khấu trừ 10% thuế' },
+        { name: 'insuranceSalary', label: 'Mức lương đóng BH ghi đè (VNĐ)', type: 'money', group: 'thue-bh', system: true, visible: true, required: false, inList: false, hint: 'Để trống để tự tính từ hợp đồng và phụ cấp đóng BH' },
 
         { name: 'avatarColor', label: 'Màu avatar', type: 'color', group: 'khac', system: true, visible: true, required: false, inList: false }
       ]
