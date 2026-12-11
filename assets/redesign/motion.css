@@ -219,45 +219,6 @@
   }
 }
 
-/* ---------- 5. Sơ đồ quỹ đạo 15 phân hệ xoay quanh ACEO ---------- */
-@media (prefers-reduced-motion: no-preference) and (min-width: 721px) {
-  .orbit-aura {
-    animation: aceo-aura-breathe 4.6s ease-in-out infinite;
-  }
-
-  .orbit-core {
-    animation: aceo-core-breathe 4.6s ease-in-out infinite;
-  }
-
-  /* Vòng trong: 60s thuận chiều kim đồng hồ; icon tự xoay ngược để luôn đứng thẳng */
-  .orbit-ring.ring-inner {
-    animation: aceo-orbit-cw 60s linear infinite;
-    will-change: transform;
-  }
-  .orbit-ring.ring-inner .orbit-upright {
-    animation: aceo-orbit-ccw 60s linear infinite;
-    will-change: transform;
-  }
-
-  /* Vòng ngoài: 90s ngược chiều kim đồng hồ; icon tự xoay ngược để luôn đứng thẳng */
-  .orbit-ring.ring-outer {
-    animation: aceo-orbit-ccw 90s linear infinite;
-    will-change: transform;
-  }
-  .orbit-ring.ring-outer .orbit-upright {
-    animation: aceo-orbit-cw 90s linear infinite;
-    will-change: transform;
-  }
-
-  /* Rê chuột hoặc focus vào bất kỳ icon nào -> dừng đồng bộ cả vòng và counter-rotation */
-  .orbit-stage:has(.orbit-node:hover, .orbit-node:focus-visible) .orbit-ring,
-  .orbit-stage:has(.orbit-node:hover, .orbit-node:focus-visible) .orbit-upright,
-  .orbit-stage.is-paused .orbit-ring,
-  .orbit-stage.is-paused .orbit-upright {
-    animation-play-state: paused;
-  }
-}
-
 /* ---------- 6. Dòng thời gian: accordion + chấm sáng + thẻ is-focus ---------- */
 .js .time-entry {
   cursor: pointer;
@@ -404,36 +365,6 @@
 }
 
 /* ---------- Keyframes ---------- */
-@keyframes aceo-orbit-cw {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes aceo-orbit-ccw {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(-360deg); }
-}
-
-@keyframes aceo-aura-breathe {
-  0%, 100% { opacity: .65; transform: translate(-50%, -50%) scale(.96); }
-  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
-}
-
-@keyframes aceo-core-breathe {
-  0%, 100% {
-    box-shadow:
-      0 16px 36px -16px color-mix(in srgb, var(--c-ember) 24%, transparent),
-      0 0 0 0 color-mix(in srgb, var(--c-sunrise) 22%, transparent),
-      inset 0 1px 0 var(--c-card);
-  }
-  50% {
-    box-shadow:
-      0 22px 48px -14px color-mix(in srgb, var(--c-ember) 34%, transparent),
-      0 0 0 14px color-mix(in srgb, var(--c-sunrise) 0%, transparent),
-      inset 0 1px 0 var(--c-card);
-  }
-}
-
 @keyframes aceo-float {
   0%, 100% {
     translate: 0 0;
@@ -504,10 +435,6 @@
     scroll-behavior: auto !important;
   }
 
-  .orbit-ring,
-  .orbit-upright,
-  .orbit-aura,
-  .orbit-core,
   .js .hero-canvas :is(.visual-card, .hero-icon-cluster).float,
   .js .hero-project-card.is-in,
   .js .network-lines path,
@@ -529,8 +456,7 @@
   .js .case-card:hover,
   .js .resource-card:hover,
   .js .implementation-card:hover,
-  .js .button:hover,
-  .orbit-node:hover .app-icon {
+  .js .button:hover {
     translate: none !important;
     transform: none !important;
   }
@@ -565,4 +491,25 @@
 .js .home-color .flow-step.is-running .flow-step-chip {
   background: var(--c-pill);
   color: color-mix(in srgb, var(--c-ember) 85%, var(--c-deep));
+}
+
+/* Quỹ đạo Lark: vòng xoay và bong bóng xoay ngược để glyph luôn đứng thẳng. */
+@media (prefers-reduced-motion: no-preference) {
+  .lark-orbit-ring {
+    animation: lark-revolve var(--orbit-duration) linear infinite var(--orbit-direction, normal);
+  }
+  .lark-orbit-bubble {
+    animation: lark-counter-revolve var(--orbit-duration) linear infinite var(--orbit-direction, normal);
+  }
+  .js .module-card {
+    transition: opacity 460ms var(--ease-out) var(--reveal-delay, 0ms),
+      translate 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 200ms var(--ease-out);
+  }
+  .module-card:hover { translate: 0 -4px; border-color: var(--c-ember); box-shadow: var(--shadow-float); }
+}
+@keyframes lark-revolve { to { transform: rotate(360deg); } }
+@keyframes lark-counter-revolve { to { transform: rotate(-360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .lark-orbit-ring, .lark-orbit-bubble { animation: none; }
+  .module-card:hover { translate: none; }
 }

@@ -1,158 +1,356 @@
-/* Chỉ áp dụng cho nội dung trang; kế thừa token và thành phần của site.css. */
-.content-page { overflow-wrap: anywhere; }
-.content-page .eyebrow { color: color-mix(in srgb, var(--c-ember) 80%, var(--c-deep)); font-weight: 700; }
-.content-page > section {
-  --b1c: color-mix(in srgb, var(--c-ember) 26%, transparent);
-  --b2c: color-mix(in srgb, var(--m-people) 18%, transparent);
-}
-.content-page > section:nth-child(even) {
-  --b1c: color-mix(in srgb, var(--c-sunrise) 27%, transparent);
-  --b2c: color-mix(in srgb, var(--c-saffron) 18%, transparent);
-}
-.content-page > section::before {
-  background-image: radial-gradient(color-mix(in srgb, var(--c-ember) 38%, transparent) 1.3px, transparent 1.6px);
-}
-.content-page > section:nth-child(3n)::before {
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--c-ember) 15%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--c-ember) 15%, transparent) 1px, transparent 1px);
-}
-.content-page > section::after {
-  background:
-    radial-gradient(circle 380px at var(--rx) var(--ry), transparent 377px, color-mix(in srgb, var(--c-ember) 24%, transparent) 378px 379.5px, transparent 380.5px),
-    radial-gradient(circle 250px at var(--rx) var(--ry), transparent 247px, color-mix(in srgb, var(--c-sunrise) 21%, transparent) 248px 249.5px, transparent 250.5px),
-    radial-gradient(40% 46% at var(--b1x) var(--b1y), var(--b1c), transparent 70%),
-    radial-gradient(36% 42% at var(--b2x) var(--b2y), var(--b2c), transparent 70%);
-}
-.content-page > section.band {
-  background: var(--g-band);
-  border-top: 1px solid color-mix(in srgb, var(--c-ember) 12%, var(--c-border));
-  border-bottom: 1px solid color-mix(in srgb, var(--c-ember) 12%, var(--c-border));
-}
-.content-page > section.band-deep {
-  background: var(--g-deep);
-  color: var(--c-card);
-  border-bottom: 1px solid rgba(255, 255, 255, .14);
-}
-.content-page > section.band-deep::before {
-  background-image: radial-gradient(rgba(255, 255, 255, .28) 1.3px, transparent 1.6px);
-}
-.content-page > section.band-deep::after {
-  background:
-    radial-gradient(circle 380px at var(--rx) var(--ry), transparent 377px, rgba(255, 255, 255, .24) 378px 379.5px, transparent 380.5px),
-    radial-gradient(circle 250px at var(--rx) var(--ry), transparent 247px, color-mix(in srgb, var(--c-sunrise) 30%, transparent) 248px 249.5px, transparent 250.5px),
-    radial-gradient(40% 46% at var(--b1x) var(--b1y), color-mix(in srgb, var(--c-sunrise) 42%, transparent), transparent 70%),
-    radial-gradient(36% 42% at var(--b2x) var(--b2y), color-mix(in srgb, var(--c-saffron) 24%, transparent), transparent 70%);
-}
-.content-page > section.band-deep .eyebrow { color: color-mix(in srgb, var(--c-saffron) 78%, var(--c-card)); font-weight: 700; }
-.content-page > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(--c-saffron) 78%, var(--c-card)); }
-.content-page .page-hero {
-  padding-block: 56px 40px;
-  background:
-    radial-gradient(52% 64% at 88% 12%, color-mix(in srgb, var(--c-sunrise) 18%, transparent), transparent 72%),
-    radial-gradient(46% 58% at 12% 18%, color-mix(in srgb, var(--c-ember) 12%, transparent), transparent 72%),
-    linear-gradient(180deg, color-mix(in srgb, var(--c-pill) 28%, var(--c-band)) 0%, var(--c-surface) 48%, var(--c-canvas) 100%);
-  border-bottom: 1px solid color-mix(in srgb, var(--c-ember) 12%, var(--c-border));
-}
-.content-page .page-hero h1 { max-width: 960px; margin: 0 auto; font-size: clamp(2rem, 4vw, 3.25rem); }
-.content-page .lead { max-width: 780px; margin: 20px auto 0; }
-.content-page h2 { font-size: clamp(1.6rem, 3vw, 2.375rem); }
-.content-page h3 { font-size: 1.25rem; }
-.content-page .page-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.content-page .page-panel {
-  min-width: 0;
-  padding: 30px;
-  border: 1px solid color-mix(in srgb, var(--c-ember) 14%, var(--c-border));
-  border-radius: 24px;
-  background: var(--g-pastel);
-  box-shadow: var(--shadow-card);
-}
-.content-page > section.band .page-panel {
-  background: var(--c-card);
-  border-color: color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
-  box-shadow: var(--shadow-card);
-}
-.content-page > section.band-deep .page-panel {
-  background: rgba(255, 255, 255, .08);
-  border-color: rgba(255, 255, 255, .18);
-  box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--c-plum) 60%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-.content-page .page-panel > .app-icon { margin-bottom: 20px; }
-.content-page .page-panel > .eyebrow {
-  display: block;
-  width: fit-content;
-  margin-bottom: 10px;
-  padding: 3px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--c-pill);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 20%, var(--c-border));
-  color: color-mix(in srgb, var(--c-ember) 72%, var(--c-deep));
-}
-.content-page .page-panel h2, .content-page .page-panel h3 { margin-bottom: 14px; }
-.content-page .page-panel p + p { margin-top: 12px; }
-.content-page .page-panel dl { margin: 20px 0 0; }
-.content-page .page-panel dt { font-weight: 600; margin-top: 16px; color: var(--c-ink); }
-.content-page .page-panel dd { margin: 4px 0 0; color: var(--c-ink-2); }
-.content-page .page-panel p, .content-page .page-panel li { color: var(--c-ink-2); }
-.content-page .page-panel a:not(.button) { color: color-mix(in srgb, var(--c-ember) 78%, var(--c-deep)); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
-.content-page .page-panel a:not(.button):hover { color: var(--c-deep); }
-.content-page > section.band-deep .page-panel :is(h2, h3, h4, dt, strong) { color: var(--c-card); }
-.content-page > section.band-deep .page-panel :is(p, li, dd) { color: color-mix(in srgb, var(--c-card) 85%, var(--c-on-deep-2)); }
-.content-page > section.band-deep .page-panel a:not(.button) { color: var(--c-card); }
-.content-page > section.band-deep .button.primary { background: var(--c-card); border-color: var(--c-card); color: var(--c-ember); }
-.content-page > section.band-deep .button.primary:hover { background: var(--c-surface); border-color: var(--c-surface); color: var(--c-ember-hover); }
-.content-page > section.band-deep .button.secondary { background: transparent; border-color: var(--c-card); color: var(--c-card); }
-.content-page > section.band-deep .button.secondary:hover { background: rgba(255, 255, 255, .14); border-color: var(--c-card); color: var(--c-card); }
-.content-page .page-jump { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 28px; }
-.content-page .page-jump a, .content-page .page-chip {
-  padding: 10px 16px;
-  border-radius: var(--radius-pill);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 22%, var(--c-border));
-  background: var(--c-pill);
-  font: inherit;
-  font-weight: 600;
-  color: color-mix(in srgb, var(--c-ember) 72%, var(--c-deep));
-  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
-}
-.content-page .page-jump a:hover, .content-page .page-chip:hover {
-  background: color-mix(in srgb, var(--c-ember) 16%, var(--c-pill));
-  border-color: var(--c-ember);
-  color: var(--c-deep);
-}
-.content-page [id] { scroll-margin-top: 100px; }
-.content-page .page-cta { text-align: center; }
-.content-page .page-cta .button-row { margin-top: 24px; }
-.content-page .button { white-space: normal; }
-.content-page .page-faq { max-width: 850px; margin-inline: auto; display: grid; gap: 12px; }
-.content-page .page-faq details {
-  padding: 20px 24px;
-  border: 1px solid color-mix(in srgb, var(--c-ember) 16%, var(--c-border));
-  border-radius: 16px;
-  background: var(--g-pastel-soft);
-  box-shadow: var(--shadow-soft);
-}
-.content-page .page-faq details[open] {
-  background: var(--g-pastel);
-  border-color: color-mix(in srgb, var(--c-ember) 34%, var(--c-border));
-  box-shadow: var(--shadow-card);
-}
-.content-page .page-faq summary { font-weight: 600; color: var(--c-ink); }
-.content-page .page-faq details p { margin-top: 12px; color: var(--c-ink-2); }
-@media (max-width: 760px) {
- .content-page .page-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
- .content-page .page-panel { padding: 22px 18px; }
- .content-page .page-hero { padding-block: 38px 28px; }
- .content-page .page-jump { gap: 8px; }
- .content-page .page-jump a, .content-page .page-chip { padding: 8px 12px; font-size: .875rem; }
- .content-page .page-faq details { padding: 18px; }
+/* Trang Tư vấn & Triển khai (tu-van-trien-khai.html) — Ngôn ngữ thiết kế 48bb47c / Lark.
+   Chỉ áp dụng cho nội dung trang; kế thừa token và thành phần dùng chung của site.css. */
+.content-page {
+  --lark-bg: var(--g-lark, linear-gradient(110deg, #DCE6FD 0%, #EAE7F6 48%, #FBEBEE 100%));
+  --lark-soft: var(--g-lark-soft, linear-gradient(180deg, #EEF3FF 0%, #FFFFFF 100%));
+  --lark-accent: color-mix(in srgb, var(--c-ember) 80%, var(--c-plum));
+  --lark-border: color-mix(in srgb, var(--c-border) 78%, var(--c-card));
+  --lark-border-soft: color-mix(in srgb, var(--c-card) 75%, var(--c-border));
+  --lark-shadow:
+    0 10px 30px -14px color-mix(in srgb, var(--c-plum) 11%, transparent),
+    0 2px 6px color-mix(in srgb, var(--c-ink) 4%, transparent);
+  --lark-shadow-hover:
+    0 18px 40px -16px color-mix(in srgb, var(--c-ember) 18%, transparent),
+    0 4px 12px color-mix(in srgb, var(--c-ink) 5%, transparent);
+  overflow-wrap: anywhere;
 }
 
-.method-steps { list-style: none; padding: 0; display: grid; gap: 24px; margin: 0; }
-.method-steps .page-panel dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 24px; }
-.method-steps dt { grid-row: 1; color: color-mix(in srgb, var(--c-ember) 68%, var(--c-deep)); }
-@media (max-width: 760px) { .method-steps .page-panel dl { display: block; } }
+/* Bỏ lớp lưới chấm / lưới kẻ / vòng tròn trang trí cũ */
+.content-page > section::before,
+.content-page > section::after {
+  content: none;
+}
+
+.content-page .eyebrow {
+  color: var(--lark-accent);
+  font-weight: 700;
+}
+
+/* Nhịp nền sáng kiểu Lark: trắng / --g-lark-soft / --g-lark */
+.content-page > section.band {
+  background: var(--lark-soft);
+}
+
+.content-page > section.band-deep {
+  background: var(--lark-bg);
+  color: var(--c-ink);
+}
+
+.content-page > section.band-deep :is(h1, h2, h3, h4, strong) {
+  color: var(--c-ink);
+}
+
+.content-page > section.band-deep :is(p:not(.eyebrow), li, dd, .lead, .section-lead) {
+  color: var(--c-ink-2);
+}
+
+.content-page > section.band-deep .eyebrow {
+  color: var(--lark-accent);
+}
+
+/* Hero trang con căn giữa trên nền gradient Lark sáng */
+.content-page .page-hero {
+  padding-block: 68px 54px;
+  background: var(--lark-bg);
+}
+
+.content-page .page-hero .eyebrow {
+  margin-bottom: 14px;
+}
+
+.content-page .page-hero h1 {
+  max-width: 920px;
+  margin: 0 auto;
+  font-size: clamp(2.125rem, 4vw, 3.375rem);
+  line-height: 1.22;
+  letter-spacing: -.02em;
+  color: var(--c-ink);
+}
+
+.content-page .lead {
+  max-width: 760px;
+  margin: 20px auto 0;
+  color: var(--c-ink-2);
+}
+
+.content-page h2 {
+  font-size: clamp(1.625rem, 3vw, 2.375rem);
+  letter-spacing: -.015em;
+}
+
+.content-page h3 {
+  font-size: 1.25rem;
+}
+
+/* Lưới thẻ trắng kiểu Lark bo 22px, bóng mềm */
+.content-page .page-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.content-page .page-panel {
+  min-width: 0;
+  padding: 30px 28px;
+  border: 1px solid var(--lark-border);
+  border-radius: 22px;
+  background: var(--c-card);
+  box-shadow: var(--lark-shadow);
+  transition:
+    transform 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out),
+    border-color 200ms var(--ease-out);
+}
+
+.content-page .page-grid .page-panel:hover,
+.content-page .method-steps .page-panel:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--c-ember) 28%, var(--c-border));
+  box-shadow: var(--lark-shadow-hover);
+}
+
+.content-page > section.band .page-panel,
+.content-page > section.band-deep .page-panel {
+  background: var(--c-card);
+  border-color: var(--lark-border-soft);
+  box-shadow: var(--lark-shadow);
+}
+
+.content-page .page-panel > .app-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  margin-bottom: 18px;
+}
+
+.content-page .page-panel > .app-icon .ico {
+  width: 23px;
+  height: 23px;
+}
+
+.content-page .page-panel > .eyebrow {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 3px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--c-surface);
+  border: 1px solid color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
+  color: var(--lark-accent);
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.content-page .page-panel h2,
+.content-page .page-panel h3 {
+  margin-bottom: 10px;
+  color: var(--c-ink);
+}
+
+.content-page .page-panel p + p {
+  margin-top: 12px;
+}
+
+.content-page .page-panel dl {
+  margin: 18px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, var(--c-border) 65%, var(--c-card));
+}
+
+.content-page .page-panel dt {
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--c-ink);
+}
+
+.content-page .page-panel dd {
+  margin: 4px 0 0;
+  font-size: .9375rem;
+  line-height: 1.65;
+  color: var(--c-ink-2);
+}
+
+.content-page .page-panel p,
+.content-page .page-panel li {
+  font-size: .9375rem;
+  line-height: 1.65;
+  color: var(--c-ink-2);
+}
+
+.content-page .page-panel a:not(.button) {
+  color: var(--lark-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
+}
+
+.content-page .page-panel a:not(.button):hover {
+  color: var(--c-ember-hover);
+}
+
+/* Quy trình 5 bước đồng hành */
+.method-steps {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 20px;
+  margin: 0;
+}
+
+.method-steps .page-panel dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 28px;
+}
+
+.content-page .method-steps .page-panel dt {
+  grid-row: 1;
+  color: var(--lark-accent);
+}
+
+/* FAQ phong cách thẻ trắng nhẹ kiểu 48bb47c */
+.content-page .page-faq {
+  max-width: 860px;
+  margin-inline: auto;
+  display: grid;
+  gap: 12px;
+}
+
+.content-page .page-faq details {
+  padding: 0 24px;
+  border: 1px solid var(--lark-border);
+  border-radius: 18px;
+  background: var(--c-card);
+  box-shadow: var(--lark-shadow);
+  transition:
+    border-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+}
+
+.content-page .page-faq details[open] {
+  border-color: color-mix(in srgb, var(--c-ember) 34%, var(--c-border));
+  box-shadow: var(--lark-shadow-hover);
+}
+
+.content-page .page-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+  list-style: none;
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--c-ink);
+}
+
+.content-page .page-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.content-page .page-faq summary::after {
+  content: '+';
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--c-surface);
+  color: var(--lark-accent);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.content-page .page-faq details[open] summary::after {
+  content: '−';
+  background: var(--c-ember);
+  color: var(--c-card);
+}
+
+.content-page .page-faq details p {
+  padding-bottom: 20px;
+  font-size: .9375rem;
+  line-height: 1.7;
+  color: var(--c-ink-2);
+}
+
+/* CTA cuối */
+.content-page [id] {
+  scroll-margin-top: 100px;
+}
+
+.content-page .page-cta {
+  max-width: 860px;
+  margin-inline: auto;
+  padding: 38px 36px;
+  border-radius: 24px;
+  text-align: center;
+}
+
+.content-page .page-cta > p {
+  max-width: 600px;
+  margin-inline: auto;
+  font-size: 1rem;
+}
+
+.content-page .page-cta .button-row {
+  margin-top: 24px;
+}
+
+.content-page .button {
+  white-space: normal;
+}
+
+@media (max-width: 760px) {
+  .content-page .page-hero {
+    padding-block: 44px 36px;
+  }
+
+  .content-page .page-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .content-page .page-panel {
+    padding: 24px 20px;
+    border-radius: 20px;
+  }
+
+  .content-page .page-cta {
+    padding: 28px 20px;
+    border-radius: 20px;
+  }
+
+  .method-steps .page-panel dl {
+    display: block;
+  }
+
+  .method-steps dt + dd {
+    margin-bottom: 14px;
+  }
+
+  .method-steps dd:last-child {
+    margin-bottom: 0;
+  }
+
+  .content-page .page-faq details {
+    padding-inline: 18px;
+  }
+
+  .content-page .page-faq summary {
+    padding-block: 18px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
- .content-page .page-jump a, .content-page .page-chip { transition: none; }
+  .content-page .page-panel,
+  .content-page .page-faq details {
+    transition: none;
+  }
+
+  .content-page .page-grid .page-panel:hover,
+  .content-page .method-steps .page-panel:hover {
+    transform: none;
+  }
 }

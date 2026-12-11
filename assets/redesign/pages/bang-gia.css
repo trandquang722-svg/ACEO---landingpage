@@ -1,396 +1,1002 @@
-/* Page styles only; shared components and colors come from the homepage. */
-.pricing-page { --pricing-error: var(--s-danger); }
-.pricing-page .eyebrow { font-size: .875rem; font-weight: 700; color: color-mix(in srgb, var(--c-ember) 80%, var(--c-deep)); }
-.pricing-page > section {
-  --b1c: color-mix(in srgb, var(--c-ember) 26%, transparent);
-  --b2c: color-mix(in srgb, var(--m-people) 18%, transparent);
+/* Trang Bảng giá (bang-gia.html) — Ngôn ngữ thiết kế 48bb47c / Lark.
+   Chỉ áp dụng cho nội dung trang; kế thừa token và thành phần dùng chung của site.css. */
+.pricing-page {
+  --pricing-error: color-mix(in srgb, var(--s-danger) 86%, var(--c-ink));
+  --lark-bg: var(--g-lark, linear-gradient(110deg, #DCE6FD 0%, #EAE7F6 48%, #FBEBEE 100%));
+  --lark-soft: var(--g-lark-soft, linear-gradient(180deg, #EEF3FF 0%, #FFFFFF 100%));
+  --lark-accent: color-mix(in srgb, var(--c-ember) 80%, var(--c-plum));
+  --lark-border: color-mix(in srgb, var(--c-border) 78%, var(--c-card));
+  --lark-border-soft: color-mix(in srgb, var(--c-card) 78%, var(--c-border));
+  --lark-shadow:
+    0 10px 30px -14px color-mix(in srgb, var(--c-plum) 11%, transparent),
+    0 2px 6px color-mix(in srgb, var(--c-ink) 4%, transparent);
+  --lark-shadow-hover:
+    0 18px 40px -16px color-mix(in srgb, var(--c-ember) 18%, transparent),
+    0 4px 12px color-mix(in srgb, var(--c-ink) 5%, transparent);
 }
-.pricing-page > section:nth-child(even) {
-  --b1c: color-mix(in srgb, var(--c-sunrise) 27%, transparent);
-  --b2c: color-mix(in srgb, var(--c-saffron) 18%, transparent);
-}
-.pricing-page > section::before {
-  background-image: radial-gradient(color-mix(in srgb, var(--c-ember) 38%, transparent) 1.3px, transparent 1.6px);
-}
-.pricing-page > section:nth-child(3n)::before {
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--c-ember) 15%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--c-ember) 15%, transparent) 1px, transparent 1px);
-}
+
+/* Bỏ lớp lưới chấm / lưới kẻ / vòng tròn trang trí cũ */
+.pricing-page > section::before,
 .pricing-page > section::after {
-  background:
-    radial-gradient(circle 380px at var(--rx) var(--ry), transparent 377px, color-mix(in srgb, var(--c-ember) 24%, transparent) 378px 379.5px, transparent 380.5px),
-    radial-gradient(circle 250px at var(--rx) var(--ry), transparent 247px, color-mix(in srgb, var(--c-sunrise) 21%, transparent) 248px 249.5px, transparent 250.5px),
-    radial-gradient(40% 46% at var(--b1x) var(--b1y), var(--b1c), transparent 70%),
-    radial-gradient(36% 42% at var(--b2x) var(--b2y), var(--b2c), transparent 70%);
+  content: none;
 }
+
+.pricing-page .eyebrow {
+  font-size: .8125rem;
+  font-weight: 700;
+  color: var(--lark-accent);
+}
+
+/* Nhịp nền sáng kiểu Lark: trắng / --g-lark-soft / --g-lark */
 .pricing-page > section.band {
-  background: var(--g-band);
-  border-top: 1px solid color-mix(in srgb, var(--c-ember) 12%, var(--c-border));
-  border-bottom: 1px solid color-mix(in srgb, var(--c-ember) 12%, var(--c-border));
+  background: var(--lark-soft);
 }
+
 .pricing-page > section.band-deep {
-  background: var(--g-deep);
-  color: var(--c-card);
+  background: var(--lark-bg);
+  color: var(--c-ink);
   margin-top: 0;
-  border-bottom: 1px solid rgba(255, 255, 255, .14);
 }
-.pricing-page > section.band-deep::before {
-  background-image: radial-gradient(rgba(255, 255, 255, .28) 1.3px, transparent 1.6px);
+
+.pricing-page > section.band-deep :is(h1, h2, h3, h4, strong) {
+  color: var(--c-ink);
 }
-.pricing-page > section.band-deep::after {
-  background:
-    radial-gradient(circle 380px at var(--rx) var(--ry), transparent 377px, rgba(255, 255, 255, .24) 378px 379.5px, transparent 380.5px),
-    radial-gradient(circle 250px at var(--rx) var(--ry), transparent 247px, color-mix(in srgb, var(--c-sunrise) 30%, transparent) 248px 249.5px, transparent 250.5px),
-    radial-gradient(40% 46% at var(--b1x) var(--b1y), color-mix(in srgb, var(--c-sunrise) 42%, transparent), transparent 70%),
-    radial-gradient(36% 42% at var(--b2x) var(--b2y), color-mix(in srgb, var(--c-saffron) 24%, transparent), transparent 70%);
+
+.pricing-page > section.band-deep :is(p:not(.eyebrow), li, dd, .lead, .section-lead) {
+  color: var(--c-ink-2);
 }
-.pricing-page > section.band-deep .eyebrow { color: color-mix(in srgb, var(--c-saffron) 78%, var(--c-card)); }
-.pricing-page > section.band-deep .cta-promises p { color: color-mix(in srgb, var(--c-card) 55%, var(--c-on-deep-2)); }
-.pricing-page > section.band-deep .cta-promises .ico { color: color-mix(in srgb, var(--c-saffron) 78%, var(--c-card)); }
-.pricing-page > section.band-deep .button.primary { background: var(--c-card); border-color: var(--c-card); color: var(--c-ember); }
-.pricing-page > section.band-deep .button.primary:hover { background: var(--c-surface); border-color: var(--c-surface); color: var(--c-ember-hover); }
-.pricing-page > section.band-deep .button.secondary { background: transparent; border-color: var(--c-card); color: var(--c-card); }
-.pricing-page > section.band-deep .button.secondary:hover { background: rgba(255, 255, 255, .14); border-color: var(--c-card); color: var(--c-card); }
-.pricing-page > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(--c-saffron) 78%, var(--c-card)); }
+
+.pricing-page > section.band-deep .eyebrow {
+  color: var(--lark-accent);
+}
+
+.pricing-page > section.band-deep .cta-promises .ico {
+  color: var(--c-ember);
+}
+
+/* 1. Hero trang bảng giá căn giữa trên nền gradient Lark sáng */
 .pricing-page .pricing-hero {
-  padding: 68px 0 46px;
-  background:
-    radial-gradient(52% 64% at 88% 12%, color-mix(in srgb, var(--c-sunrise) 18%, transparent), transparent 72%),
-    radial-gradient(46% 58% at 12% 18%, color-mix(in srgb, var(--c-ember) 12%, transparent), transparent 72%),
-    linear-gradient(180deg, color-mix(in srgb, var(--c-pill) 28%, var(--c-band)) 0%, var(--c-surface) 48%, var(--c-canvas) 100%);
-  border-bottom: 1px solid color-mix(in srgb, var(--c-ember) 12%, var(--c-border));
+  padding: 68px 0 54px;
+  background: var(--lark-bg);
 }
-.pricing-hero .eyebrow { margin-bottom: 18px; }
-.pricing-page .pricing-hero h1 { font-size: clamp(2.25rem, 4.2vw, 3.5rem); line-height: 1.25; }
-.pricing-hero .lead { max-width: 800px; margin: 22px auto 0; }
-.pricing-page .hero-facts { margin-top: 22px; font-size: .875rem; color: var(--c-ink-2); }
-.pricing-jump { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 24px; margin-top: 30px; font-size: .875rem; color: color-mix(in srgb, var(--c-ember) 75%, var(--c-deep)); font-weight: 600; }
-.pricing-jump a { padding-block: 8px; }
-.pricing-jump a:hover { color: var(--c-deep); text-decoration: underline; text-underline-offset: 4px; }
-.pricing-page .plans-section { padding-top: 38px; }
+
+.pricing-hero .eyebrow {
+  margin-bottom: 14px;
+}
+
+.pricing-page .pricing-hero h1 {
+  max-width: 920px;
+  margin: 0 auto;
+  font-size: clamp(2.125rem, 4.2vw, 3.375rem);
+  line-height: 1.22;
+  letter-spacing: -.02em;
+  color: var(--c-ink);
+}
+
+.pricing-hero .lead {
+  max-width: 780px;
+  margin: 20px auto 0;
+  color: var(--c-ink-2);
+}
+
+.pricing-page .hero-facts {
+  margin-top: 18px;
+  font-size: .875rem;
+  color: var(--c-ink-2);
+}
+
+.pricing-jump {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.pricing-jump a {
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--lark-border-soft);
+  background: var(--c-card);
+  color: var(--c-ink);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--c-ink) 5%, transparent);
+  transition:
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+
+.pricing-jump a:hover {
+  background: var(--c-surface);
+  border-color: color-mix(in srgb, var(--c-ember) 40%, var(--c-border));
+  color: var(--lark-accent);
+  transform: translateY(-1px);
+}
+
+/* 2. Bảng 3 gói dịch vụ phong cách khung thẻ trắng nhẹ 48bb47c */
+.pricing-page .plans-section {
+  padding-top: 56px;
+}
+
 .pricing-page .pricing-frame {
-  border: 1.5px solid color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--lark-border);
+  border-radius: 22px;
+  background: var(--c-card);
+  box-shadow: var(--lark-shadow);
 }
+
 .pricing-page .plan {
-  background: color-mix(in srgb, var(--c-surface) 38%, var(--c-card));
-  border-right-color: color-mix(in srgb, var(--c-ember) 16%, var(--c-border));
+  background: var(--c-card);
+  border-right-color: var(--lark-border);
 }
+
+.pricing-page .plan:first-child {
+  border-radius: 22px 0 0 22px;
+}
+
+.pricing-page .plan:last-child {
+  border-radius: 0 22px 22px 0;
+}
+
 .pricing-page .plan.featured {
-  background: var(--g-pastel);
-  border: 2px solid var(--c-ember);
-  box-shadow: var(--shadow-float);
+  background: var(--c-card);
+  border: 1.5px solid var(--c-ember);
+  border-radius: 0 0 22px 22px;
+  box-shadow: 0 18px 44px -18px color-mix(in srgb, var(--c-ember) 22%, transparent);
 }
-.pricing-page .plan-heading { min-height: 108px; }
-.pricing-page .plan-heading p { font-size: .875rem; }
-.pricing-page .plan-price { min-height: 82px; flex-direction: column; gap: 4px; margin-bottom: 18px; }
-.pricing-page .plan-price > span { font-size: .875rem; }
-.pricing-page .custom-price > strong { line-height: 1.8; }
-.pricing-page .plan-features li { font-size: .875rem; }
-.pricing-page .popular-ribbon { left: -2px; right: -2px; height: 32px; font-size: .75rem; background: var(--g-cta); font-weight: 700; }
-.pricing-page .pricing-note { font-size: .875rem; margin-top: 24px; }
+
+.pricing-page .plan-heading {
+  min-height: 104px;
+}
+
+.pricing-page .plan-heading p {
+  font-size: .875rem;
+}
+
+.pricing-page .plan-price {
+  min-height: 80px;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 18px;
+}
+
+.pricing-page .plan-price > strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.pricing-page .plan-price > span {
+  font-size: .875rem;
+}
+
+.pricing-page .custom-price > strong {
+  line-height: 1.5;
+}
+
+.pricing-page .plan-features li {
+  font-size: .875rem;
+}
+
+.pricing-page .popular-ribbon {
+  left: -1.5px;
+  right: -1.5px;
+  height: 32px;
+  border-radius: 16px 16px 0 0;
+  font-size: .75rem;
+  background: var(--c-ember);
+  font-weight: 700;
+}
+
+.pricing-page .pricing-note {
+  font-size: .875rem;
+  margin-top: 24px;
+}
+
 .roadmap-chip {
   display: inline-block;
   width: fit-content;
   padding: 3px 10px;
   border-radius: var(--radius-pill);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 22%, var(--c-border));
-  color: color-mix(in srgb, var(--c-ember) 70%, var(--c-deep));
-  background: var(--c-pill);
+  border: 1px solid color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
+  color: var(--lark-accent);
+  background: var(--c-surface);
   font-size: .75rem;
   font-weight: 600;
-  line-height: 1.6;
+  line-height: 1.5;
 }
-.compare-hint { font-size: .875rem; color: var(--c-ink-2); margin-bottom: 14px; }
+
+/* 3. Bảng so sánh 3 gói dạng thẻ trắng nhẹ */
+.compare-hint {
+  font-size: .875rem;
+  color: var(--c-ink-2);
+  margin-bottom: 14px;
+}
+
 .compare-scroll {
   max-height: 760px;
   max-height: min(760px, 76svh);
   overflow: auto;
   overscroll-behavior-x: contain;
   background: var(--c-card);
-  border: 1.5px solid color-mix(in srgb, var(--c-ember) 20%, var(--c-border));
-  border-radius: var(--radius-m);
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--lark-border-soft);
+  border-radius: 22px;
+  box-shadow: var(--lark-shadow);
   isolation: isolate;
-  scrollbar-color: var(--c-ink-2) var(--c-surface);
+  scrollbar-color: var(--c-border) var(--c-card);
 }
-.compare-table { width: 100%; min-width: 880px; border-spacing: 0; table-layout: fixed; text-align: left; font-size: .875rem; line-height: 1.6; }
-.compare-table .feature-column { width: 34%; }
-.compare-table th, .compare-table td { padding: 17px 20px; border-bottom: 1px solid color-mix(in srgb, var(--c-ember) 12%, var(--c-border)); vertical-align: middle; }
-.compare-table th { font-weight: 500; color: var(--c-ink); }
+
+.compare-table {
+  width: 100%;
+  min-width: 880px;
+  border-spacing: 0;
+  table-layout: fixed;
+  text-align: left;
+  font-size: .875rem;
+  line-height: 1.6;
+}
+
+.compare-table .feature-column {
+  width: 34%;
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 16px 20px;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-border) 68%, var(--c-card));
+  vertical-align: middle;
+}
+
+.compare-table th {
+  font-weight: 500;
+  color: var(--c-ink);
+}
+
 .compare-table thead th {
   position: sticky;
   top: 0;
   z-index: 3;
-  height: 96px;
-  background: var(--c-surface);
+  height: 92px;
+  background: var(--c-card);
   color: var(--c-ink);
-  box-shadow: 0 1.5px 0 color-mix(in srgb, var(--c-ember) 22%, var(--c-border));
+  box-shadow: 0 1px 0 var(--c-border);
   font-weight: 700;
 }
-.compare-table thead th small { display: block; margin-top: 6px; font-size: .75rem; color: var(--c-ink-2); font-weight: 500; }
+
+.compare-table thead th small {
+  display: block;
+  margin-top: 5px;
+  font-size: .75rem;
+  color: var(--c-ink-2);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
 .compare-table thead .standard-heading {
-  color: color-mix(in srgb, var(--c-ember) 70%, var(--c-deep));
-  background: var(--c-pill);
+  color: var(--lark-accent);
+  background: var(--c-surface);
 }
-.compare-table td { color: var(--c-ink-2); }
-.compare-table td:nth-child(3) { background: color-mix(in srgb, var(--c-band) 45%, var(--c-card)); color: var(--c-ink); font-weight: 500; }
+
+.compare-table td {
+  color: var(--c-ink-2);
+}
+
+.compare-table td:nth-child(3) {
+  background: color-mix(in srgb, var(--c-surface) 38%, var(--c-card));
+  color: var(--c-ink);
+  font-weight: 500;
+}
+
 .compare-table .compare-group th {
-  background: var(--c-band);
+  background: color-mix(in srgb, var(--c-surface) 72%, var(--c-card));
   color: var(--c-ink);
   font-weight: 700;
-  padding-block: 14px;
-  border-bottom-color: color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
+  padding-block: 13px;
+  border-bottom-color: var(--c-border);
 }
-.group-label { display: flex; align-items: center; gap: 10px; }
-.module-label { display: flex; align-items: center; gap: 12px; }
-.module-label > .ico { width: 19px; height: 19px; color: color-mix(in srgb, var(--c-ember) 72%, var(--c-deep)); }
-.module-label .roadmap-chip { display: block; margin-top: 5px; }
-.compare-table tbody:last-child tr:last-child > * { border-bottom: 0; }
-.compare-note { margin-top: 18px; max-width: 900px; font-size: .875rem; color: var(--c-ink-2); }
+
+.group-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.module-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.module-label > .ico {
+  width: 19px;
+  height: 19px;
+  color: var(--lark-accent);
+}
+
+.module-label .roadmap-chip {
+  display: block;
+  margin-top: 5px;
+}
+
+.compare-table tbody:last-child tr:last-child > * {
+  border-bottom: 0;
+}
+
+.compare-note {
+  margin-top: 18px;
+  max-width: 900px;
+  font-size: .875rem;
+  color: var(--c-ink-2);
+}
+
+/* 4. Công cụ ước tính chi phí: khung Lark sáng bọc kết quả thẻ trắng */
 .estimator-panel {
   display: grid;
   grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
-  gap: 38px 56px;
-  padding: 48px;
-  background: var(--g-pastel);
-  border: 1.5px solid color-mix(in srgb, var(--c-ember) 20%, var(--c-border));
-  border-radius: var(--radius-l);
-  box-shadow: var(--shadow-card);
+  gap: 36px 52px;
+  padding: 44px;
+  background: var(--lark-bg);
+  border: 1px solid var(--lark-border-soft);
+  border-radius: 24px;
+  box-shadow: var(--lark-shadow);
 }
-.estimator-intro > .app-icon { margin-bottom: 20px; }
-.estimator-intro .eyebrow { margin-bottom: 10px; }
-.estimator-intro > p:last-child { max-width: 375px; margin-top: 18px; color: var(--c-ink-2); }
-.estimator-controls { align-self: center; min-width: 0; }
-.estimate-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; color: var(--c-ink); }
-.number-with-unit { display: flex; align-items: center; gap: 9px; font-size: .875rem; font-weight: 500; color: var(--c-ink-2); }
+
+.estimator-intro > .app-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  margin-bottom: 18px;
+}
+
+.estimator-intro > .app-icon .ico {
+  width: 23px;
+  height: 23px;
+}
+
+.estimator-intro .eyebrow {
+  margin-bottom: 10px;
+}
+
+.estimator-intro > p:last-child {
+  max-width: 380px;
+  margin-top: 16px;
+  color: var(--c-ink-2);
+}
+
+.estimator-controls {
+  align-self: center;
+  min-width: 0;
+}
+
+.estimate-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+  color: var(--c-ink);
+}
+
+.number-with-unit {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: .875rem;
+  font-weight: 500;
+  color: var(--c-ink-2);
+}
+
 .number-with-unit input {
-  width: 85px;
+  width: 88px;
   padding: 10px 8px;
-  border: 1.5px solid color-mix(in srgb, var(--c-ember) 26%, var(--c-border));
+  border: 1px solid var(--c-border);
   background: var(--c-card);
-  border-radius: var(--radius-s);
+  border-radius: 12px;
   color: var(--c-ink);
   text-align: center;
   font-weight: 600;
   font-size: 1rem;
+  font-variant-numeric: tabular-nums;
 }
-.estimate-range { display: block; width: 100%; margin: 16px 0 2px; min-height: 28px; accent-color: var(--c-ember); cursor: pointer; }
-.range-scale { display: flex; justify-content: space-between; font-size: .875rem; color: var(--c-ink-2); }
-.months-control { margin-top: 26px; }
-.control-help { margin-top: 8px; color: var(--c-ink-2); font-size: .875rem; }
-.trial-switch { position: relative; display: flex; align-items: center; gap: 12px; margin-top: 22px; cursor: pointer; font-size: .875rem; }
-.trial-switch input { position: absolute; left: 0; top: 0; width: 44px; height: 28px; opacity: 0; }
-.switch-track { display: inline-block; width: 44px; height: 26px; border-radius: var(--radius-pill); background: var(--c-ink-2); flex-shrink: 0; transition: background var(--dur-1) var(--ease-out); }
-.switch-track::after { content: ""; display: block; width: 20px; height: 20px; margin: 3px; border-radius: 50%; background: var(--c-card); transition: transform var(--dur-1) var(--ease-out); }
-.trial-switch input:checked + .switch-track { background: var(--c-ember); }
-.trial-switch input:checked + .switch-track::after { transform: translateX(18px); }
-.trial-switch input:focus-visible + .switch-track { outline: 3px solid var(--c-ember); outline-offset: 4px; }
+
+.number-with-unit input:focus {
+  outline: none;
+  border-color: var(--c-ember);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-ember) 14%, transparent);
+}
+
+.estimate-range {
+  display: block;
+  width: 100%;
+  margin: 16px 0 2px;
+  min-height: 28px;
+  accent-color: var(--c-ember);
+  cursor: pointer;
+}
+
+.range-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: .875rem;
+  color: var(--c-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.months-control {
+  margin-top: 26px;
+}
+
+.control-help {
+  margin-top: 8px;
+  color: var(--c-ink-2);
+  font-size: .875rem;
+}
+
 .estimate-results {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: 28px;
-  padding: 30px;
+  padding: 30px 32px;
   background: var(--c-card);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
-  border-radius: var(--radius-m);
-  box-shadow: var(--shadow-card);
-}
-.estimate-total > span:first-child { font-weight: 600; color: var(--c-ink); }
-.estimate-total > strong { display: block; font-family: var(--font-display); font-size: clamp(2rem, 3.5vw, 2.75rem); line-height: 1.3; font-weight: 700; color: var(--c-ember); margin-top: 8px; overflow-wrap: anywhere; }
-.estimate-total > p { margin-top: 10px; font-size: .875rem; color: var(--c-ink-2); }
-.estimate-saving { display: inline-block; margin-top: 12px; padding: 5px 10px; border-radius: var(--radius-s); color: color-mix(in srgb, var(--s-success) 72%, var(--c-plum)); background: color-mix(in srgb, var(--s-success) 12%, var(--c-card)); font-size: .875rem; font-weight: 600; }
-.estimate-metrics { display: grid; align-content: center; gap: 22px; margin: 0; padding-left: 32px; border-left: 1px solid color-mix(in srgb, var(--c-ember) 16%, var(--c-border)); }
-.estimate-metrics dt { color: var(--c-ink-2); font-size: .875rem; }
-.estimate-metrics dd { margin: 3px 0 0; font: 700 1.625rem/1.4 var(--font-display); color: var(--c-ink); }
-.estimate-metrics div > span { display: block; font-size: .75rem; color: var(--c-ink-2); }
-.estimate-results strong, .estimate-results dd { font-variant-numeric: tabular-nums; }
-.estimate-footer { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 22px; }
-.estimate-footer p, .no-script-note { font-size: .875rem; color: var(--c-ink-2); }
-.no-script-note { margin-top: 18px; }
-.pricing-page .band .trust-card {
-  background: var(--c-card);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
-  box-shadow: var(--shadow-card);
-}
-.pricing-page .band .trust-card:hover {
-  border-color: color-mix(in srgb, var(--c-ember) 34%, var(--c-border));
-  box-shadow: var(--shadow-float);
-}
-.faq-layout { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: 76px; align-items: start; }
-.faq-layout .section-head { text-align: left; margin: 0; }
-.faq-layout .section-head > p:not(.eyebrow) { font-size: 1rem; margin: 0; }
-.faq-layout .text-link { margin-top: 24px; }
-.faq-list { display: grid; gap: 12px; }
-.faq-item {
-  border: 1px solid color-mix(in srgb, var(--c-ember) 16%, var(--c-border));
-  border-radius: 16px;
-  padding-inline: 24px;
-  background: var(--g-pastel-soft);
-  box-shadow: var(--shadow-soft);
-}
-.faq-item[open] {
-  background: var(--g-pastel);
-  border-color: color-mix(in srgb, var(--c-ember) 34%, var(--c-border));
-  box-shadow: var(--shadow-card);
-}
-.faq-item summary { display: flex; align-items: start; justify-content: space-between; gap: 20px; padding: 20px 0; list-style: none; font-weight: 600; color: var(--c-ink); }
-.faq-toggle {
-  position: relative;
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--c-pill);
-  color: color-mix(in srgb, var(--c-ember) 72%, var(--c-deep));
-}
-.faq-toggle::before, .faq-toggle::after { content: ""; position: absolute; background: currentColor; width: 12px; height: 1.5px; left: 6px; top: 11px; }
-.faq-toggle::after { transform: rotate(90deg); }
-.faq-item[open] .faq-toggle::after { transform: rotate(0); }
-.faq-answer { padding: 0 36px 20px 0; color: var(--c-ink-2); font-size: 1rem; }
-.consult-section { background: var(--g-band); }
-.consult-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 64px; align-items: start; }
-.consult-copy > .app-icon { margin-bottom: 24px; }
-.consult-copy > .eyebrow { margin-bottom: 12px; }
-.consult-copy > p:not(.eyebrow) { color: var(--c-ink-2); margin-top: 18px; }
-.consult-benefits { list-style: none; padding: 0; margin: 28px 0; }
-.consult-benefits li { display: flex; align-items: start; gap: 12px; margin-top: 20px; font-size: .875rem; color: var(--c-ink-2); }
-.consult-benefits .ico { width: 20px; height: 20px; color: var(--c-ember); margin-top: 3px; }
-.consult-benefits strong { display: block; color: var(--c-ink); font-size: 1rem; margin-bottom: 4px; }
-.consult-contact { padding-top: 24px; border-top: 1px solid var(--c-border); display: grid; gap: 18px; }
-.consult-contact a { display: flex; align-items: center; gap: 14px; }
-.consult-contact .ico { color: var(--c-ember); }
-.consult-contact small { display: block; font-size: .875rem; color: var(--c-ink-2); }
-.consult-contact strong { color: var(--c-ember); overflow-wrap: anywhere; }
-.consult-copy .consult-note { font-size: .875rem; }
-.consult-card { min-width: 0; padding: 32px; background: var(--c-card); border: 1.5px solid color-mix(in srgb, var(--c-ember) 20%, var(--c-border)); border-radius: var(--radius-m); box-shadow: var(--shadow-card); }
-.form-intro { color: var(--c-ink-2); font-size: .875rem; margin-top: 10px; }
-.consult-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; margin-top: 28px; }
-.field { min-width: 0; }
-.field label { display: block; font-size: .875rem; font-weight: 600; margin-bottom: 7px; color: var(--c-ink); }
-.field label > span:not(.optional) { color: var(--pricing-error); }
-.optional { font-weight: 400; color: var(--c-ink-2); }
-.field input, .field select, .field textarea { display: block; width: 100%; min-height: 48px; padding: 11px 12px; border: 1.5px solid color-mix(in srgb, var(--c-ember) 22%, var(--c-border)); border-radius: var(--radius-s); font: inherit; font-size: 1rem; color: var(--c-ink); background: var(--c-card); }
-.field textarea { resize: vertical; min-height: 120px; }
-.field input::placeholder, .field textarea::placeholder { color: var(--c-ink-2); opacity: .85; font-size: .875rem; }
-.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--c-ember); }
-.field-full { grid-column: 1 / -1; }
-.select-wrap { position: relative; }
-.select-wrap::after { content: ""; position: absolute; right: 15px; top: 18px; width: 7px; height: 7px; border: solid var(--c-ink-2); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; }
-.field select { appearance: none; padding-right: 32px; font-size: .875rem; }
-.field-error { margin-top: 7px; font-size: .875rem; color: var(--pricing-error); }
-.pricing-page [aria-invalid="true"] { border-color: var(--pricing-error); }
-.form-actions .button { width: 100%; white-space: normal; }
-.form-actions p { text-align: center; font-size: .875rem; color: var(--c-ink-2); margin-top: 10px; }
-.form-status:empty { display: none; }
-.form-status { color: var(--c-deep); font-size: .875rem; padding: 12px 14px; border-radius: var(--radius-s); background: var(--c-pill); font-weight: 500; }
-.email-fallback { font-size: .875rem; }
-.pricing-page [hidden] { display: none !important; }
-@media (max-width: 1060px) {
-  .pricing-page .plan, .pricing-page .plan.featured { padding-inline: 22px; }
-  .pricing-page .plan-heading { min-height: 125px; }
-  .estimator-panel { padding: 36px; gap: 32px; }
-  .faq-layout { gap: 40px; }
-  .consult-grid { gap: 32px; }
-  .consult-card { padding: 24px; }
-  .consult-form { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 760px) {
-  .pricing-page .pricing-hero { padding: 44px 0 26px; }
-  .pricing-hero .eyebrow { margin-bottom: 14px; }
-  .pricing-page .pricing-hero .lead { font-size: 1rem; margin-top: 18px; }
-  .pricing-page .hero-facts { max-width: 290px; margin-inline: auto; font-size: .875rem; line-height: 1.8; }
-  .pricing-jump { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; margin-top: 22px; font-size: .8125rem; }
-  .pricing-jump a:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .pricing-page .plans-section { padding-top: 18px; }
-  .pricing-page .pricing-frame { border: 0; box-shadow: none; }
-  .pricing-page .plan { border: 1.5px solid color-mix(in srgb, var(--c-ember) 18%, var(--c-border)); box-shadow: var(--shadow-card); }
-  .pricing-page .plan.featured { border: 2px solid var(--c-ember); background: var(--g-pastel); box-shadow: var(--shadow-float); }
-  .pricing-page .plan-heading { min-height: 0; }
-  .pricing-page .plan-price { min-height: 0; margin-bottom: 22px; }
-  .pricing-page .plan-features { margin-top: 22px; }
-  .pricing-page .custom-price > strong { line-height: 1.4; }
-  .compare-scroll { max-height: 72svh; }
-  .compare-table { min-width: 850px; }
-  .compare-table .feature-column { width: 29%; }
-  .compare-table th, .compare-table td { padding-inline: 14px; }
-  .compare-table thead th:first-child { left: 0; z-index: 5; }
-  .compare-table tbody th[scope="row"] { position: sticky; left: 0; z-index: 1; background: var(--c-card); box-shadow: 1px 0 0 var(--c-border); }
-  .compare-table .compare-group th { padding-block: 12px; }
-  .module-label { gap: 8px; }
-  .group-label .app-icon { display: none; }
-  .estimator-panel, .estimate-results, .faq-layout, .consult-grid { grid-template-columns: minmax(0, 1fr); }
-  .estimator-panel { padding: 26px 20px; gap: 28px; }
-  .estimator-intro h2 br { display: none; }
-  .estimate-results { padding: 22px 18px; gap: 22px; }
-  .estimate-metrics { padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--c-border); gap: 18px; }
-  .estimate-metrics dd { font-size: 1.5rem; }
-  .estimate-footer { flex-direction: column; align-items: stretch; gap: 20px; }
-  .estimate-footer .button { padding-inline: 12px; }
-  .faq-layout { gap: 24px; }
-  .faq-layout h2 br { display: none; }
-  .faq-item { padding-inline: 18px; }
-  .faq-item summary { padding-block: 18px; gap: 12px; }
-  .faq-answer { padding-right: 12px; }
-  .consult-grid { gap: 32px; }
-  .consult-card { padding: 24px 20px; }
-  .consult-copy h2 br { display: none; }
-  .consult-form { gap: 18px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .switch-track, .switch-track::after { transition: none; }
+  border: 1px solid var(--lark-border-soft);
+  border-radius: 20px;
+  box-shadow: var(--lark-shadow);
 }
 
-/* Dự toán tháng/năm và bảng tham chiếu; không trừ tháng dùng thử. */
-.estimate-reference { margin-top: 32px; min-width: 0; }
-.estimate-reference h3 { margin-bottom: 16px; }
+.estimate-total > span:first-child {
+  font-weight: 600;
+  color: var(--c-ink);
+}
+
+.estimate-total > strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.5vw, 2.75rem);
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--c-ember);
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.estimate-total > p {
+  margin-top: 10px;
+  font-size: .875rem;
+  color: var(--c-ink-2);
+}
+
+.estimate-metrics {
+  display: grid;
+  align-content: center;
+  gap: 20px;
+  margin: 0;
+  padding-left: 32px;
+  border-left: 1px solid color-mix(in srgb, var(--c-border) 75%, var(--c-card));
+}
+
+.estimate-metrics dt {
+  color: var(--c-ink-2);
+  font-size: .875rem;
+}
+
+.estimate-metrics dd {
+  margin: 3px 0 0;
+  font: 700 1.55rem/1.35 var(--font-display);
+  color: var(--c-ink);
+}
+
+.estimate-results strong,
+.estimate-results dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.estimate-footer {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 22px;
+}
+
+.estimate-footer p,
+.no-script-note {
+  font-size: .875rem;
+  color: var(--c-ink-2);
+}
+
+.no-script-note {
+  margin-top: 18px;
+}
+
+.field-error {
+  margin-top: 7px;
+  font-size: .875rem;
+  color: var(--pricing-error);
+}
+
+.pricing-page [aria-invalid="true"] {
+  border-color: var(--pricing-error);
+}
+
+/* Bảng tham chiếu theo quy mô */
+.estimate-reference {
+  margin-top: 32px;
+  min-width: 0;
+}
+
+.estimate-reference h3 {
+  margin-bottom: 16px;
+}
+
 .estimate-table-scroll {
   max-width: 100%;
   overflow-x: auto;
   background: var(--c-card);
-  border: 1.5px solid color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
-  border-radius: 24px;
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--lark-border);
+  border-radius: 20px;
+  box-shadow: var(--lark-shadow);
 }
-.estimate-reference table { width: 100%; min-width: 540px; border-collapse: collapse; text-align: left; font-size: .9375rem; }
-.estimate-reference caption { text-align: left; padding: 18px; color: var(--c-ink-2); background: var(--c-surface); border-bottom: 1px solid var(--c-border); }
-.estimate-reference th, .estimate-reference td { padding: 16px 18px; border-bottom: 1px solid var(--c-border); }
-.estimate-reference thead { background: var(--c-band); color: var(--c-ink); }
-.estimate-reference tbody tr:nth-child(even) { background: color-mix(in srgb, var(--c-surface) 55%, var(--c-card)); }
-.estimate-reference tbody tr:last-child > * { border-bottom: 0; }
+
+.estimate-reference table {
+  width: 100%;
+  min-width: 540px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: .9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.estimate-reference caption {
+  text-align: left;
+  padding: 16px 20px;
+  color: var(--c-ink-2);
+  font-size: .875rem;
+  background: color-mix(in srgb, var(--c-surface) 55%, var(--c-card));
+  border-bottom: 1px solid var(--c-border);
+}
+
+.estimate-reference th,
+.estimate-reference td {
+  padding: 15px 20px;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-border) 68%, var(--c-card));
+}
+
+.estimate-reference thead {
+  background: var(--c-surface);
+  color: var(--c-ink);
+}
+
+.estimate-reference tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--c-surface) 32%, var(--c-card));
+}
+
+.estimate-reference tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+/* 5. Bảo mật & hỗ trợ */
+.pricing-page .band .trust-card {
+  background: var(--c-card);
+  border: 1px solid var(--lark-border-soft);
+  border-radius: 22px;
+  box-shadow: var(--lark-shadow);
+  transition:
+    transform 200ms var(--ease-out),
+    border-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+}
+
+.pricing-page .band .trust-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--c-ember) 28%, var(--c-border));
+  box-shadow: var(--lark-shadow-hover);
+}
+
+.pricing-page .trust-card .bullet-list {
+  margin-bottom: 24px;
+}
+
+/* 6. FAQ phong cách thẻ trắng nhẹ 48bb47c */
+.faq-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+  gap: 64px;
+  align-items: start;
+}
+
+.faq-layout .section-head {
+  text-align: left;
+  margin: 0;
+}
+
+.faq-layout .section-head > p:not(.eyebrow) {
+  font-size: 1rem;
+  margin: 0;
+}
+
+.faq-layout .text-link {
+  margin-top: 24px;
+  color: var(--lark-accent);
+}
+
+.faq-list {
+  display: grid;
+  gap: 12px;
+}
+
+.faq-item {
+  border: 1px solid var(--lark-border);
+  border-radius: 18px;
+  padding-inline: 24px;
+  background: var(--c-card);
+  box-shadow: var(--lark-shadow);
+  transition:
+    border-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+}
+
+.faq-item[open] {
+  border-color: color-mix(in srgb, var(--c-ember) 34%, var(--c-border));
+  box-shadow: var(--lark-shadow-hover);
+}
+
+.faq-item summary {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 0;
+  list-style: none;
+  font-weight: 600;
+  color: var(--c-ink);
+}
+
+.faq-toggle {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--c-surface);
+  color: var(--lark-accent);
+  transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+}
+
+.faq-item[open] .faq-toggle {
+  background: var(--c-ember);
+  color: var(--c-card);
+}
+
+.faq-toggle::before,
+.faq-toggle::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+  width: 12px;
+  height: 1.5px;
+  left: 7px;
+  top: 12px;
+}
+
+.faq-toggle::after {
+  transform: rotate(90deg);
+}
+
+.faq-item[open] .faq-toggle::after {
+  transform: rotate(0);
+}
+
+.faq-answer {
+  padding: 0 36px 20px 0;
+  color: var(--c-ink-2);
+  font-size: .9375rem;
+  line-height: 1.7;
+}
+
+/* 7. Tư vấn theo bài toán & Dịch vụ đi kèm */
 .pricing-consult-panel {
-  max-width: 900px;
+  max-width: 880px;
   margin: auto;
-  padding: 40px;
-  border: 1.5px solid color-mix(in srgb, var(--c-ember) 20%, var(--c-border));
+  padding: 42px 40px;
+  border: 1px solid var(--lark-border-soft);
   border-radius: 24px;
-  background: var(--g-pastel);
-  box-shadow: var(--shadow-card);
+  background: var(--c-card);
+  box-shadow: var(--lark-shadow);
   text-align: center;
 }
-.pricing-page > section.band .pricing-consult-panel {
-  background: var(--c-card);
-  border-color: color-mix(in srgb, var(--c-ember) 22%, var(--c-border));
-  box-shadow: var(--shadow-card);
+
+.pricing-consult-panel p,
+.pricing-consult-panel .button-row {
+  margin-top: 18px;
 }
-.pricing-consult-panel p, .pricing-consult-panel .button-row { margin-top: 20px; }
-.pricing-services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+
+.pricing-consult-panel > p:not(.eyebrow) {
+  max-width: 640px;
+  margin-inline: auto;
+  color: var(--c-ink-2);
+}
+
+.pricing-services {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
 .pricing-service {
   min-width: 0;
-  padding: 28px;
-  border: 1px solid color-mix(in srgb, var(--c-ember) 16%, var(--c-border));
-  border-radius: 24px;
-  background: var(--g-pastel);
-  box-shadow: var(--shadow-card);
+  padding: 26px 24px;
+  border: 1px solid var(--lark-border);
+  border-radius: 20px;
+  background: var(--c-card);
+  box-shadow: var(--lark-shadow);
+  transition:
+    transform 200ms var(--ease-out),
+    border-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
 }
-.pricing-service h3 { font-size: 1.25rem; margin-bottom: 12px; color: var(--c-ink); }
-.pricing-service p { color: var(--c-ink-2); }
-.pricing-page .button { white-space: normal; }
-.pricing-page .trust-card .bullet-list { margin-bottom: 24px; }
+
+.pricing-service:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--c-ember) 28%, var(--c-border));
+  box-shadow: var(--lark-shadow-hover);
+}
+
+.pricing-service h3 {
+  font-size: 1.125rem;
+  margin-bottom: 10px;
+  color: var(--c-ink);
+}
+
+.pricing-service p {
+  font-size: .9375rem;
+  line-height: 1.62;
+  color: var(--c-ink-2);
+}
+
+.pricing-page .button {
+  white-space: normal;
+}
+
+.pricing-page [hidden] {
+  display: none !important;
+}
+
+@media (max-width: 1060px) {
+  .pricing-page .plan,
+  .pricing-page .plan.featured {
+    padding-inline: 22px;
+  }
+
+  .pricing-page .plan-heading {
+    min-height: 120px;
+  }
+
+  .estimator-panel {
+    padding: 36px;
+    gap: 30px;
+  }
+
+  .faq-layout {
+    gap: 40px;
+  }
+
+  .pricing-services {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 760px) {
- .pricing-consult-panel { padding: 24px 18px; }
- .pricing-services { grid-template-columns: minmax(0, 1fr); gap: 16px; }
- .pricing-service { padding: 22px 18px; }
+  .pricing-page .pricing-hero {
+    padding: 44px 0 36px;
+  }
+
+  .pricing-hero .eyebrow {
+    margin-bottom: 12px;
+  }
+
+  .pricing-page .pricing-hero .lead {
+    font-size: 1rem;
+    margin-top: 16px;
+  }
+
+  .pricing-page .hero-facts {
+    max-width: 300px;
+    margin-inline: auto;
+    font-size: .875rem;
+    line-height: 1.8;
+  }
+
+  .pricing-jump {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 22px;
+    font-size: .8125rem;
+  }
+
+  .pricing-jump a {
+    padding: 8px 12px;
+    text-align: center;
+  }
+
+  .pricing-jump a:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .pricing-page .plans-section {
+    padding-top: 32px;
+  }
+
+  .pricing-page .pricing-frame {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .pricing-page .plan,
+  .pricing-page .plan:first-child,
+  .pricing-page .plan:last-child {
+    border: 1px solid var(--lark-border);
+    border-radius: 20px;
+    box-shadow: var(--lark-shadow);
+  }
+
+  .pricing-page .plan.featured {
+    border: 1.5px solid var(--c-ember);
+    border-radius: 0 0 20px 20px;
+    box-shadow: 0 18px 44px -18px color-mix(in srgb, var(--c-ember) 22%, transparent);
+  }
+
+  .pricing-page .plan-heading {
+    min-height: 0;
+  }
+
+  .pricing-page .plan-price {
+    min-height: 0;
+    margin-bottom: 20px;
+  }
+
+  .pricing-page .plan-features {
+    margin-top: 22px;
+  }
+
+  .pricing-page .custom-price > strong {
+    line-height: 1.4;
+  }
+
+  .compare-scroll {
+    max-height: 72svh;
+    border-radius: 18px;
+  }
+
+  .compare-table {
+    min-width: 850px;
+  }
+
+  .compare-table .feature-column {
+    width: 29%;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding-inline: 14px;
+  }
+
+  .compare-table thead th:first-child {
+    left: 0;
+    z-index: 5;
+  }
+
+  .compare-table tbody th[scope="row"] {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--c-card);
+    box-shadow: 1px 0 0 var(--c-border);
+  }
+
+  .compare-table .compare-group th {
+    padding-block: 12px;
+  }
+
+  .module-label {
+    gap: 8px;
+  }
+
+  .group-label .app-icon {
+    display: none;
+  }
+
+  .estimator-panel,
+  .estimate-results,
+  .faq-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .estimator-panel {
+    padding: 26px 20px;
+    gap: 26px;
+    border-radius: 20px;
+  }
+
+  .estimator-intro h2 br,
+  .faq-layout h2 br {
+    display: none;
+  }
+
+  .estimate-results {
+    padding: 22px 18px;
+    gap: 22px;
+    border-radius: 18px;
+  }
+
+  .estimate-metrics {
+    padding: 20px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--c-border);
+    gap: 18px;
+  }
+
+  .estimate-metrics dd {
+    font-size: 1.45rem;
+  }
+
+  .estimate-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+
+  .estimate-footer .button {
+    padding-inline: 14px;
+  }
+
+  .faq-layout {
+    gap: 24px;
+  }
+
+  .faq-item {
+    padding-inline: 18px;
+  }
+
+  .faq-item summary {
+    padding-block: 18px;
+    gap: 12px;
+  }
+
+  .faq-answer {
+    padding-right: 12px;
+  }
+
+  .pricing-consult-panel {
+    padding: 28px 20px;
+    border-radius: 20px;
+  }
+
+  .pricing-services {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .pricing-service {
+    padding: 22px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pricing-jump a,
+  .pricing-page .band .trust-card,
+  .faq-item,
+  .faq-toggle,
+  .pricing-service {
+    transition: none;
+  }
+
+  .pricing-jump a:hover,
+  .pricing-page .band .trust-card:hover,
+  .pricing-service:hover {
+    transform: none;
+  }
 }

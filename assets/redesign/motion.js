@@ -255,6 +255,8 @@
       '.pain-grid',
       '.difference-grid',
       '.module-group-grid',
+      '.module-card-grid',
+      '.hero-metrics',
       '.method-steps',
       '.service-offers',
       '.trust-grid',
@@ -271,13 +273,13 @@
           : Array.from(group.children);
         items.forEach((el, idx) => {
           el.classList.add('reveal');
-          el.style.setProperty('--reveal-delay', `${idx * 60}ms`);
+          el.style.setProperty('--reveal-delay', `${(idx % 5) * 60}ms`);
           targets.push(el);
         });
       });
     });
 
-    document.querySelectorAll('.orbit-stage, .timeline-art, .pricing-note, .b2b-flow').forEach((el) => {
+    document.querySelectorAll('.timeline-art, .pricing-note, .b2b-flow').forEach((el) => {
       el.classList.add('reveal');
       el.style.setProperty('--reveal-delay', '100ms');
       targets.push(el);
@@ -550,35 +552,6 @@
     }, 9000);
   }
 
-  /* 5. Quỹ đạo 15 phân hệ: dừng đồng bộ & nâng z-index khi hover/focus */
-  function initOrbit() {
-    const stage = document.querySelector('.orbit-stage');
-    if (!stage) return;
-    const nodes = Array.from(stage.querySelectorAll('.orbit-node'));
-    if (!nodes.length) return;
-
-    const enter = (node) => {
-      stage.classList.add('is-paused');
-      node.closest('.orbit-ring')?.classList.add('has-hover');
-      node.closest('.orbit-arm')?.classList.add('is-hovered');
-    };
-
-    const leave = (node) => {
-      node.closest('.orbit-ring')?.classList.remove('has-hover');
-      node.closest('.orbit-arm')?.classList.remove('is-hovered');
-      if (!stage.querySelector('.orbit-node:hover, .orbit-node:focus-visible')) {
-        stage.classList.remove('is-paused');
-      }
-    };
-
-    nodes.forEach((node) => {
-      node.addEventListener('pointerenter', () => enter(node));
-      node.addEventListener('pointerleave', () => leave(node));
-      node.addEventListener('focus', () => enter(node));
-      node.addEventListener('blur', () => leave(node));
-    });
-  }
-
   /* 6. Dòng thời gian: accordion + chấm sáng + thẻ is-focus + tự chuyển 5s */
   function initTimeline(noAnim) {
     const section = document.querySelector('.day-section, #timeline');
@@ -788,7 +761,6 @@
     initMenu();
     initDepartments(reducedMotion);
     initRoleLinks();
-    initOrbit();
     initTimeline(reducedMotion);
     initCarousel(reducedMotion);
     if (reducedMotion) return;

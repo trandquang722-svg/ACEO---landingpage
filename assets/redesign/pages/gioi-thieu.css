@@ -1,72 +1,61 @@
-/* Trang Về ACEO (gioi-thieu.html) — Ngôn ngữ thiết kế Lark đồng bộ trang chủ.
-   Chỉ dùng biến token (var(--...)), tuyệt đối không mã hex cứng. */
+/* Trang Về ACEO (gioi-thieu.html) — Ngôn ngữ thiết kế 48bb47c / Lark đồng bộ trang chủ.
+   Chỉ áp dụng cho nội dung trang; kế thừa token và thành phần dùng chung của site.css. */
 
-/* ---------- 0. Điểm nhấn nền (~1,5×), .band & .band-deep ---------- */
-main > section {
-  --b1c: color-mix(in srgb, var(--c-ember) 26%, transparent);
-  --b2c: color-mix(in srgb, var(--m-people) 18%, transparent);
+main {
+  --lark-bg: var(--g-lark, linear-gradient(110deg, #DCE6FD 0%, #EAE7F6 48%, #FBEBEE 100%));
+  --lark-soft: var(--g-lark-soft, linear-gradient(180deg, #EEF3FF 0%, #FFFFFF 100%));
+  --lark-accent: color-mix(in srgb, var(--c-ember) 80%, var(--c-plum));
+  --lark-border: color-mix(in srgb, var(--c-border) 78%, var(--c-card));
+  --lark-border-soft: color-mix(in srgb, var(--c-card) 78%, var(--c-border));
+  --lark-shadow:
+    0 10px 30px -14px color-mix(in srgb, var(--c-plum) 11%, transparent),
+    0 2px 6px color-mix(in srgb, var(--c-ink) 4%, transparent);
+  --lark-shadow-hover:
+    0 18px 40px -16px color-mix(in srgb, var(--c-ember) 18%, transparent),
+    0 4px 12px color-mix(in srgb, var(--c-ink) 5%, transparent);
 }
-main > section:nth-child(even) {
-  --b1c: color-mix(in srgb, var(--c-sunrise) 27%, transparent);
-  --b2c: color-mix(in srgb, var(--c-saffron) 18%, transparent);
-}
-main > section::before {
-  background-image: radial-gradient(color-mix(in srgb, var(--c-ember) 38%, transparent) 1.3px, transparent 1.6px);
-}
-main > section:nth-child(3n)::before {
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--c-ember) 15%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--c-ember) 15%, transparent) 1px, transparent 1px);
-}
+
+/* ---------- 0. Bỏ lưới chấm / vòng tròn & nền xanh đậm cũ ---------- */
+main > section::before,
 main > section::after {
-  background:
-    radial-gradient(circle 380px at var(--rx) var(--ry), transparent 377px, color-mix(in srgb, var(--c-ember) 24%, transparent) 378px 379.5px, transparent 380.5px),
-    radial-gradient(circle 250px at var(--rx) var(--ry), transparent 247px, color-mix(in srgb, var(--c-sunrise) 21%, transparent) 248px 249.5px, transparent 250.5px),
-    radial-gradient(40% 46% at var(--b1x) var(--b1y), var(--b1c), transparent 70%),
-    radial-gradient(36% 42% at var(--b2x) var(--b2y), var(--b2c), transparent 70%);
+  content: none;
 }
+
 main > section .eyebrow {
-  color: color-mix(in srgb, var(--c-ember) 80%, var(--c-deep));
+  color: var(--lark-accent);
   font-weight: 700;
 }
-main > section.band {
-  background: var(--g-band);
-  border-top: 1px solid color-mix(in srgb, var(--c-ember) 12%, var(--c-border));
-  border-bottom: 1px solid color-mix(in srgb, var(--c-ember) 12%, var(--c-border));
-}
-main > section.band-deep {
-  background: var(--g-deep);
-  color: var(--c-card);
-  margin-top: 0;
-  border-bottom: 1px solid rgba(255, 255, 255, .14);
-}
-main > section.band-deep::before {
-  background-image: radial-gradient(rgba(255, 255, 255, .28) 1.3px, transparent 1.6px);
-}
-main > section.band-deep::after {
-  background:
-    radial-gradient(circle 380px at var(--rx) var(--ry), transparent 377px, rgba(255, 255, 255, .24) 378px 379.5px, transparent 380.5px),
-    radial-gradient(circle 250px at var(--rx) var(--ry), transparent 247px, color-mix(in srgb, var(--c-sunrise) 30%, transparent) 248px 249.5px, transparent 250.5px),
-    radial-gradient(40% 46% at var(--b1x) var(--b1y), color-mix(in srgb, var(--c-sunrise) 42%, transparent), transparent 70%),
-    radial-gradient(36% 42% at var(--b2x) var(--b2y), color-mix(in srgb, var(--c-saffron) 24%, transparent), transparent 70%);
-}
-main > section.band-deep .eyebrow { color: color-mix(in srgb, var(--c-saffron) 78%, var(--c-card)); font-weight: 700; }
-main > section.band-deep .cta-promises p { color: color-mix(in srgb, var(--c-card) 55%, var(--c-on-deep-2)); }
-main > section.band-deep .cta-promises .ico { color: color-mix(in srgb, var(--c-saffron) 78%, var(--c-card)); }
-main > section.band-deep .button.primary { background: var(--c-card); border-color: var(--c-card); color: var(--c-ember); }
-main > section.band-deep .button.primary:hover { background: var(--c-surface); border-color: var(--c-surface); color: var(--c-ember-hover); }
-main > section.band-deep .button.secondary { background: transparent; border-color: var(--c-card); color: var(--c-card); }
-main > section.band-deep .button.secondary:hover { background: rgba(255, 255, 255, .14); border-color: var(--c-card); color: var(--c-card); }
-main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(--c-saffron) 78%, var(--c-card)); }
 
-/* ---------- 1. Hero căn giữa & khung pastel ảnh đội ngũ ---------- */
+main > section.band {
+  background: var(--lark-soft);
+}
+
+main > section.band-deep {
+  background: var(--lark-bg);
+  color: var(--c-ink);
+  margin-top: 0;
+}
+
+main > section.band-deep :is(h1, h2, h3, h4, strong) {
+  color: var(--c-ink);
+}
+
+main > section.band-deep :is(p:not(.eyebrow), li, dd, .lead, .section-lead) {
+  color: var(--c-ink-2);
+}
+
+main > section.band-deep .eyebrow {
+  color: var(--lark-accent);
+}
+
+main > section.band-deep .cta-promises .ico {
+  color: var(--c-ember);
+}
+
+/* ---------- 1. Hero căn giữa trên nền gradient Lark sáng ---------- */
 .about-hero {
-  padding: 64px 0 56px;
-  background:
-    radial-gradient(56% 52% at 50% 66%, color-mix(in srgb, var(--c-ember) 18%, transparent), color-mix(in srgb, var(--c-sunrise) 12%, transparent) 48%, transparent 74%),
-    radial-gradient(48% 54% at 88% 12%, color-mix(in srgb, var(--c-sunrise) 18%, transparent), transparent 72%),
-    linear-gradient(180deg, color-mix(in srgb, var(--c-pill) 28%, var(--c-band)) 0%, var(--c-surface) 44%, var(--c-canvas) 100%);
-  border-bottom: 1px solid color-mix(in srgb, var(--c-ember) 12%, var(--c-border));
+  padding: 68px 0 60px;
+  background: var(--lark-bg);
 }
 
 .about-hero .hero-copy > .eyebrow {
@@ -74,14 +63,18 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
 }
 
 .about-hero h1 {
+  max-width: 920px;
+  margin: 0 auto;
   font-size: clamp(34px, 4.2vw, 54px);
   font-weight: 700;
   line-height: 1.22;
-  letter-spacing: -.015em;
+  letter-spacing: -.02em;
+  color: var(--c-ink);
 }
 
 .about-hero .lead {
   max-width: 740px;
+  color: var(--c-ink-2);
 }
 
 .about-jump {
@@ -89,26 +82,26 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 8px 18px;
-  margin-top: 22px;
-  font-size: 13px;
+  gap: 8px 16px;
+  margin-top: 24px;
+  font-size: 13.5px;
   font-weight: 600;
-  color: color-mix(in srgb, var(--c-ember) 75%, var(--c-deep));
+  color: var(--lark-accent);
 }
 
 .about-jump a {
   padding: 4px 2px;
-  transition: color var(--dur-1, 180ms) var(--ease-out);
+  transition: color 180ms var(--ease-out);
 }
 
 .about-jump a:hover {
-  color: var(--c-deep);
+  color: var(--c-ember-hover);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
 .about-jump-sep {
-  color: color-mix(in srgb, var(--c-ember) 30%, var(--c-border));
+  color: color-mix(in srgb, var(--c-ink-2) 38%, transparent);
   user-select: none;
 }
 
@@ -116,24 +109,19 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
   position: relative;
   width: min(1040px, 100%);
   margin: 40px auto 0;
-  padding: 24px 24px 28px;
-  border-radius: var(--radius-l);
-  border: 1.5px solid color-mix(in srgb, var(--c-ember) 22%, var(--c-border));
-  background-image:
-    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--c-ember) 15%, transparent) 1px, transparent 0),
-    radial-gradient(62% 62% at 50% 38%, color-mix(in srgb, var(--c-ember) 22%, transparent), color-mix(in srgb, var(--c-sunrise) 16%, transparent) 48%, transparent 74%),
-    var(--g-pastel);
-  background-size: 22px 22px, 100% 100%, 100% 100%;
-  box-shadow: var(--shadow-float);
+  padding: 20px 20px 26px;
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--c-card) 86%, var(--c-border));
+  background: color-mix(in srgb, var(--c-card) 68%, transparent);
+  box-shadow: var(--lark-shadow);
 }
 
 .about-hero-media {
   position: relative;
-  border-radius: var(--radius-m);
+  border-radius: 18px;
   overflow: hidden;
   background: var(--c-card);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--lark-border-soft);
 }
 
 .about-hero-media img {
@@ -149,18 +137,20 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  margin: -36px 24px 0;
+  margin: -34px 22px 0;
 }
 
 .about-fact-card {
   gap: 6px;
-  padding: 16px 18px;
-  border-radius: var(--radius-m);
-  border-color: color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
-  box-shadow: var(--shadow-card);
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: var(--c-card);
+  border: 1px solid var(--lark-border-soft);
+  box-shadow: var(--lark-shadow);
   transition:
-    translate var(--dur-2, 320ms) var(--ease-out),
-    box-shadow var(--dur-2, 320ms) var(--ease-out);
+    translate 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out),
+    border-color 200ms var(--ease-out);
 }
 
 .about-fact-card .visual-card-top > span:not(.data-icon) {
@@ -168,17 +158,24 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
 }
 
 .about-fact-card:hover {
-  translate: 0 -3px;
-  box-shadow: var(--shadow-float);
+  translate: 0 -2px;
+  border-color: color-mix(in srgb, var(--c-ember) 28%, var(--c-border));
+  box-shadow: var(--lark-shadow-hover);
+}
+
+.about-fact-card.depth-front {
+  border-color: color-mix(in srgb, var(--c-ember) 26%, var(--c-border));
+  box-shadow: var(--lark-shadow-hover);
 }
 
 .about-fact-card .visual-card-title {
   font-size: 16px;
   font-weight: 700;
   margin-top: 2px;
+  font-variant-numeric: tabular-nums;
 }
 
-/* ---------- 2. Mục tiêu & Sứ mệnh (2 cột) ---------- */
+/* ---------- 2. Mục tiêu & Sứ mệnh (2 cột trên nền trắng) ---------- */
 .about-mission {
   background: var(--c-canvas);
 }
@@ -199,8 +196,9 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
 }
 
 .mission-copy p {
+  max-width: 62ch;
   font-size: 15.5px;
-  line-height: 1.75;
+  line-height: 1.72;
   color: var(--c-ink-2);
 }
 
@@ -210,12 +208,12 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
 
 .mission-quote {
   margin: 26px 0 0;
-  padding: 20px 22px;
-  border-radius: var(--radius-m);
-  background: var(--g-pastel);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 24%, var(--c-border));
+  padding: 20px 24px;
+  border-radius: 18px;
+  background: var(--lark-soft);
+  border: 1px solid var(--lark-border);
   border-left: 4px solid var(--c-ember);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--lark-shadow);
 }
 
 .mission-quote p {
@@ -230,7 +228,7 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
   display: block;
   margin-top: 8px;
   font-style: normal;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--c-ink-2);
 }
@@ -245,26 +243,26 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
   display: flex;
   align-items: flex-start;
   gap: 18px;
-  padding: 22px 24px;
-  border-radius: var(--radius-m);
-  background: var(--g-pastel);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 16%, var(--c-border));
-  box-shadow: var(--shadow-card);
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--c-card);
+  border: 1px solid var(--lark-border);
+  box-shadow: var(--lark-shadow);
   transition:
-    translate var(--dur-2, 320ms) var(--ease-out),
-    box-shadow var(--dur-2, 320ms) var(--ease-out),
-    border-color var(--dur-2, 320ms) var(--ease-out);
+    translate 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out),
+    border-color 200ms var(--ease-out);
 }
 
 .goal-card:hover {
   translate: 0 -2px;
-  border-color: color-mix(in srgb, var(--c-ember) 34%, var(--c-border));
-  box-shadow: var(--shadow-float);
+  border-color: color-mix(in srgb, var(--c-ember) 28%, var(--c-border));
+  box-shadow: var(--lark-shadow-hover);
 }
 
 .goal-card .app-icon {
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   border-radius: 13px;
 }
 
@@ -285,7 +283,7 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
 
 .goal-body p {
   font-size: 14px;
-  line-height: 1.68;
+  line-height: 1.66;
   color: var(--c-ink-2);
 }
 
@@ -294,18 +292,16 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
   margin-top: 10px;
   padding: 3px 10px;
   border-radius: var(--radius-pill);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 20%, var(--c-border));
-  background: var(--c-pill);
-  color: color-mix(in srgb, var(--c-ember) 70%, var(--c-deep));
-  font-size: 11.5px;
+  border: 1px solid color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
+  background: var(--c-surface);
+  color: var(--lark-accent);
+  font-size: 12px;
   font-weight: 600;
 }
 
 /* ---------- 3. Tầm nhìn, Phương pháp triển khai 5 bước & 3 Trụ cột ---------- */
 .about-vision {
-  background: var(--g-band);
-  border-top: 1px solid color-mix(in srgb, var(--c-ember) 12%, var(--c-border));
-  border-bottom: 1px solid color-mix(in srgb, var(--c-ember) 12%, var(--c-border));
+  background: var(--lark-soft);
 }
 
 .vision-block-head {
@@ -324,17 +320,17 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
 .vision-block-head span {
   font-size: 13.5px;
   font-weight: 600;
-  color: color-mix(in srgb, var(--c-ember) 72%, var(--c-deep));
+  color: var(--lark-accent);
 }
 
-/* Dòng thời gian ngang 5 bước */
+/* Dòng thời gian ngang 5 bước trong thẻ trắng bo 24px */
 .roadmap-wrap {
   position: relative;
   padding: 30px 26px 26px;
-  border-radius: var(--radius-l);
+  border-radius: 24px;
   background: var(--c-card);
-  border: 1.5px solid color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--lark-border-soft);
+  box-shadow: var(--lark-shadow);
 }
 
 .roadmap-steps {
@@ -356,10 +352,10 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
   height: 2px;
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--c-ember) 55%, var(--c-border)) 0%,
+    color-mix(in srgb, var(--c-ember) 45%, var(--c-border)) 0%,
     var(--c-ember) 100%
   );
-  opacity: .55;
+  opacity: .5;
   z-index: 0;
 }
 
@@ -388,8 +384,9 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
   font-family: var(--font-display);
   font-size: 14px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   border: 4px solid var(--c-card);
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--c-ember) 45%, transparent);
   flex-shrink: 0;
 }
 
@@ -403,25 +400,24 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
 .roadmap-card {
   flex: 1;
   padding: 16px 16px 18px;
-  border-radius: var(--radius-m);
-  background: var(--g-pastel-soft);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 16%, var(--c-border));
-  box-shadow: var(--shadow-soft);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--c-surface) 52%, var(--c-card));
+  border: 1px solid color-mix(in srgb, var(--c-border) 68%, var(--c-card));
 }
 
 .roadmap-card h4 {
-  font-size: 17px;
+  font-size: 16.5px;
   margin-bottom: 8px;
   color: var(--c-ink);
 }
 
 .roadmap-card p {
   font-size: 13.5px;
-  line-height: 1.65;
+  line-height: 1.62;
   color: var(--c-ink-2);
 }
 
-/* 3 trụ cột (bento 3 ô bằng nhau) */
+/* 3 trụ cột (bento 3 thẻ trắng) */
 .pillars-block {
   margin-top: 44px;
 }
@@ -435,9 +431,10 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
 
 .pillar-card {
   padding: 26px 24px 24px;
+  border-radius: 22px;
   background: var(--c-card);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--lark-border-soft);
+  box-shadow: var(--lark-shadow);
 }
 
 .pillar-head {
@@ -451,7 +448,7 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
 .pillar-head .bento-number {
   margin-bottom: 0;
   letter-spacing: .06em;
-  color: color-mix(in srgb, var(--c-ember) 76%, var(--c-deep));
+  color: var(--lark-accent);
 }
 
 .pillar-card h4 {
@@ -463,7 +460,7 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
 
 .pillar-card > p {
   font-size: 14px;
-  line-height: 1.68;
+  line-height: 1.66;
   color: var(--c-ink-2);
 }
 
@@ -476,19 +473,19 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
 }
 
 .pillar-chips .data-chip {
-  background: var(--c-pill);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
-  color: color-mix(in srgb, var(--c-ember) 70%, var(--c-deep));
+  background: var(--c-surface);
+  border: 1px solid color-mix(in srgb, var(--c-ember) 16%, var(--c-border));
+  color: var(--lark-accent);
   font-weight: 600;
 }
 
 .pillar-chips .data-chip.chip-live {
-  background: color-mix(in srgb, var(--c-ember) 14%, var(--c-pill));
-  border-color: color-mix(in srgb, var(--c-ember) 32%, var(--c-border));
-  color: var(--c-deep);
+  background: color-mix(in srgb, var(--c-ember) 12%, var(--c-surface));
+  border-color: color-mix(in srgb, var(--c-ember) 28%, var(--c-border));
+  color: var(--lark-accent);
 }
 
-/* ---------- 4. Giá trị cốt lõi ---------- */
+/* ---------- 4. Giá trị cốt lõi (4 thẻ trắng trên nền trắng) ---------- */
 .about-values {
   background: var(--c-canvas);
 }
@@ -496,28 +493,28 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
 .values-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: 18px;
   align-items: stretch;
 }
 
 .value-card {
   display: flex;
   flex-direction: column;
-  padding: 24px 22px 26px;
-  border-radius: var(--radius-m);
-  background: var(--g-pastel);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 16%, var(--c-border));
-  box-shadow: var(--shadow-card);
+  padding: 26px 24px;
+  border-radius: 20px;
+  background: var(--c-card);
+  border: 1px solid var(--lark-border);
+  box-shadow: var(--lark-shadow);
   transition:
-    translate var(--dur-2, 320ms) var(--ease-out),
-    box-shadow var(--dur-2, 320ms) var(--ease-out),
-    border-color var(--dur-2, 320ms) var(--ease-out);
+    translate 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out),
+    border-color 200ms var(--ease-out);
 }
 
 .value-card:hover {
-  translate: 0 -3px;
-  border-color: color-mix(in srgb, var(--c-ember) 34%, var(--c-border));
-  box-shadow: var(--shadow-float);
+  translate: 0 -2px;
+  border-color: color-mix(in srgb, var(--c-ember) 28%, var(--c-border));
+  box-shadow: var(--lark-shadow-hover);
 }
 
 .value-card .app-icon {
@@ -540,13 +537,13 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
 
 .value-card p {
   font-size: 13.5px;
-  line-height: 1.68;
+  line-height: 1.66;
   color: var(--c-ink-2);
 }
 
-/* ---------- 5. Đội ngũ & Hoạt động (lưới ảnh thật bo 16px) ---------- */
+/* ---------- 5. Đội ngũ & Hoạt động (3 thẻ trắng trên --g-lark-soft) ---------- */
 .about-gallery {
-  background: var(--g-band);
+  background: var(--lark-soft);
 }
 
 .gallery-grid {
@@ -560,21 +557,21 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
   margin: 0;
   display: flex;
   flex-direction: column;
-  border-radius: var(--radius-m);
+  border-radius: 22px;
   background: var(--c-card);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--lark-border-soft);
+  box-shadow: var(--lark-shadow);
   overflow: hidden;
   transition:
-    translate var(--dur-2, 320ms) var(--ease-out),
-    box-shadow var(--dur-2, 320ms) var(--ease-out),
-    border-color var(--dur-2, 320ms) var(--ease-out);
+    translate 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out),
+    border-color 200ms var(--ease-out);
 }
 
 .gallery-card:hover {
-  translate: 0 -3px;
-  border-color: color-mix(in srgb, var(--c-ember) 34%, var(--c-border));
-  box-shadow: var(--shadow-float);
+  translate: 0 -2px;
+  border-color: color-mix(in srgb, var(--c-ember) 28%, var(--c-border));
+  box-shadow: var(--lark-shadow-hover);
 }
 
 .gallery-photo-wrap {
@@ -587,7 +584,7 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
   height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  border-radius: var(--radius-m);
+  border-radius: 16px;
 }
 
 .gallery-photo--team {
@@ -610,13 +607,11 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
   width: fit-content;
   padding: 3px 10px;
   border-radius: var(--radius-pill);
-  background: var(--c-pill);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 20%, var(--c-border));
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .05em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--c-ember) 70%, var(--c-deep));
+  background: var(--c-surface);
+  border: 1px solid color-mix(in srgb, var(--c-ember) 16%, var(--c-border));
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--lark-accent);
 }
 
 .gallery-caption strong {
@@ -639,9 +634,10 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
 }
 
 .about-stories .case-frame {
-  background: var(--g-pastel);
-  border: 1.5px solid color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
-  box-shadow: var(--shadow-card);
+  background: var(--lark-bg);
+  border: 1px solid var(--lark-border-soft);
+  border-radius: 24px;
+  box-shadow: var(--lark-shadow);
 }
 
 .about-stories-grid {
@@ -653,14 +649,15 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
 .about-stories-grid .case-card {
   flex: auto;
   width: auto;
-  border-color: color-mix(in srgb, var(--c-ember) 16%, var(--c-border));
-  box-shadow: var(--shadow-card);
+  border-radius: 20px;
+  border-color: var(--lark-border-soft);
+  box-shadow: var(--lark-shadow);
 }
 
 .about-stories-grid .case-chips span {
-  background: var(--c-pill);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
-  color: color-mix(in srgb, var(--c-ember) 70%, var(--c-deep));
+  background: var(--c-surface);
+  border: 1px solid color-mix(in srgb, var(--c-ember) 16%, var(--c-border));
+  color: var(--lark-accent);
   font-weight: 600;
 }
 
@@ -674,19 +671,19 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
   margin-top: 30px;
 }
 
-/* ---------- 7. Thông tin doanh nghiệp (thẻ pháp lý) ---------- */
+/* ---------- 7. Thông tin doanh nghiệp (thẻ pháp lý trắng bo 24px) ---------- */
 .about-legal {
-  background: var(--g-band);
+  background: var(--lark-soft);
   padding-top: 56px;
 }
 
 .legal-card {
   max-width: 980px;
   margin-inline: auto;
-  border-radius: var(--radius-l);
+  border-radius: 24px;
   background: var(--c-card);
-  border: 1.5px solid color-mix(in srgb, var(--c-ember) 20%, var(--c-border));
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--lark-border-soft);
+  box-shadow: var(--lark-shadow);
   overflow: hidden;
 }
 
@@ -697,8 +694,8 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
   flex-wrap: wrap;
   gap: 16px;
   padding: 26px 32px;
-  background: var(--g-pastel);
-  border-bottom: 1px solid color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
+  background: var(--lark-soft);
+  border-bottom: 1px solid var(--c-border);
 }
 
 .legal-brand {
@@ -729,12 +726,13 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
   gap: 8px;
   font-size: 13px;
   color: var(--c-ink-2);
+  font-variant-numeric: tabular-nums;
 }
 
 .legal-sub .data-chip {
-  background: var(--c-pill);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 22%, var(--c-border));
-  color: color-mix(in srgb, var(--c-ember) 70%, var(--c-deep));
+  background: var(--c-surface);
+  border: 1px solid color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
+  color: var(--lark-accent);
   font-weight: 700;
 }
 
@@ -749,11 +747,11 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
   flex-direction: column;
   gap: 4px;
   padding: 20px 32px;
-  border-bottom: 1px solid var(--c-border);
+  border-bottom: 1px solid color-mix(in srgb, var(--c-border) 72%, var(--c-card));
 }
 
 .legal-item:nth-child(odd) {
-  border-right: 1px solid var(--c-border);
+  border-right: 1px solid color-mix(in srgb, var(--c-border) 72%, var(--c-card));
 }
 
 .legal-item:nth-last-child(-n+2) {
@@ -763,7 +761,7 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
 .legal-item dt {
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: .05em;
+  letter-spacing: .04em;
   text-transform: uppercase;
   color: var(--c-ink-2);
 }
@@ -774,15 +772,47 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
   font-weight: 600;
   line-height: 1.55;
   color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .legal-item dd a {
-  color: color-mix(in srgb, var(--c-ember) 78%, var(--c-deep));
+  color: var(--lark-accent);
 }
 
 .legal-item dd a:hover {
-  color: var(--c-deep);
+  color: var(--c-ember-hover);
   text-decoration: underline;
+}
+
+/* ---------- 8. Mô hình đồng hành (thẻ trắng trên nền trắng) ---------- */
+.about-method-panel {
+  max-width: 960px;
+  margin-inline: auto;
+  padding: 44px 40px;
+  background: var(--c-card);
+  border: 1px solid var(--lark-border);
+  border-radius: 24px;
+  box-shadow: var(--lark-shadow);
+  text-align: center;
+}
+
+.about-method-panel h2 {
+  margin-top: 12px;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.about-method-panel > p:not(.eyebrow) {
+  max-width: 740px;
+  margin: 18px auto 0;
+  color: var(--c-ink-2);
+}
+
+.about-method-panel .button-row {
+  margin-top: 26px;
+}
+
+.about-method-panel .button {
+  white-space: normal;
 }
 
 /* ---------- Responsive: Tablet (≤ 1040px) ---------- */
@@ -828,7 +858,7 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
 /* ---------- Responsive: Mobile (≤ 760px) ---------- */
 @media (max-width: 760px) {
   .about-hero {
-    padding: 38px 0 42px;
+    padding: 44px 0 42px;
   }
 
   .about-hero h1 {
@@ -863,7 +893,7 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
   }
 
   .goal-card {
-    padding: 18px;
+    padding: 20px 18px;
     gap: 14px;
   }
 
@@ -882,7 +912,6 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
     border-radius: 20px;
   }
 
-  /* Dòng thời gian dọc trên mobile */
   .roadmap-steps {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
@@ -932,6 +961,7 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
 
   .pillar-card {
     padding: 22px 18px;
+    border-radius: 20px;
   }
 
   .values-grid,
@@ -947,6 +977,10 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
 
   .stories-actions .button {
     width: 100%;
+  }
+
+  .legal-card {
+    border-radius: 20px;
   }
 
   .legal-head {
@@ -978,9 +1012,22 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
   .legal-item:last-child {
     border-bottom: 0;
   }
+
+  .about-method-panel {
+    padding: 28px 20px;
+    border-radius: 20px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .about-jump a,
+  .about-fact-card,
+  .goal-card,
+  .value-card,
+  .gallery-card {
+    transition: none;
+  }
+
   .about-fact-card:hover,
   .goal-card:hover,
   .value-card:hover,
@@ -988,17 +1035,3 @@ main > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(
     translate: none !important;
   }
 }
-
-.about-method-panel {
-  padding: 40px;
-  background: var(--g-pastel);
-  border: 1.5px solid color-mix(in srgb, var(--c-ember) 20%, var(--c-border));
-  border-radius: 24px;
-  box-shadow: var(--shadow-card);
-  text-align: center;
-}
-.about-method-panel h2 { margin-top: 12px; font-size: clamp(1.5rem, 3vw, 2.375rem); }
-.about-method-panel > p:not(.eyebrow) { max-width: 780px; margin: 20px auto 0; color: var(--c-ink-2); }
-.about-method-panel .button-row { margin-top: 24px; }
-.about-method-panel .button { white-space: normal; }
-@media (max-width: 760px) { .about-method-panel { padding: 26px 18px; } }

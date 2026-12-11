@@ -408,11 +408,7 @@ svg text { font-family: var(--font-body); }
   width: min(1000px, 100%);
   height: 520px;
   margin: 48px auto 0;
-  background-image:
-    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--c-ember) 10%, transparent) 1px, transparent 0),
-    var(--g-glow),
-    var(--g-pastel);
-  background-size: 22px 22px, 100% 100%, 100% 100%;
+  background: var(--g-pastel);
   border: 1px solid color-mix(in srgb, var(--c-border) 75%, var(--c-card));
   border-radius: var(--radius-l);
   overflow: hidden;
@@ -865,141 +861,6 @@ svg text { font-family: var(--font-body); }
   stroke-dasharray: none;
 }
 
-/* 3. Sơ đồ quỹ đạo 15 phân hệ xoay quanh ACEO */
-.ecosystem { background: var(--g-pastel-soft); }
-.orbit-stage {
-  --r-inner: 178px;
-  --r-outer: 292px;
-  position: relative;
-  width: 100%;
-  max-width: 740px;
-  height: 700px;
-  margin: 40px auto 0;
-  isolation: isolate;
-}
-.orbit-aura {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 310px;
-  height: 310px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--c-sunrise) 22%, transparent) 0%, color-mix(in srgb, var(--c-ember) 10%, transparent) 46%, transparent 72%);
-  pointer-events: none;
-  z-index: 0;
-}
-.orbit-track {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 1;
-}
-.track-inner {
-  width: calc(var(--r-inner) * 2);
-  height: calc(var(--r-inner) * 2);
-  border: 1.5px dashed color-mix(in srgb, var(--c-ember) 28%, var(--c-border));
-}
-.track-outer {
-  width: calc(var(--r-outer) * 2);
-  height: calc(var(--r-outer) * 2);
-  border: 1.5px dashed color-mix(in srgb, var(--c-ember) 20%, var(--c-border));
-}
-.orbit-core {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 4;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  width: 168px;
-  padding: 20px 16px;
-  border-radius: 24px;
-  background: color-mix(in srgb, var(--c-card) 92%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
-  box-shadow:
-    0 18px 42px -16px color-mix(in srgb, var(--c-ember) 26%, transparent),
-    inset 0 1px 0 var(--c-card);
-  text-align: center;
-}
-.orbit-core img { width: 44px; height: auto; }
-.orbit-core strong {
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -.03em;
-  line-height: 1.1;
-  color: var(--c-ink);
-}
-.orbit-core span {
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.35;
-  color: var(--c-ink-2);
-}
-
-.orbit-ring {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 0;
-  height: 0;
-}
-.ring-inner { --orbit-r: var(--r-inner); z-index: 3; }
-.ring-outer { --orbit-r: var(--r-outer); z-index: 2; }
-.orbit-ring:has(.orbit-node:hover, .orbit-node:focus-visible),
-.orbit-ring.has-hover { z-index: 20; }
-
-.orbit-arm {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-  transform: rotate(var(--angle)) translateY(calc(-1 * var(--orbit-r))) rotate(calc(-1 * var(--angle)));
-}
-.orbit-arm:has(.orbit-node:hover, .orbit-node:focus-visible),
-.orbit-arm.is-hovered { z-index: 25; }
-
-.orbit-upright {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-}
-
-.orbit-node {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 118px;
-  transform: translate(-50%, -28px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 8px;
-  outline-offset: 6px;
-}
-.orbit-label {
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--c-ink);
-  text-shadow: 0 1px 6px var(--c-canvas), 0 0 10px var(--c-canvas);
-}
-.orbit-node .roadmap-badge { display: none; }
-
 /* Chấm nhỏ đánh dấu 2 phân hệ dự kiến trước 02/2027 */
 .roadmap-dot {
   position: absolute;
@@ -1020,67 +881,6 @@ svg text { font-family: var(--font-body); }
   background: var(--c-ember);
   vertical-align: middle;
   margin-right: 4px;
-}
-
-/* Tooltip khi rê chuột hoặc focus icon quỹ đạo */
-.orbit-tooltip {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 10px);
-  transform: translateX(-50%) translateY(4px);
-  min-width: 172px;
-  max-width: 220px;
-  padding: 9px 12px;
-  border-radius: 12px;
-  background: var(--c-ink);
-  color: var(--c-card);
-  box-shadow: var(--shadow-card);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  text-align: center;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity var(--dur-1, 180ms) var(--ease-out), transform var(--dur-1, 180ms) var(--ease-out);
-  z-index: 30;
-}
-.orbit-tooltip::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  transform: translateX(-50%);
-  border: 6px solid transparent;
-  border-top-color: var(--c-ink);
-}
-.orbit-tooltip strong { font-size: 12.5px; font-weight: 600; line-height: 1.3; color: var(--c-card); }
-.orbit-tooltip em { font-style: normal; font-size: 11px; color: color-mix(in srgb, var(--c-card) 75%, transparent); }
-.tooltip-roadmap {
-  margin-top: 4px;
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--c-ember);
-  color: var(--c-card);
-  font-size: 10px;
-  font-weight: 600;
-  align-self: center;
-}
-.orbit-node:hover .orbit-tooltip,
-.orbit-node:focus-visible .orbit-tooltip {
-  opacity: 1;
-  visibility: visible;
-  transform: translateX(-50%) translateY(0);
-}
-.orbit-node .app-icon {
-  transition: transform var(--dur-2, 320ms) var(--ease-out), box-shadow var(--dur-2, 320ms) var(--ease-out);
-}
-.orbit-node:hover .app-icon,
-.orbit-node:focus-visible .app-icon {
-  transform: scale(1.08);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--c-card) 48%, transparent),
-    0 14px 28px -8px color-mix(in srgb, var(--c-ember) 34%, transparent);
 }
 
 /* Chú thích 5 nhóm phân hệ */
@@ -1189,11 +989,7 @@ svg text { font-family: var(--font-body); }
   position: relative;
   align-items: center;
   min-width: 0;
-  background-image:
-    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--c-ember) 10%, transparent) 1px, transparent 0),
-    var(--g-glow),
-    var(--g-pastel);
-  background-size: 22px 22px, 100% 100%, 100% 100%;
+  background: var(--g-pastel);
   border-radius: 0 24px 24px 0;
   overflow: hidden;
   padding: 22px 24px 48px;
@@ -1614,9 +1410,6 @@ svg text { font-family: var(--font-body); }
   .footer-start { grid-row: span 2; }
 }
 
-@media (max-width: 960px) and (min-width: 721px) {
-  .orbit-stage { --r-inner: 148px; --r-outer: 248px; height: 604px; }
-}
 
 /* Mobile (≤ 760px) */
 @media (max-width: 760px) {
@@ -1741,60 +1534,6 @@ svg text { font-family: var(--font-body); }
   .drawer-panel { padding: 38px 22px; }
 }
 
-/* Mobile ≤ 720px: sơ đồ quỹ đạo chuyển thành lưới 3 cột tĩnh cùng kiểu icon */
-@media (max-width: 720px) {
-  .orbit-stage {
-    height: auto;
-    max-width: none;
-    margin-top: 28px;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .orbit-aura,
-  .orbit-track { display: none; }
-  .orbit-core {
-    grid-column: 1 / -1;
-    position: static;
-    transform: none;
-    width: 100%;
-    flex-direction: row;
-    justify-content: center;
-    gap: 12px;
-    padding: 14px 16px;
-    margin-bottom: 4px;
-    border-radius: 16px;
-  }
-  .orbit-core img { width: 34px; }
-  .orbit-core strong { font-size: 17px; }
-  .orbit-ring,
-  .orbit-arm,
-  .orbit-upright {
-    display: contents;
-    position: static;
-    transform: none;
-    animation: none;
-  }
-  .orbit-node {
-    position: static;
-    transform: none;
-    width: auto;
-    padding: 16px 8px 13px;
-    border-radius: 14px;
-    background: var(--c-card);
-    border: 1px solid var(--c-border);
-    box-shadow: var(--shadow-soft);
-    gap: 8px;
-  }
-  .orbit-node .app-icon { width: 48px; height: 48px; border-radius: 12px; }
-  .orbit-node .app-icon .ico { width: 22px; height: 22px; }
-  .orbit-label { font-size: 11.5px; text-shadow: none; }
-  .orbit-node .roadmap-badge { display: inline-block; font-size: 9px; padding: 2px 6px; }
-  .orbit-tooltip { display: none; }
-  .orbit-legend { gap: 8px; margin-top: 22px; }
-  .orbit-legend li { font-size: 11.5px; padding: 6px 10px; }
-}
-
 @media (max-width: 359px) {
   .container { width: calc(100% - 28px); }
   .hero h1 { font-size: 30px; }
@@ -1878,29 +1617,6 @@ svg text { font-family: var(--font-body); }
 .trust-card .bullet-list li { font-size: 15px; }
 .trust-card .bullet-list a { color: var(--c-ember); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 
-@media (min-width: 1200px) {
-  .home-hero > .container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 0 32px; align-items: center; }
-  .home-hero .hero-copy { grid-column: 1; grid-row: 1; text-align: left; }
-  .home-hero h1 { font-size: 39px; line-height: 1.3; }
-  .home-hero .lead { font-size: 16px; margin-inline: 0; }
-  .home-hero .button-row { justify-content: flex-start; gap: 10px; }
-  .home-hero .button { padding-inline: 20px; font-size: 14px; }
-  .home-hero .hero-metrics { margin-inline: 0; text-align: center; }
-  .home-hero .hero-facts { font-size: 11px; }
-  .hero-facts > span { margin-inline: 4px; }
-  .hero-canvas { grid-column: 2; grid-row: 1; height: 580px; margin: 0; }
-  .hero-canvas .visual-card { padding: 12px; }
-  .hero-document { left: 14px; top: 18px; width: 180px; }
-  .hero-quote { left: auto; right: 14px; top: 18px; width: 180px; }
-  .hero-calendar { top: 175px; right: 12px; width: 160px; }
-  .hero-task { left: 12px; top: 185px; width: 160px; }
-  .hero-stock { top: auto; right: 14px; bottom: 20px; width: 172px; }
-  .hero-report { left: 14px; right: auto; bottom: 20px; width: 172px; }
-  .hero-project-card { width: 310px; top: 52%; }
-  .hero-icon-cluster { left: 50%; bottom: 170px; transform: translateX(-50%); gap: 7px; padding: 8px; }
-  .home-hero > .container > .art-note { grid-column: 2; }
-  .hero-pillars { grid-column: 1 / -1; }
-}
 @media (min-width: 761px) and (max-width: 1100px) {
   .pain-grid, .module-group-grid, .difference-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #implementation .method-steps { grid-template-columns: minmax(0, 1fr); }
@@ -1968,228 +1684,141 @@ html { scroll-padding-top: var(--header-h); }
     scroll-snap-align: start;
     box-sizing: border-box;
   }
-  main > section > * { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-snap-type: none; }
 }
 
-/* Điểm nhấn nền cho các tuyến nội dung (ACEO yêu cầu 08/12: trang trắng quá trống).
-   Mỗi section có 2 lớp trang trí nằm sau nội dung:
-   ::before = lưới chấm (hoặc lưới kẻ) mờ dần về một góc;
-   ::after  = hai quầng sáng màu thương hiệu + vòng quỹ đạo (motif orbit của ACEO), trôi rất chậm.
-   Vị trí và màu đổi luân phiên để các màn hình liền nhau không giống nhau. */
+/* LARK-LOCK: nền sáng dùng chung, không có các lớp trang trí trên section. */
 main > section {
   position: relative;
   isolation: isolate;
   overflow: clip;
-  --dx: 88%; --dy: 14%;
-  --b1x: 94%; --b1y: 4%;  --b1c: rgba(20, 99, 230, .17);
-  --b2x: 2%;  --b2y: 96%; --b2c: rgba(106, 75, 234, .12);
-  --rx: 100%; --ry: 0%;
+  min-height: calc(100svh - var(--header-h));
 }
-main > section:nth-child(even) {
-  --dx: 10%; --dy: 84%;
-  --b1x: 4%;  --b1y: 8%;  --b1c: rgba(30, 167, 239, .18);
-  --b2x: 98%; --b2y: 92%; --b2c: rgba(255, 176, 32, .12);
-  --rx: 0%; --ry: 100%;
-}
-main > section::before,
-main > section::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-}
-main > section::before {
-  inset: 0;
-  background-image: radial-gradient(rgba(20, 99, 230, .26) 1.3px, transparent 1.6px);
-  background-size: 24px 24px;
-  -webkit-mask-image: radial-gradient(ellipse 46% 52% at var(--dx) var(--dy), #000 0%, transparent 74%);
-          mask-image: radial-gradient(ellipse 46% 52% at var(--dx) var(--dy), #000 0%, transparent 74%);
-}
-main > section:nth-child(3n)::before {
-  background-image:
-    linear-gradient(rgba(20, 99, 230, .10) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(20, 99, 230, .10) 1px, transparent 1px);
-  background-size: 44px 44px;
-}
-main > section::after {
-  inset: 0;
-  background:
-    radial-gradient(circle 380px at var(--rx) var(--ry), transparent 377px, rgba(20, 99, 230, .16) 378px 379.5px, transparent 380.5px),
-    radial-gradient(circle 250px at var(--rx) var(--ry), transparent 247px, rgba(30, 167, 239, .14) 248px 249.5px, transparent 250.5px),
-    radial-gradient(40% 46% at var(--b1x) var(--b1y), var(--b1c), transparent 70%),
-    radial-gradient(36% 42% at var(--b2x) var(--b2y), var(--b2c), transparent 70%);
-  animation: section-glow 22s ease-in-out infinite alternate;
-}
-@keyframes section-glow {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to   { transform: translate3d(-1.5%, 2%, 0) scale(1.04); }
-}
-@media (max-width: 767px) {
-  main > section::before { background-size: 20px 20px; opacity: .75; }
-  main > section::after {
-    background:
-      radial-gradient(60% 40% at var(--b1x) var(--b1y), var(--b1c), transparent 70%),
-      radial-gradient(60% 40% at var(--b2x) var(--b2y), var(--b2c), transparent 70%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  main > section::after { animation: none; }
-}
+main > section.home-color { background: var(--c-canvas); }
+main > section.band { background: var(--g-lark-soft); }
+main > section.band-deep { background: var(--g-lark); color: var(--c-ink); }
 
-/* Lớp nền dùng chung (đặt bằng class trên <section>):
-   .band = dải xanh nhạt xen kẽ; .band-deep = tuyến nhấn nền xanh đậm, chữ trắng. */
-main > section.band { background: var(--g-band); }
-main > section.band-deep { background: var(--g-deep); color: #fff; }
-main > section.band-deep :is(h1, h2, h3, h4, strong) { color: #fff; }
-main > section.band-deep :is(p, li, dd, .lead, .section-lead) { color: var(--c-on-deep-2); }
-main > section.band-deep .eyebrow { color: #FFC24A; }
-main > section.band-deep::before { background-image: radial-gradient(rgba(255, 255, 255, .22) 1.3px, transparent 1.6px); }
-main > section.band-deep::after {
-  background:
-    radial-gradient(circle 380px at var(--rx) var(--ry), transparent 377px, rgba(255, 255, 255, .18) 378px 379.5px, transparent 380.5px),
-    radial-gradient(circle 250px at var(--rx) var(--ry), transparent 247px, rgba(124, 203, 245, .22) 248px 249.5px, transparent 250.5px),
-    radial-gradient(40% 46% at var(--b1x) var(--b1y), rgba(30, 167, 239, .35), transparent 70%),
-    radial-gradient(36% 42% at var(--b2x) var(--b2y), rgba(124, 110, 255, .30), transparent 70%);
+/* Nhịp, màu và thẻ của trang chủ; header/footer giữ nguyên. */
+.home-color {
+  --shadow-card: 0 2px 4px rgba(31, 35, 41, .025), 0 16px 40px -20px rgba(49, 66, 110, .18);
+  --shadow-float: 0 22px 50px -22px rgba(49, 66, 110, .22);
 }
-
-/* COLOR-DEEPEN — chỉ trang chủ; .home-color chỉ được gắn trong index.html.
-   Giữ nguyên token, bố cục, nội dung và các khối shared. */
-body:has(> main > .home-color.home-hero) {
-  background: linear-gradient(180deg, #E3EDFF, var(--c-canvas) 650px) no-repeat;
-}
-main > .home-color.home-hero {
-  background: linear-gradient(180deg, #E3EDFF 0%, var(--c-canvas) 100%);
-}
-main > .home-color.ecosystem { background: var(--c-canvas); }
-.home-color .hero-canvas {
-  background-image:
-    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--c-ember) 15%, transparent) 1px, transparent 0),
-    radial-gradient(60% 65% at 55% 45%, color-mix(in srgb, var(--c-ember) 21%, transparent), color-mix(in srgb, var(--c-sunrise) 15%, transparent) 50%, transparent 80%),
-    var(--g-pastel);
-  border-color: var(--c-border);
-  box-shadow: var(--shadow-float);
-}
-
-/* Thẻ pastel trên trắng, thẻ trắng trên band; không thay kích thước viền. */
+.home-color.section { padding-block: 88px; }
+.home-color .section-head { margin-bottom: 48px; }
 .home-color :is(.insight-card, .module-group-card, .trust-card, .bento-card, .resource-card, .case-card, .department-panel, .service-offers, .method-steps > li, .pricing-frame) {
-  background: var(--g-pastel);
-  border-color: var(--c-border);
+  border-color: color-mix(in srgb, var(--c-border) 55%, var(--c-card));
+  border-radius: 24px;
   box-shadow: var(--shadow-card);
 }
-.home-color .hero-pillars > div {
-  background: var(--g-pastel);
-  box-shadow: var(--shadow-card), inset 0 0 0 1px var(--c-border);
-}
-.home-color.band :is(.insight-card, .module-group-card, .trust-card, .department-panel, .service-offers, .method-steps > li) {
-  background: var(--c-card);
-}
-.home-color .plan.featured { background: var(--c-card); border-color: var(--c-ember); }
+.home-color :is(.insight-card, .module-group-card, .trust-card, .case-card, .service-offers, .method-steps > li, .pricing-frame) { background: var(--c-card); }
+.home-color :is(.bento-card, .resource-card, .department-panel) { background: var(--g-pastel); }
+.home-color .hero-pillars > div { background: var(--g-pastel); }
+.home-color .module-overview { margin: 0; }
 .home-color :is(.art-note, .card-ellipsis) { color: var(--c-ink-2); }
 .home-color .visual-card-top > span:not(.data-icon):not(.card-ellipsis),
 .home-color .hero-facts > span { color: var(--c-ink-2); }
 .home-color .depth-back { opacity: 1; filter: none; }
-.home-color .eyebrow { color: var(--c-ember); font-weight: 700; }
+.home-color .eyebrow { color: color-mix(in srgb, var(--c-ember) 85%, var(--c-plum)); font-weight: 700; }
 .home-color :is(.hero-pillars strong, .text-link, .resource-link, .bento-number, .pricing-link, .time-entry time, .time-tag, .hero-metrics dt) {
-  color: color-mix(in srgb, var(--c-ember) 85%, var(--c-deep));
+  color: color-mix(in srgb, var(--c-ember) 85%, var(--c-plum));
 }
-
-/* #1463E6 / #DCE8FF = 4.30:1: pha nhẹ xanh đậm cho chữ pill đạt AA.
-   Giữ xanh hành động nguyên bản ở nút, link và eyebrow trên nền đủ sáng. */
-.home-color :is(.data-chip, .flow-step-chip, .step-num, .case-chips span, .module-links a, .roadmap-badge, .module-badge, .orbit-legend li) {
+.home-color :is(.data-chip, .flow-step-chip, .step-num, .case-chips span, .module-links a, .roadmap-badge, .module-badge) {
   background: var(--c-pill);
-  color: color-mix(in srgb, var(--c-ember) 85%, var(--c-deep));
-  font-weight: 700;
+  color: color-mix(in srgb, var(--c-ember) 85%, var(--c-plum));
+  font-weight: 600;
 }
-.home-color .orbit-legend li strong { color: inherit; }
 .home-color .avatar-berry { color: var(--c-ink); }
+.home-color .plan.featured { background: var(--c-card); border-color: var(--c-ember); }
+.home-color .plan.featured { border-radius: 0 0 24px 24px; }
+.home-color.implementation-section { margin-block: 0; }
 
-/* Phủ xanh đậm trên gradient gốc: C9DAFF vẫn đạt AA ở đầu sáng và trên kính. */
-main > .home-color.band-deep {
-  background:
-    linear-gradient(color-mix(in srgb, var(--c-deep) 80%, transparent), color-mix(in srgb, var(--c-deep) 80%, transparent)),
-    var(--g-deep);
-  color: var(--c-card);
-}
-.home-color.band-deep .insight-card {
-  background: color-mix(in srgb, var(--c-card) 8%, transparent);
-  border-color: color-mix(in srgb, var(--c-card) 18%, transparent);
-  box-shadow: var(--shadow-card);
-  backdrop-filter: blur(12px);
-}
-.home-color.band-deep :is(h2, h3, strong) { color: var(--c-card); }
-.home-color.band-deep :is(p, li, dd) { color: var(--c-on-deep-2); }
-.home-color.band-deep .eyebrow { color: #FFC24A; }
-.home-color.band-deep .primary { background: var(--c-card); color: var(--c-ember); }
-.home-color.band-deep .primary:hover { background: var(--c-surface); }
-.home-color.band-deep .secondary {
-  background: transparent;
-  border-color: var(--c-card);
-  color: var(--c-card);
-}
-.home-color.band-deep .secondary:hover { background: color-mix(in srgb, var(--c-card) 8%, transparent); }
-.home-color.band-deep .cta-promises .ico { color: var(--c-on-deep-2); }
-.home-color.band-deep :focus-visible { outline-color: var(--c-card); }
+/* Hero căn giữa: chữ → CTA → facts → minh họa rộng → chỉ số → ba trụ. */
+.home-hero { padding: 76px 0 72px; }
+.home-hero .hero-copy { max-width: 900px; margin-inline: auto; text-align: center; }
+.home-hero h1 { font-size: clamp(38px, 4.1vw, 58px); line-height: 1.23; letter-spacing: -.035em; }
+.home-hero .hero-copy > .eyebrow { font-size: 13px; letter-spacing: .02em; }
+.home-hero .lead { max-width: 780px; margin: 24px auto 28px; }
+.home-hero .button-row { justify-content: center; }
+.home-hero .hero-facts { font-size: 13px; }
+.home-hero .hero-canvas { width: 100%; height: 560px; background: var(--g-lark); border-radius: 24px; box-shadow: var(--shadow-card); }
+.home-hero .hero-calendar { top: 32px; }
+.home-hero .hero-metrics { max-width: 760px; margin: 36px auto 0; text-align: center; }
+.home-hero .hero-metrics dt { font-size: 32px; }
+.home-hero .hero-metrics dd { font-size: 14px; }
+.home-hero .hero-pillars { margin-top: 32px; }
 
-/* Cường độ chấm/lưới/vòng/quầng ×1.5; biến cục bộ giữ trang con nguyên trạng. */
-main > .home-color {
-  --b1c: color-mix(in srgb, var(--c-ember) 25.5%, transparent);
-  --b2c: color-mix(in srgb, var(--m-people) 18%, transparent);
-  --home-pattern: color-mix(in srgb, var(--c-ember) 39%, transparent);
-  --home-grid: color-mix(in srgb, var(--c-ember) 15%, transparent);
-  --home-ring-1: color-mix(in srgb, var(--c-ember) 24%, transparent);
-  --home-ring-2: color-mix(in srgb, var(--c-sunrise) 21%, transparent);
+/* 15 phân hệ: lời giới thiệu trái, quỹ đạo trên phải, thẻ trắng 5 × 3. */
+#modules .modules-top { position: relative; min-height: 350px; display: flex; align-items: center; margin-bottom: 48px; }
+#modules .modules-intro { position: relative; z-index: 2; width: 60%; margin: 0; text-align: left; }
+#modules .modules-intro h2 { max-width: 620px; font-size: clamp(38px, 3.7vw, 54px); line-height: 1.2; letter-spacing: -.035em; }
+#modules .modules-intro > p { margin-inline: 0; max-width: 580px; }
+#modules .modules-intro .button-row { justify-content: flex-start; }
+.lark-orbit { position: absolute; width: 620px; height: 620px; top: -140px; right: -205px; pointer-events: none; }
+.lark-orbit-core { position: absolute; top: 50%; left: 50%; translate: -50% -50%; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 152px; height: 152px; border-radius: 50%; background: var(--c-card); box-shadow: var(--shadow-card); }
+.lark-orbit-core img { width: 56px; height: auto; }
+.lark-orbit-core strong { font: 800 24px/1 var(--font-display); letter-spacing: -.04em; }
+.lark-orbit-ring { position: absolute; inset: calc(50% - var(--orbit-r)); width: calc(2 * var(--orbit-r)); height: calc(2 * var(--orbit-r)); border: 1.5px dashed color-mix(in srgb, var(--m-people) 28%, #F4C7DD); border-radius: 50%; }
+.lark-orbit-near { --orbit-r: 126px; --orbit-duration: 95s; }
+.lark-orbit-middle { --orbit-r: 204px; --orbit-duration: 125s; --orbit-direction: reverse; }
+.lark-orbit-far { --orbit-r: 282px; --orbit-duration: 155s; }
+.lark-orbit-arm { position: absolute; inset: 0; rotate: var(--angle); }
+.lark-orbit-bubble { position: absolute; top: 0; left: 50%; display: grid; place-items: center; width: 76px; height: 76px; margin: -38px; border-radius: 50%; background: var(--c-card); box-shadow: var(--shadow-card); rotate: calc(-1 * var(--angle)); }
+.lark-orbit-bubble .app-icon { width: 40px; height: 40px; border-radius: 11px; }
+.lark-orbit-bubble .ico { width: 22px; height: 22px; }
+.module-card-grid { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+.module-card { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 26px 22px; border: 1px solid color-mix(in srgb, var(--c-card) 75%, var(--c-border)); border-radius: 24px; background: var(--c-card); box-shadow: var(--shadow-card); }
+.module-card .app-icon { width: 48px; height: 48px; border-radius: 13px; margin-bottom: 22px; }
+.module-card h3 { font: 700 17px/1.4 var(--font-display); letter-spacing: -.015em; margin-bottom: 10px; }
+.module-card p { color: var(--c-ink-2); font-size: 14px; line-height: 1.65; }
+.module-card .roadmap-badge { margin-top: 16px; font-size: 11px; }
+#modules .orbit-legend { margin-top: 32px; }
+#modules .orbit-legend li { background: var(--c-card); border-color: transparent; color: var(--c-ink-2); }
+#modules .orbit-legend strong { color: var(--c-ink-2); }
+#modules .value-strip { border-color: color-mix(in srgb, var(--c-ink) 12%, transparent); }
+#bai-toan .module-group-card { background: var(--c-card); }
+#bai-toan .module-group-card dl { font-size: 14px; }
+#bai-toan .module-group-grid { gap: 24px; }
+
+@media (max-width: 1100px) {
+  #modules .modules-top { min-height: 320px; }
+  #modules .modules-intro { width: 65%; }
+  #modules .modules-intro h2 { max-width: 460px; }
+  .lark-orbit { right: -90px; top: -155px; transform: scale(.68); transform-origin: right center; mask-image: linear-gradient(90deg, transparent 12%, #000 28%); }
+  .module-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-main > .home-color:nth-child(even) {
-  --b1c: color-mix(in srgb, var(--c-sunrise) 27%, transparent);
-  --b2c: color-mix(in srgb, var(--c-saffron) 18%, transparent);
+@media (max-width: 760px) {
+  :root { --header-h: 68px; }
+  .home-color.section { padding-block: 56px; }
+  .home-color .section-head { margin-bottom: 32px; }
+  .home-hero { padding: 44px 0 52px; }
+  .home-hero h1 { font-size: clamp(25px, 6.8vw, 38px); line-height: 1.3; letter-spacing: -.035em; }
+  .home-hero .hero-copy > .eyebrow { font-size: 13px; line-height: 1.6; letter-spacing: 0; }
+  .home-hero .lead { margin: 20px auto 24px; }
+  .home-hero .hero-facts { max-width: 340px; font-size: 13px; }
+  .home-hero .hero-canvas { height: auto; }
+  .home-hero .hero-metrics { gap: 4px; }
+  .home-hero .hero-metrics dt { font-size: 23px; }
+  .home-hero .hero-metrics dd { font-size: 12px; }
+  .home-hero .hero-pillars > div { border-radius: 20px; }
+  #modules .modules-top { display: block; min-height: 0; margin-bottom: 32px; }
+  #modules .modules-intro { width: 100%; margin: 0; }
+  #modules .modules-intro h2 { font-size: 36px; max-width: 340px; }
+  #modules .modules-intro > p { font-size: 15px; }
+  .lark-orbit { mask-image: none; position: relative; top: auto; right: auto; width: 620px; height: 620px; margin: -96px 0 -132px calc(50% - 310px); transform: scale(.61); transform-origin: center; }
+  .module-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .module-card { padding: 22px 16px; border-radius: 20px; }
+  .module-card .app-icon { margin-bottom: 18px; }
+  .module-card h3 { font-size: 16px; }
+  .module-card p { font-size: 13px; }
+  .module-card .roadmap-badge { font-size: 10px; padding: 4px 6px; }
+  #modules .orbit-legend { justify-content: flex-start; gap: 8px; }
+  #modules .orbit-legend li { font-size: 12px; padding: 8px 10px; }
+  #modules .orbit-footnote { text-align: left; }
+  .home-color .pricing-frame { box-shadow: none; }
+  .home-color.implementation-section { margin-block: 0; }
 }
-main > .home-color.band-deep {
-  --b1c: color-mix(in srgb, var(--c-sunrise) 52.5%, transparent);
-  --b2c: color-mix(in srgb, var(--c-saffron) 27%, transparent);
-  --home-pattern: color-mix(in srgb, var(--c-card) 33%, transparent);
-  --home-grid: color-mix(in srgb, var(--c-card) 15%, transparent);
-  --home-ring-1: color-mix(in srgb, var(--c-card) 27%, transparent);
-  --home-ring-2: color-mix(in srgb, var(--c-on-deep-2) 33%, transparent);
-}
-main > section.home-color::before {
-  background-image: radial-gradient(var(--home-pattern) 1.3px, transparent 1.6px);
-}
-main > section.home-color:nth-child(3n):not(.band-deep)::before {
-  background-image:
-    linear-gradient(var(--home-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--home-grid) 1px, transparent 1px);
-}
-main > section.home-color::after {
-  background:
-    radial-gradient(circle 380px at var(--rx) var(--ry), transparent 377px, var(--home-ring-1) 378px 379.5px, transparent 380.5px),
-    radial-gradient(circle 250px at var(--rx) var(--ry), transparent 247px, var(--home-ring-2) 248px 249.5px, transparent 250.5px),
-    radial-gradient(40% 46% at var(--b1x) var(--b1y), var(--b1c), transparent 70%),
-    radial-gradient(36% 42% at var(--b2x) var(--b2y), var(--b2c), transparent 70%);
-}
-main > section.home-color.band-deep::after {
-  -webkit-mask-image: linear-gradient(90deg, #000, transparent 12%, transparent 88%, #000);
-          mask-image: linear-gradient(90deg, #000, transparent 12%, transparent 88%, #000);
-}
-/* Giữ vùng chữ hero sạch; điểm nhấn màu tập trung quanh minh họa. */
-main > section.home-color.home-hero::before,
-main > section.home-color.home-hero::after {
-  -webkit-mask-image: linear-gradient(90deg, transparent 42%, #000 70%);
-          mask-image: linear-gradient(90deg, transparent 42%, #000 70%);
-}
-@media (max-width: 767px) {
-  main > section.home-color::after {
-    background:
-      radial-gradient(60% 40% at var(--b1x) var(--b1y), var(--b1c), transparent 70%),
-      radial-gradient(60% 40% at var(--b2x) var(--b2y), var(--b2c), transparent 70%);
-  }
-  main > section.home-color.home-hero::before,
-  main > section.home-color.home-hero::after {
-    -webkit-mask-image: linear-gradient(180deg, transparent 620px, #000 900px);
-            mask-image: linear-gradient(180deg, transparent 620px, #000 900px);
-  }
-  .home-color .pricing-frame { background: transparent; box-shadow: none; }
-  .home-color .plan:not(.featured) { background: var(--g-pastel); }
+@media (max-width: 374px) {
+  .module-card-grid { grid-template-columns: minmax(0, 1fr); }
 }

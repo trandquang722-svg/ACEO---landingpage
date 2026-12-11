@@ -1,183 +1,521 @@
-/* Chỉ áp dụng cho nội dung trang; kế thừa token và thành phần của site.css. */
-.content-page { overflow-wrap: anywhere; }
-.content-page .eyebrow { color: color-mix(in srgb, var(--c-ember) 80%, var(--c-deep)); font-weight: 700; }
-.content-page > section {
-  --b1c: color-mix(in srgb, var(--c-ember) 26%, transparent);
-  --b2c: color-mix(in srgb, var(--m-people) 18%, transparent);
-}
-.content-page > section:nth-child(even) {
-  --b1c: color-mix(in srgb, var(--c-sunrise) 27%, transparent);
-  --b2c: color-mix(in srgb, var(--c-saffron) 18%, transparent);
-}
-.content-page > section::before {
-  background-image: radial-gradient(color-mix(in srgb, var(--c-ember) 38%, transparent) 1.3px, transparent 1.6px);
-}
-.content-page > section:nth-child(3n)::before {
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--c-ember) 15%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--c-ember) 15%, transparent) 1px, transparent 1px);
-}
-.content-page > section::after {
-  background:
-    radial-gradient(circle 380px at var(--rx) var(--ry), transparent 377px, color-mix(in srgb, var(--c-ember) 24%, transparent) 378px 379.5px, transparent 380.5px),
-    radial-gradient(circle 250px at var(--rx) var(--ry), transparent 247px, color-mix(in srgb, var(--c-sunrise) 21%, transparent) 248px 249.5px, transparent 250.5px),
-    radial-gradient(40% 46% at var(--b1x) var(--b1y), var(--b1c), transparent 70%),
-    radial-gradient(36% 42% at var(--b2x) var(--b2y), var(--b2c), transparent 70%);
-}
-.content-page > section.band {
-  background: var(--g-band);
-  border-top: 1px solid color-mix(in srgb, var(--c-ember) 12%, var(--c-border));
-  border-bottom: 1px solid color-mix(in srgb, var(--c-ember) 12%, var(--c-border));
-}
-.content-page > section.band-deep {
-  background: var(--g-deep);
-  color: var(--c-card);
-  border-bottom: 1px solid rgba(255, 255, 255, .14);
-}
-.content-page > section.band-deep::before {
-  background-image: radial-gradient(rgba(255, 255, 255, .28) 1.3px, transparent 1.6px);
-}
-.content-page > section.band-deep::after {
-  background:
-    radial-gradient(circle 380px at var(--rx) var(--ry), transparent 377px, rgba(255, 255, 255, .24) 378px 379.5px, transparent 380.5px),
-    radial-gradient(circle 250px at var(--rx) var(--ry), transparent 247px, color-mix(in srgb, var(--c-sunrise) 30%, transparent) 248px 249.5px, transparent 250.5px),
-    radial-gradient(40% 46% at var(--b1x) var(--b1y), color-mix(in srgb, var(--c-sunrise) 42%, transparent), transparent 70%),
-    radial-gradient(36% 42% at var(--b2x) var(--b2y), color-mix(in srgb, var(--c-saffron) 24%, transparent), transparent 70%);
-}
-.content-page > section.band-deep .eyebrow { color: color-mix(in srgb, var(--c-saffron) 78%, var(--c-card)); font-weight: 700; }
-.content-page > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(--c-saffron) 78%, var(--c-card)); }
-.content-page .page-hero {
-  padding-block: 56px 40px;
-  background:
-    radial-gradient(52% 64% at 88% 12%, color-mix(in srgb, var(--c-sunrise) 18%, transparent), transparent 72%),
-    radial-gradient(46% 58% at 12% 18%, color-mix(in srgb, var(--c-ember) 12%, transparent), transparent 72%),
-    linear-gradient(180deg, color-mix(in srgb, var(--c-pill) 28%, var(--c-band)) 0%, var(--c-surface) 48%, var(--c-canvas) 100%);
-  border-bottom: 1px solid color-mix(in srgb, var(--c-ember) 12%, var(--c-border));
-}
-.content-page .page-hero h1 { max-width: 960px; margin: 0 auto; font-size: clamp(2rem, 4vw, 3.25rem); }
-.content-page .lead { max-width: 780px; margin: 20px auto 0; }
-.content-page h2 { font-size: clamp(1.6rem, 3vw, 2.375rem); }
-.content-page h3 { font-size: 1.25rem; }
-.content-page .page-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.content-page .page-panel {
-  min-width: 0;
-  padding: 30px;
-  border: 1px solid color-mix(in srgb, var(--c-ember) 14%, var(--c-border));
-  border-radius: 24px;
-  background: var(--g-pastel);
-  box-shadow: var(--shadow-card);
-}
-.content-page > section.band .page-panel {
-  background: var(--c-card);
-  border-color: color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
-  box-shadow: var(--shadow-card);
-}
-.content-page > section.band-deep .page-panel {
-  background: rgba(255, 255, 255, .08);
-  border-color: rgba(255, 255, 255, .18);
-  box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--c-plum) 60%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-.content-page .page-panel > .app-icon { margin-bottom: 20px; }
-.content-page .page-panel h2, .content-page .page-panel h3 { margin-bottom: 14px; }
-.content-page .page-panel p + p { margin-top: 12px; }
-.content-page .page-panel dl { margin: 20px 0 0; }
-.content-page .page-panel dt { font-weight: 600; margin-top: 16px; color: var(--c-ink); }
-.content-page .page-panel dd { margin: 4px 0 0; color: var(--c-ink-2); }
-.content-page .page-panel p, .content-page .page-panel li { color: var(--c-ink-2); }
-.content-page .page-panel a:not(.button) { color: color-mix(in srgb, var(--c-ember) 78%, var(--c-deep)); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
-.content-page .page-panel a:not(.button):hover { color: var(--c-deep); }
-.content-page > section.band-deep .page-panel :is(h2, h3, h4, dt, strong) { color: var(--c-card); }
-.content-page > section.band-deep .page-panel :is(p, li, dd) { color: color-mix(in srgb, var(--c-card) 85%, var(--c-on-deep-2)); }
-.content-page > section.band-deep .page-panel a:not(.button) { color: var(--c-card); }
-.content-page > section.band-deep .button.primary { background: var(--c-card); border-color: var(--c-card); color: var(--c-ember); }
-.content-page > section.band-deep .button.primary:hover { background: var(--c-surface); border-color: var(--c-surface); color: var(--c-ember-hover); }
-.content-page > section.band-deep .button.secondary { background: transparent; border-color: var(--c-card); color: var(--c-card); }
-.content-page > section.band-deep .button.secondary:hover { background: rgba(255, 255, 255, .14); border-color: var(--c-card); color: var(--c-card); }
-.content-page .page-jump { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 28px; }
-.content-page .page-jump a, .content-page .page-chip {
-  padding: 10px 16px;
-  border-radius: var(--radius-pill);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 22%, var(--c-border));
-  background: var(--c-pill);
-  font: inherit;
-  font-weight: 600;
-  color: color-mix(in srgb, var(--c-ember) 72%, var(--c-deep));
-  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
-}
-.content-page .page-jump a:hover, .content-page .page-chip:hover {
-  background: color-mix(in srgb, var(--c-ember) 16%, var(--c-pill));
-  border-color: var(--c-ember);
-  color: var(--c-deep);
-}
-.content-page [id] { scroll-margin-top: 100px; }
-.content-page .page-cta { text-align: center; }
-.content-page .page-cta .button-row { margin-top: 24px; }
-.content-page .button { white-space: normal; }
-.content-page .page-faq { max-width: 850px; margin-inline: auto; display: grid; gap: 12px; }
-.content-page .page-faq details {
-  padding: 20px 24px;
-  border: 1px solid color-mix(in srgb, var(--c-ember) 16%, var(--c-border));
-  border-radius: 16px;
-  background: var(--g-pastel-soft);
-  box-shadow: var(--shadow-soft);
-}
-.content-page .page-faq details[open] {
-  background: var(--g-pastel);
-  border-color: color-mix(in srgb, var(--c-ember) 34%, var(--c-border));
-  box-shadow: var(--shadow-card);
-}
-.content-page .page-faq summary { font-weight: 600; color: var(--c-ink); }
-.content-page .page-faq details p { margin-top: 12px; color: var(--c-ink-2); }
-@media (max-width: 760px) {
- .content-page .page-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
- .content-page .page-panel { padding: 22px 18px; }
- .content-page .page-hero { padding-block: 38px 28px; }
- .content-page .page-jump { gap: 8px; }
- .content-page .page-jump a, .content-page .page-chip { padding: 8px 12px; font-size: .875rem; }
- .content-page .page-faq details { padding: 18px; }
+/* Trang Sản phẩm (san-pham.html) — Ngôn ngữ thiết kế 48bb47c / Lark + lưới thẻ trắng 15 phân hệ.
+   Chỉ áp dụng cho nội dung trang; kế thừa token và thành phần dùng chung của site.css. */
+.content-page {
+  --lark-bg: var(--g-lark, linear-gradient(110deg, #DCE6FD 0%, #EAE7F6 48%, #FBEBEE 100%));
+  --lark-soft: var(--g-lark-soft, linear-gradient(180deg, #EEF3FF 0%, #FFFFFF 100%));
+  --lark-accent: color-mix(in srgb, var(--c-ember) 80%, var(--c-plum));
+  --lark-border: color-mix(in srgb, var(--c-border) 78%, var(--c-card));
+  --lark-border-soft: color-mix(in srgb, var(--c-card) 78%, var(--c-border));
+  --lark-shadow:
+    0 10px 30px -14px color-mix(in srgb, var(--c-plum) 11%, transparent),
+    0 2px 6px color-mix(in srgb, var(--c-ink) 4%, transparent);
+  --lark-shadow-hover:
+    0 18px 40px -16px color-mix(in srgb, var(--c-ember) 18%, transparent),
+    0 4px 12px color-mix(in srgb, var(--c-ink) 5%, transparent);
+  overflow-wrap: anywhere;
 }
 
-.product-list { display: grid; gap: 28px; }
+/* Bỏ lớp lưới chấm / lưới kẻ / vòng tròn trang trí cũ */
+.content-page > section::before,
+.content-page > section::after {
+  content: none;
+}
+
+.content-page .eyebrow {
+  color: var(--lark-accent);
+  font-weight: 700;
+}
+
+/* Nhịp nền sáng kiểu Lark xen kẽ: trắng / --g-lark */
+.content-page > section.band {
+  background: var(--lark-soft);
+}
+
+.content-page > section.band-deep {
+  background: var(--lark-bg);
+  color: var(--c-ink);
+}
+
+.content-page > section.band-deep :is(h1, h2, h3, h4, strong) {
+  color: var(--c-ink);
+}
+
+.content-page > section.band-deep :is(p:not(.eyebrow), li, dd, .lead, .section-lead) {
+  color: var(--c-ink-2);
+}
+
+.content-page > section.band-deep .eyebrow {
+  color: var(--lark-accent);
+}
+
+/* Hero trang con căn giữa trên nền gradient Lark sáng */
+.content-page .page-hero {
+  padding-block: 68px 54px;
+  background: var(--lark-bg);
+}
+
+.content-page .page-hero .eyebrow {
+  margin-bottom: 14px;
+}
+
+.content-page .page-hero h1 {
+  max-width: 920px;
+  margin: 0 auto;
+  font-size: clamp(2.125rem, 4vw, 3.375rem);
+  line-height: 1.22;
+  letter-spacing: -.02em;
+  color: var(--c-ink);
+}
+
+.content-page .lead {
+  max-width: 760px;
+  margin: 20px auto 0;
+  color: var(--c-ink-2);
+}
+
+.content-page h2 {
+  font-size: clamp(1.625rem, 3vw, 2.375rem);
+  letter-spacing: -.015em;
+}
+
+.content-page h3 {
+  font-size: 1.2rem;
+}
+
+/* 6 nhóm bài toán: lưới 3 cột thẻ trắng trên nền trắng */
+.content-page .page-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.content-page .page-panel {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 26px;
+  border: 1px solid var(--lark-border);
+  border-radius: 22px;
+  background: var(--c-card);
+  box-shadow: var(--lark-shadow);
+  transition:
+    transform 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out),
+    border-color 200ms var(--ease-out);
+}
+
+.content-page .page-grid .page-panel:hover,
+.content-page .product-list .product-module:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--c-ember) 28%, var(--c-border));
+  box-shadow: var(--lark-shadow-hover);
+}
+
+.content-page > section.band .page-panel,
+.content-page > section.band-deep .page-panel {
+  background: var(--c-card);
+  border-color: var(--lark-border-soft);
+  box-shadow: var(--lark-shadow);
+}
+
+.content-page .page-panel > .app-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  margin-bottom: 16px;
+}
+
+.content-page .page-panel > .app-icon .ico {
+  width: 22px;
+  height: 22px;
+}
+
+.content-page .page-panel h2,
+.content-page .page-panel h3 {
+  margin-bottom: 10px;
+  color: var(--c-ink);
+}
+
+.content-page .page-panel p + p {
+  margin-top: 10px;
+}
+
+.content-page .page-panel dl {
+  margin: 14px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--c-border) 65%, var(--c-card));
+}
+
+.content-page .page-panel dt {
+  font-size: .8125rem;
+  font-weight: 600;
+  margin-top: 12px;
+  color: var(--c-ink);
+}
+
+.content-page .page-panel dt:first-child {
+  margin-top: 0;
+}
+
+.content-page .page-panel dd {
+  margin: 3px 0 0;
+  font-size: .875rem;
+  line-height: 1.6;
+  color: var(--c-ink-2);
+}
+
+.content-page .page-panel > p:last-child {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.content-page .page-panel p,
+.content-page .page-panel li {
+  font-size: .9375rem;
+  line-height: 1.62;
+  color: var(--c-ink-2);
+}
+
+.content-page .page-panel a:not(.button) {
+  color: var(--lark-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+.content-page .page-panel a:not(.button):hover {
+  color: var(--c-ember-hover);
+}
+
+/* Bộ lọc nhóm phân hệ dạng viên thuốc trắng trên nền Lark */
+.content-page .page-jump {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 26px;
+}
+
+.content-page .page-jump a,
+.content-page .page-chip {
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--lark-border-soft);
+  background: var(--c-card);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--c-ink) 5%, transparent);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--c-ink);
+  transition:
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
+}
+
+.content-page .page-jump a:hover,
+.content-page .page-chip:hover {
+  background: var(--c-surface);
+  border-color: color-mix(in srgb, var(--c-ember) 40%, var(--c-border));
+  color: var(--lark-accent);
+}
+
+.content-page .page-chip[aria-pressed="true"] {
+  background: var(--c-ember);
+  color: var(--c-card);
+  border-color: var(--c-ember);
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--c-ember) 65%, transparent);
+}
+
+.content-page .page-chip[aria-pressed="true"]:hover {
+  background: var(--c-ember-hover);
+  border-color: var(--c-ember-hover);
+  color: var(--c-card);
+}
+
+#product-count {
+  margin-top: 16px;
+  font-size: .875rem;
+  font-weight: 500;
+  color: var(--c-ink-2);
+}
+
+/* Lưới thẻ trắng 15 phân hệ kiểu Lark (3 cột × 5 hàng = 15 phân hệ + thẻ B2B nổi bật cuối lưới) */
+.product-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.content-page .page-panel.product-module {
+  padding: 26px 24px 22px;
+  border-radius: 22px;
+}
+
+.content-page .product-list .product-module:target {
+  border-color: var(--c-ember);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--c-ember) 30%, transparent),
+    var(--lark-shadow-hover);
+}
+
+.product-module > .app-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+
+.product-module > .app-icon .ico {
+  width: 22px;
+  height: 22px;
+}
+
+.product-module > h3 {
+  font-size: 1.1875rem;
+  line-height: 1.35;
+  margin-bottom: 8px;
+}
+
 .product-module > .eyebrow {
-  display: block;
+  display: inline-block;
   width: fit-content;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   padding: 3px 10px;
   border-radius: var(--radius-pill);
-  background: var(--c-pill);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 20%, var(--c-border));
-  color: color-mix(in srgb, var(--c-ember) 72%, var(--c-deep));
+  background: var(--c-surface);
+  border: 1px solid color-mix(in srgb, var(--c-ember) 18%, var(--c-border));
+  color: var(--lark-accent);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  line-height: 1.4;
 }
-.product-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; padding: 0; margin: 20px 0 28px; list-style: none; }
-.product-steps li {
-  padding: 16px;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--c-card) 88%, var(--c-surface));
-  border: 1px solid color-mix(in srgb, var(--c-ember) 14%, var(--c-border));
+
+.product-module > p:not(.eyebrow) {
+  font-size: .875rem;
+  line-height: 1.62;
+  color: var(--c-ink-2);
 }
-.product-steps li > span {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--c-pill);
-  color: color-mix(in srgb, var(--c-ember) 72%, var(--c-deep));
+
+/* Quy trình 4 bước gọn gàng bên dưới mô tả, giữ đủ nội dung không lồng khung nặng */
+.product-workflow-title {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--c-border) 68%, var(--c-card));
   font-size: .8125rem;
   font-weight: 700;
-  margin-bottom: 10px;
+  letter-spacing: .01em;
+  color: var(--c-ink);
 }
-.product-steps h4 { font-size: 1rem; margin-bottom: 8px; color: var(--c-ink); }
-.product-steps p { font-size: .9375rem; }
-.product-workflow-title { margin-top: 24px; color: var(--c-ink); }
-.content-page .page-chip[aria-pressed="true"] { background: var(--c-ember); color: var(--c-card); border-color: var(--c-ember); }
-.content-page .page-chip[aria-pressed="true"]:hover { background: var(--c-ember-hover); border-color: var(--c-ember-hover); color: var(--c-card); }
-.product-module[hidden], .product-filters[hidden] { display: none; }
-#product-count { margin-top: 20px; font-size: .875rem; font-weight: 500; color: var(--c-ink-2); }
-.video-placeholder { text-align: center; padding-block: 50px; }
-.video-placeholder .button-row { margin-top: 24px; justify-content: center; }
-@media (max-width: 1000px) { .product-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 520px) { .product-steps { grid-template-columns: minmax(0, 1fr); } }
+
+.product-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+  padding: 0;
+  margin: 12px 0 20px;
+  list-style: none;
+}
+
+.product-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.product-steps li > span {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border-radius: 8px;
+  background: var(--c-surface);
+  color: var(--lark-accent);
+  font-family: var(--font-display);
+  font-size: .75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.product-steps li > div {
+  min-width: 0;
+}
+
+.product-steps h4 {
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.38;
+  margin-bottom: 2px;
+  color: var(--c-ink);
+}
+
+.product-steps p {
+  font-size: .8125rem;
+  line-height: 1.5;
+  color: var(--c-ink-2);
+}
+
+.content-page .product-module > .text-link {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--c-border) 55%, var(--c-card));
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--lark-accent);
+  text-decoration: none;
+}
+
+.content-page .product-module > .text-link:hover {
+  color: var(--c-ember-hover);
+  text-decoration: underline;
+}
+
+/* Năng lực nền tảng Kết nối B2B trải ngang cuối lưới 15 phân hệ */
+.content-page .page-panel.product-module[data-product-group="b2b"] {
+  grid-column: 1 / -1;
+  padding: 30px 30px 26px;
+}
+
+.product-module[data-product-group="b2b"] > p:not(.eyebrow) {
+  max-width: 78ch;
+  font-size: .9375rem;
+}
+
+.product-module[data-product-group="b2b"] .product-steps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.product-module[data-product-group="b2b"] .product-steps li {
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--c-surface) 58%, var(--c-card));
+  border: 1px solid color-mix(in srgb, var(--c-border) 68%, var(--c-card));
+}
+
+.content-page .product-module[hidden],
+.content-page .product-filters[hidden] {
+  display: none;
+}
+
+/* Video hướng dẫn & CTA cuối */
+.content-page .page-panel.video-placeholder {
+  max-width: 880px;
+  margin-inline: auto;
+  align-items: center;
+  text-align: center;
+  padding: 44px 36px;
+  border-radius: 24px;
+  background: var(--lark-soft);
+  border-color: var(--lark-border);
+}
+
+.video-placeholder > p {
+  max-width: 620px;
+}
+
+.video-placeholder .button-row {
+  margin-top: 24px;
+  justify-content: center;
+}
+
+.content-page [id] {
+  scroll-margin-top: 100px;
+}
+
+.content-page .page-cta {
+  max-width: 860px;
+  margin-inline: auto;
+  padding: 38px 36px;
+  border-radius: 24px;
+  text-align: center;
+}
+
+.content-page .page-cta > p {
+  max-width: 600px;
+  margin-inline: auto;
+  font-size: 1rem;
+}
+
+.content-page .page-cta .button-row {
+  margin-top: 24px;
+}
+
+.content-page .button {
+  white-space: normal;
+}
+
+@media (max-width: 1080px) {
+  .content-page .page-grid,
+  .product-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .product-module[data-product-group="b2b"] .product-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .content-page .page-hero {
+    padding-block: 44px 36px;
+  }
+
+  .content-page .page-grid,
+  .product-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .content-page .page-panel,
+  .content-page .page-panel.product-module,
+  .content-page .page-panel.product-module[data-product-group="b2b"] {
+    padding: 24px 20px;
+    border-radius: 20px;
+  }
+
+  .content-page .page-panel.video-placeholder,
+  .content-page .page-cta {
+    padding: 28px 20px;
+    border-radius: 20px;
+  }
+
+  .content-page .page-jump {
+    gap: 8px;
+  }
+
+  .content-page .page-jump a,
+  .content-page .page-chip {
+    padding: 8px 13px;
+    font-size: .8125rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .product-module[data-product-group="b2b"] .product-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
- .content-page .page-jump a, .content-page .page-chip { transition: none; }
+  .content-page .page-jump a,
+  .content-page .page-chip,
+  .content-page .page-panel {
+    transition: none;
+  }
+
+  .content-page .page-grid .page-panel:hover,
+  .content-page .product-list .product-module:hover {
+    transform: none;
+  }
 }

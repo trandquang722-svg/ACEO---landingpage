@@ -1,186 +1,418 @@
-/* Chỉ áp dụng cho nội dung trang; kế thừa token và thành phần của site.css. */
-.content-page { overflow-wrap: anywhere; }
-.content-page .eyebrow { color: color-mix(in srgb, var(--c-ember) 80%, var(--c-deep)); font-weight: 700; }
-.content-page > section {
-  --b1c: color-mix(in srgb, var(--c-ember) 26%, transparent);
-  --b2c: color-mix(in srgb, var(--m-people) 18%, transparent);
-}
-.content-page > section:nth-child(even) {
-  --b1c: color-mix(in srgb, var(--c-sunrise) 27%, transparent);
-  --b2c: color-mix(in srgb, var(--c-saffron) 18%, transparent);
-}
-.content-page > section::before {
-  background-image: radial-gradient(color-mix(in srgb, var(--c-ember) 38%, transparent) 1.3px, transparent 1.6px);
-}
-.content-page > section:nth-child(3n)::before {
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--c-ember) 15%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--c-ember) 15%, transparent) 1px, transparent 1px);
-}
-.content-page > section::after {
-  background:
-    radial-gradient(circle 380px at var(--rx) var(--ry), transparent 377px, color-mix(in srgb, var(--c-ember) 24%, transparent) 378px 379.5px, transparent 380.5px),
-    radial-gradient(circle 250px at var(--rx) var(--ry), transparent 247px, color-mix(in srgb, var(--c-sunrise) 21%, transparent) 248px 249.5px, transparent 250.5px),
-    radial-gradient(40% 46% at var(--b1x) var(--b1y), var(--b1c), transparent 70%),
-    radial-gradient(36% 42% at var(--b2x) var(--b2y), var(--b2c), transparent 70%);
-}
-.content-page > section.band {
-  background: var(--g-band);
-  border-top: 1px solid color-mix(in srgb, var(--c-ember) 12%, var(--c-border));
-}
-.content-page > section.band-deep {
-  background: var(--g-deep);
-  color: var(--c-card);
-  border-bottom: 1px solid rgba(255, 255, 255, .14);
-}
-.content-page > section.band-deep::before {
-  background-image: radial-gradient(rgba(255, 255, 255, .28) 1.3px, transparent 1.6px);
-}
-.content-page > section.band-deep::after {
-  background:
-    radial-gradient(circle 380px at var(--rx) var(--ry), transparent 377px, rgba(255, 255, 255, .24) 378px 379.5px, transparent 380.5px),
-    radial-gradient(circle 250px at var(--rx) var(--ry), transparent 247px, color-mix(in srgb, var(--c-sunrise) 30%, transparent) 248px 249.5px, transparent 250.5px),
-    radial-gradient(40% 46% at var(--b1x) var(--b1y), color-mix(in srgb, var(--c-sunrise) 42%, transparent), transparent 70%),
-    radial-gradient(36% 42% at var(--b2x) var(--b2y), color-mix(in srgb, var(--c-saffron) 24%, transparent), transparent 70%);
-}
-.content-page > section.band-deep .eyebrow { color: color-mix(in srgb, var(--c-saffron) 78%, var(--c-card)); font-weight: 700; }
-.content-page > section.band-deep :focus-visible { outline-color: color-mix(in srgb, var(--c-saffron) 78%, var(--c-card)); }
-.content-page .page-hero {
-  padding-block: 56px 40px;
-  background:
-    radial-gradient(52% 64% at 88% 12%, color-mix(in srgb, var(--c-sunrise) 18%, transparent), transparent 72%),
-    radial-gradient(46% 58% at 12% 18%, color-mix(in srgb, var(--c-ember) 12%, transparent), transparent 72%),
-    linear-gradient(180deg, color-mix(in srgb, var(--c-pill) 28%, var(--c-band)) 0%, var(--c-surface) 48%, var(--c-canvas) 100%);
-  border-bottom: 1px solid color-mix(in srgb, var(--c-ember) 12%, var(--c-border));
-}
-.content-page .page-hero.band-deep {
-  background: var(--g-deep);
-  border-bottom: 1px solid rgba(255, 255, 255, .14);
-}
-.content-page .page-hero.band-deep h1 { color: var(--c-card); }
-.content-page .page-hero.band-deep .lead { color: color-mix(in srgb, var(--c-card) 55%, var(--c-on-deep-2)); }
-.content-page .page-hero h1 { max-width: 960px; margin: 0 auto; font-size: clamp(2rem, 4vw, 3.25rem); }
-.content-page .lead { max-width: 780px; margin: 20px auto 0; }
-.content-page h2 { font-size: clamp(1.6rem, 3vw, 2.375rem); }
-.content-page h3 { font-size: 1.25rem; }
-.content-page .page-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.content-page .page-panel {
-  min-width: 0;
-  padding: 30px;
-  border: 1px solid color-mix(in srgb, var(--c-ember) 16%, var(--c-border));
-  border-radius: 24px;
-  background: var(--g-pastel);
-  box-shadow: var(--shadow-card);
-}
-.content-page > section.band .page-panel {
-  background: var(--c-card);
-  border-color: color-mix(in srgb, var(--c-ember) 20%, var(--c-border));
-  box-shadow: var(--shadow-card);
-}
-.content-page .page-panel > .app-icon { margin-bottom: 20px; }
-.content-page .page-panel h2, .content-page .page-panel h3 { margin-bottom: 14px; }
-.content-page .page-panel p + p { margin-top: 12px; }
-.content-page .page-panel dl { margin: 20px 0 0; }
-.content-page .page-panel dt { font-weight: 600; margin-top: 16px; color: var(--c-ink); }
-.content-page .page-panel dd { margin: 4px 0 0; color: var(--c-ink-2); }
-.content-page .page-panel p, .content-page .page-panel li { color: var(--c-ink-2); }
-.content-page .page-panel a:not(.button) { color: color-mix(in srgb, var(--c-ember) 78%, var(--c-deep)); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
-.content-page .page-panel a:not(.button):hover { color: var(--c-deep); }
-.content-page .page-jump { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 28px; }
-.content-page .page-jump a, .content-page .page-chip {
-  padding: 10px 16px;
-  border-radius: var(--radius-pill);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 22%, var(--c-border));
-  background: var(--c-pill);
-  font: inherit;
-  font-weight: 600;
-  color: color-mix(in srgb, var(--c-ember) 72%, var(--c-deep));
-}
-.content-page [id] { scroll-margin-top: 100px; }
-.content-page .page-cta { text-align: center; }
-.content-page .page-cta .button-row { margin-top: 24px; }
-.content-page .button { white-space: normal; }
-.content-page .page-faq { max-width: 850px; margin-inline: auto; }
-.content-page .page-faq details { padding: 20px 0; border-bottom: 1px solid var(--c-border); }
-.content-page .page-faq summary { font-weight: 600; }
-.content-page .page-faq details p { margin-top: 12px; color: var(--c-ink-2); }
-@media (max-width: 760px) {
- .content-page .page-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
- .content-page .page-panel { padding: 22px 18px; }
- .content-page .page-hero { padding-block: 38px 28px; }
- .content-page .page-jump { gap: 8px; }
- .content-page .page-jump a, .content-page .page-chip { padding: 8px 12px; font-size: .875rem; }
+/* Trang Liên hệ (lien-he.html) — Ngôn ngữ thiết kế 48bb47c / Lark.
+   Chỉ áp dụng cho nội dung trang; kế thừa token và thành phần dùng chung của site.css. */
+.content-page {
+  --lark-bg: var(--g-lark, linear-gradient(110deg, #DCE6FD 0%, #EAE7F6 48%, #FBEBEE 100%));
+  --lark-soft: var(--g-lark-soft, linear-gradient(180deg, #EEF3FF 0%, #FFFFFF 100%));
+  --lark-accent: color-mix(in srgb, var(--c-ember) 80%, var(--c-plum));
+  --lark-border: color-mix(in srgb, var(--c-border) 78%, var(--c-card));
+  --lark-border-soft: color-mix(in srgb, var(--c-card) 75%, var(--c-border));
+  --lark-shadow:
+    0 10px 30px -14px color-mix(in srgb, var(--c-plum) 11%, transparent),
+    0 2px 6px color-mix(in srgb, var(--c-ink) 4%, transparent);
+  overflow-wrap: anywhere;
 }
 
-.contact-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 28px; align-items: start; }
-.contact-form-panel { border-width: 1.5px; }
-.contact-details {
-  border-width: 1.5px;
-  border-top: 4px solid var(--c-ember);
+/* Bỏ lớp lưới chấm / lưới kẻ / vòng tròn trang trí cũ */
+.content-page > section::before,
+.content-page > section::after {
+  content: none;
 }
-.contact-details dt { color: color-mix(in srgb, var(--c-ember) 72%, var(--c-deep)); }
-.contact-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-.contact-wide { grid-column: 1 / -1; }
-.contact-field { min-width: 0; display: grid; gap: 7px; }
-.contact-field label, .contact-needs legend { font-weight: 600; color: var(--c-ink); }
-.contact-field label > span { color: var(--s-danger); }
-.contact-field input, .contact-field select, .contact-field textarea {
+
+.content-page .eyebrow {
+  color: var(--lark-accent);
+  font-weight: 700;
+}
+
+/* Nhịp nền sáng kiểu Lark: không còn nền xanh đậm hay chữ trắng */
+.content-page > section.band {
+  background: var(--lark-soft);
+}
+
+.content-page > section.band-deep {
+  background: var(--lark-bg);
+  color: var(--c-ink);
+}
+
+.content-page > section.band-deep :is(h1, h2, h3, h4, strong) {
+  color: var(--c-ink);
+}
+
+.content-page > section.band-deep :is(p:not(.eyebrow), li, dd, .lead, .section-lead) {
+  color: var(--c-ink-2);
+}
+
+.content-page > section.band-deep .eyebrow {
+  color: var(--lark-accent);
+}
+
+/* Hero trang con căn giữa trên nền gradient Lark sáng */
+.content-page .page-hero,
+.content-page .page-hero.band-deep {
+  padding-block: 68px 54px;
+  background: var(--lark-bg);
+}
+
+.content-page .page-hero .eyebrow {
+  margin-bottom: 14px;
+}
+
+.content-page .page-hero h1 {
+  max-width: 920px;
+  margin: 0 auto;
+  font-size: clamp(2.125rem, 4vw, 3.375rem);
+  line-height: 1.22;
+  letter-spacing: -.02em;
+  color: var(--c-ink);
+}
+
+.content-page .lead {
+  max-width: 720px;
+  margin: 20px auto 0;
+  color: var(--c-ink-2);
+}
+
+.content-page h2 {
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  letter-spacing: -.015em;
+}
+
+.content-page h3 {
+  font-size: 1.25rem;
+}
+
+/* Thẻ trắng nhẹ kiểu 48bb47c cho form & thông tin liên hệ */
+.content-page .page-panel {
+  min-width: 0;
+  padding: 34px 36px;
+  border: 1px solid var(--lark-border);
+  border-radius: 24px;
+  background: var(--c-card);
+  box-shadow: var(--lark-shadow);
+}
+
+.content-page > section.band .page-panel {
+  background: var(--c-card);
+  border-color: var(--lark-border-soft);
+}
+
+.content-page .page-panel > .app-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  margin-bottom: 18px;
+}
+
+.content-page .page-panel > .app-icon .ico {
+  width: 23px;
+  height: 23px;
+}
+
+.content-page .page-panel h2,
+.content-page .page-panel h3 {
+  margin-bottom: 10px;
+  color: var(--c-ink);
+}
+
+.content-page .page-panel p + p {
+  margin-top: 12px;
+}
+
+.content-page .page-panel p,
+.content-page .page-panel li {
+  font-size: .9375rem;
+  line-height: 1.65;
+  color: var(--c-ink-2);
+}
+
+.content-page .page-panel a:not(.button) {
+  color: var(--lark-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
+}
+
+.content-page .page-panel a:not(.button):hover {
+  color: var(--c-ember-hover);
+}
+
+.content-page [id] {
+  scroll-margin-top: 100px;
+}
+
+.content-page .button {
+  white-space: normal;
+}
+
+/* Bố cục 2 cột Form + Thông tin liên hệ */
+.contact-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.contact-form-panel form {
+  margin-top: 24px;
+}
+
+.contact-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.contact-wide {
+  grid-column: 1 / -1;
+}
+
+.contact-field {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.contact-field label,
+.contact-needs legend {
+  font-size: .9375rem;
+  font-weight: 600;
+  color: var(--c-ink);
+}
+
+.contact-field label > span {
+  color: var(--s-danger);
+}
+
+.contact-field input,
+.contact-field select,
+.contact-field textarea {
   width: 100%;
   min-width: 0;
-  border: 1.5px solid color-mix(in srgb, var(--c-ember) 22%, var(--c-border));
+  min-height: 48px;
+  border: 1px solid var(--c-border);
   border-radius: 12px;
-  background: color-mix(in srgb, var(--c-surface) 45%, var(--c-card));
+  background: var(--c-card);
   color: var(--c-ink);
-  padding: 12px;
+  padding: 11px 14px;
   font: inherit;
-  transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+  font-size: .9375rem;
+  transition:
+    border-color 180ms var(--ease-out),
+    background-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
 }
-.contact-field textarea { resize: vertical; }
-.contact-field input:focus, .contact-field select:focus, .contact-field textarea:focus {
+
+.contact-field textarea {
+  resize: vertical;
+  min-height: 112px;
+}
+
+.contact-field input:hover,
+.contact-field select:hover,
+.contact-field textarea:hover {
+  border-color: color-mix(in srgb, var(--c-ember) 38%, var(--c-border));
+}
+
+.contact-field input:focus,
+.contact-field select:focus,
+.contact-field textarea:focus {
+  outline: none;
   border-color: var(--c-ember);
   background: var(--c-card);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-ember) 14%, transparent);
 }
-.contact-form-panel form { margin-top: 24px; }
-.contact-needs { margin: 22px 0; padding: 0; border: 0; }
-.contact-needs legend { margin-bottom: 10px; }
-.contact-choice { display: flex; align-items: start; gap: 10px; margin-block: 10px; color: var(--c-ink); }
-.contact-needs .contact-choice {
-  padding: 10px 14px;
-  border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--c-ember) 16%, var(--c-border));
-  background: var(--c-surface);
-  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+
+/* Chọn nhu cầu kiểu chip thẻ trắng chọn được */
+.contact-needs {
+  margin: 22px 0;
+  padding: 0;
+  border: 0;
 }
+
+.contact-needs legend {
+  margin-bottom: 12px;
+}
+
+.contact-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--c-ink);
+  font-size: .9375rem;
+  line-height: 1.55;
+  cursor: pointer;
+}
+
+.contact-needs .contact-choice {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 8px 10px 0;
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--c-border);
+  background: var(--c-card);
+  transition:
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    color 180ms var(--ease-out);
+}
+
 .contact-needs .contact-choice:hover {
-  background: var(--c-pill);
+  background: var(--c-surface);
   border-color: color-mix(in srgb, var(--c-ember) 38%, var(--c-border));
 }
+
 .contact-needs .contact-choice:has(input:checked) {
-  background: var(--c-pill);
+  background: var(--c-surface);
   border-color: var(--c-ember);
-  color: var(--c-deep);
+  color: var(--lark-accent);
   font-weight: 600;
 }
-.contact-choice input { width: 18px; height: 18px; margin: 5px 0 0; flex-shrink: 0; accent-color: var(--c-ember); }
+
+.contact-choice input {
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+  flex-shrink: 0;
+  accent-color: var(--c-ember);
+}
+
+.contact-needs .contact-choice input {
+  margin-top: 0;
+}
+
+/* Khối đồng ý xử lý dữ liệu */
 .contact-consent {
-  margin-block: 20px;
-  padding: 14px 16px;
+  margin-block: 20px 24px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--c-surface) 60%, var(--c-card));
+  border: 1px solid var(--lark-border);
+}
+
+.contact-consent .contact-choice {
+  margin-block: 0;
+  font-size: .875rem;
+  color: var(--c-ink-2);
+}
+
+.content-page .field-error {
+  color: var(--s-danger);
+  font-size: .875rem;
+  font-weight: 500;
+}
+
+.contact-field [aria-invalid="true"] {
+  border-color: var(--s-danger);
+  background: var(--c-card);
+}
+
+.contact-status {
+  margin-top: 16px;
+  padding: 13px 16px;
   border-radius: 14px;
   background: var(--c-surface);
-  border: 1px solid color-mix(in srgb, var(--c-ember) 16%, var(--c-border));
+  border: 1px solid color-mix(in srgb, var(--c-ember) 24%, var(--c-border));
+  color: var(--c-ink);
+  font-size: .9375rem;
+  font-weight: 500;
 }
-.contact-consent .contact-choice { margin-block: 0; }
-.content-page .field-error { color: var(--s-danger); font-size: .875rem; font-weight: 500; }
-.contact-field [aria-invalid="true"] { border-color: var(--s-danger); background: var(--c-card); }
-.contact-legal-note { font-size: .875rem; margin-bottom: 20px; }
-.contact-status { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: var(--c-pill); color: var(--c-deep); font-weight: 500; }
-.contact-status:empty { display: none; }
-.contact-details > p { margin-top: 22px; }
-#contact-submit:disabled { opacity: .65; cursor: wait; }
-#contact-email-fallback[hidden] { display: none; }
-@media (max-width: 900px) { .contact-layout { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 520px) { .contact-fields { grid-template-columns: minmax(0, 1fr); } }
+
+.contact-status:empty {
+  display: none;
+}
+
+#contact-submit:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+#contact-email-fallback[hidden] {
+  display: none;
+}
+
+#contact-email-fallback {
+  margin-top: 12px;
+}
+
+/* Thẻ thông tin kết nối bên phải */
+.contact-details dl {
+  margin: 20px 0 0;
+}
+
+.contact-details dt {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--c-border) 65%, var(--c-card));
+  font-size: .8125rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--c-ink-2);
+}
+
+.contact-details dt:first-child {
+  margin-top: 0;
+}
+
+.contact-details dd {
+  margin: 4px 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.content-page .contact-details dd a:not(.button) {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.content-page .contact-details dd a:not(.button):hover {
+  text-decoration: underline;
+}
+
+.contact-details > p:first-of-type {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, var(--c-border) 65%, var(--c-card));
+}
+
+@media (max-width: 900px) {
+  .contact-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (max-width: 760px) {
+  .content-page .page-hero,
+  .content-page .page-hero.band-deep {
+    padding-block: 44px 36px;
+  }
+
+  .content-page .page-panel {
+    padding: 24px 20px;
+    border-radius: 20px;
+  }
+}
+
+@media (max-width: 520px) {
+  .contact-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contact-needs .contact-choice {
+    display: flex;
+    width: 100%;
+    margin-right: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .contact-field input, .contact-field select, .contact-field textarea, .contact-needs .contact-choice { transition: none; }
+  .contact-field input,
+  .contact-field select,
+  .contact-field textarea,
+  .contact-needs .contact-choice {
+    transition: none;
+  }
 }
