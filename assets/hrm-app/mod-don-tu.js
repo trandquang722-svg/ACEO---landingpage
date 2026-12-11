@@ -793,7 +793,7 @@
     const rerender = (next = id) => { chatApi?.destroy(); return detailDrawer(next, chatOpen, view, false, ids); };
     const position = ids.indexOf(id);
     view.setTitle(`${r.code} · ${type.label}`, `${person(r.employeeId)?.name || ''} · ${catalogName('phong_ban', person(r.employeeId)?.departmentId)}`, ui.badge(r.status));
-    const detailSize = () => chatOpen || window.innerWidth >= 1280 ? 'xl' : 'lg';
+    const detailSize = () => (chatOpen ? 'xl' : 'lg');
     view.setBack(null); view.setSize(detailSize());
     view.el.querySelector('.record-popup').classList.add('rp-request-detail');
     view.el.querySelector('.record-popup').classList.remove('rp-chat-full');
@@ -803,7 +803,7 @@
     chatButton.hidden = false;
     function updateChatButton() { const count = ui.chatUnread(store.get('requests', id)); chatButton.innerHTML = `${ui.icon('chat')}Chat ACEO${count ? `<span class="action-count">${count}</span>` : ''}`; chatButton.setAttribute('aria-expanded', String(chatOpen)); }
     const nextPending = () => ids.slice(position + 1).find(eid => { const row = store.get('requests', eid); return row && session.canSee(row) && row.status === 'cho-duyet' && (session.isCurrentApprover(row) || session.isHR); });
-    view.setFooter(`${canEdit(r) ? '<button type="button" class="button" data-edit>Sửa (E)</button>' : ''}${canCancel(r) ? '<button type="button" class="button" data-cancel-request>Huỷ đơn</button>' : ''}<button type="button" class="button" data-print>${ui.icon('print')}In</button><button type="button" class="icon-button rp-shortcuts" aria-label="Phím tắt" title="← → chuyển đơn · A duyệt · R không duyệt · E sửa · Esc đóng">⌨</button>`,
+    view.setFooter(`${canEdit(r) ? '<button type="button" class="button" data-edit>Sửa (E)</button>' : ''}${canCancel(r) ? '<button type="button" class="button" data-cancel-request>Huỷ đơn</button>' : ''}<button type="button" class="button" data-print>${ui.icon('print')}In</button><button type="button" class="icon-button rp-shortcuts" aria-label="Phím tắt" title="← → chuyển đơn · A duyệt · R không duyệt · E sửa · F phóng to/thu nhỏ · Esc đóng">${ui.icon('keyboard')}</button>`,
       `${canAct || canHrOverride ? `<div class="rp-approval-note"><input type="text" data-approval-note placeholder="Ghi chú duyệt (bắt buộc khi không duyệt)" aria-label="Ghi chú duyệt (bắt buộc khi không duyệt)" aria-describedby="approval-error-${esc(id)}"><div class="field-error" id="approval-error-${esc(id)}" data-approval-error role="alert"></div></div><button type="button" class="button danger" data-reject>Không duyệt (R)</button><button type="button" class="button success" data-approve>${canHrOverride ? 'Duyệt thay HR (A)' : 'Duyệt (A)'}</button>${nextPending() ? '<button type="button" class="button primary" data-approve-next>Duyệt & sang đơn tiếp ›</button>' : ''}` : r.status === 'da-duyet' && session.isHR ? '<button type="button" class="button danger" data-revoke>Thu hồi phê duyệt</button>' : ''}`);
     const warnings = [], timeErrors = {};
     checkTimeWindow(r, String(r.createdAt || '').slice(0, 10), timeErrors);
@@ -1087,6 +1087,8 @@
   function closePeriodDialog() {
     if (!session.isHR) return;
     const view = ui.modal({
+      size: 'sm',
+      rememberMax: false,
       title: 'Chốt đơn từ theo tháng',
       content: `<div class="info-banner warning">Sau khi chốt, đơn chờ duyệt thuộc tháng này sẽ chuyển sang Không duyệt sau ${other().so_ngay_tu_dong_khong_duyet} ngày.</div><div class="field"><label class="field-label" for="close-month">Tháng cần chốt</label><input id="close-month" type="month" value="${u.today().slice(0, 7)}"><span class="field-error" data-close-error></span></div>`,
       footer: '<button class="button" data-cancel>Đóng</button><button class="button primary" data-confirm>Chốt tháng</button>'

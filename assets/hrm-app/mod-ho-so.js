@@ -236,9 +236,10 @@
     const parent = view.parentProfile;
     view.setBack(parent?.el.isConnected ? { label: `Quay lại hồ sơ ${parent.employeeName}`, onClick: view.close } : null);
   }
-  function formDialog(title, fields, values, onSave, { popup = null, onBack = null } = {}) {
+  function formDialog(title, fields, values, onSave, { popup = null, onBack = null, size = 'lg' } = {}) {
     const subject = fields.some(f => f.name === 'signedDate') ? 'HỢP ĐỒNG LAO ĐỘNG' : /nhân sự/i.test(title) ? 'NHÂN SỰ' : fields.some(f => f.name === 'effectiveDate') ? 'QUYẾT ĐỊNH' : title.replace(/^(Sửa|Thêm|Chỉnh sửa) /, '').toLocaleUpperCase('vi-VN');
-    const view = popup || newChildPopup();
+    const view = popup || newChildPopup({ size });
+    if (popup && size) view.setSize(size);
     view.setTitle(`THÔNG TIN ${subject}`, `${title}${values.code ? ' · ' + values.code : ''}`);
     view.setContent(''); view.setNav(null); view.setShortcuts({});
     view.setFooter('', action('Huỷ', 'cancel') + action('Lưu', 'save', true));
@@ -329,7 +330,7 @@
       });
       ui.toast('Đã lưu hồ sơ nhân sự.'); refresh();
       employeeDetail(record?.id || savedId, view);
-    }, { popup, onBack });
+    }, { popup, onBack, size: 'xl' });
     const extra = document.createElement('div'); dialog.view.body.append(extra);
     const certificates = repeatedRows(extra, 'Chứng chỉ', [selectField('typeId', 'Loại chứng chỉ', 'loai_chung_chi', true), { name: 'issuedDate', label: 'Ngày cấp', type: 'date', required: true }], record?.certificates);
   }
@@ -413,9 +414,9 @@
         const rows = employeeDecisions(e.id), latest = rows.slice().sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate))[0], pending = rows.filter(d => d.status === 'cho-duyet').length;
         return `${latest ? `${esc(kinds[latest.kind]?.label)}<small class="cell-subline">${u.date(latest.effectiveDate)}</small>` : '<span class="muted">Chưa có QĐ</span>'}${pending ? ui.badge('cho-duyet', `${pending} chờ duyệt`) : ''}`;
       } },
-      { key: 'startDate', label: 'Ngày vào', value: e => u.date(e.startDate) },
+      { key: 'startDate', label: 'Ngày vào', defaultHidden: true, value: e => u.date(e.startDate) },
       ...(H.fieldConfig?.listColumns?.('employee') || []),
-      { key: 'status', label: 'Trạng thái', value: e => employeeStatuses[e.status], render: e => ui.badge(e.status, employeeStatuses[e.status]) }
+      { key: 'status', label: 'Trạng thái', value: e => employeeStatuses[e.status], render: e => `${ui.badge(e.status, employeeStatuses[e.status])}<small class="cell-subline">Vào ${esc(u.date(e.startDate))}</small>` }
     ];
   }
 
@@ -569,9 +570,353 @@
     currentRender = () => workspace.refresh();
   }
 
-  /* ========== EMPLOYEE DETAIL (PRESERVED) ========== */
+  /* ========== EMPLOYEE DETAIL & WORK TIMELINE ========== */
   function fieldInfo(label, value) { return `<div class="detail-field"><label>${esc(label)}</label><div>${esc(value || '—')}</div></div>`; }
+
+  const timelineKindTone = {
+    'khen-thuong': 'green',
+    'ky-luat': 'orange',
+    'dieu-chuyen': 'blue',
+    'bo-nhiem': 'purple',
+    'mien-nhiem': 'orange',
+    'tiep-nhan': 'teal',
+    'cham-dut-hdld': 'red'
+  };
+
+  function timelineDiffText(before, after, d) {
+    const parts = [];
+    const fromDept = before?.departmentId || d?.fromDepartmentId;
+    const toDept = after?.departmentId || d?.toDepartmentId;
+    if (fromDept && toDept && fromDept !== toDept) {
+      parts.push(`${name('phong_ban', fromDept)} → ${name('phong_ban', toDept)}`);
+    } else if (toDept && d?.kind === 'dieu-chuyen') {
+      parts.push(`Chuyển đến ${name('phong_ban', toDept)}`);
+    }
+    const fromTitle = before?.titleId;
+    const toTitle = after?.titleId || d?.toTitleId;
+    if (fromTitle && toTitle && fromTitle !== toTitle) {
+      parts.push(`${name('chuc_vu', fromTitle)} → ${name('chuc_vu', toTitle)}`);
+    } else if (toTitle && ['bo-nhiem', 'mien-nhiem'].includes(d?.kind)) {
+      parts.push(`Chức vụ: ${name('chuc_vu', toTitle)}`);
+    }
+    const fromPos = before?.positionId;
+    const toPos = after?.positionId;
+    if (fromPos && toPos && fromPos !== toPos) {
+      parts.push(`${name('vi_tri_cong_viec', fromPos)} → ${name('vi_tri_cong_viec', toPos)}`);
+    }
+    const fromWp = before?.workplaceId;
+    const toWp = after?.workplaceId;
+    if (fromWp && toWp && fromWp !== toWp) {
+      parts.push(`${name('noi_lam_viec', fromWp)} → ${name('noi_lam_viec', toWp)}`);
+    }
+    const fromStatus = before?.status;
+    const toStatus = after?.status;
+    if (fromStatus && toStatus && fromStatus !== toStatus) {
+      parts.push(`${employeeStatuses[fromStatus] || fromStatus} → ${employeeStatuses[toStatus] || toStatus}`);
+    } else if (d?.kind === 'tiep-nhan') {
+      parts.push('Thử việc → Chính thức');
+    } else if (d?.kind === 'cham-dut-hdld') {
+      parts.push('Đang làm việc → Nghỉ việc');
+    }
+    return parts.join(' · ');
+  }
+
+  function buildWorkTimeline(e) {
+    if (!e) return [];
+    const items = [];
+    const historyRows = arr(e.workHistory);
+    const approvedDecisions = employeeDecisions(e.id).filter(d => d.status === 'da-duyet' || d.appliedAt);
+    const seenDecisionIds = new Set();
+    let hasTerminationEvent = false;
+
+    // 1. Quyết định đã duyệt / đã áp dụng (gộp dữ liệu before/after từ e.workHistory nếu trùng decisionId)
+    approvedDecisions.forEach(d => {
+      seenDecisionIds.add(d.id);
+      if (d.kind === 'cham-dut-hdld') hasTerminationEvent = true;
+      const wh = historyRows.find(h => h.decisionId === d.id);
+      const variation = lookup('lich_su_cong_viec', wh?.variationTypeId) || cat('lich_su_cong_viec').find(r => r.kind === d.kind);
+      const eventType = variation?.name || kinds[d.kind]?.label || 'Quyết định';
+      const before = d.before || wh?.before || null;
+      const after = d.after || wh?.after || null;
+      const diffText = timelineDiffText(before, after, d);
+      const reasonText = name(kinds[d.kind]?.catalog || '', d.reasonId || d.formId);
+      const content = String(d.content || '').trim();
+      const summary = content || (reasonText !== '—' ? reasonText : '');
+      const actors = [];
+      const signer = person(d.signerId)?.name;
+      const approver = person(d.approvedBy)?.name || (wh?.by ? person(wh.by)?.name : '');
+      if (signer) actors.push(`Người ký: ${signer}`);
+      if (approver && approver !== signer) actors.push(`Người duyệt: ${approver}`);
+      const metas = [];
+      if (reasonText && reasonText !== '—' && !u.fold(summary).includes(u.fold(reasonText))) metas.push(reasonText);
+      if (['khen-thuong', 'ky-luat'].includes(d.kind) && Number(d.amount) > 0) {
+        metas.push(`Mức áp dụng: ${canSeeSalary(e.id) ? u.money(d.amount) : '••••••'}`);
+      }
+      if (d.status === 'da-duyet' && !d.appliedAt && d.managedByHoSo && d.effectiveDate > u.today()) {
+        metas.push('Đã duyệt · Chờ ngày hiệu lực');
+      }
+      const careerKind = ['dieu-chuyen', 'bo-nhiem', 'mien-nhiem', 'tiep-nhan', 'cham-dut-hdld'].includes(d.kind);
+      items.push({
+        id: `dec:${d.id}`,
+        date: String(d.effectiveDate || d.approvedAt || '').slice(0, 10),
+        sortOrder: d.kind === 'cham-dut-hdld' ? 90 : 50,
+        categories: careerKind ? ['quyet-dinh', 'cong-tac'] : ['quyet-dinh'],
+        eventType,
+        tone: timelineKindTone[d.kind] || 'blue',
+        diffText,
+        summary,
+        refType: 'decision',
+        refId: d.id,
+        refCode: d.code,
+        actorLabel: actors.join(' · '),
+        meta: metas.join(' · ')
+      });
+    });
+
+    // 2. Các mốc trong e.workHistory chưa có trong danh sách quyết định ở trên
+    historyRows.forEach((h, idx) => {
+      if (h.decisionId && seenDecisionIds.has(h.decisionId)) return;
+      const linkedDec = h.decisionId ? store.get('decisions', h.decisionId) : null;
+      const linkedCon = h.contractId ? store.get('contracts', h.contractId) : null;
+      const variation = lookup('lich_su_cong_viec', h.variationTypeId) || (h.kind ? cat('lich_su_cong_viec').find(r => r.kind === h.kind) : null);
+      const eventType = variation?.name || kinds[h.kind]?.label || h.action || 'Thay đổi trạng thái';
+      const foldedType = u.fold(eventType);
+      if (/cham dut|nghi viec|thoi viec/.test(foldedType)) hasTerminationEvent = true;
+      const diffText = timelineDiffText(h.before, h.after, linkedDec);
+      const dateStr = String(h.at || '').slice(0, 10);
+      const tone = timelineKindTone[h.kind] || (/cham dut|nghi viec|thoi viec/.test(foldedType) ? 'red' : /thuong|tiep nhan|chinh thuc/.test(foldedType) ? 'green' : /ky luat|mien nhiem/.test(foldedType) ? 'orange' : 'blue');
+      const actorName = h.by ? (person(h.by)?.name || 'Hệ thống') : '';
+      items.push({
+        id: `wh:${h.id || idx}:${dateStr}`,
+        date: dateStr,
+        sortOrder: 45,
+        categories: linkedDec ? ['quyet-dinh', 'cong-tac'] : linkedCon ? ['hop-dong'] : ['cong-tac'],
+        eventType,
+        tone,
+        diffText,
+        summary: String(h.note || '').trim(),
+        refType: linkedDec ? 'decision' : linkedCon ? 'contract' : null,
+        refId: linkedDec?.id || linkedCon?.id || null,
+        refCode: linkedDec?.code || linkedCon?.code || null,
+        actorLabel: actorName ? `Người duyệt: ${actorName}` : '',
+        meta: ''
+      });
+    });
+
+    // 3. Toàn bộ hợp đồng lao động (ký mới / gia hạn / chấm dứt)
+    const sortedContracts = employeeContracts(e.id).slice().sort((a, b) =>
+      String(a.startDate || a.signedDate || '').localeCompare(String(b.startDate || b.signedDate || '')) ||
+      String(a.signedDate || '').localeCompare(String(b.signedDate || ''))
+    );
+    sortedContracts.forEach((c, idx) => {
+      const prev = (c.renewedFromId ? store.get('contracts', c.renewedFromId) : null) || (idx > 0 ? sortedContracts[idx - 1] : null);
+      const isRenewal = Boolean(c.renewedFromId || (idx > 0 && sortedContracts[idx - 1].status !== 'nhap'));
+      const cState = contractState(c);
+      const typeLabel = name('loai_hop_dong', c.typeId);
+      const diffParts = [];
+      if (isRenewal && prev) {
+        if (prev.typeId && prev.typeId !== c.typeId) diffParts.push(`${name('loai_hop_dong', prev.typeId)} → ${typeLabel}`);
+        if (canSeeSalary(e.id) && Number(prev.baseSalary) > 0 && Number(c.baseSalary) > 0 && Number(prev.baseSalary) !== Number(c.baseSalary)) {
+          diffParts.push(`Lương CB: ${u.money(prev.baseSalary)} → ${u.money(c.baseSalary)}`);
+        }
+      }
+      const termText = `${u.date(c.startDate)} – ${c.endDate ? u.date(c.endDate) : 'Không xác định thời hạn'}`;
+      const metas = [`Trạng thái: ${contractStatuses[cState] || cState}`];
+      if (c.signedDate && c.signedDate !== c.startDate) metas.push(`Ngày ký: ${u.date(c.signedDate)}`);
+      if (canSeeSalary(e.id) && Number(c.baseSalary) > 0 && !diffParts.some(p => p.startsWith('Lương CB:'))) {
+        metas.push(`Lương CB: ${u.money(c.baseSalary)}`);
+      }
+      items.push({
+        id: `con:${c.id}:start`,
+        date: String(c.startDate || c.signedDate || '').slice(0, 10),
+        sortOrder: isRenewal ? 35 : 30,
+        categories: ['hop-dong'],
+        eventType: isRenewal ? 'Gia hạn HĐ' : 'Ký HĐ',
+        tone: isRenewal ? 'green' : 'blue',
+        diffText: diffParts.join(' · '),
+        summary: `${typeLabel} · ${termText}`,
+        refType: 'contract',
+        refId: c.id,
+        refCode: c.code,
+        actorLabel: '',
+        meta: metas.join(' · ')
+      });
+      if (c.status === 'cham-dut' && !hasTerminationEvent) {
+        items.push({
+          id: `con:${c.id}:end`,
+          date: String(c.terminatedAt || c.endDate || c.startDate || '').slice(0, 10),
+          sortOrder: 80,
+          categories: ['hop-dong'],
+          eventType: 'Chấm dứt HĐ',
+          tone: 'red',
+          diffText: 'Hiệu lực → Chấm dứt',
+          summary: `Chấm dứt ${typeLabel}`,
+          refType: 'contract',
+          refId: c.id,
+          refCode: c.code,
+          actorLabel: '',
+          meta: ''
+        });
+      }
+    });
+
+    // 4. Mốc vào làm (e.startDate)
+    if (validDate(e.startDate)) {
+      const earliestTransfer = approvedDecisions
+        .filter(d => d.kind === 'dieu-chuyen' && (d.before?.departmentId || d.fromDepartmentId))
+        .sort((a, b) => String(a.effectiveDate || '').localeCompare(String(b.effectiveDate || '')))[0];
+      const earliestTitleChange = approvedDecisions
+        .filter(d => ['bo-nhiem', 'mien-nhiem'].includes(d.kind) && d.before?.titleId)
+        .sort((a, b) => String(a.effectiveDate || '').localeCompare(String(b.effectiveDate || '')))[0];
+      const initDept = earliestTransfer?.before?.departmentId || earliestTransfer?.fromDepartmentId || e.departmentId;
+      const initTitle = earliestTitleChange?.before?.titleId || e.titleId;
+      const wpName = name('noi_lam_viec', e.workplaceId);
+      const mgrName = e.managerId ? person(e.managerId)?.name : '';
+      items.push({
+        id: `join:${e.id}:${e.startDate}`,
+        date: String(e.startDate).slice(0, 10),
+        sortOrder: 10,
+        categories: ['cong-tac'],
+        eventType: 'Vào làm',
+        tone: 'teal',
+        diffText: '',
+        summary: `Gia nhập công ty tại ${name('phong_ban', initDept)} · ${name('vi_tri_cong_viec', e.positionId)} (${name('chuc_vu', initTitle)})`,
+        refType: null,
+        refId: null,
+        refCode: null,
+        actorLabel: mgrName ? `Quản lý trực tiếp: ${mgrName}` : '',
+        meta: wpName !== '—' ? `Nơi làm việc: ${wpName}` : ''
+      });
+    }
+
+    // 5. Mốc nghỉ việc / chấm dứt HĐLĐ từ e.terminationDate (nếu chưa có QĐ chấm dứt)
+    if (validDate(e.terminationDate) && !hasTerminationEvent) {
+      items.push({
+        id: `term:${e.id}:${e.terminationDate}`,
+        date: String(e.terminationDate).slice(0, 10),
+        sortOrder: 90,
+        categories: ['cong-tac'],
+        eventType: 'Chấm dứt HĐLĐ',
+        tone: 'red',
+        diffText: 'Đang làm việc → Nghỉ việc',
+        summary: 'Kết thúc quá trình làm việc tại công ty.',
+        refType: null,
+        refId: null,
+        refCode: null,
+        actorLabel: '',
+        meta: ''
+      });
+    }
+
+    // Bỏ trùng và sắp xếp mới nhất trên cùng
+    const seenKeys = new Set();
+    return items.filter(it => {
+      if (!it.date) return false;
+      const key = it.refType && it.refId
+        ? `${it.refType}:${it.refId}:${it.eventType}:${it.date}`
+        : `${u.fold(it.eventType)}:${it.date}:${u.fold(it.diffText)}:${u.fold(it.summary)}`;
+      if (seenKeys.has(key)) return false;
+      seenKeys.add(key);
+      return true;
+    }).sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.sortOrder - a.sortOrder);
+  }
+
+  function tenureText(e) {
+    if (!validDate(e?.startDate)) return '—';
+    const end = e.status === 'nghi-viec' && validDate(e.terminationDate) ? e.terminationDate : u.today();
+    const totalDays = Math.max(0, u.diffDays(end, e.startDate));
+    const years = Math.floor(totalDays / 365);
+    const months = Math.floor((totalDays % 365) / 30);
+    if (years > 0 && months > 0) return `${years} năm ${months} tháng`;
+    if (years > 0) return `${years} năm`;
+    if (months > 0) return `${months} tháng`;
+    return `${totalDays} ngày`;
+  }
+
+  function renderWorkTimeline(e, target, { showSummary = false } = {}) {
+    const allItems = buildWorkTimeline(e);
+    const filterDefs = [
+      { id: 'all', label: 'Tất cả', empty: 'Chưa ghi nhận mốc nào trong quá trình làm việc.' },
+      { id: 'hop-dong', label: 'Hợp đồng', empty: 'Chưa có mốc hợp đồng lao động nào.' },
+      { id: 'quyet-dinh', label: 'Quyết định', empty: 'Chưa có quyết định nhân sự nào đã duyệt hoặc áp dụng.' },
+      { id: 'cong-tac', label: 'Công tác', empty: 'Chưa có mốc quá trình công tác nào.' }
+    ];
+    let activeFilter = 'all';
+    const countOf = fid => (fid === 'all' ? allItems.length : allItems.filter(it => it.categories.includes(fid)).length);
+
+    const summaryHTML = showSummary ? `<section class="fc-detail-section hs-work-overview">
+      <h4 class="fc-detail-heading">THÔNG TIN CÔNG VIỆC HIỆN TẠI</h4>
+      <div class="detail-grid fc-detail-grid">
+        ${fieldInfo('Phòng ban', name('phong_ban', e.departmentId))}
+        ${fieldInfo('Vị trí công việc', name('vi_tri_cong_viec', e.positionId))}
+        ${fieldInfo('Chức vụ', name('chuc_vu', e.titleId))}
+        ${fieldInfo('Nơi làm việc', name('noi_lam_viec', e.workplaceId))}
+        ${fieldInfo('Loại lao động', name('loai_lao_dong', e.laborTypeId))}
+        ${fieldInfo('Quản lý trực tiếp', person(e.managerId)?.name || '—')}
+        ${fieldInfo('Ngày vào làm', u.date(e.startDate))}
+        ${fieldInfo('Thâm niên', tenureText(e))}
+      </div>
+    </section>` : '';
+
+    target.innerHTML = `${summaryHTML}<section class="fc-detail-section hs-work-history-section">
+      <div class="hs-tl-head">
+        <h4 class="fc-detail-heading">QUÁ TRÌNH LÀM VIỆC</h4>
+        <div class="hs-tl-filters" role="tablist" aria-label="Lọc quá trình làm việc">
+          ${filterDefs.map(f => `<button type="button" role="tab" class="hs-tl-chip${f.id === activeFilter ? ' active' : ''}" aria-selected="${f.id === activeFilter}" data-tl-filter="${f.id}">${esc(f.label)} <span class="hs-tl-chip-count">${countOf(f.id)}</span></button>`).join('')}
+        </div>
+      </div>
+      <div class="hs-tl-body" data-hs-tl-body></div>
+    </section>`;
+
+    const listEl = $('[data-hs-tl-body]', target);
+    function renderList() {
+      const visible = activeFilter === 'all' ? allItems : allItems.filter(it => it.categories.includes(activeFilter));
+      if (!visible.length) {
+        const emptyText = filterDefs.find(f => f.id === activeFilter)?.empty || 'Chưa có dữ liệu quá trình làm việc.';
+        listEl.innerHTML = `<div class="hs-tl-empty">${ui.icon('history')}<div><strong>${esc(emptyText)}</strong><span>Các hợp đồng, quyết định đã duyệt và biến động nhân sự sẽ tự động cập nhật tại đây.</span></div></div>`;
+        return;
+      }
+      listEl.innerHTML = `<ol class="hs-tl-list">${visible.map(it => `<li class="hs-tl-item">
+        <time class="hs-tl-date">${u.date(it.date)}</time>
+        <span class="hs-tl-rail" aria-hidden="true"><span class="hs-tl-dot tone-${esc(it.tone)}"></span></span>
+        <div class="hs-tl-card">
+          <div class="hs-tl-top">
+            <span class="hs-tl-type tone-${esc(it.tone)}">${esc(it.eventType)}</span>
+            ${it.refCode && it.refId ? `<button type="button" class="hs-tl-ref" data-tl-ref-type="${esc(it.refType)}" data-tl-ref-id="${esc(it.refId)}">${ui.icon(it.refType === 'contract' ? 'contract' : 'file', 'xs')}<span>${esc(it.refCode)}</span></button>` : ''}
+          </div>
+          ${it.diffText ? `<div class="hs-tl-diff">${esc(it.diffText)}</div>` : ''}
+          ${it.summary ? `<p class="hs-tl-summary">${esc(it.summary)}</p>` : ''}
+          ${(it.actorLabel || it.meta) ? `<div class="hs-tl-meta">${[it.actorLabel, it.meta].filter(Boolean).map(m => `<span>${esc(m)}</span>`).join('<span class="hs-tl-sep">·</span>')}</div>` : ''}
+        </div>
+      </li>`).join('')}</ol>`;
+      $$('[data-tl-ref-id]', listEl).forEach(btn => {
+        btn.onclick = () => {
+          const refType = btn.dataset.tlRefType, refId = btn.dataset.tlRefId;
+          if (refType === 'contract') contractDetail(refId);
+          else if (refType === 'decision') decisionDetail(refId);
+        };
+      });
+    }
+
+    $$('[data-tl-filter]', target).forEach(btn => {
+      btn.onclick = () => {
+        activeFilter = btn.dataset.tlFilter;
+        $$('[data-tl-filter]', target).forEach(b => {
+          const on = b === btn;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', String(on));
+        });
+        renderList();
+      };
+    });
+    renderList();
+  }
+
   function employeeGeneral(e, target) {
+    const certSection = `<section class="fc-detail-section">
+      <h4 class="fc-detail-heading">CHỨNG CHỈ</h4>
+      <div class="hs-cert-list">${arr(e.certificates).map(c => `<p class="hs-cert-item">${esc(name('loai_chung_chi', c.typeId))} · <span class="muted">Ngày cấp ${u.date(c.issuedDate)}</span></p>`).join('') || '<p class="muted small" style="margin:0">Chưa cập nhật chứng chỉ.</p>'}</div>
+    </section>`;
     if (H.fieldConfig?.detailHTML) {
       const format = (field, row) => {
         const catalogs = { departmentId: 'phong_ban', positionId: 'vi_tri_cong_viec', titleId: 'chuc_vu', workplaceId: 'noi_lam_viec', laborTypeId: 'loai_lao_dong', educationId: 'trinh_do_hoc_van', passportIssuerId: 'noi_cap_ho_chieu' };
@@ -583,22 +928,22 @@
         if (field.name.endsWith('Id')) return Object.values(store.data.catalogs).flat().find(item => item.id === row[field.name])?.name || person(row[field.name])?.name;
         return undefined;
       };
-      target.innerHTML = H.fieldConfig.detailHTML('employee', e, format) + `<h3>Chứng chỉ</h3>${arr(e.certificates).map(c => `<p>${esc(name('loai_chung_chi', c.typeId))} · Ngày cấp ${u.date(c.issuedDate)}</p>`).join('') || '<p class="muted">Chưa cập nhật chứng chỉ.</p>'}`;
-      return;
+      target.innerHTML = `<div class="hs-general-stack">${H.fieldConfig.detailHTML('employee', e, format)}${certSection}<div data-hs-work-timeline></div></div>`;
+    } else {
+      target.innerHTML = `<div class="hs-general-stack"><section class="fc-detail-section"><h4 class="fc-detail-heading">THÔNG TIN CHUNG</h4><div class="detail-grid fc-detail-grid">${[
+        ['Mã nhân sự', e.code], ['Họ tên', e.name], ['Giới tính', e.gender], ['Ngày sinh', u.date(e.dob)], ['Điện thoại', e.phone], ['Email', e.email],
+        ['CCCD', e.cccd], ['Ngày cấp CCCD', u.date(e.cccdDate)], ['Nơi cấp CCCD', e.cccdPlace], ['Số hộ chiếu', e.passportNumber], ['Nơi cấp hộ chiếu', name('noi_cap_ho_chieu', e.passportIssuerId)],
+        ['Trình độ học vấn', name('trinh_do_hoc_van', e.educationId)], ['Địa chỉ', e.address], ['Phòng ban', name('phong_ban', e.departmentId)],
+        ['Vị trí', name('vi_tri_cong_viec', e.positionId)], ['Chức vụ', name('chuc_vu', e.titleId)], ['Nơi làm việc', name('noi_lam_viec', e.workplaceId)], ['Loại lao động', name('loai_lao_dong', e.laborTypeId)],
+        ['Quản lý', person(e.managerId)?.name], ['Ngày vào làm', u.date(e.startDate)], ['Trạng thái', employeeStatuses[e.status]], ['Quỹ phép còn lại', `${u.number(e.leaveQuota)} ngày`]
+      ].map(([k, v]) => fieldInfo(k, v)).join('')}</div></section>${certSection}<div data-hs-work-timeline></div></div>`;
     }
-    target.innerHTML = `<section class="panel panel-pad"><div class="detail-grid">${[
-      ['Mã nhân sự', e.code], ['Họ tên', e.name], ['Giới tính', e.gender], ['Ngày sinh', u.date(e.dob)], ['Điện thoại', e.phone], ['Email', e.email],
-      ['CCCD', e.cccd], ['Ngày cấp CCCD', u.date(e.cccdDate)], ['Nơi cấp CCCD', e.cccdPlace], ['Số hộ chiếu', e.passportNumber], ['Nơi cấp hộ chiếu', name('noi_cap_ho_chieu', e.passportIssuerId)],
-      ['Trình độ học vấn', name('trinh_do_hoc_van', e.educationId)], ['Địa chỉ', e.address], ['Phòng ban', name('phong_ban', e.departmentId)],
-      ['Vị trí', name('vi_tri_cong_viec', e.positionId)], ['Chức vụ', name('chuc_vu', e.titleId)], ['Nơi làm việc', name('noi_lam_viec', e.workplaceId)], ['Loại lao động', name('loai_lao_dong', e.laborTypeId)],
-      ['Quản lý', person(e.managerId)?.name], ['Ngày vào làm', u.date(e.startDate)], ['Trạng thái', employeeStatuses[e.status]], ['Quỹ phép còn lại', `${u.number(e.leaveQuota)} ngày`]
-    ].map(([k, v]) => fieldInfo(k, v)).join('')}</div><hr class="section-divider"><h3>Chứng chỉ</h3>${arr(e.certificates).map(c => `<p>${esc(name('loai_chung_chi', c.typeId))} · Ngày cấp ${u.date(c.issuedDate)}</p>`).join('') || '<p class="muted">Chưa cập nhật chứng chỉ.</p>'}</section>`;
+    renderWorkTimeline(e, $('[data-hs-work-timeline]', target), { showSummary: false });
   }
 
   function workHistory(e, target) {
-    const history = arr(e.workHistory);
-    const derived = store.list('decisions').filter(d => d.employeeId === e.id && d.status === 'da-duyet' && d.effectiveDate <= u.today() && !history.some(h => h.decisionId === d.id)).map(d => ({ at: d.effectiveDate, by: d.signerId, action: kinds[d.kind]?.label, note: `${d.code} · ${d.content}${d.toDepartmentId ? ` · Phòng ban: ${name('phong_ban', d.toDepartmentId)}` : ''}${d.toTitleId ? ` · Chức vụ: ${name('chuc_vu', d.toTitleId)}` : ''}` }));
-    target.innerHTML = `<section class="panel panel-pad"><h3>Lịch sử công việc</h3>${ui.timeline([...derived, ...history.map(h => ({ ...h, note: `${h.note}${h.before?.departmentId !== h.after?.departmentId ? ` · ${name('phong_ban', h.before?.departmentId)} → ${name('phong_ban', h.after?.departmentId)}` : ''}${h.before?.titleId !== h.after?.titleId ? ` · ${name('chuc_vu', h.before?.titleId)} → ${name('chuc_vu', h.after?.titleId)}` : ''}` }))].sort((a, b) => String(a.at).localeCompare(String(b.at))))}</section>`;
+    target.innerHTML = '<div class="hs-general-stack" data-hs-work-full></div>';
+    renderWorkTimeline(e, $('[data-hs-work-full]', target), { showSummary: true });
   }
 
   function proceduresTab(e, target) {
@@ -701,7 +1046,7 @@
     container.innerHTML = (employeeId && session.isHR ? `<div class="hs-section-title"><h3>Hợp đồng lao động</h3><div class="hs-tab-actions">${canRenew ? action('Gia hạn hợp đồng', 'renew-contract') : ''}${action('Tạo hợp đồng', 'create-contract', true)}</div></div>` : '') + '<div data-hs-contract-table></div>';
     const table = ui.dataTable($('[data-hs-contract-table]', container), {
       rows: () => store.list('contracts').filter(c => (!employeeId || c.employeeId === employeeId) && canSeeEmployee(person(c.employeeId))),
-      columns: contractColumns(),
+      columns: employeeId ? contractColumns().filter(c => c.key !== 'employeeId') : contractColumns(),
       rowActions: contractActions(),
       filename: 'aceo-hop-dong.csv',
       searchText: c => `${c.code} ${person(c.employeeId)?.name} ${person(c.employeeId)?.code} ${name('loai_hop_dong', c.typeId)}`,
@@ -923,8 +1268,7 @@
 
   function contractPrint(c) {
     if (!canSeeEmployee(person(c.employeeId))) return fail('Không có quyền xem.');
-    const view = ui.modal({ title: `Bản in ${c.code}`, footer: action('Đóng', 'close') + action('In hợp đồng', 'print', true) });
-    view.el.querySelector('.modal').style.width = '860px';
+    const view = ui.modal({ size: 'lg', title: `Bản in ${c.code}`, footer: action('Đóng', 'close') + action('In hợp đồng', 'print', true) });
     const sheet = contractPrintHTML(c);
     view.body.innerHTML = sheet;
     $('[data-hs-close]', view.el).onclick = view.close;
@@ -1036,7 +1380,8 @@
         const icons = ['reward', 'discipline', 'transfer', 'appoint', 'dismiss', 'briefcase', 'offboard'];
         const tones = ['green', 'orange', 'blue', 'purple', 'orange', 'blue', 'red'];
         const order = ['khen-thuong', 'ky-luat', 'dieu-chuyen', 'bo-nhiem', 'mien-nhiem', 'tiep-nhan', 'cham-dut-hdld'];
-        const pop = ui.openPopover(event.currentTarget, `<div class="popover-title">Tạo quyết định</div><div class="popover-list" role="menu">${order.map((key, i) => `<button type="button" class="popover-item" role="menuitem" data-decision-kind="${key}"><span class="tone-${tones[i]}">${ui.icon(icons[i])}</span><span>${key === 'cham-dut-hdld' ? 'Chấm dứt HĐLĐ / Thôi việc' : esc(kinds[key].label)}</span></button>`).join('')}</div>`, { width: 280, align: 'right' });
+        const anchor = event.currentTarget.closest('.ws-add-split') || event.currentTarget;
+        const pop = ui.openPopover(anchor, `<div class="popover-title">Tạo quyết định</div><div class="popover-list" role="menu">${order.map((key, i) => `<button type="button" class="popover-item" role="menuitem" data-decision-kind="${key}"><span class="tone-${tones[i]}">${ui.icon(icons[i])}</span><span>${key === 'cham-dut-hdld' ? 'Chấm dứt HĐLĐ / Thôi việc' : esc(kinds[key].label)}</span></button>`).join('')}</div>`, { width: 235, align: 'right', className: 'decision-menu-pop' });
         $$('[data-decision-kind]', pop).forEach(button => button.onclick = () => {
           const selected = button.dataset.decisionKind; ui.closePopovers();
           if (!session.isHR || person(employeeId)?.status === 'nghi-viec') return;
@@ -1053,7 +1398,7 @@
     }
     return ui.dataTable($('[data-hs-decision-table]', container), {
       rows: () => store.list('decisions').filter(d => (!kind || d.kind === kind) && (!employeeId || d.employeeId === employeeId) && canSeeEmployee(person(d.employeeId))),
-      columns: decisionColumns(),
+      columns: employeeId ? decisionColumns().filter(c => c.key !== 'employeeId') : decisionColumns(),
       rowActions: decisionActions(),
       filename: 'aceo-quyet-dinh.csv',
       searchText: d => `${d.code} ${person(d.employeeId)?.name} ${d.content}`,
@@ -1446,7 +1791,7 @@
           }
         });
         view.close(); ui.toast('Đã lưu danh mục.'); table.refresh();
-      });
+      }, { size: 'md' });
       if (record) {
         dialog.view.footer.insertAdjacentHTML('afterbegin', '<button class="button danger" style="margin-right:auto" data-hs-delete>Xoá</button>');
         $('[data-hs-delete]', dialog.view.el).onclick = async () => {
@@ -1572,7 +1917,7 @@
   const catalogLink = key => ({ label: labels[key], path: `ho-so/cai-dat/danh-muc/${key.replace(/_/g, '-')}` });
   const settingsLink = group => ({ label: `Quy tắc & mã ${{ employee: 'hồ sơ', contract: 'hợp đồng', decision: 'quyết định' }[group]}`, path: `ho-so/cai-dat/${group}` });
 
-  H.hoSo = { employeeActions, contractActions, decisionActions, employeeColumns, currentContract, employeeHasData, employeeExpanded, kinds, definitions, settings, ensureDefaults, canSeeEmployee, canSeeSalary, nextCode, contractEndDate, minimumSalary, checkMinimumSalary, validateContract, contractState, expiring, decisionValidation, transitionDecision, processDueDecisions, procedureSnapshot, startProcedure, employeeForm, employeeDetail, contractForm, contractDetail, decisionForm, decisionDetail };
+  H.hoSo = { employeeActions, contractActions, decisionActions, employeeColumns, currentContract, employeeHasData, employeeExpanded, buildWorkTimeline, kinds, definitions, settings, ensureDefaults, canSeeEmployee, canSeeSalary, nextCode, contractEndDate, minimumSalary, checkMinimumSalary, validateContract, contractState, expiring, decisionValidation, transitionDecision, processDueDecisions, procedureSnapshot, startProcedure, employeeForm, employeeDetail, contractForm, contractDetail, decisionForm, decisionDetail };
   ensureDefaults();
 
   H.registerModule({

@@ -179,7 +179,7 @@
 /* ========== TWO-COLUMN DESIGNER LAYOUT (60% / 40%) ========== */
 .fc-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1.48fr) minmax(320px, 1fr);
+  grid-template-columns: minmax(0, 1.45fr) minmax(360px, 1fr);
   gap: 14px;
   align-items: start;
 }
@@ -365,7 +365,7 @@
   font-weight: var(--aceo-weight-bold);
   color: var(--aceo-text);
   min-width: 110px;
-  max-width: 280px;
+  max-width: 360px;
   flex: 1;
 }
 
@@ -569,7 +569,7 @@
   color: var(--aceo-text);
   min-width: 110px;
   flex: 1 1 130px;
-  max-width: 240px;
+  max-width: 360px;
 }
 
 .fc-field-label-input:hover:not(:disabled) {
@@ -803,6 +803,7 @@
 .fc-preview-col {
   position: sticky;
   top: calc(var(--aceo-header-h) + var(--aceo-pagebar-h) + 12px);
+  height: calc(100vh - var(--aceo-header-h) - var(--aceo-pagebar-h) - 24px);
   max-height: calc(100vh - var(--aceo-header-h) - var(--aceo-pagebar-h) - 24px);
   display: flex;
   flex-direction: column;
@@ -895,8 +896,8 @@
 .fc-preview-body {
   padding: 14px;
   overflow-y: auto;
-  flex: 1;
-  min-height: 240px;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .fc-preview-body .form-grid {
@@ -1108,10 +1109,13 @@
 }
 
 .fc-proc-sidebar {
+  position: sticky;
+  top: calc(var(--aceo-header-h) + var(--aceo-pagebar-h) + 12px);
+  max-height: calc(100vh - var(--aceo-header-h) - var(--aceo-pagebar-h) - 24px);
+  overflow-y: auto;
   background: var(--aceo-surface);
   border: 1px solid var(--aceo-border);
   border-radius: var(--aceo-radius-md);
-  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
@@ -1493,11 +1497,17 @@
 
   .fc-preview-col {
     position: static;
+    height: auto;
     max-height: none;
   }
 
   .fc-proc-layout {
     grid-template-columns: 1fr;
+  }
+
+  .fc-proc-sidebar {
+    position: static;
+    max-height: none;
   }
 
   .fc-proc-list {
