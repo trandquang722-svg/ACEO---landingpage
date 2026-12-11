@@ -33,12 +33,12 @@ window.HRM_SEED = {
   },
   catalogs: {
     loai_nghi: [
-      { id: "LN01", code: "PHEP_NAM", name: "Nghỉ phép năm", active: true, paid: true, useLeaveQuota: true, note: "Trừ trực tiếp vào quỹ phép năm" },
-      { id: "LN02", code: "NGHI_BU", name: "Nghỉ bù", active: true, paid: true, useLeaveQuota: false, note: "Quy đổi từ thời gian làm thêm giờ" },
-      { id: "LN03", code: "KHONG_LUONG", name: "Nghỉ không lương", active: true, paid: false, useLeaveQuota: false, note: "Không tính công hưởng lương" },
-      { id: "LN04", code: "VR_KET_HON", name: "Nghỉ việc riêng có lương (Kết hôn)", active: true, paid: true, useLeaveQuota: false, note: "Bản thân kết hôn được nghỉ 3 ngày hưởng nguyên lương" },
-      { id: "LN05", code: "VR_TANG_CHE", name: "Nghỉ việc riêng có lương (Tang chế)", active: true, paid: true, useLeaveQuota: false, note: "Nghỉ theo quy định Bộ luật Lao động" },
-      { id: "LN06", code: "NGHI_OM_BHXH", name: "Nghỉ ốm hưởng BHXH", active: true, paid: false, useLeaveQuota: false, note: "Cần giấy chứng nhận nghỉ việc hưởng BHXH" }
+      { id: "LN01", code: "PHEP_NAM", name: "Nghỉ phép năm", active: true, symbol: "P", paid: true, useLeaveQuota: true, note: "Trừ trực tiếp vào quỹ phép năm" },
+      { id: "LN02", code: "NGHI_BU", name: "Nghỉ bù", active: true, symbol: "NB", paid: true, useLeaveQuota: false, note: "Quy đổi từ thời gian làm thêm giờ" },
+      { id: "LN03", code: "KHONG_LUONG", name: "Nghỉ không lương", active: true, symbol: "KL", paid: false, useLeaveQuota: false, note: "Không tính công hưởng lương" },
+      { id: "LN04", code: "VR_KET_HON", name: "Nghỉ việc riêng có lương (Kết hôn)", active: true, symbol: "R", paid: true, useLeaveQuota: false, note: "Bản thân kết hôn được nghỉ 3 ngày hưởng nguyên lương" },
+      { id: "LN05", code: "VR_TANG_CHE", name: "Nghỉ việc riêng có lương (Tang chế)", active: true, symbol: "R", paid: true, useLeaveQuota: false, note: "Nghỉ theo quy định Bộ luật Lao động" },
+      { id: "LN06", code: "NGHI_OM_BHXH", name: "Nghỉ ốm hưởng BHXH", active: true, symbol: "Ô", paid: false, useLeaveQuota: false, note: "Cần giấy chứng nhận nghỉ việc hưởng BHXH" }
     ],
     ly_do_xin_nghi: [
       { id: "LDXN01", code: "VIEC_GD", name: "Giải quyết việc gia đình", active: true },
@@ -49,11 +49,11 @@ window.HRM_SEED = {
       { id: "LDXN06", code: "THU_TUC_HC", name: "Làm thủ tục hành chính cá nhân", active: true }
     ],
     ly_do_vang_mat: [
-      { id: "LDVM01", code: "GAP_KH", name: "Gặp khách hàng / đối tác bên ngoài", active: true },
-      { id: "LDVM02", code: "NGAN_HANG", name: "Giao dịch ngân hàng / cơ quan thuế", active: true },
-      { id: "LDVM03", code: "KHAM_DOT_XUAT", name: "Khám bệnh đột xuất trong giờ", active: true },
-      { id: "LDVM04", code: "VIEC_GAP_GD", name: "Đưa đón con / việc gia đình gấp", active: true },
-      { id: "LDVM05", code: "GIAO_HO_SO", name: "Giao nhận hồ sơ, chứng từ", active: true }
+      { id: "LDVM01", code: "GAP_KH", name: "Gặp khách hàng / đối tác bên ngoài", active: true, countAsWork: true },
+      { id: "LDVM02", code: "NGAN_HANG", name: "Giao dịch ngân hàng / cơ quan thuế", active: true, countAsWork: true },
+      { id: "LDVM03", code: "KHAM_DOT_XUAT", name: "Khám bệnh đột xuất trong giờ", active: true, countAsWork: false },
+      { id: "LDVM04", code: "VIEC_GAP_GD", name: "Đưa đón con / việc gia đình gấp", active: true, countAsWork: false },
+      { id: "LDVM05", code: "GIAO_HO_SO", name: "Giao nhận hồ sơ, chứng từ", active: true, countAsWork: true }
     ],
     ly_do_checkin_out: [
       { id: "LDCI01", code: "QUEN_VAO", name: "Quên chấm công khi đến", active: true },
@@ -70,11 +70,12 @@ window.HRM_SEED = {
       { id: "LDCT05", code: "KIEM_KE_CN", name: "Kiểm kê kho & làm việc tại chi nhánh", active: true }
     ],
     ly_do_che_do: [
-      { id: "LDCD01", code: "THAI_SAN", name: "Nghỉ chế độ thai sản sinh con", active: true },
-      { id: "LDCD02", code: "KHAM_THAI", name: "Nghỉ khám thai định kỳ", active: true },
-      { id: "LDCD03", code: "VO_SINH_CON", name: "Nghỉ chế độ nam khi vợ sinh con", active: true },
-      { id: "LDCD04", code: "DUONG_SUC", name: "Dưỡng sức phục hồi sức khỏe sau ốm đau", active: true },
-      { id: "LDCD05", code: "OM_DAI_NGAY", name: "Nghỉ ốm dài ngày hưởng chế độ BHXH", active: true }
+      { id: "LDCD01", code: "THAI_SAN", name: "Nghỉ chế độ thai sản sinh con", active: true, mode: "nghi-bhxh", symbol: "TS", minutes: 0 },
+      { id: "LDCD02", code: "KHAM_THAI", name: "Nghỉ khám thai định kỳ", active: true, mode: "nghi-bhxh", symbol: "TS", minutes: 0 },
+      { id: "LDCD03", code: "VO_SINH_CON", name: "Nghỉ chế độ nam khi vợ sinh con", active: true, mode: "nghi-bhxh", symbol: "TS", minutes: 0 },
+      { id: "LDCD04", code: "DUONG_SUC", name: "Dưỡng sức phục hồi sức khỏe sau ốm đau", active: true, mode: "nghi-bhxh", symbol: "Ô", minutes: 0 },
+      { id: "LDCD05", code: "OM_DAI_NGAY", name: "Nghỉ ốm dài ngày hưởng chế độ BHXH", active: true, mode: "nghi-bhxh", symbol: "Ô", minutes: 0 },
+      { id: "LDCD06", code: "NUOI_CON_NHO", name: "Nuôi con nhỏ dưới 12 tháng (nghỉ 60 phút/ngày)", active: true, mode: "giam-gio", symbol: "CĐ", minutes: 60 }
     ],
     ly_do_thoi_viec: [
       { id: "LDTV01", code: "DINH_HUONG", name: "Thay đổi định hướng nghề nghiệp", active: true },
@@ -109,7 +110,8 @@ window.HRM_SEED = {
       { id: "CA02", code: "HC_T7", name: "Ca sáng Thứ 7 (08:00 – 12:00)", active: true, start: "08:00", end: "12:00", workDays: 0.5 },
       { id: "CA03", code: "CA_SANG", name: "Ca sáng sản xuất (06:00 – 14:00)", active: true, start: "06:00", end: "14:00", breakStart: "10:30", breakEnd: "11:00", workDays: 1 },
       { id: "CA04", code: "CA_CHIEU", name: "Ca chiều sản xuất (14:00 – 22:00)", active: true, start: "14:00", end: "22:00", breakStart: "18:00", breakEnd: "18:30", workDays: 1 },
-      { id: "CA05", code: "CA_DEM", name: "Ca đêm sản xuất (22:00 – 06:00)", active: true, start: "22:00", end: "06:00", breakStart: "02:00", breakEnd: "02:30", workDays: 1, note: "Tính phụ cấp ca đêm theo quy định" }
+      { id: "CA05", code: "CA_DEM", name: "Ca đêm sản xuất (22:00 – 06:00)", active: true, start: "22:00", end: "06:00", breakStart: "02:00", breakEnd: "02:30", workDays: 1, note: "Tính phụ cấp ca đêm theo quy định" },
+      { id: "CA06", code: "CA_CT", name: "Ca công trường (07:00 – 16:30)", active: true, start: "07:00", end: "16:30", breakStart: "11:00", breakEnd: "12:30", workDays: 1, note: "Áp dụng cho đội thi công tại công trình" }
     ],
     phong_ban: [
       { id: "PB01", code: "BGD", name: "Ban Giám đốc", active: true },
@@ -118,7 +120,8 @@ window.HRM_SEED = {
       { id: "PB04", code: "KD", name: "Phòng Kinh doanh", active: true, parentId: "PB01" },
       { id: "PB05", code: "SX", name: "Khối Sản xuất", active: true, parentId: "PB01" },
       { id: "PB06", code: "KV", name: "Phòng Kho vận", active: true, parentId: "PB01" },
-      { id: "PB07", code: "CNTT", name: "Phòng Công nghệ thông tin", active: true, parentId: "PB01" }
+      { id: "PB07", code: "CNTT", name: "Phòng Công nghệ thông tin", active: true, parentId: "PB01" },
+      { id: "PB08", code: "DTC", name: "Đội thi công công trình", active: true, parentId: "PB01" }
     ],
     vi_tri_cong_viec: [
       { id: "VT01", code: "GD_DH", name: "Điều hành doanh nghiệp", active: true, departmentId: "PB01" },
@@ -130,7 +133,9 @@ window.HRM_SEED = {
       { id: "VT07", code: "KS_SX", name: "Kỹ sư vận hành sản xuất", active: true, departmentId: "PB05" },
       { id: "VT08", code: "NV_QC", name: "Nhân viên Kiểm soát chất lượng (QC)", active: true, departmentId: "PB05" },
       { id: "VT09", code: "NV_KHO", name: "Nhân viên Quản lý kho & Điều vận", active: true, departmentId: "PB06" },
-      { id: "VT10", code: "KS_PM", name: "Kỹ sư Phát triển phần mềm", active: true, departmentId: "PB07" }
+      { id: "VT10", code: "KS_PM", name: "Kỹ sư Phát triển phần mềm", active: true, departmentId: "PB07" },
+      { id: "VT11", code: "DT_TC", name: "Đội trưởng thi công", active: true, departmentId: "PB08" },
+      { id: "VT12", code: "THO_XD", name: "Thợ xây dựng", active: true, departmentId: "PB08" }
     ],
     chuc_vu: [
       { id: "CV01", code: "GD", name: "Giám đốc", active: true, level: 1 },
@@ -299,7 +304,8 @@ window.HRM_SEED = {
       { id: "HTL01", code: "LUONG_THANG", name: "Lương theo thời gian (tháng)", active: true },
       { id: "HTL02", code: "LUONG_3P", name: "Lương 3P (Vị trí – Năng lực – Hiệu suất)", active: true },
       { id: "HTL03", code: "LUONG_DOANH_SO", name: "Lương cơ bản + Hoa hồng doanh số", active: true },
-      { id: "HTL04", code: "LUONG_SAN_PHAM", name: "Lương theo sản phẩm / ca kíp", active: true }
+      { id: "HTL04", code: "LUONG_SAN_PHAM", name: "Lương theo sản phẩm / ca kíp", active: true },
+      { id: "HTL05", code: "LUONG_CONG_NHAT", name: "Lương ngày (công nhật)", active: true }
     ],
     ngach_bac_luong: [
       { id: "NBL01", code: "QL_B1", name: "Ngạch Quản lý – Bậc 1", active: true, grade: "QL", step: 1, coefficient: 3.2 },
@@ -356,17 +362,52 @@ window.HRM_SEED = {
       { id: "CD03", code: "HET_HAN_HD", name: "Hết hạn hợp đồng lao động không gia hạn", active: true },
       { id: "CD04", code: "KHONG_DAT_TV", name: "Không đạt yêu cầu trong thời gian thử việc", active: true },
       { id: "CD05", code: "THAY_DOI_CO_CAU", name: "Chấm dứt do tái cơ cấu vị trí công việc", active: true }
+    ],
+    chinh_sach_cham_cong: [
+      { id: "CSCC01", code: "VAN_PHONG", name: "Văn phòng", active: true, description: "Giờ hành chính thứ 2 – thứ 6, sáng thứ 7.", week: [null, "CA01", "CA01", "CA01", "CA01", "CA01", "CA02"], graceLate: 5, graceEarly: 5, lateMode: "ghi-nhan", fullPct: 75, halfPct: 40, chuyenCan: { enabled: true, amount: 500000, maxTimes: 3, maxMinutes: 30 }, standard: "lich-ca", standardDays: 26, compLeave: true, requireProject: false, sources: ["may", "app", "qr"] },
+      { id: "CSCC02", code: "NHA_MAY_3_CA", name: "Nhà máy 3 ca", active: true, description: "Xoay ca sáng – chiều – đêm theo tuần, thứ 2 – thứ 7.", week: [null, "CA03", "CA03", "CA03", "CA03", "CA03", "CA03"], rotation: { shifts: ["CA03", "CA04", "CA05"], period: "week" }, graceLate: 5, graceEarly: 5, lateMode: "ghi-nhan", fullPct: 75, halfPct: 40, chuyenCan: { enabled: true, amount: 400000, maxTimes: 2, maxMinutes: 20 }, standard: "lich-ca", standardDays: 26, compLeave: true, requireProject: false, sources: ["may", "qr"] },
+      { id: "CSCC03", code: "CONG_TRUONG", name: "Công trường", active: true, description: "Đội thi công làm thứ 2 – thứ 7 tại công trình, mỗi ngày công gắn công trình.", week: [null, "CA06", "CA06", "CA06", "CA06", "CA06", "CA06"], graceLate: 10, graceEarly: 10, lateMode: "ghi-nhan", fullPct: 75, halfPct: 40, chuyenCan: { enabled: false, amount: 0, maxTimes: 0, maxMinutes: 0 }, standard: "lich-ca", standardDays: 26, compLeave: false, requireProject: true, sources: ["qr", "app"] }
+    ],
+    cong_trinh: [
+      { id: "CT01", code: "NMBN-GD2", name: "Mở rộng Nhà máy Bắc Ninh – giai đoạn 2", active: true, address: "Khu công nghiệp tại tỉnh Bắc Ninh", managerId: "E033", from: "2026-08-01", to: "2027-03-31", status: "dang-thi-cong" },
+      { id: "CT02", code: "VPHCM-CT", name: "Cải tạo văn phòng Chi nhánh TP. Hồ Chí Minh", active: true, address: "Khu văn phòng Quận 3, TP. Hồ Chí Minh", managerId: "E033", from: "2026-11-15", to: "2027-01-20", status: "dang-thi-cong" },
+      { id: "CT03", code: "KHO-HY", name: "Kho lạnh Hưng Yên", active: true, address: "Khu công nghiệp tại tỉnh Hưng Yên", managerId: "E033", from: "2027-02-01", to: "2027-09-30", status: "tam-dung" }
+    ],
+    diem_cham_cong: [
+      { id: "DCC01", code: "FACE-VPHN", name: "Máy FaceID – Văn phòng Hà Nội", active: true, type: "may", workplaceId: "NLV01" },
+      { id: "DCC02", code: "VT-CNHCM", name: "Máy vân tay – Chi nhánh TP. HCM", active: true, type: "may", workplaceId: "NLV02" },
+      { id: "DCC03", code: "FACE-NMBN", name: "Máy FaceID – Cổng Nhà máy Bắc Ninh", active: true, type: "may", workplaceId: "NLV03" },
+      { id: "DCC04", code: "QR-CT01", name: "QR cổng công trường Nhà máy Bắc Ninh GĐ2", active: true, type: "qr", workplaceId: "NLV03", projectId: "CT01" },
+      { id: "DCC05", code: "GPS-CT02", name: "Vùng GPS công trình Văn phòng TP. HCM", active: true, type: "gps", workplaceId: "NLV02", projectId: "CT02", radius: 150 },
+      { id: "DCC06", code: "QR-VPHN", name: "QR lễ tân – Văn phòng Hà Nội", active: true, type: "qr", workplaceId: "NLV01" },
+      { id: "DCC07", code: "APP-GPS", name: "App chấm công – GPS khách hàng", active: true, type: "gps", radius: 300 }
+    ],
+    ky_hieu_cong: [
+      { id: "KHC01", code: "X", name: "Đi làm đủ ca", active: true, color: "#13864F", paidPct: 100, group: "di-lam" },
+      { id: "KHC02", code: "X/2", name: "Làm nửa ca", active: true, color: "#13864F", paidPct: 50, group: "di-lam" },
+      { id: "KHC03", code: "P", name: "Nghỉ phép năm", active: true, color: "#0A74BB", paidPct: 100, group: "nghi-co-luong" },
+      { id: "KHC04", code: "NB", name: "Nghỉ bù", active: true, color: "#0A74BB", paidPct: 100, group: "nghi-co-luong" },
+      { id: "KHC05", code: "R", name: "Việc riêng có lương", active: true, color: "#0A74BB", paidPct: 100, group: "nghi-co-luong" },
+      { id: "KHC06", code: "KL", name: "Nghỉ không lương", active: true, color: "#DB3543", paidPct: 0, group: "nghi-khong-luong" },
+      { id: "KHC07", code: "Ô", name: "Ốm hưởng BHXH", active: true, color: "#7952B3", paidPct: 0, group: "bhxh" },
+      { id: "KHC08", code: "TS", name: "Thai sản, chế độ BHXH", active: true, color: "#7952B3", paidPct: 0, group: "bhxh" },
+      { id: "KHC09", code: "CT", name: "Công tác", active: true, color: "#0685D6", paidPct: 100, group: "di-lam" },
+      { id: "KHC10", code: "L", name: "Nghỉ lễ, Tết", active: true, color: "#BD7600", paidPct: 100, group: "nghi-co-luong" },
+      { id: "KHC11", code: "NV", name: "Ngừng việc", active: true, color: "#5B6573", paidPct: 100, group: "khac" },
+      { id: "KHC12", code: "V", name: "Vắng không lý do", active: true, color: "#DB3543", paidPct: 0, group: "nghi-khong-luong" },
+      { id: "KHC13", code: "?", name: "Thiếu giờ vào hoặc ra", active: true, color: "#BD7600", paidPct: 0, group: "khac" },
+      { id: "KHC14", code: "CĐ", name: "Làm theo chế độ giảm giờ", active: true, color: "#7952B3", paidPct: 100, group: "di-lam" }
     ]
   },
   employees: [
     { id: "E001", code: "NV001", name: "Phạm Minh Anh", gender: "Nữ", dob: "1990-05-14", phone: "0912340101", email: "anh.pm@demo.aceo.vn", departmentId: "PB02", positionId: "VT02", titleId: "CV03", workplaceId: "NLV01", laborTypeId: "LLD01", educationId: "TDHV01", managerId: "E002", startDate: "2021-03-01", status: "chinh-thuc", leaveQuota: 7.5, avatarColor: "#2563EB" },
     { id: "E002", code: "NV002", name: "Nguyễn Hoàng Minh", gender: "Nam", dob: "1982-11-20", phone: "0912340102", email: "minh.nh@demo.aceo.vn", departmentId: "PB01", positionId: "VT01", titleId: "CV01", workplaceId: "NLV01", laborTypeId: "LLD01", educationId: "TDHV01", managerId: null, startDate: "2019-01-10", status: "chinh-thuc", leaveQuota: 10, avatarColor: "#1E40AF" },
     { id: "E003", code: "NV003", name: "Trần Thị Thanh Hà", gender: "Nữ", dob: "1985-08-03", phone: "0912340103", email: "ha.ttt@demo.aceo.vn", departmentId: "PB01", positionId: "VT01", titleId: "CV02", workplaceId: "NLV01", laborTypeId: "LLD01", educationId: "TDHV01", managerId: "E002", startDate: "2019-06-15", status: "chinh-thuc", leaveQuota: 9, avatarColor: "#7C3AED" },
-    { id: "E004", code: "NV004", name: "Lê Quốc Bảo", gender: "Nam", dob: "1995-02-18", phone: "0912340104", email: "bao.lq@demo.aceo.vn", departmentId: "PB02", positionId: "VT02", titleId: "CV06", workplaceId: "NLV01", laborTypeId: "LLD01", educationId: "TDHV02", managerId: "E001", startDate: "2023-04-10", status: "chinh-thuc", leaveQuota: 6, avatarColor: "#0891B2" },
+    { id: "E004", code: "NV004", name: "Lê Quốc Bảo", gender: "Nam", dob: "1995-02-18", phone: "0912340104", email: "bao.lq@demo.aceo.vn", departmentId: "PB02", positionId: "VT02", titleId: "CV06", workplaceId: "NLV01", laborTypeId: "LLD01", educationId: "TDHV02", managerId: "E001", startDate: "2023-04-10", status: "chinh-thuc", leaveQuota: 6, compLeaveHours: 8, avatarColor: "#0891B2" },
     { id: "E005", code: "NV005", name: "Đỗ Thị Thu Trang", gender: "Nữ", dob: "1996-09-25", phone: "0912340105", email: "trang.dtt@demo.aceo.vn", departmentId: "PB02", positionId: "VT03", titleId: "CV06", workplaceId: "NLV01", laborTypeId: "LLD01", educationId: "TDHV02", managerId: "E001", startDate: "2024-02-15", status: "chinh-thuc", leaveQuota: 5.5, avatarColor: "#DB2777" },
     { id: "E006", code: "NV006", name: "Vũ Thị Ngọc Lan", gender: "Nữ", dob: "1999-07-12", phone: "0912340106", email: "lan.vtn@demo.aceo.vn", departmentId: "PB02", positionId: "VT03", titleId: "CV06", workplaceId: "NLV02", laborTypeId: "LLD03", educationId: "TDHV02", managerId: "E001", startDate: "2026-11-16", status: "thu-viec", leaveQuota: 0, avatarColor: "#EC4899" },
     { id: "E007", code: "NV007", name: "Hoàng Thị Kim Dung", gender: "Nữ", dob: "1986-04-09", phone: "0912340107", email: "dung.htk@demo.aceo.vn", departmentId: "PB03", positionId: "VT04", titleId: "CV03", workplaceId: "NLV01", laborTypeId: "LLD01", educationId: "TDHV02", managerId: "E002", startDate: "2020-05-04", status: "chinh-thuc", leaveQuota: 8, avatarColor: "#059669" },
-    { id: "E008", code: "NV008", name: "Bùi Đức Thắng", gender: "Nam", dob: "1991-12-01", phone: "0912340108", email: "thang.bd@demo.aceo.vn", departmentId: "PB03", positionId: "VT04", titleId: "CV04", workplaceId: "NLV01", laborTypeId: "LLD01", educationId: "TDHV02", managerId: "E007", startDate: "2021-09-06", status: "chinh-thuc", leaveQuota: 6.5, avatarColor: "#0D9488" },
+    { id: "E008", code: "NV008", name: "Bùi Đức Thắng", gender: "Nam", dob: "1991-12-01", phone: "0912340108", email: "thang.bd@demo.aceo.vn", departmentId: "PB03", positionId: "VT04", titleId: "CV04", workplaceId: "NLV01", laborTypeId: "LLD01", educationId: "TDHV02", managerId: "E007", startDate: "2021-09-06", status: "chinh-thuc", leaveQuota: 6.5, compLeaveHours: 12, avatarColor: "#0D9488" },
     { id: "E009", code: "NV009", name: "Nguyễn Thị Phương Thảo", gender: "Nữ", dob: "1994-06-22", phone: "0912340109", email: "thao.ntp@demo.aceo.vn", departmentId: "PB03", positionId: "VT05", titleId: "CV06", workplaceId: "NLV01", laborTypeId: "LLD01", educationId: "TDHV02", managerId: "E007", startDate: "2023-07-03", status: "chinh-thuc", leaveQuota: 4, avatarColor: "#10B981" },
     { id: "E010", code: "NV010", name: "Đặng Văn Hải", gender: "Nam", dob: "1995-10-15", phone: "0912340110", email: "hai.dv@demo.aceo.vn", departmentId: "PB03", positionId: "VT05", titleId: "CV06", workplaceId: "NLV02", laborTypeId: "LLD01", educationId: "TDHV02", managerId: "E007", startDate: "2024-05-06", status: "chinh-thuc", leaveQuota: 3.5, avatarColor: "#14B8A6" },
     { id: "E011", code: "NV011", name: "Phan Quang Huy", gender: "Nam", dob: "1987-03-27", phone: "0912340111", email: "huy.pq@demo.aceo.vn", departmentId: "PB04", positionId: "VT06", titleId: "CV03", workplaceId: "NLV01", laborTypeId: "LLD01", educationId: "TDHV02", managerId: "E002", startDate: "2020-08-10", status: "chinh-thuc", leaveQuota: 7, avatarColor: "#D97706" },
@@ -377,8 +418,8 @@ window.HRM_SEED = {
     { id: "E016", code: "NV016", name: "Đinh Gia Hân", gender: "Nữ", dob: "1996-05-05", phone: "0912340116", email: "han.dg@demo.aceo.vn", departmentId: "PB04", positionId: "VT06", titleId: "CV06", workplaceId: "NLV02", laborTypeId: "LLD01", educationId: "TDHV02", managerId: "E011", startDate: "2023-03-01", status: "nghi-viec", leaveQuota: 0, avatarColor: "#64748B" },
     { id: "E017", code: "NV017", name: "Dương Văn Hùng", gender: "Nam", dob: "1984-07-17", phone: "0912340117", email: "hung.dv@demo.aceo.vn", departmentId: "PB05", positionId: "VT07", titleId: "CV03", workplaceId: "NLV03", laborTypeId: "LLD01", educationId: "TDHV02", managerId: "E002", startDate: "2020-02-03", status: "chinh-thuc", leaveQuota: 9, avatarColor: "#4F46E5" },
     { id: "E018", code: "NV018", name: "Lý Thành Công", gender: "Nam", dob: "1989-09-11", phone: "0912340118", email: "cong.lt@demo.aceo.vn", departmentId: "PB05", positionId: "VT07", titleId: "CV04", workplaceId: "NLV03", laborTypeId: "LLD01", educationId: "TDHV02", managerId: "E017", startDate: "2021-04-12", status: "chinh-thuc", leaveQuota: 6, avatarColor: "#6366F1" },
-    { id: "E019", code: "NV019", name: "Chu Văn Tùng", gender: "Nam", dob: "1992-03-08", phone: "0912340119", email: "tung.cv@demo.aceo.vn", departmentId: "PB05", positionId: "VT07", titleId: "CV05", workplaceId: "NLV03", laborTypeId: "LLD01", educationId: "TDHV03", managerId: "E017", startDate: "2022-01-10", status: "chinh-thuc", leaveQuota: 5, avatarColor: "#3B82F6" },
-    { id: "E020", code: "NV020", name: "Mai Thị Hồng Nhung", gender: "Nữ", dob: "1995-12-24", phone: "0912340120", email: "nhung.mth@demo.aceo.vn", departmentId: "PB05", positionId: "VT08", titleId: "CV06", workplaceId: "NLV03", laborTypeId: "LLD01", educationId: "TDHV03", managerId: "E017", startDate: "2023-08-01", status: "chinh-thuc", leaveQuota: 7, avatarColor: "#8B5CF6" },
+    { id: "E019", code: "NV019", name: "Chu Văn Tùng", gender: "Nam", dob: "1992-03-08", phone: "0912340119", email: "tung.cv@demo.aceo.vn", departmentId: "PB05", positionId: "VT07", titleId: "CV05", workplaceId: "NLV03", laborTypeId: "LLD01", educationId: "TDHV03", managerId: "E017", startDate: "2022-01-10", status: "chinh-thuc", leaveQuota: 5, compLeaveHours: 16, avatarColor: "#3B82F6" },
+    { id: "E020", code: "NV020", name: "Mai Thị Hồng Nhung", gender: "Nữ", dob: "1995-12-24", phone: "0912340120", email: "nhung.mth@demo.aceo.vn", departmentId: "PB05", positionId: "VT08", titleId: "CV06", workplaceId: "NLV03", laborTypeId: "LLD01", educationId: "TDHV03", managerId: "E017", startDate: "2023-08-01", status: "chinh-thuc", leaveQuota: 7, compLeaveHours: 4, avatarColor: "#8B5CF6" },
     { id: "E021", code: "NV021", name: "Hà Quốc Cường", gender: "Nam", dob: "1994-06-06", phone: "0912340121", email: "cuong.hq@demo.aceo.vn", departmentId: "PB05", positionId: "VT07", titleId: "CV06", workplaceId: "NLV03", laborTypeId: "LLD01", educationId: "TDHV04", managerId: "E017", startDate: "2025-11-05", status: "chinh-thuc", leaveQuota: 4, avatarColor: "#0284C7" },
     { id: "E022", code: "NV022", name: "Tạ Thị Bích Ngọc", gender: "Nữ", dob: "1997-10-02", phone: "0912340122", email: "ngoc.ttb@demo.aceo.vn", departmentId: "PB05", positionId: "VT08", titleId: "CV06", workplaceId: "NLV03", laborTypeId: "LLD01", educationId: "TDHV03", managerId: "E017", startDate: "2024-09-09", status: "chinh-thuc", leaveQuota: 6, avatarColor: "#A855F7" },
     { id: "E023", code: "NV023", name: "Phùng Đức Mạnh", gender: "Nam", dob: "1999-01-29", phone: "0912340123", email: "manh.pd@demo.aceo.vn", departmentId: "PB05", positionId: "VT07", titleId: "CV06", workplaceId: "NLV03", laborTypeId: "LLD03", educationId: "TDHV03", managerId: "E017", startDate: "2026-11-16", status: "thu-viec", leaveQuota: 0, avatarColor: "#0EA5E9" },
@@ -390,7 +431,12 @@ window.HRM_SEED = {
     { id: "E029", code: "NV029", name: "Nguyễn Hải Đăng", gender: "Nam", dob: "1992-04-28", phone: "0912340129", email: "dang.nh@demo.aceo.vn", departmentId: "PB07", positionId: "VT10", titleId: "CV05", workplaceId: "NLV01", laborTypeId: "LLD01", educationId: "TDHV02", managerId: "E028", startDate: "2022-03-07", status: "chinh-thuc", leaveQuota: 7, avatarColor: "#1D4ED8" },
     { id: "E030", code: "NV030", name: "Lê Thị Cẩm Tú", gender: "Nữ", dob: "1996-11-19", phone: "0912340130", email: "tu.ltc@demo.aceo.vn", departmentId: "PB07", positionId: "VT10", titleId: "CV06", workplaceId: "NLV01", laborTypeId: "LLD01", educationId: "TDHV02", managerId: "E028", startDate: "2024-01-08", status: "chinh-thuc", leaveQuota: 6, avatarColor: "#7C3AED" },
     { id: "E031", code: "NV031", name: "Phạm Tiến Đạt", gender: "Nam", dob: "1998-03-15", phone: "0912340131", email: "dat.pt@demo.aceo.vn", departmentId: "PB07", positionId: "VT10", titleId: "CV06", workplaceId: "NLV01", laborTypeId: "LLD01", educationId: "TDHV02", managerId: "E028", startDate: "2026-03-02", status: "chinh-thuc", leaveQuota: 5, avatarColor: "#0369A1" },
-    { id: "E032", code: "NV032", name: "Trần Bảo Châu", gender: "Nữ", dob: "2000-06-27", phone: "0912340132", email: "chau.tb@demo.aceo.vn", departmentId: "PB07", positionId: "VT10", titleId: "CV06", workplaceId: "NLV01", laborTypeId: "LLD03", educationId: "TDHV02", managerId: "E028", startDate: "2026-10-19", status: "thu-viec", leaveQuota: 0, avatarColor: "#9333EA" }
+    { id: "E032", code: "NV032", name: "Trần Bảo Châu", gender: "Nữ", dob: "2000-06-27", phone: "0912340132", email: "chau.tb@demo.aceo.vn", departmentId: "PB07", positionId: "VT10", titleId: "CV06", workplaceId: "NLV01", laborTypeId: "LLD03", educationId: "TDHV02", managerId: "E028", startDate: "2026-10-19", status: "thu-viec", leaveQuota: 0, avatarColor: "#9333EA" },
+    { id: "E033", code: "NV033", name: "Hoàng Văn Thắng", gender: "Nam", dob: "1984-04-09", phone: "0912340133", email: "thang.hv@demo.aceo.vn", departmentId: "PB08", positionId: "VT11", titleId: "CV05", workplaceId: "NLV03", laborTypeId: "LLD01", educationId: "TDHV03", managerId: "E002", startDate: "2023-05-15", status: "chinh-thuc", leaveQuota: 9, avatarColor: "#B45309" },
+    { id: "E034", code: "NV034", name: "Lò Văn Sáng", gender: "Nam", dob: "1993-07-21", phone: "0912340134", email: "sang.lv@demo.aceo.vn", departmentId: "PB08", positionId: "VT12", titleId: "CV06", workplaceId: "NLV03", laborTypeId: "LLD04", educationId: "TDHV05", managerId: "E033", startDate: "2026-08-03", status: "chinh-thuc", leaveQuota: 0, avatarColor: "#0F766E" },
+    { id: "E035", code: "NV035", name: "Đinh Thị Hoa", gender: "Nữ", dob: "1990-12-02", phone: "0912340135", email: "hoa.dt@demo.aceo.vn", departmentId: "PB08", positionId: "VT12", titleId: "CV06", workplaceId: "NLV03", laborTypeId: "LLD04", educationId: "TDHV05", managerId: "E033", startDate: "2026-08-03", status: "chinh-thuc", leaveQuota: 0, avatarColor: "#BE185D" },
+    { id: "E036", code: "NV036", name: "Bùi Văn Hùng", gender: "Nam", dob: "1988-03-30", phone: "0912340136", email: "hung.bv@demo.aceo.vn", departmentId: "PB08", positionId: "VT12", titleId: "CV06", workplaceId: "NLV03", laborTypeId: "LLD04", educationId: "TDHV04", managerId: "E033", startDate: "2026-09-07", status: "chinh-thuc", leaveQuota: 0, avatarColor: "#4338CA" },
+    { id: "E037", code: "NV037", name: "Mai Văn Tuấn", gender: "Nam", dob: "1995-10-14", phone: "0912340137", email: "tuan.mv@demo.aceo.vn", departmentId: "PB08", positionId: "VT12", titleId: "CV06", workplaceId: "NLV03", laborTypeId: "LLD04", educationId: "TDHV04", managerId: "E033", startDate: "2026-10-05", status: "chinh-thuc", leaveQuota: 0, avatarColor: "#15803D" }
   ],
   contracts: [
     { id: "HD001", code: "HĐ-2023-001", employeeId: "E001", typeId: "LHD05", startDate: "2023-03-01", endDate: null, salaryFormId: "HTL02", gradeId: "NBL02", baseSalary: 28000000, allowances: [{ typeId: "PC01", amount: 730000 }, { typeId: "PC03", amount: 500000 }, { typeId: "PC04", amount: 2500000 }], signedDate: "2023-02-27", status: "hieu-luc" },
@@ -430,7 +476,12 @@ window.HRM_SEED = {
     { id: "HD035", code: "HĐ-2024-035", employeeId: "E014", typeId: "LHD01", startDate: "2024-10-26", endDate: "2024-12-25", salaryFormId: "HTL03", gradeId: "NBL04", baseSalary: 11500000, allowances: [{ typeId: "PC01", amount: 730000 }], signedDate: "2024-10-26", status: "het-han" },
     { id: "HD036", code: "HĐ-2023-036", employeeId: "E020", typeId: "LHD02", startDate: "2023-10-01", endDate: "2025-09-30", salaryFormId: "HTL04", gradeId: "NBL08", baseSalary: 10800000, allowances: [{ typeId: "PC01", amount: 730000 }, { typeId: "PC06", amount: 600000 }], signedDate: "2023-09-28", status: "het-han" },
     { id: "HD037", code: "HĐ-2024-037", employeeId: "E030", typeId: "LHD02", startDate: "2024-03-08", endDate: "2025-03-07", salaryFormId: "HTL02", gradeId: "NBL05", baseSalary: 16500000, allowances: [{ typeId: "PC01", amount: 730000 }], signedDate: "2024-03-06", status: "het-han" },
-    { id: "HD038", code: "HĐ-2026-038", employeeId: "E032", typeId: "LHD02", startDate: "2026-12-19", endDate: "2027-12-18", salaryFormId: "HTL02", gradeId: "NBL05", baseSalary: 15500000, allowances: [{ typeId: "PC01", amount: 730000 }, { typeId: "PC02", amount: 500000 }], signedDate: "2026-12-15", status: "nhap" }
+    { id: "HD038", code: "HĐ-2026-038", employeeId: "E032", typeId: "LHD02", startDate: "2026-12-19", endDate: "2027-12-18", salaryFormId: "HTL02", gradeId: "NBL05", baseSalary: 15500000, allowances: [{ typeId: "PC01", amount: 730000 }, { typeId: "PC02", amount: 500000 }], signedDate: "2026-12-15", status: "nhap" },
+    { id: "HD039", code: "HĐ-2025-039", employeeId: "E033", typeId: "LHD05", startDate: "2025-05-15", endDate: null, salaryFormId: "HTL01", gradeId: "NBL09", baseSalary: 18000000, allowances: [{ typeId: "PC01", amount: 730000 }, { typeId: "PC04", amount: 2000000 }], signedDate: "2025-05-12", status: "hieu-luc" },
+    { id: "HD040", code: "HĐ-2026-040", employeeId: "E034", typeId: "LHD02", startDate: "2026-08-03", endDate: "2027-08-02", salaryFormId: "HTL05", gradeId: "NBL08", baseSalary: 480000, dailyRate: 480000, allowances: [{ typeId: "PC01", amount: 730000 }], signedDate: "2026-08-01", status: "hieu-luc" },
+    { id: "HD041", code: "HĐ-2026-041", employeeId: "E035", typeId: "LHD02", startDate: "2026-08-03", endDate: "2027-08-02", salaryFormId: "HTL05", gradeId: "NBL08", baseSalary: 400000, dailyRate: 400000, allowances: [{ typeId: "PC01", amount: 730000 }], signedDate: "2026-08-01", status: "hieu-luc" },
+    { id: "HD042", code: "HĐ-2026-042", employeeId: "E036", typeId: "LHD02", startDate: "2026-09-07", endDate: "2027-09-06", salaryFormId: "HTL05", gradeId: "NBL09", baseSalary: 520000, dailyRate: 520000, allowances: [{ typeId: "PC01", amount: 730000 }], signedDate: "2026-09-04", status: "hieu-luc" },
+    { id: "HD043", code: "HĐ-2026-043", employeeId: "E037", typeId: "LHD02", startDate: "2026-10-05", endDate: "2027-10-04", salaryFormId: "HTL05", gradeId: "NBL09", baseSalary: 500000, dailyRate: 500000, allowances: [{ typeId: "PC01", amount: 730000 }], signedDate: "2026-10-02", status: "hieu-luc" }
   ],
   decisions: [
     { id: "QD001", code: "QĐ-2026-001", kind: "tiep-nhan", employeeId: "E031", reasonId: "TN01", effectiveDate: "2026-05-02", signerId: "E002", content: "Tiếp nhận chính thức ông Phạm Tiến Đạt vào vị trí Kỹ sư Phát triển phần mềm sau khi hoàn thành đạt yêu cầu thời gian thử việc.", toDepartmentId: "PB07", toTitleId: "CV06", status: "da-duyet" },
@@ -865,8 +916,13 @@ window.HRM_SEED = {
       ]
     }
   ],
+  policyAssignments: [
+    { id: "PA01", targetType: "department", targetId: "PB05", policyId: "CSCC02", from: "2026-01-01", note: "Khối Sản xuất làm 3 ca xoay" },
+    { id: "PA02", targetType: "department", targetId: "PB08", policyId: "CSCC03", from: "2026-01-01", note: "Đội thi công làm tại công trình" }
+  ],
   settings: {
-    donTu: {}
+    donTu: {},
+    chamCong: { general: { closeDay: 4, payDay: 8, defaultPolicyId: "CSCC01", missingAtClose: "chan" } }
   }
 };
 

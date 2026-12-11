@@ -104,7 +104,7 @@
     'xin-nghi': { label: 'Đơn xin nghỉ', short: 'Xin nghỉ', mark: 'NP', color: 'var(--aceo-brand)', reason: 'ly_do_xin_nghi' },
     'vang-mat': { label: 'Đơn vắng mặt', short: 'Vắng mặt', mark: 'VM', color: 'var(--aceo-warning)', reason: 'ly_do_vang_mat' },
     'lam-them': { label: 'Đơn làm thêm (OT)', short: 'Làm thêm', mark: 'OT', color: 'var(--aceo-purple)', reason: 'ly_do_lam_them' },
-    'checkin-out': { label: 'Đơn checkin/out', short: 'Checkin/out', mark: 'CC', color: 'var(--aceo-brand)', reason: 'ly_do_checkin_out' },
+    'checkin-out': { label: 'Đơn bổ sung, giải trình chấm công', short: 'Giải trình công', mark: 'CC', color: 'var(--aceo-brand)', reason: 'ly_do_checkin_out' },
     'doi-ca': { label: 'Đơn đổi ca', short: 'Đổi ca', mark: 'ĐC', color: 'var(--aceo-warning)' },
     'tang-ca': { label: 'Đơn tăng ca', short: 'Tăng ca', mark: 'TC', color: 'var(--aceo-brand)', reason: 'ly_do_lam_them' },
     'dang-ky-ca': { label: 'Đơn đăng ký ca', short: 'Đăng ký ca', mark: 'CA', color: 'var(--aceo-success)' },
@@ -324,6 +324,7 @@
 
   /* ========== CORE BUSINESS LOGIC (PRESERVED) ========== */
   function shiftFor(employeeId, date) {
+    if (H.chamCong?.shiftFor) return H.chamCong.shiftFor(employeeId, date);
     const employee = person(employeeId) || {};
     const changes = store.list('requests').filter(r => r.employeeId === employeeId && r.status === 'da-duyet');
     const changed = changes.filter(r => r.type === 'doi-ca' && r.data?.date === date).slice(-1)[0];
@@ -451,6 +452,7 @@
       if (!(d.days > 0)) errors.to = 'Khoảng nghỉ không có ngày làm việc hợp lệ.';
       const leave = store.catalog('loai_nghi').find(x => x.id === d.leaveTypeId);
       if (leave?.useLeaveQuota && d.days > Number(person(r.employeeId)?.leaveQuota || 0)) errors.leaveTypeId = `Quỹ phép chỉ còn ${u.number(person(r.employeeId)?.leaveQuota)} ngày; đơn cần ${u.number(d.days)} ngày.`;
+      if ((leave?.symbol === 'NB' || leave?.code === 'NGHI_BU') && d.days * 8 > Number(person(r.employeeId)?.compLeaveHours || 0) + 0.001) errors.leaveTypeId = `Quỹ nghỉ bù còn ${u.number(person(r.employeeId)?.compLeaveHours || 0)} giờ; đơn cần ${u.number(d.days * 8)} giờ.`;
     }
     if (r.type === 'doi-ca' && d.fromShiftId && d.fromShiftId === d.toShiftId) errors.toShiftId = 'Ca mới phải khác ca hiện tại.';
     if (r.type === 'dang-ky-ca' && arr(d.weekdays).some(n => !Number.isInteger(n) || n < 0 || n > 6)) errors.weekdays = 'Ngày trong tuần không hợp lệ.';
@@ -511,6 +513,12 @@
     return { request: saved };
   }
 
+  function compDeltaOf(r) {
+    const d = r?.data || {};
+    if (['lam-them', 'tang-ca'].includes(r?.type) && d.compensation === 'nghi-bu') return Number(d.hours ?? Math.max(0, u.hours(d.fromTime, d.toTime) || 0)) || 0;
+    if (r?.type === 'xin-nghi') { const lt = store.catalog('loai_nghi').find(x => x.id === d.leaveTypeId); if (lt?.symbol === 'NB' || lt?.code === 'NGHI_BU') return -Math.round(Number(d.days || 0) * 8 * 100) / 100; }
+    return 0;
+  }
   function quotaDebitOf(request) {
     const entry = arr(request.history).filter(h => h.action === 'Ghi nhận quỹ phép').slice(-1)[0];
     if (entry) return Math.max(0, Number.parseFloat(entry.note) || 0);
@@ -569,6 +577,8 @@
       if (usesQuota && !employee) return { error: 'Không tìm thấy nhân viên để cập nhật quỹ phép.' };
       if (usesQuota && days > Number(employee?.leaveQuota || 0)) return { error: `Quỹ phép không đủ: còn ${u.number(employee?.leaveQuota)} ngày, cần ${u.number(days)} ngày.` };
       if (usesQuota && (!Number.isFinite(days) || days <= 0)) return { error: 'Số ngày nghỉ không hợp lệ.' };
+      const comp = compDeltaOf(r);
+      if (comp < 0 && Number(employee?.compLeaveHours || 0) + comp < -0.001) return { error: `Quỹ nghỉ bù không đủ: còn ${u.number(employee?.compLeaveHours || 0)} giờ, cần ${u.number(-comp)} giờ.` };
       if (r.type === 'lam-them') {
         const errors = {};
         otErrors(normalizeData(r), errors);
@@ -581,8 +591,10 @@
         note: cleanNote
       }];
       if (r.type === 'xin-nghi') history.push({ at: now, by: session.employeeId, action: 'Ghi nhận quỹ phép', note: `${usesQuota ? days : 0} ngày đã trừ.` });
+      if (comp) history.push({ at: now, by: session.employeeId, action: 'Ghi nhận quỹ nghỉ bù', note: comp > 0 ? `Cộng ${u.number(comp)} giờ.` : `Trừ ${u.number(-comp)} giờ.` });
       store.transaction(() => {
         if (usesQuota) store.update('employees', employee.id, { leaveQuota: Math.round((Number(employee.leaveQuota || 0) - days) * 100) / 100 });
+        if (comp && employee) store.update('employees', employee.id, { compLeaveHours: Math.round((Number(employee.compLeaveHours || 0) + comp) * 100) / 100 });
         store.update('requests', id, { status: 'da-duyet', approvalSteps: steps, currentStep: index, history });
       });
       return { request: store.get('requests', id), advanced: false };
@@ -607,8 +619,11 @@
           : 'Không duyệt';
     const history = [...arr(r.history), { at: now, by: session.employeeId, action: actionLabel, note: cleanNote }];
     if (refund) history.push({ at: now, by: session.employeeId, action: 'Hoàn quỹ phép', note: `${refund} ngày đã hoàn.` });
+    const compBack = approved ? -compDeltaOf(r) : 0;
+    if (compBack) history.push({ at: now, by: session.employeeId, action: 'Điều chỉnh quỹ nghỉ bù', note: compBack > 0 ? `Hoàn ${u.number(compBack)} giờ.` : `Thu hồi ${u.number(-compBack)} giờ.` });
     store.transaction(() => {
       if (refund) store.update('employees', employee.id, { leaveQuota: Math.round((Number(employee.leaveQuota || 0) + refund) * 100) / 100 });
+      if (compBack && employee) store.update('employees', employee.id, { compLeaveHours: Math.round((Number(employee.compLeaveHours || 0) + compBack) * 100) / 100 });
       store.update('requests', id, { status, ...(pending && status === 'khong-duyet' ? { approvalSteps: steps } : {}), history });
     });
     return { request: store.get('requests', id) };
@@ -640,6 +655,7 @@
     if (type === 'xin-nghi') fields = [select('leaveTypeId', 'Loại nghỉ', 'loai_nghi'), select('reasonId', 'Lý do xin nghỉ', 'ly_do_xin_nghi'), dateField('from', 'Từ ngày'), dateField('to', 'Đến ngày'), { name: 'part', label: 'Hình thức nghỉ', type: 'radio', full: true, default: 'ca-ngay', required: true, options: [{ value: 'ca-ngay', label: 'Cả ngày' }, { value: 'nua-dau', label: 'Nửa đầu ca' }, { value: 'nua-sau', label: 'Nửa sau ca' }, ...(s.cho_phep_nghi_theo_gio ? [{ value: 'theo-gio', label: 'Theo giờ' }] : [])] }, timeField('fromTime', 'Từ giờ', '08:00'), timeField('toTime', 'Đến giờ', '12:00')];
     if (type === 'vang-mat') fields = [select('reasonId', 'Lý do vắng mặt', 'ly_do_vang_mat'), dateField('date', 'Ngày vắng mặt'), timeField('fromTime', 'Từ giờ', '09:00'), timeField('toTime', 'Đến giờ', '10:00'), { name: 'requireCheck', label: 'Yêu cầu chốt', type: 'toggle', default: false, hint: s.tinh_muon_som_theo_cham_cong_that ? 'Khi tính công, đối soát giờ chấm thực tế; bản chạy thử chưa kết nối máy chấm công.' : '' }];
     if (['lam-them', 'tang-ca'].includes(type)) fields = [dateField('date', type === 'lam-them' ? 'Ngày làm thêm' : 'Ngày tăng ca'), select('reasonId', 'Lý do làm thêm', 'ly_do_lam_them', !!s.bat_buoc_ly_do_tung_khoang || s.che_do_chot === 'Chốt vân tay theo lý do làm thêm'), timeField('fromTime', 'Từ giờ', '18:00'), timeField('toTime', 'Đến giờ', '20:00'), { name: 'requireCheck', label: 'Chốt vân tay', type: 'toggle', default: s.che_do_chot === 'Có chốt vân tay' || s.che_do_chot === 'Chốt bắt buộc phải có', disabled: ['Chốt bắt buộc phải có', 'Chốt không bắt buộc có', 'Chốt vân tay theo lý do làm thêm'].includes(s.che_do_chot), hint: s.che_do_chot }];
+    if (['lam-them', 'tang-ca'].includes(type) && H.chamCong?.policyFor(employeeId, date)?.compLeave !== false) fields.push({ name: 'compensation', label: 'Hình thức hưởng', type: 'radio', full: true, required: true, default: 'tra-tien', options: [{ value: 'tra-tien', label: 'Trả tiền làm thêm' }, { value: 'nghi-bu', label: 'Đổi nghỉ bù (cộng vào quỹ nghỉ bù)' }], hint: 'Đổi nghỉ bù: số giờ được duyệt cộng vào quỹ nghỉ bù, dùng bằng đơn xin nghỉ loại Nghỉ bù.' });
     if (type === 'checkin-out') fields = [select('reasonId', 'Lý do bổ sung', 'ly_do_checkin_out'), dateField('date', 'Ngày cần bổ sung'), { name: 'kind', label: 'Loại bổ sung', type: 'radio', full: true, required: true, default: 'ca-hai', options: [{ value: 'checkin', label: 'Checkin' }, { value: 'checkout', label: 'Checkout' }, { value: 'ca-hai', label: 'Cả hai' }] }, timeField('checkinTime', 'Giờ checkin', '08:00'), timeField('checkoutTime', 'Giờ checkout', '17:30')];
     if (type === 'doi-ca') fields = [dateField('date', 'Ngày đổi ca'), select('fromShiftId', 'Ca hiện tại', 'ca_lam_viec'), select('toShiftId', 'Ca muốn đổi', 'ca_lam_viec'), { name: 'swapWithEmployeeId', label: 'Đổi ca với nhân viên', type: 'employee', employeeFilter: e => e.id !== employeeId }];
     if (type === 'dang-ky-ca') fields = [dateField('from', 'Từ ngày'), dateField('to', 'Đến ngày'), select('shiftId', 'Ca đăng ký', 'ca_lam_viec'), { name: 'weekdays', label: 'Ngày trong tuần', type: 'multiselect', required: true, default: ['1', '2', '3', '4', '5', '6'], options: [1, 2, 3, 4, 5, 6].map(n => ({ value: String(n), label: `Thứ ${n + 1}` })), hint: 'Bấm vào các ngày áp dụng.' }];

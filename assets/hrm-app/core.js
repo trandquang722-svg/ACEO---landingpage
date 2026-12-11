@@ -1967,7 +1967,7 @@
         if (!values.code) errors.code = 'Vui lòng nhập mã.';
         if (!values.name) errors.name = 'Vui lòng nhập tên.';
         if (store.catalog(key).some(r => fold(r.code).trim() === fold(values.code) && r.id !== record?.id)) errors.code = 'Mã danh mục đã tồn tại. Vui lòng chọn mã khác.';
-        if (key === 'ca_lam_viec' && !(util.hours(values.start, values.end) > 0)) errors.end = 'Giờ kết thúc phải sau giờ bắt đầu.';
+        if (key === 'ca_lam_viec' && (!/^\d{2}:\d{2}$/.test(values.start || '') || !/^\d{2}:\d{2}$/.test(values.end || '') || values.start === values.end)) errors.end = 'Nhập giờ bắt đầu và kết thúc khác nhau (ca qua đêm được phép, ví dụ 22:00 – 06:00).';
         form.errors(errors);
         if (Object.keys(errors).length) return;
         store.transaction(() => {
@@ -2379,7 +2379,7 @@
     nav.innerHTML = [...modules.values()].map(module => {
       const selected = module.id === activeModule;
       const opened = openModules.has(module.id);
-      const label = module.id === 'don-tu' ? 'Quản lý đơn từ' : 'Quản lý hồ sơ nhân sự';
+      const label = module.navLabel || ({ 'don-tu': 'Quản lý đơn từ', 'ho-so': 'Quản lý hồ sơ nhân sự', 'cham-cong': 'Quản lý chấm công', 'bang-luong': 'Quản lý bảng lương' })[module.id] || module.label;
       const items = [...getRailItems(module)];
       if (session.isHR && module.settings) items.push({ label: 'Cài đặt', icon: 'settings', path: module.settings.defaultPath });
       return `<div class="nav-module"><button type="button" class="nav-module-head${selected ? ' active' : ''}" data-module-toggle="${esc(module.id)}" aria-expanded="${opened}" aria-controls="nav-${esc(module.id)}" title="${esc(label)}">${icon(module.icon)}<span>${esc(label)}</span>${icon(opened ? 'up' : 'down', 'xs nav-chevron')}</button>
