@@ -537,6 +537,7 @@
     el.className = `hrm-popover ${className}`;
     el.innerHTML = html;
     el.style.minWidth = `${width}px`;
+    el.style.zIndex = String(Math.max(80, ...$$('.record-overlay').map(node => Number(node.style.zIndex) || 90)) + 1);
     el.addEventListener('click', e => e.stopPropagation());
     document.body.append(el);
     positionPopover(el, trigger, { width, align, upward });
@@ -758,6 +759,7 @@
       close() {
         if (!el.isConnected) return;
         const wasTop = closeStack[closeStack.length - 1] === api.close;
+        closePopovers();
         el.dispatchEvent(new CustomEvent('rp:close'));
         el.remove(); closeStack = closeStack.filter(fn => fn !== api.close);
         if (!closeStack.length) document.body.style.overflow = '';
@@ -791,6 +793,44 @@
     dialog.focus(); return api;
   }
 
+  // Shared, local-only viewer. Supplied HTML is isolated in a script-free frame.
+  ui.fileViewer = function ({ title = 'XEM FILE', subtitle = '', groups = [], initialFileId } = {}) {
+    const files = groups.flatMap(group => arr(group.files));
+    const view = ui.recordPopup({ size: 'xl', title, subtitle, footerRight: '<button type="button" class="button" data-file-close>Đóng</button>' });
+    view.el.querySelector('.record-popup').classList.add('rp-file-viewer');
+    let selected = Math.max(0, files.findIndex(file => file.id === initialFileId));
+    const documentHTML = file => `<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>${esc(file.name)}</title><style>body{font:14px/1.8 Arial,sans-serif;color:#333;margin:0;padding:30px;background:#fff;overflow-wrap:anywhere}h1{font-size:22px}h2{font-size:18px}article{max-width:760px;margin:auto}.file-simulation{border:1px solid #ddd;min-height:460px;padding:35px;text-align:center}.file-simulation p{color:#64748b}@page{size:A4;margin:18mm}@media print{body{padding:0}.file-simulation{border:0}}</style></head><body>${file.html || `<article class="file-simulation"><p>${esc(({ pdf: 'PDF', doc: 'DOC', img: 'ẢNH', html: 'HTML' })[file.kind] || 'FILE')}</p><h2>${esc(file.name)}</h2><p>Bản xem trước mô phỏng</p><p>Ngày: ${util.date(file.date)} · ${esc(file.size || '128 KB (mô phỏng)')}</p></article>`}</body></html>`;
+    let offset = 0;
+    view.setContent(files.length ? `<div class="file-viewer"><nav class="file-viewer-list" aria-label="Danh sách file">${groups.map(group => `<section><h3>${esc(group.label)} (${arr(group.files).length})</h3>${arr(group.files).map(file => { const index = offset++; return `<button type="button" class="file-viewer-item" data-file-index="${index}"><span class="file-kind tone-${file.kind === 'pdf' ? 'red' : file.kind === 'img' ? 'purple' : 'blue'}">${icon('file')}<small>${esc(({ pdf: 'PDF', doc: 'DOC', img: 'ẢNH', html: 'HTML' })[file.kind] || 'FILE')}</small></span><span><strong>${esc(file.name)}</strong><small>${util.date(file.date)} · ${esc(file.size || '128 KB (mô phỏng)')}</small></span></button>`; }).join('') || '<p class="muted small">Chưa có file trong nhóm này.</p>'}</section>`).join('')}</nav><section class="file-viewer-preview" aria-label="Xem trước file"><div class="file-viewer-toolbar"><div><small>XEM TRƯỚC</small><strong data-file-name></strong></div><button type="button" class="button small" data-file-print>${icon('print')}In</button><button type="button" class="button small" data-file-download>${icon('download')}Tải xuống</button><button type="button" class="icon-button" data-file-prev aria-label="File trước">‹</button><span data-file-position></span><button type="button" class="icon-button" data-file-next aria-label="File tiếp theo">›</button></div><iframe class="file-viewer-frame" title="Bản xem trước file" sandbox="allow-same-origin allow-modals"></iframe></section></div>` : ui.empty('Chưa có file', 'Các file hồ sơ và tệp đính kèm sẽ xuất hiện tại đây.'));
+    $('[data-file-close]', view.el).onclick = view.close;
+    if (!files.length) return view;
+    const frame = $('.file-viewer-frame', view.el), print = $('[data-file-print]', view.el);
+    function select(index) {
+      selected = Math.max(0, Math.min(files.length - 1, index));
+      const file = files[selected];
+      $$('[data-file-index]', view.el).forEach(button => { const active = Number(button.dataset.fileIndex) === selected; button.classList.toggle('active', active); button.setAttribute('aria-current', String(active)); });
+      $('[data-file-name]', view.el).textContent = file.name;
+      $('[data-file-position]', view.el).textContent = `${selected + 1} / ${files.length}`;
+      $('[data-file-prev]', view.el).disabled = selected === 0;
+      $('[data-file-next]', view.el).disabled = selected === files.length - 1;
+      print.disabled = true;
+      frame.srcdoc = documentHTML(file); frame.title = `Xem trước ${file.name}`;
+    }
+    frame.onload = () => { print.disabled = false; };
+    $$('[data-file-index]', view.el).forEach(button => button.onclick = () => select(Number(button.dataset.fileIndex)));
+    $('[data-file-prev]', view.el).onclick = () => select(selected - 1);
+    $('[data-file-next]', view.el).onclick = () => select(selected + 1);
+    print.onclick = () => { frame.contentWindow.focus(); frame.contentWindow.print(); };
+    $('[data-file-download]', view.el).onclick = () => {
+      const file = files[selected], url = URL.createObjectURL(new Blob([documentHTML(file)], { type: 'text/html;charset=utf-8' }));
+      const link = document.createElement('a'); link.href = url; link.download = `${String(file.name).replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]/g, '-')}.html`;
+      document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    view.setShortcuts({ arrowleft: () => select(selected - 1), arrowright: () => select(selected + 1) });
+    select(selected);
+    return view;
+  };
+
   const chatMessages = record => arr(Array.isArray(record?.chat) ? record.chat : record?.chat?.messages);
   ui.chatUnread = record => chatMessages(record).filter(m => m.by !== session.employeeId && Date.parse(m.at) > (Date.parse(record?.chatRead?.[session.employeeId]) || 0)).length;
   ui.chatPanel = function (container, { entity, id, title }) {
@@ -804,12 +844,13 @@
       const r = store.get(entity, id), old = Array.isArray(r.chat) ? { messages: r.chat } : r.chat || {};
       return { status: 'dang-xu-ly', priority: 'binh-thuong', deadlineFrom: r.createdAt || new Date().toISOString(), deadlineTo: '', to: [...new Set([r.createdBy || r.employeeId, session.currentRequestStep(r)?.step?.approverId || r.approverId].filter(Boolean))], cc: [], ...clone(old), messages: clone(arr(old.messages)) };
     };
+    const canEditDeadline = () => { const r = store.get(entity, id); return !!r && (session.isHR || r.createdBy === session.employeeId || r.employeeId === session.employeeId || session.isCurrentApprover(r)); };
     let chat = current(), draftTo = [...chat.to], draftCc = [...chat.cc], files = [], disposed = false;
     const markRead = () => { const r = store.get(entity, id); store.update(entity, id, { chatRead: { ...r.chatRead, [session.employeeId]: new Date().toISOString() } }); };
     const persist = patch => { chat = { ...current(), ...patch }; store.update(entity, id, { chat }); };
     container.classList.add('aceo-chat');
     container.innerHTML = `<div class="chat-heading"><strong>${esc(title || 'Chat ACEO')}</strong><div class="chat-window-actions"><button type="button" class="icon-button" data-chat-close title="Đóng khung chat" aria-label="Đóng khung chat">✖</button><button type="button" class="icon-button" data-chat-full title="Phóng to / thu nhỏ" aria-label="Phóng to / thu nhỏ">⤢</button><button type="button" class="icon-button" data-chat-collapse title="Thu gọn / mở rộng" aria-label="Thu gọn / mở rộng">⌄</button></div><small>Chat ACEO · tạo bởi <b>${esc(names([record.createdBy || record.employeeId]))}</b> <i>${stamp(record.createdAt)}</i></small></div>
-      <div class="chat-properties"><label class="chat-deadline">${icon('calendar')}<span data-chat-dates></span><input type="datetime-local" data-chat-from aria-label="Bắt đầu xử lý"><span>~</span><input type="datetime-local" data-chat-to aria-label="Hạn xử lý"></label><select data-chat-priority aria-label="Mức độ"><option value="binh-thuong">! Bình thường</option><option value="gap">! Gấp</option></select><label class="chat-state"><span class="chat-status-dot"></span><select data-chat-status aria-label="Trạng thái luồng trao đổi"><option value="dang-xu-ly">Đang xử lý</option><option value="da-xu-ly">Đã xử lý</option><option value="hoan-thanh">Hoàn thành</option></select></label></div>
+      <div class="chat-properties"><div class="chat-deadline"><button type="button" class="link-btn" data-chat-dates aria-label="Thời hạn xử lý"></button><div class="chat-deadline-edit" data-chat-date-edit hidden><span>📅</span><input type="datetime-local" data-chat-from aria-label="Bắt đầu xử lý"><span>~</span><input type="datetime-local" data-chat-to aria-label="Hạn xử lý"></div></div><select data-chat-priority aria-label="Mức độ"><option value="binh-thuong">! Bình thường</option><option value="gap">! Gấp</option></select><label class="chat-state"><span class="chat-status-dot"></span><select data-chat-status aria-label="Trạng thái luồng trao đổi"><option value="dang-xu-ly">Đang xử lý</option><option value="da-xu-ly">Đã xử lý</option><option value="hoan-thanh">Hoàn thành</option></select></label></div>
       <div class="chat-recipients"><div data-chat-recipient="to"></div><div data-chat-recipient="cc"></div></div>
       <div class="chat-messages" role="log" aria-label="Luồng trao đổi Chat ACEO" aria-live="polite"></div>
       <div class="chat-composer">${session.isHR ? `<div class="chat-quick">${['Đã nhận, đang xử lý', 'Vui lòng bổ sung giấy tờ', 'Đã duyệt, chúc bạn nghỉ vui vẻ'].map(t => `<button type="button" class="chip" data-chat-quick="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}<div class="chat-reply-hint" data-chat-reply hidden></div><div class="chat-format" hidden><button type="button" data-format="bold" aria-label="Chữ đậm"><b>B</b></button><button type="button" data-format="italic" aria-label="Chữ nghiêng"><i>I</i></button><button type="button" data-format="list">• Danh sách</button></div><textarea data-chat-text rows="3" placeholder="Nhập nội dung công việc hoặc email" aria-label="Nội dung công việc hoặc email"></textarea><div class="chat-files" data-chat-files></div><div class="field-error" data-chat-error role="alert"></div><div class="chat-compose-tools"><button type="button" class="button primary" data-chat-send>Gửi</button><button type="button" class="icon-button chat-format-toggle" data-chat-format title="Định dạng" aria-label="Định dạng"><u>A</u></button><button type="button" class="icon-button" data-chat-attach title="Đính kèm tệp (mô phỏng)" aria-label="Đính kèm tệp (mô phỏng)">📎</button><input type="file" multiple data-chat-file-input hidden><span class="muted small">Ctrl/⌘ + Enter</span><button type="button" class="icon-button chat-discard" data-chat-discard title="Xoá nháp" aria-label="Xoá nháp">${icon('trash')}</button></div></div>`;
@@ -861,9 +902,32 @@
       chat = current();
       $('[data-chat-priority]', container).value = chat.priority; $('[data-chat-status]', container).value = chat.status;
       $('[data-chat-from]', container).value = localInput(chat.deadlineFrom); $('[data-chat-to]', container).value = localInput(chat.deadlineTo);
-      $('[data-chat-dates]', container).textContent = `${stamp(chat.deadlineFrom, true)} ~ ${stamp(chat.deadlineTo, true)}`;
+      $('[data-chat-dates]', container).textContent = `📅 ${stamp(chat.deadlineFrom, true)} ~ ${stamp(chat.deadlineTo, true)}`;
+      $('[data-chat-dates]', container).disabled = !canEditDeadline();
     }
-    [['priority', 'priority'], ['status', 'status'], ['from', 'deadlineFrom'], ['to', 'deadlineTo']].forEach(([selector, key]) => { $(`[data-chat-${selector}]`, container).onchange = e => { const value = e.target.value; persist({ [key]: ['deadlineFrom', 'deadlineTo'].includes(key) && value ? new Date(value).toISOString() : value }); propertyValues(); }; });
+    [['priority', 'priority'], ['status', 'status']].forEach(([selector, key]) => { $(`[data-chat-${selector}]`, container).onchange = e => { persist({ [key]: e.target.value }); propertyValues(); }; });
+    const datesButton = $('[data-chat-dates]', container), dateEditor = $('[data-chat-date-edit]', container);
+    datesButton.onclick = () => {
+      if (!canEditDeadline()) return;
+      propertyValues(); datesButton.hidden = true; dateEditor.hidden = false;
+      $('[data-chat-from]', container).focus();
+    };
+    function finishDates(save = true) {
+      if (dateEditor.hidden) return;
+      const from = $('[data-chat-from]', container), to = $('[data-chat-to]', container);
+      if (save && canEditDeadline()) {
+        if (!from.checkValidity() || !to.checkValidity() || (from.value && to.value && from.value > to.value)) {
+          ui.toast('Thời hạn kết thúc phải từ thời điểm bắt đầu và ngày giờ phải hợp lệ.', 'error');
+          to.focus(); return;
+        }
+        persist({ deadlineFrom: from.value ? new Date(from.value).toISOString() : '', deadlineTo: to.value ? new Date(to.value).toISOString() : '' });
+      }
+      dateEditor.hidden = true; datesButton.hidden = false; propertyValues();
+    }
+    dateEditor.addEventListener('focusout', e => { if (!dateEditor.contains(e.relatedTarget)) finishDates(); });
+    dateEditor.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finishDates(e.key === 'Enter'); if (dateEditor.hidden) datesButton.focus(); }
+    });
     $('[data-chat-full]', container).onclick = () => popup?.classList.toggle('rp-chat-full');
     $('[data-chat-collapse]', container).onclick = () => { container.classList.toggle('chat-collapsed'); };
     $('[data-chat-close]', container).onclick = () => { popup?.classList.remove('rp-chat-full'); container.dispatchEvent(new CustomEvent('chat:close', { bubbles: true })); };

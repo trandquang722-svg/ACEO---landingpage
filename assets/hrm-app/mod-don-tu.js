@@ -500,6 +500,7 @@
       followerIds: arr(request.followerIds),
       description: request.description || '',
       data: request.data,
+      attachments: [...requestAttachments(existing), ...files.map((file, i) => ({ id: `attachment-${Date.now()}-${i}`, name: file.name, date: now, size: file.size || '128 KB (mô phỏng)' }))],
       status: 'cho-duyet',
       history
     };
@@ -648,33 +649,33 @@
     return fields;
   }
 
-  function requestForm(type, { record = null, copy = false, popup = null, onBack = null } = {}) {
+  function requestForm(type, { record = null, popup = null, onBack = null } = {}) {
     if (!types[type]) { ui.toast('Loại đơn không tồn tại.', 'error'); return; }
     if (!enabled(type)) { ui.toast('Loại đơn này đã ngừng sử dụng trong cài đặt.', 'error'); return; }
-    if (record && !copy && !canEdit(record)) { ui.toast('Đơn này không được phép chỉnh sửa.', 'error'); return; }
-    if (record && !copy && !popup) return detailDrawer(record.id, false, null, true);
-    const employeeId = copy ? session.employeeId : record?.employeeId || session.employeeId;
+    if (record && !canEdit(record)) { ui.toast('Đơn này không được phép chỉnh sửa.', 'error'); return; }
+    if (record && !popup) return detailDrawer(record.id, false, null, true);
+    const employeeId = record?.employeeId || session.employeeId;
     const employee = person(employeeId), source = record ? clone(record) : {};
     const wf = workflowFor(type);
     const defaultSingle = isDefaultSingleManagerWorkflow(wf);
 
     const view = popup || ui.recordPopup({ size: 'lg' });
+    view.el.querySelector('.record-popup').classList.remove('rp-request-detail');
     view.setSize('lg'); view.setNav(null); view.setShortcuts({});
-    view.setTitle(`${record && !copy ? 'Sửa' : 'Tạo'} ${types[type].label.toLocaleLowerCase('vi-VN')}`, record && !copy ? record.code : 'Đơn từ / Tạo đơn');
+    view.setTitle(`${record ? 'Sửa' : 'Tạo'} ${types[type].label.toLocaleLowerCase('vi-VN')}`, record ? record.code : 'Đơn từ / Tạo đơn');
     view.setBack(onBack ? { label: 'Quay lại chi tiết', onClick: onBack } : null);
-    view.setFooter('', `<button type="button" class="button" data-cancel>Huỷ</button><button type="button" class="button primary" data-submit>${ui.icon('check')}${record && !copy ? 'Lưu thay đổi' : 'Gửi đơn'}</button>`);
+    view.setFooter('', `<button type="button" class="button" data-cancel>Huỷ</button><button type="button" class="button primary" data-submit>${ui.icon('check')}${record ? 'Lưu thay đổi' : 'Gửi đơn'}</button>`);
     const chatButton = $('[data-rp-chat]', view.el); if (chatButton) chatButton.hidden = true;
     view.body.innerHTML = `<div class="info-banner">${ui.icon('info')}<div>Đơn được chuyển duyệt theo quy trình cấu hình. Quỹ phép chỉ bị trừ sau khi duyệt bước cuối.${type === 'checkin-out' ? ' Bổ sung chấm công được tính theo ngày cần bổ sung.' : ''}</div></div><div data-form-workflow></div><div data-form-summary></div><div data-request-form></div><div data-costs></div><div class="field-error" data-general-error role="alert" style="margin-top:12px"></div>`;
 
     const common = [
-      ...(canProxy() ? [{ name: 'employeeId', label: 'Tạo hộ cho', type: 'employee', required: true, default: employeeId, disabled: !!record && !copy, employeeFilter: e => proxyTargets().some(p => p.id === e.id) }] : []),
-      { name: 'approverId', label: defaultSingle ? 'Người duyệt' : 'Người duyệt dự phòng (khi quy trình rỗng)', type: 'employee', required: defaultSingle, default: copy ? session.employee.managerId || '' : source.approverId || employee?.managerId || '' },
+      ...(canProxy() ? [{ name: 'employeeId', label: 'Tạo hộ cho', type: 'employee', required: true, default: employeeId, disabled: !!record, employeeFilter: e => proxyTargets().some(p => p.id === e.id) }] : []),
+      { name: 'approverId', label: defaultSingle ? 'Người duyệt' : 'Người duyệt dự phòng (khi quy trình rỗng)', type: 'employee', required: defaultSingle, default: source.approverId || employee?.managerId || '' },
       { name: 'followerIds', label: 'Người theo dõi', type: 'multiselect', options: proxyTargets().map(e => ({ value: e.id, label: e.name })), hint: 'Bấm vào tên để chọn hoặc bỏ chọn.' },
       { type: 'section', label: 'Thông tin đơn' }
     ];
     const fields = [...common, ...fieldsFor(type, employeeId), { name: 'description', label: 'Mô tả', type: 'textarea', full: true, required: !!settings(type).bat_buoc_mo_ta, placeholder: 'Nội dung cần gửi đến người duyệt…' }, { name: 'attachments', label: 'Đính kèm', type: 'file', full: true }];
-    const values = { ...source.data, employeeId, approverId: copy ? session.employee.managerId || '' : source.approverId || employee?.managerId || '', followerIds: source.followerIds || [], description: source.description || '' };
-    if (copy) { ['from', 'to', 'date', 'lastDay'].forEach(k => { if (k in values) values[k] = u.today(); }); }
+    const values = { ...source.data, employeeId, approverId: source.approverId || employee?.managerId || '', followerIds: source.followerIds || [], description: source.description || '' };
     const form = ui.formBuilder($('[data-request-form]', view.el), fields, values);
 
     let costs = clone(arr(source.data?.costs));
@@ -699,7 +700,7 @@
       const vals = form.values(), data = {};
       fieldsFor(type, vals.employeeId || employeeId).forEach(f => { data[f.name] = vals[f.name]; });
       if (type === 'cong-tac') data.costs = costs;
-      return normalizeData({ ...(record && !copy ? source : {}), type, employeeId: vals.employeeId || employeeId, approverId: vals.approverId, followerIds: vals.followerIds || [], description: vals.description, data });
+      return normalizeData({ ...(record ? source : {}), type, employeeId: vals.employeeId || employeeId, approverId: vals.approverId, followerIds: vals.followerIds || [], description: vals.description, data });
     }
 
     function conditional() {
@@ -757,7 +758,7 @@
         request.approverId = steps[0].approverId;
         delete errors.approverId;
       }
-      Object.assign(errors, validate(request, { existing: record && !copy ? record : null }));
+      Object.assign(errors, validate(request, { existing: record }));
       form.errors(errors);
       $('[data-general-error]', view.el).textContent = errors._form || (errors.employeeId && !form.field('employeeId') ? errors.employeeId : '');
       if ($('[data-cost-error]', view.el)) $('[data-cost-error]', view.el).textContent = errors.costs || '';
@@ -771,7 +772,7 @@
         $('[data-general-error]', view.el).textContent = Object.values(result.errors).join(' ');
         return;
       }
-      ui.toast(record && !copy ? 'Đã lưu thay đổi đơn.' : 'Đã gửi đơn theo quy trình phê duyệt.');
+      ui.toast(record ? 'Đã lưu thay đổi đơn.' : 'Đã gửi đơn theo quy trình phê duyệt.');
       refreshPage();
       detailDrawer(result.request.id, false, view);
     };
@@ -792,7 +793,9 @@
     const rerender = (next = id) => { chatApi?.destroy(); return detailDrawer(next, chatOpen, view, false, ids); };
     const position = ids.indexOf(id);
     view.setTitle(`${r.code} · ${type.label}`, `${person(r.employeeId)?.name || ''} · ${catalogName('phong_ban', person(r.employeeId)?.departmentId)}`, ui.badge(r.status));
-    view.setBack(null); view.setSize(chatOpen ? 'xl' : 'lg');
+    const detailSize = () => chatOpen || window.innerWidth >= 1280 ? 'xl' : 'lg';
+    view.setBack(null); view.setSize(detailSize());
+    view.el.querySelector('.record-popup').classList.add('rp-request-detail');
     view.el.querySelector('.record-popup').classList.remove('rp-chat-full');
     view.setNav({ index: position, total: ids.length, onPrev: () => rerender(ids[position - 1]), onNext: () => rerender(ids[position + 1]) });
     let chatButton = $('[data-rp-chat]', view.el);
@@ -800,7 +803,7 @@
     chatButton.hidden = false;
     function updateChatButton() { const count = ui.chatUnread(store.get('requests', id)); chatButton.innerHTML = `${ui.icon('chat')}Chat ACEO${count ? `<span class="action-count">${count}</span>` : ''}`; chatButton.setAttribute('aria-expanded', String(chatOpen)); }
     const nextPending = () => ids.slice(position + 1).find(eid => { const row = store.get('requests', eid); return row && session.canSee(row) && row.status === 'cho-duyet' && (session.isCurrentApprover(row) || session.isHR); });
-    view.setFooter(`${canEdit(r) ? '<button type="button" class="button" data-edit>Sửa (E)</button>' : ''}${canCancel(r) ? '<button type="button" class="button" data-cancel-request>Huỷ đơn</button>' : ''}<button type="button" class="button" data-copy>Sao chép</button><button type="button" class="button" data-print>${ui.icon('print')}In</button><small class="rp-shortcuts">← → chuyển đơn · A duyệt · R không duyệt · E sửa · Esc đóng</small>`,
+    view.setFooter(`${canEdit(r) ? '<button type="button" class="button" data-edit>Sửa (E)</button>' : ''}${canCancel(r) ? '<button type="button" class="button" data-cancel-request>Huỷ đơn</button>' : ''}<button type="button" class="button" data-print>${ui.icon('print')}In</button><button type="button" class="icon-button rp-shortcuts" aria-label="Phím tắt" title="← → chuyển đơn · A duyệt · R không duyệt · E sửa · Esc đóng">⌨</button>`,
       `${canAct || canHrOverride ? `<div class="rp-approval-note"><input type="text" data-approval-note placeholder="Ghi chú duyệt (bắt buộc khi không duyệt)" aria-label="Ghi chú duyệt (bắt buộc khi không duyệt)" aria-describedby="approval-error-${esc(id)}"><div class="field-error" id="approval-error-${esc(id)}" data-approval-error role="alert"></div></div><button type="button" class="button danger" data-reject>Không duyệt (R)</button><button type="button" class="button success" data-approve>${canHrOverride ? 'Duyệt thay HR (A)' : 'Duyệt (A)'}</button>${nextPending() ? '<button type="button" class="button primary" data-approve-next>Duyệt & sang đơn tiếp ›</button>' : ''}` : r.status === 'da-duyet' && session.isHR ? '<button type="button" class="button danger" data-revoke>Thu hồi phê duyệt</button>' : ''}`);
     const warnings = [], timeErrors = {};
     checkTimeWindow(r, String(r.createdAt || '').slice(0, 10), timeErrors);
@@ -827,21 +830,19 @@
 
     const stepperHtml = `<div class="approval-stepper rp-horizontal-steps">
       <div class="approval-stepper-title">Tiến trình phê duyệt (${steps.length} bước)</div>
-      ${steps.map((st, idx) => {
+      <div class="approval-step-track" role="list">${steps.map((st, idx) => {
         const isCurrent = r.status === 'cho-duyet' && idx === index;
         const stCls = st.status === 'da-duyet' ? 'is-done' : st.status === 'khong-duyet' ? 'is-rejected' : isCurrent ? 'is-current' : '';
         const approverName = person(st.approverId)?.name || 'Chưa xác định';
         const statusText = st.status === 'da-duyet' ? `Đã duyệt${st.at ? ` · ${u.dateTime(st.at)}` : ''}` : st.status === 'khong-duyet' ? `Không duyệt${st.at ? ` · ${u.dateTime(st.at)}` : ''}` : isCurrent ? 'Đang chờ duyệt' : 'Chờ đến lượt';
-        return `<div class="step-row ${stCls}">
-          <span class="step-index">${st.status === 'da-duyet' ? '✓' : st.status === 'khong-duyet' ? '✕' : idx + 1}</span>
-          ${ui.avatar(st.approverId)}
+        return `<div class="step-row ${stCls}" role="listitem"${isCurrent ? ' aria-current="step"' : ''}>
+          <span class="step-index">${idx + 1}</span>
           <div class="step-info">
-            <strong>Bước ${idx + 1}: ${esc(st.label)} — ${esc(approverName)}${st.approverRole === 'hr' ? ' (HR)' : ''}</strong>
+            <strong>${esc(st.label)}</strong><small>${esc(approverName)}${st.approverRole === 'hr' ? ' (HR)' : ''}</small>
             <small>${esc(statusText)}${st.note ? ` · “${esc(st.note)}”` : ''}</small>
           </div>
-          ${ui.badge(st.status)}
         </div>`;
-      }).join('')}
+      }).join('') || '<p class="muted small">Chưa có bước phê duyệt.</p>'}</div>
     </div>`;
 
     const mainHTML = `
@@ -862,18 +863,19 @@
           ${field('Người theo dõi', esc(arr(r.followerIds).map(x => person(x)?.name || x).join(', ') || 'Không có'))}
           ${field('Ngày tạo', `${u.date(r.createdAt)} ${esc(String(r.createdAt || '').slice(11, 16))}`)}
           ${field('Mô tả', esc(r.description || 'Không có mô tả').replace(/\n/g, '<br>'), true)}
-          ${arr(r.history).some(h => h.action === 'Đính kèm tệp (mô phỏng)') ? field('Tệp đính kèm (mô phỏng)', arr(r.history).filter(h => h.action === 'Đính kèm tệp (mô phỏng)').map(h => `<span class="chip">${esc(h.note)}</span>`).join(' '), true) : ''}
+          ${requestAttachments(r).length ? field('Đính kèm', requestAttachments(r).map((file, i) => `<button type="button" class="chip request-file-chip" data-request-file="${i}">📎 ${esc(file.name)}</button>`).join(' '), true) : ''}
         </div>
         ${r.type === 'cong-tac' && arr(d.costs).length ? `<hr class="section-divider"><h3>Công tác phí</h3><div class="table-scroll"><table><thead><tr><th>Chi phí</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>${d.costs.map(c => `<tr><td>${esc(catalogName('cong_tac_phi', c.costId))}</td><td>${u.number(c.qty)}</td><td>${u.money(c.amount)}</td><td>${u.money(c.qty * c.amount)}</td></tr>`).join('')}</tbody></table></div><p style="text-align:right"><strong>Tổng: ${u.money(d.costs.reduce((sum, c) => sum + c.qty * c.amount, 0))}</strong></p>` : ''}
       </div>
       ${stepperHtml}<h3>Lịch sử xử lý</h3><div data-detail-history>${ui.timeline(r.history)}</div>
     `;
     view.setContent(`<div data-request-layout><div class="rp-main">${mainHTML}</div><aside class="rp-side" data-chat-side hidden></aside></div>`);
+    $$('[data-request-file]', view.el).forEach(button => button.onclick = () => requestFiles(id, requestAttachments(r)[Number(button.dataset.requestFile)]?.id));
     function toggleChat(force) {
       chatApi?.destroy(); chatApi = null; chatOpen = force ?? !chatOpen;
       const layout = $('[data-request-layout]', view.el), side = $('[data-chat-side]', view.el);
       layout.classList.toggle('rp-split', chatOpen); side.hidden = !chatOpen;
-      view.setSize(chatOpen ? 'xl' : 'lg');
+      view.setSize(detailSize());
       if (chatOpen) chatApi = ui.chatPanel(side, { entity: 'requests', id, title: `${type.label} ${r.code} · ${person(r.employeeId)?.name || ''}` });
       updateChatButton(); if (currentPage === 'list' && window.location.hash.startsWith('#/don-tu/')) listWs?.refresh();
     }
@@ -897,7 +899,7 @@
     }
     const editRecord = () => { if (!canEdit(store.get('requests', id))) return; chatApi?.destroy(); requestForm(r.type, { record: store.get('requests', id), popup: view, onBack: () => rerender() }); };
     const bind = (selector, handler) => { const button = $(selector, view.el); if (button) button.onclick = handler; };
-    bind('[data-edit]', editRecord); bind('[data-copy]', () => { chatApi?.destroy(); requestForm(r.type, { record: store.get('requests', id), copy: true, popup: view, onBack: () => rerender() }); });
+    bind('[data-edit]', editRecord);
     bind('[data-print]', () => window.print());
     bind('[data-cancel-request]', async () => { await quickTransition(store.get('requests', id), 'huy'); rerender(); });
     bind('[data-revoke]', async () => { await quickTransition(store.get('requests', id), 'khong-duyet'); rerender(); });
@@ -946,10 +948,44 @@
     refreshPage();
     ui.toast(result.advanced ? `Đã duyệt bước ${index + 1}/${steps.length}. Chờ ${person(result.nextStep?.approverId)?.name || result.nextStep?.label}.` : 'Đã cập nhật trạng thái đơn.');
   }
+  function requestAttachments(r) {
+    if (!r) return [];
+    const explicit = [...arr(r.attachments), ...arr(r.files), ...arr(r.data?.attachments), ...arr(r.data?.files)];
+    const source = [...explicit, ...arr(r.history).filter(h => String(h.action).includes('Đính kèm tệp')).flatMap(h => String(h.note || '').split(/[,;\n]+/).map(name => ({ name: name.trim(), date: h.at })))];
+    const names = new Set();
+    return source.flatMap((entry, i) => {
+      const file = typeof entry === 'string' ? { name: entry } : entry;
+      const name = file?.name || file?.fileName;
+      if (!name || names.has(name)) return [];
+      names.add(name);
+      const kind = /\.(png|jpe?g|gif|webp)$/i.test(name) ? 'img' : /\.docx?$/i.test(name) ? 'doc' : /\.html?$/i.test(name) ? 'html' : 'pdf';
+      return [{ id: file.id || `${r.id}-file-${i}`, name, kind, date: file.date || file.at || r.createdAt, size: typeof file.size === 'number' ? `${Math.max(1, Math.round(file.size / 1024))} KB (mô phỏng)` : file.size || '128 KB (mô phỏng)' }];
+    });
+  }
+
+  function requestFiles(id, initialFileId) {
+    const r = store.get('requests', id);
+    if (!r || !session.canSee(r)) return ui.toast('Không có quyền xem file đính kèm.', 'error');
+    return ui.fileViewer({ title: `FILE ĐÍNH KÈM · ${r.code}`, subtitle: person(r.employeeId)?.name || '', groups: [{ label: 'Đính kèm', files: requestAttachments(r) }], initialFileId });
+  }
+
+  function ensureDemoAttachments() {
+    if (store.setting('donTu._demoAttachments', false)) return;
+    store.transaction(() => {
+      const requests = store.list('requests');
+      const missing = Math.max(0, 5 - requests.filter(r => requestAttachments(r).length).length);
+      requests.filter(r => !requestAttachments(r).length).slice(0, missing).forEach((r, i) => {
+        store.update('requests', r.id, { attachments: [{ id: `${r.id}-demo-file`, name: `${['Ban-giao', 'Giay-xac-nhan', 'Chung-tu', 'Lich-cong-tac', 'De-nghi'][i]}-${r.code}.${i === 1 ? 'docx' : i === 2 ? 'jpg' : 'pdf'}`, date: r.createdAt, size: `${96 + i * 24} KB (mô phỏng)` }] });
+      });
+      store.saveSetting('donTu._demoAttachments', true);
+    });
+  }
+
   function requestActions() {
     const applicable = (row, test) => { const r = originalRequest(row); return !!r && session.canSee(r) && test(r); };
     return [
       { id: 'view', icon: 'eye', label: 'Xem', tone: 'blue', group: 'view', onClick: row => detailDrawer(row.rootId || row.id) },
+      { id: 'files', icon: 'file', label: 'Xem file đính kèm', tone: 'blue', group: 'view', visible: row => applicable(row, r => requestAttachments(r).length > 0), badge: row => requestAttachments(originalRequest(row)).length, onClick: row => requestFiles(row.rootId || row.id) },
       { id: 'chat', icon: 'chat', label: 'Trao đổi (Chat ACEO)', tone: 'blue', group: 'view', visible: row => applicable(row, () => true), badge: row => ui.chatUnread(originalRequest(row)), onClick: row => detailDrawer(row.rootId || row.id, true) },
       { id: 'approve', icon: 'approve', label: row => {
         const r = originalRequest(row), { index, steps } = session.currentRequestStep(r);
@@ -957,8 +993,7 @@
       }, tone: 'green', group: 'approval', visible: row => applicable(row, r => r.status === 'cho-duyet' && (session.isCurrentApprover(r) || session.isHR)), onClick: row => quickTransition(row, 'da-duyet') },
       { id: 'reject', icon: 'reject', label: row => originalRequest(row)?.status === 'da-duyet' ? 'Không duyệt (thu hồi phê duyệt)' : 'Không duyệt', tone: 'red', group: 'approval', visible: row => applicable(row, r => (r.status === 'cho-duyet' && (session.isCurrentApprover(r) || session.isHR)) || (r.status === 'da-duyet' && session.isHR)), onClick: row => quickTransition(row, 'khong-duyet') },
       { id: 'edit', icon: 'edit', label: 'Sửa', tone: 'blue', group: 'edit', visible: row => applicable(row, r => enabled(r.type) && canEdit(r)), onClick: row => { const r = originalRequest(row); requestForm(r.type, { record: r }); } },
-      { id: 'cancel', icon: 'close', label: 'Huỷ', tone: 'orange', group: 'edit', visible: row => applicable(row, canCancel), onClick: row => quickTransition(row, 'huy') },
-      { id: 'copy', icon: 'copy', label: 'Sao chép', tone: 'purple', group: 'copy', visible: row => applicable(row, r => enabled(r.type)), onClick: row => { const r = originalRequest(row); requestForm(r.type, { record: r, copy: true }); } }
+      { id: 'cancel', icon: 'close', label: 'Huỷ', tone: 'orange', group: 'edit', visible: row => applicable(row, canCancel), onClick: row => quickTransition(row, 'huy') }
     ];
   }
 
@@ -1562,6 +1597,7 @@
     }
   });
 
+  ensureDemoAttachments();
   processClosures();
   if (typeof document !== 'undefined') setInterval(() => { if (processClosures()) refreshPage(); }, 60000);
 })(window);
