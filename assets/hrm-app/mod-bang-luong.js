@@ -269,14 +269,14 @@
     if (H.bangLuong?.canSee?.(sheet)) return true;
     return employeeId === session.employeeId && released(sheet) && arr(H.bangLuong?.myPayslips?.()).some(p => p.sheet?.id === sheet.id && p.line?.employeeId === employeeId);
   }
-  function slipDetails(group, line) {
+  function slipDetails(group, line, open = false) {
     // Lương biến đổi, truy lĩnh/thu và tạm ứng đã có trong line.explain (engine); ở đây chỉ bổ sung cột công thức bằng 0 chưa có trong explain.
     const rows = [];
     // Khoản công thức bằng 0 có thể không được engine đưa vào explain.
     if (['thu-nhap', 'khau-tru'].includes(group) && line.kind !== 'thuong') arr(templateFor(line).custom).filter(c => c.kind === group && String(c.formula || '').trim() && !arr(line.explain).some(r => r.group === group && r.label === c.label)).forEach(c => {
       rows.push({ label: c.label, note: c.formula, amount: columnValue(line, `custom:${c.key}`) ?? 0 });
     });
-    return rows.length ? `<details class="bl-slip-details"><summary>Cột công thức bằng 0 trong kỳ</summary><table class="bl-explain"><tbody>${rows.map(r => `<tr><td>${esc(r.label)}${r.note ? `<small>${esc(r.note)}</small>` : ''}</td><td class="bl-number">${esc(money(r.amount))}</td></tr>`).join('')}</tbody></table></details>` : '';
+    return rows.length ? `<details class="bl-slip-details"${open ? ' open' : ''}><summary>Cột công thức bằng 0 trong kỳ</summary><table class="bl-explain"><tbody>${rows.map(r => `<tr><td>${esc(r.label)}${r.note ? `<small>${esc(r.note)}</small>` : ''}</td><td class="bl-number">${esc(money(r.amount))}</td></tr>`).join('')}</tbody></table></details>` : '';
   }
   function retroRowsHTML(rows) {
     return rows.map((r, i) => `<tr data-bl-retro-row="${i}"><td><input type="month" data-bl-retro-month value="${esc(r.refMonth || '')}" aria-label="Tháng tham chiếu dòng ${i + 1}"></td><td><select data-bl-retro-kind aria-label="Loại khoản dòng ${i + 1}"><option value="truy-linh" ${r.kind !== 'truy-thu' ? 'selected' : ''}>Truy lĩnh</option><option value="truy-thu" ${r.kind === 'truy-thu' ? 'selected' : ''}>Truy thu</option></select></td><td><input type="text" inputmode="decimal" class="bl-number" data-bl-retro-amount value="${esc(viNumber(r.amount ?? 0))}" aria-label="Số tiền dòng ${i + 1}"></td><td><input type="text" data-bl-retro-note value="${esc(r.note || '')}" aria-label="Ghi chú dòng ${i + 1}"></td><td class="bl-pin-actions">${button('retro-remove', 'Xóa khoản truy lĩnh / truy thu', 'trash', false, 'bl-negative')}</td></tr>`).join('') || '<tr><td colspan="5" class="bl-muted">Chưa có khoản truy lĩnh / truy thu.</td></tr>';
@@ -284,21 +284,120 @@
   function readRetro(root) {
     return $$('[data-bl-retro-row]', root).map(row => ({ refMonth: $('[data-bl-retro-month]', row).value, kind: $('[data-bl-retro-kind]', row).value, amount: parseViNumber($('[data-bl-retro-amount]', row).value), note: $('[data-bl-retro-note]', row).value.trim() }));
   }
-  function slipHTML(sheet, line) {
-    const emp = person(line.employeeId), block = arr(H.bangLuong?.blocks?.()).find(b => b.id === sheet.blockId);
-    const explainGroups = [ ['cong', 'Cách ghi nhận công'], ['thu-nhap', 'Thu nhập'], ['khau-tru', 'Khấu trừ'], ['thue', 'Thuế thu nhập cá nhân'], ['doanh-nghiep', 'Doanh nghiệp đóng thêm'] ];
+  function slipIncomeRank(row, meta) {
+    const f = u.fold(row.label);
+    if (meta.customIn.has(f)) return 90;
+    if (/^luong (theo cong|cong nhat|chinh|co ban|thoi gian)\b/.test(f) || f === 'luong') return 10;
+    if (/lam them|\bot\b/.test(f)) return 20;
+    if (/lam (viec ban )?dem|phu troi.*dem/.test(f)) return 30;
+    if (meta.allowances.has(f) || f.startsWith('phu cap')) return 40;
+    if (f.includes('chuyen can')) return 50;
+    if (meta.variables.has(f)) {
+      if (/kpi|hieu suat|\bp3\b/.test(f)) return 71;
+      if (/doanh so|hoa hong/.test(f)) return 72;
+      if (/khoan/.test(f)) return 73;
+      if (/san pham/.test(f)) return 74;
+      return 75;
+    }
+    if (f.includes('khen thuong') || f.includes('thuong') || f.includes('luong thang 13')) return 60;
+    if (/kpi|hieu suat|\bp3\b/.test(f)) return 71;
+    if (/doanh so|hoa hong/.test(f)) return 72;
+    if (/khoan/.test(f)) return 73;
+    if (/san pham/.test(f)) return 74;
+    if (f.includes('bien doi')) return 75;
+    if (f.includes('truy linh')) return 80;
+    return 99;
+  }
+  function slipDeductRank(row, meta) {
+    const f = u.fold(row.label);
+    if (meta.customOut.has(f)) return 80;
+    if (/\bbhxh\b|bao hiem xa hoi/.test(f)) return 10;
+    if (/\bbhyt\b|bao hiem y te/.test(f)) return 20;
+    if (/\bbhtn\b|bao hiem that nghiep/.test(f)) return 30;
+    if (f.includes('bao hiem')) return 35;
+    if (f.includes('thue tncn') || f.includes('thue thu nhap')) return 40;
+    if (f.includes('tam ung')) return 50;
+    if (f.includes('truy thu')) return 60;
+    if (f.includes('khau tru khac')) return 70;
+    return 99;
+  }
+  function slipPartition(line) {
+    const customCfg = arr(templateFor(line).custom);
     const explain = arr(line.explain).map(row => {
-      const cfg = arr(templateFor(line).custom).find(c => c.label === row.label && c.kind === row.group);
+      const cfg = customCfg.find(c => c.label === row.label && c.kind === row.group);
       const formula = arr(line.income?.custom).find(c => c.label === row.label)?.formula || cfg?.formula;
       return formula && !String(row.formula || '').includes(formula) ? { ...row, formula: `${formula} · ${row.formula || ''}` } : row;
     });
+    const meta = {
+      allowances: new Set(arr(line.income?.allowances).map(a => u.fold(a.name))),
+      variables: new Set(arr(line.income?.variable).map(v => u.fold(v.label))),
+      customIn: new Set([...arr(line.income?.custom).filter(c => c.kind !== 'khau-tru').map(c => u.fold(c.label)), ...customCfg.filter(c => c.kind !== 'khau-tru').map(c => u.fold(c.label))]),
+      customOut: new Set([...arr(line.income?.custom).filter(c => c.kind === 'khau-tru').map(c => u.fold(c.label)), ...customCfg.filter(c => c.kind === 'khau-tru').map(c => u.fold(c.label))])
+    };
+    const incomeRows = [], deductRows = [], taxRows = [], employerRows = [], congRows = [], otherRows = [];
+    let movedTruyThu = 0;
+    explain.forEach((row, index) => {
+      const item = { ...row, _index: index };
+      if (row.group === 'thu-nhap') {
+        const f = u.fold(row.label);
+        if (f.includes('truy thu') && num(row.amount) <= 0) {
+          const abs = Math.abs(num(row.amount));
+          movedTruyThu += abs;
+          deductRows.push({ ...item, group: 'khau-tru', amount: abs });
+        } else incomeRows.push(item);
+      } else if (row.group === 'khau-tru') deductRows.push(item);
+      else if (row.group === 'thue') taxRows.push(item);
+      else if (row.group === 'doanh-nghiep') employerRows.push(item);
+      else if (row.group === 'cong') congRows.push(item);
+      else otherRows.push(item);
+    });
+    const isTaxRow = r => { const f = u.fold(r.label); return f.startsWith('thue tncn') || f.startsWith('thue thu nhap'); };
+    if (!deductRows.some(isTaxRow)) {
+      const taxItem = taxRows.find(isTaxRow);
+      if (taxItem) deductRows.push({ ...taxItem, group: 'khau-tru', _index: explain.length });
+      else if (num(line.tax?.amount) !== 0 || explain.length) {
+        const methodText = line.tax?.method === 'luy-tien' ? 'Lũy tiến từng phần' : line.tax?.method === '10%' ? 'Khấu trừ 10%' : 'Không khấu trừ';
+        deductRows.push({ group: 'khau-tru', label: 'Thuế TNCN', formula: methodText, amount: num(line.tax?.amount), _index: explain.length });
+      }
+    }
+    incomeRows.sort((a, b) => slipIncomeRank(a, meta) - slipIncomeRank(b, meta) || a._index - b._index);
+    deductRows.sort((a, b) => slipDeductRank(a, meta) - slipDeductRank(b, meta) || a._index - b._index);
+    const totalA = movedTruyThu ? num(line.gross) + movedTruyThu : num(line.gross);
+    const totalB = deductRows.length
+      ? deductRows.reduce((s, r) => s + num(r.amount), 0)
+      : num(line.insurance?.nv?.total) + num(line.tax?.amount) + num(line.advance) + num(line.deductOther) + num(line.customDeduct);
+    return { explain, incomeRows, deductRows, taxRows, employerRows, congRows, otherRows, totalA, totalB };
+  }
+  function slipItemRowsHTML(rows, defaultSign, emptyText) {
+    if (!rows.length) return `<tr><td colspan="3" class="bl-muted">${esc(emptyText)}</td></tr>`;
+    return rows.map(row => {
+      const amount = num(row.amount);
+      const isZero = amount === 0;
+      const isError = String(row.formula || '').includes('Lỗi công thức:');
+      const sign = amount < 0 ? (defaultSign === '+' ? '−' : '+') : defaultSign;
+      const signClass = isZero ? 'bl-slip-sign-zero' : sign === '+' ? 'bl-slip-sign-plus' : 'bl-slip-sign-minus';
+      return `<tr class="${isZero && !isError ? 'bl-slip-row-zero' : ''}"><td class="bl-slip-sign ${signClass}" aria-hidden="true">${sign}</td><td><strong>${esc(row.label)}</strong><small${isError ? ' class="bl-formula-error"' : ''}>${esc(row.formula || 'Theo kết quả tính của kỳ lương')}</small></td><td class="bl-number bl-slip-amount">${esc(money(Math.abs(amount)))}</td></tr>`;
+    }).join('');
+  }
+  function slipExplainTableHTML(rows, isCong = false) {
+    return `<table class="bl-explain"><tbody>${rows.map(row => `<tr><td><strong>${esc(row.label)}</strong><small>${esc(row.formula || 'Theo kết quả tính của kỳ lương')}</small></td><td class="bl-number">${esc(isCong ? `${number(row.amount)}${row.unit ? ` ${row.unit}` : ''}` : money(row.amount))}</td></tr>`).join('')}</tbody></table>`;
+  }
+  function slipHTML(sheet, line, { print = false } = {}) {
+    const emp = person(line.employeeId), block = arr(H.bangLuong?.blocks?.()).find(b => b.id === sheet.blockId);
+    const { explain, incomeRows, deductRows, taxRows, employerRows, congRows, otherRows, totalA, totalB } = slipPartition(line);
+    const netDisplay = num(line.net);
+    if (Math.abs((totalA - totalB) - netDisplay) > 1) {
+      console.warn('[ACEO HRM · Phiếu lương] Lệch kiểm tra Tổng A − Tổng B so với Thực lĩnh:', {
+        sheetId: sheet.id, employeeId: line.employeeId, totalA, totalB, diff: totalA - totalB, net: netDisplay
+      });
+    }
+    const openAttr = print ? ' open' : '';
+    const taxMethodText = line.tax?.method === 'luy-tien' ? 'Lũy tiến từng phần' : line.tax?.method === '10%' ? 'Khấu trừ 10%' : 'Không khấu trừ';
+    const showEmployer = employerRows.length > 0 || num(line.insurance?.dn?.total) > 0 || sheet.type !== 'thuong';
     return `<article class="bl-slip"><header class="bl-slip-heading"><strong>${esc(store.data.company?.name || 'ACEO')}</strong><h2>${sheet.type === 'thuong' ? 'PHIẾU THƯỞNG' : 'PHIẾU LƯƠNG'} THÁNG ${monthLabel(sheet.month)}</h2><span>${esc(sheet.type === 'thuong' ? sheet.name : line.kind === 'cong-nhat' ? 'Lương công nhật' : 'Lương tháng')} · ${esc(sheet.code || '')}</span></header><div class="bl-slip-identity"><div><small>Nhân sự</small><strong>${esc(emp.name || line.employeeId)}</strong><span>${esc(emp.code || '')}</span></div><div><small>Phòng ban / Khối</small><strong>${esc(department(emp.departmentId))}</strong><span>${esc(block?.name || sheet.name)}</span></div><div><small>Hợp đồng</small><strong>${esc(arr(line.contractCodes).join(', ') || 'Chưa có hợp đồng hiệu lực')}</strong><span>Mã số thuế: ${esc(emp.taxCode || 'Chưa bổ sung')}</span></div></div><div class="bl-flags">${warningChips(line)}</div>${metrics([
       { label: 'Công chuẩn', value: line.kind === 'cong-nhat' ? 'Không áp dụng' : number(line.standard) },
       { label: 'Công hưởng lương', value: number(line.paidDays) }, { label: 'Ngày đi làm', value: number(line.workDays) }, { label: 'Ngày ở công trình', value: number(line.projectDays) }
-    ])}${arr(line.segments).length > 1 ? `<section class="bl-slip-section"><h3>Lương chia theo từng đoạn hợp đồng</h3><p class="bl-muted">Mỗi đoạn áp dụng mức lương có hiệu lực trong khoảng ngày tương ứng.</p><div class="bl-scroll"><table class="bl-table bl-slip-table"><thead><tr><th>Khoảng ngày</th><th>Hợp đồng / Phụ lục</th><th>Mức lương / Đơn giá ngày</th><th>Công hưởng</th><th>Thành tiền</th></tr></thead><tbody>${arr(line.segments).map(s => `<tr><td>${esc(u.date(s.from))} – ${esc(u.date(s.to))}</td><td>${esc(s.contractCode || s.label || '')}${s.appendixCode ? `<small class="bl-muted">${esc(s.appendixCode)}</small>` : ''}</td><td class="bl-number">${esc(money((s.kind || line.kind) === 'cong-nhat' ? s.dailyRate : s.salary))}</td><td class="bl-number">${number(s.paidDays)}</td><td class="bl-number">${esc(money(s.amount))}</td></tr>`).join('')}</tbody></table></div></section>` : ''}${explainGroups.map(([group, title]) => {
-      const rows = explain.filter(l => l.group === group), details = slipDetails(group, line);
-      return rows.length || details ? `<section class="bl-slip-section"><h3>${title}</h3><table class="bl-explain"><tbody>${rows.map(row => `<tr><td><strong>${esc(row.label)}</strong><small>${esc(row.formula || 'Theo kết quả tính của kỳ lương')}</small></td><td class="bl-number">${esc(group === 'cong' ? `${number(row.amount)}${row.unit ? ` ${row.unit}` : ''}` : money(row.amount))}</td></tr>`).join('')}</tbody></table>${details}</section>` : '';
-    }).join('')}${!explain.length ? `<p class="bl-muted">Chưa có diễn giải chi tiết. Vui lòng tính lại bảng lương để cập nhật.</p>` : ''}<section class="bl-slip-section"><h3>Cơ sở tính bảo hiểm & thuế</h3><div class="bl-facts"><span>Lương đóng bảo hiểm <b class="bl-number">${esc(money(line.insurance?.base))}</b></span><span>Thu nhập chịu thuế <b class="bl-number">${esc(money(line.taxableIncome))}</b></span><span>Giảm trừ bản thân <b class="bl-number">${esc(money(line.deduction?.self))}</b></span><span>Giảm trừ người phụ thuộc (${Array.isArray(line.dependents) ? line.dependents.length : num(line.dependents)}) <b class="bl-number">${esc(money(line.deduction?.dependents))}</b></span><span>Giảm trừ bảo hiểm <b class="bl-number">${esc(money(line.deduction?.insurance))}</b></span><span>Thu nhập tính thuế <b class="bl-number">${esc(money(line.assessable))}</b></span></div>${line.insurance?.reason ? `<p class="bl-muted">${esc(line.insurance.reason)}</p>` : ''}<p>Phương pháp thuế: <strong>${line.tax?.method === 'luy-tien' ? 'Lũy tiến từng phần' : line.tax?.method === '10%' ? 'Khấu trừ 10%' : 'Không khấu trừ'}</strong></p>${arr(line.tax?.brackets).length ? `<div class="bl-scroll"><table class="bl-table bl-slip-table"><thead><tr><th>Bậc</th><th>Phần thu nhập tính thuế</th><th>Thuế suất</th><th>Tiền thuế</th></tr></thead><tbody>${arr(line.tax.brackets).map((b, i) => `<tr><td>${i + 1}</td><td>${esc(money(b.from))} → ${b.to == null || !Number.isFinite(Number(b.to)) ? 'Không giới hạn' : esc(money(b.to))}</td><td class="bl-number">${number(num(b.rate) * 100)}%</td><td class="bl-number">${esc(money(b.amount))}</td></tr>`).join('')}</tbody><tfoot><tr><th colspan="3">Tổng thuế TNCN</th><td class="bl-number">${esc(money(line.tax?.amount))}</td></tr></tfoot></table></div>` : ''}</section><div class="bl-net"><div><small>THỰC LĨNH</small><strong class="bl-number">${esc(money(line.net))}</strong></div><span>Số tiền nhận sau bảo hiểm, thuế, tạm ứng và các khoản khấu trừ.</span></div><div class="bl-facts bl-employer"><span>Doanh nghiệp đóng thêm (BH & KPCĐ)<b class="bl-number">${esc(money(line.insurance?.dn?.total))}</b></span><span>Tổng chi phí doanh nghiệp<b class="bl-number">${esc(money(line.employerCost))}</b></span></div><p class="bl-muted">Ngân hàng: ${esc(emp.bankName || 'Chưa bổ sung')} · Tài khoản: ${esc(emp.bankAccount || 'Chưa bổ sung')}</p>${sheet.adjustments?.[line.employeeId]?.note ? `<p class="bl-adjust-note"><strong>Ghi chú điều chỉnh:</strong> ${esc(sheet.adjustments[line.employeeId].note)}</p>` : ''}</article>`;
+    ])}${arr(line.segments).length > 1 ? `<section class="bl-slip-section"><h3>Lương chia theo từng đoạn hợp đồng</h3><p class="bl-muted">Mỗi đoạn áp dụng mức lương có hiệu lực trong khoảng ngày tương ứng.</p><div class="bl-scroll"><table class="bl-table bl-slip-table"><thead><tr><th>Khoảng ngày</th><th>Hợp đồng / Phụ lục</th><th>Mức lương / Đơn giá ngày</th><th>Công hưởng</th><th>Thành tiền</th></tr></thead><tbody>${arr(line.segments).map(s => `<tr><td>${esc(u.date(s.from))} – ${esc(u.date(s.to))}</td><td>${esc(s.contractCode || s.label || '')}${s.appendixCode ? `<small class="bl-muted">${esc(s.appendixCode)}</small>` : ''}</td><td class="bl-number">${esc(money((s.kind || line.kind) === 'cong-nhat' ? s.dailyRate : s.salary))}</td><td class="bl-number">${number(s.paidDays)}</td><td class="bl-number">${esc(money(s.amount))}</td></tr>`).join('')}</tbody></table></div></section>` : ''}${!explain.length ? '<p class="bl-muted">Chưa có diễn giải chi tiết. Vui lòng tính lại bảng lương để cập nhật.</p>' : ''}<section class="bl-slip-section bl-slip-block bl-slip-income"><h3 class="bl-slip-block-title">A. CÁC KHOẢN THU NHẬP (+)</h3><table class="bl-explain bl-slip-items"><tbody>${slipItemRowsHTML(incomeRows, '+', 'Không có khoản thu nhập chi tiết trong kỳ.')}</tbody><tfoot><tr class="bl-slip-subtotal"><td class="bl-slip-sign" aria-hidden="true"></td><th>Tổng thu nhập (A)</th><td class="bl-number">${esc(money(totalA))}</td></tr></tfoot></table>${slipDetails('thu-nhap', line, print)}</section><section class="bl-slip-section bl-slip-block bl-slip-deduct"><h3 class="bl-slip-block-title">B. CÁC KHOẢN KHẤU TRỪ (−)</h3><table class="bl-explain bl-slip-items"><tbody>${slipItemRowsHTML(deductRows, '−', 'Không có khoản khấu trừ trong kỳ.')}</tbody><tfoot><tr class="bl-slip-subtotal"><td class="bl-slip-sign" aria-hidden="true"></td><th>Tổng khấu trừ (B)</th><td class="bl-number">${esc(money(totalB))}</td></tr></tfoot></table>${slipDetails('khau-tru', line, print)}</section><section class="bl-net bl-slip-net" aria-label="Thực lĩnh"><div class="bl-slip-net-main"><small>THỰC LĨNH = A − B</small><strong class="bl-number">${esc(money(netDisplay))}</strong></div><div class="bl-slip-net-calc"><span>Tổng thu nhập (A)<b class="bl-number">${esc(money(totalA))}</b></span><span>Tổng khấu trừ (B)<b class="bl-number">− ${esc(money(totalB))}</b></span></div></section><div class="bl-slip-extras">${taxRows.length ? `<details class="bl-slip-collapsible"${openAttr}><summary><span>Cách tính thuế TNCN</span><span class="bl-slip-summary-val bl-number">${esc(money(line.tax?.amount))}</span></summary><div class="bl-slip-collapsible-body">${slipExplainTableHTML(taxRows)}</div></details>` : ''}<details class="bl-slip-collapsible"${openAttr}><summary><span>Cơ sở tính bảo hiểm &amp; thuế</span></summary><div class="bl-slip-collapsible-body"><div class="bl-facts"><span>Lương đóng bảo hiểm <b class="bl-number">${esc(money(line.insurance?.base))}</b></span><span>Thu nhập chịu thuế <b class="bl-number">${esc(money(line.taxableIncome))}</b></span><span>Giảm trừ bản thân <b class="bl-number">${esc(money(line.deduction?.self))}</b></span><span>Giảm trừ người phụ thuộc (${Array.isArray(line.dependents) ? line.dependents.length : num(line.dependents)}) <b class="bl-number">${esc(money(line.deduction?.dependents))}</b></span><span>Giảm trừ bảo hiểm <b class="bl-number">${esc(money(line.deduction?.insurance))}</b></span><span>Thu nhập tính thuế <b class="bl-number">${esc(money(line.assessable))}</b></span></div>${line.insurance?.reason ? `<p class="bl-muted">${esc(line.insurance.reason)}</p>` : ''}<p>Phương pháp thuế: <strong>${taxMethodText}</strong></p>${arr(line.tax?.brackets).length ? `<div class="bl-scroll"><table class="bl-table bl-slip-table"><thead><tr><th>Bậc</th><th>Phần thu nhập tính thuế</th><th>Thuế suất</th><th>Tiền thuế</th></tr></thead><tbody>${arr(line.tax.brackets).map((b, i) => `<tr><td>${i + 1}</td><td>${esc(money(b.from))} → ${b.to == null || !Number.isFinite(Number(b.to)) ? 'Không giới hạn' : esc(money(b.to))}</td><td class="bl-number">${number(num(b.rate) * 100)}%</td><td class="bl-number">${esc(money(b.amount))}</td></tr>`).join('')}</tbody><tfoot><tr><th colspan="3">Tổng thuế TNCN</th><td class="bl-number">${esc(money(line.tax?.amount))}</td></tr></tfoot></table></div>` : ''}</div></details>${showEmployer ? `<details class="bl-slip-collapsible bl-slip-employer"${openAttr}><summary><span>Doanh nghiệp đóng thêm — không trừ vào lương của bạn</span><span class="bl-slip-summary-val bl-number">${esc(money(line.insurance?.dn?.total))}</span></summary><div class="bl-slip-collapsible-body">${employerRows.length ? slipExplainTableHTML(employerRows) : ''}<div class="bl-facts bl-employer"><span>Doanh nghiệp đóng thêm (BH &amp; KPCĐ)<b class="bl-number">${esc(money(line.insurance?.dn?.total))}</b></span><span>Tổng chi phí doanh nghiệp<b class="bl-number">${esc(money(line.employerCost))}</b></span></div></div></details>` : ''}${congRows.length ? `<details class="bl-slip-collapsible"${openAttr}><summary><span>Cách ghi nhận công</span><span class="bl-slip-summary-val bl-number">${esc(number(line.paidDays))} công</span></summary><div class="bl-slip-collapsible-body">${slipExplainTableHTML(congRows, true)}</div></details>` : ''}${otherRows.length ? `<details class="bl-slip-collapsible"${openAttr}><summary><span>Chi tiết khác</span></summary><div class="bl-slip-collapsible-body">${slipExplainTableHTML(otherRows)}</div></details>` : ''}</div><p class="bl-muted bl-slip-bank">Ngân hàng: ${esc(emp.bankName || 'Chưa bổ sung')} · Tài khoản: ${esc(emp.bankAccount || 'Chưa bổ sung')}</p>${sheet.adjustments?.[line.employeeId]?.note ? `<p class="bl-adjust-note"><strong>Ghi chú điều chỉnh:</strong> ${esc(sheet.adjustments[line.employeeId].note)}</p>` : ''}</article>`;
   }
   function printSlip(sheetId, employeeId) {
     const sheet = H.bangLuong?.sheet?.(sheetId);
@@ -312,7 +411,7 @@
     const cssURL = new URL('assets/hrm-app/bang-luong.css', document.baseURI).href;
     win.document.open();
     win.onload = () => { win.focus(); win.print(); };
-    win.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Phiếu lương ${esc(person(employeeId).code || employeeId)} · ${monthLabel(sheet.month)}</title><link rel="stylesheet" href="${esc(tokensURL)}"><link rel="stylesheet" href="${esc(cssURL)}"></head><body class="bl-print">${slipHTML(sheet, line)}</body></html>`);
+    win.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Phiếu lương ${esc(person(employeeId).code || employeeId)} · ${monthLabel(sheet.month)}</title><link rel="stylesheet" href="${esc(tokensURL)}"><link rel="stylesheet" href="${esc(cssURL)}"></head><body class="bl-print">${slipHTML(sheet, line, { print: true })}</body></html>`);
     win.document.close();
   }
   function openPayslip(sheetId, employeeId, mode = 'view') {
