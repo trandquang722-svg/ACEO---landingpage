@@ -206,3 +206,58 @@ small.bl-muted { display: block; margin-top: var(--aceo-space-1); }
 @media (max-width: 760px) {
   .bl-coefficients { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Pha 4 · trình soạn công thức và tính thử trong popup mẫu. */
+.bl-formula-workspace { min-width: 0; font-family: var(--aceo-font-sans); font-size: var(--aceo-text-base); color: var(--aceo-text); }
+.bl-formula-workspace *, .bl-sync-sources *, .bl-sync-overwrite { box-sizing: border-box; }
+.bl-formula-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 280px); gap: var(--aceo-space-3); align-items: start; }
+.bl-formula-editor { min-width: 0; }
+.bl-formula-table { min-width: 660px; }
+.bl-formula-table td { vertical-align: top; }
+.bl-formula-table td:first-child { width: 23%; min-width: 150px; }
+.bl-formula-table td:nth-child(2) { width: 140px; }
+.bl-formula-table td:nth-child(3) { min-width: 260px; }
+.bl-formula-table .bl-pin-actions { min-width: 70px; width: 70px; }
+.bl-formula-label { display: block; margin-bottom: var(--aceo-space-1); font-weight: var(--aceo-weight-semibold); }
+.bl-formula-label small { font-weight: normal; color: var(--aceo-text-muted); }
+.bl-formula-table textarea { display: block; box-sizing: border-box; width: 100%; min-height: 78px; padding: var(--aceo-space-2); resize: vertical; border: 1px solid var(--aceo-border-input); border-radius: var(--aceo-radius-sm); background: var(--aceo-surface); color: var(--aceo-text); font: inherit; line-height: var(--aceo-leading-relaxed); }
+.bl-formula-table textarea:focus { outline: 2px solid var(--aceo-brand-soft); border-color: var(--aceo-brand); }
+.bl-formula-table textarea[aria-invalid="true"] { border-color: var(--aceo-danger); }
+.bl-formula-table textarea[readonly] { background: var(--aceo-surface-alt); }
+.bl-formula-check { display: flex; align-items: center; gap: var(--aceo-space-1); margin-top: var(--aceo-space-2); white-space: nowrap; }
+.bl-formula-error, .bl-explain small.bl-formula-error { display: block; margin-top: var(--aceo-space-1); color: var(--aceo-danger); font-size: var(--aceo-text-sm); white-space: normal; overflow-wrap: anywhere; }
+.bl-formula-palette { max-height: 560px; overflow: auto; padding: var(--aceo-space-3); border: 1px solid var(--aceo-border); border-radius: var(--aceo-radius-sm); background: var(--aceo-surface-alt); }
+.bl-formula-palette h3 { margin-top: 0; }
+.bl-formula-palette details { margin-top: var(--aceo-space-3); }
+.bl-formula-palette summary { cursor: pointer; font-weight: var(--aceo-weight-semibold); color: var(--aceo-brand); }
+.bl-formula-chips { display: flex; flex-wrap: wrap; gap: var(--aceo-space-1); margin-top: var(--aceo-space-2); }
+.bl-formula-chip { max-width: 100%; padding: var(--aceo-space-1) var(--aceo-space-2); border: 1px solid var(--aceo-border); border-radius: var(--aceo-radius-sm); background: var(--aceo-surface); color: var(--aceo-brand); font: inherit; text-align: left; white-space: normal; overflow-wrap: anywhere; cursor: pointer; }
+.bl-formula-chip:hover, .bl-formula-chip:focus-visible, .bl-formula-example:hover { border-color: var(--aceo-brand); background: var(--aceo-brand-soft); }
+.bl-formula-chip:disabled, .bl-formula-example:disabled { cursor: default; opacity: .65; }
+.bl-formula-examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--aceo-space-2); }
+.bl-formula-example { min-width: 0; padding: var(--aceo-space-2); border: 1px solid var(--aceo-border); border-radius: var(--aceo-radius-sm); background: var(--aceo-surface); color: var(--aceo-brand); font: inherit; text-align: left; cursor: pointer; }
+.bl-formula-example strong, .bl-formula-example small { display: block; overflow-wrap: anywhere; }
+.bl-formula-example small { margin-top: var(--aceo-space-1); color: var(--aceo-text-muted); }
+.bl-formula-test-controls { display: flex; flex-wrap: wrap; align-items: end; gap: var(--aceo-space-3); margin: var(--aceo-space-3) 0; }
+.bl-formula-test-controls label { display: grid; gap: var(--aceo-space-1); min-width: 0; }
+.bl-formula-test-controls label:nth-child(2) { flex: 1 1 240px; }
+.bl-formula-test-controls input, .bl-formula-test-controls select { box-sizing: border-box; width: 100%; max-width: 100%; height: var(--aceo-input-h-md); padding: var(--aceo-pad-input); border: 1px solid var(--aceo-border-input); border-radius: var(--aceo-radius-sm); background: var(--aceo-surface); color: var(--aceo-text); font: inherit; }
+.bl-sync-split { display: inline-flex; align-items: center; gap: 0; }
+.bl-sync-split .button:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.bl-sync-menu { position: relative; }
+.bl-sync-menu > summary.button { display: inline-flex; align-items: center; border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; cursor: pointer; list-style: none; }
+.bl-sync-menu > summary::-webkit-details-marker { display: none; }
+.bl-sync-menu-items { position: absolute; top: calc(100% + 4px); right: 0; z-index: var(--aceo-z-popover); width: min(310px, 85vw); padding: var(--aceo-space-1); border: 1px solid var(--aceo-border); border-radius: var(--aceo-radius-sm); background: var(--aceo-surface); box-shadow: var(--aceo-shadow-popover); }
+.bl-sync-menu-items button { display: block; width: 100%; padding: var(--aceo-space-2); border: 0; background: var(--aceo-surface); color: var(--aceo-text); font: inherit; text-align: left; white-space: normal; cursor: pointer; }
+.bl-sync-menu-items button:hover, .bl-sync-menu-items button:focus-visible { background: var(--aceo-brand-soft); }
+.bl-sync-menu-items small { display: block; margin-top: var(--aceo-space-1); color: var(--aceo-text-muted); }
+.bl-sync-sources { display: grid; gap: var(--aceo-space-2); }
+.bl-sync-sources label { display: flex; align-items: center; gap: var(--aceo-space-2); padding: var(--aceo-space-3); border: 1px solid var(--aceo-border); border-radius: var(--aceo-radius-sm); cursor: pointer; }
+.bl-sync-overwrite { display: flex; align-items: center; gap: var(--aceo-space-2); margin-top: var(--aceo-space-4); }
+@media (max-width: 1000px) {
+  .bl-formula-layout { grid-template-columns: minmax(0, 1fr); }
+  .bl-formula-palette { max-height: 320px; }
+}
+@media (max-width: 760px) {
+  .bl-formula-examples { grid-template-columns: minmax(0, 1fr); }
+}

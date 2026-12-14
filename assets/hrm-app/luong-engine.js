@@ -130,10 +130,154 @@
   function saveTemplate(kind, cfg = {}) {
     if (!session.isHR) throw new Error('Chỉ HCNS được sửa mẫu bảng lương.');
     const saved = clone(store.setting('bangLuong.templates') || {});
-    const custom = arr(cfg.custom).map((c, i) => ({ key: c.key || `c_${Date.now().toString(36)}${i}`, label: String(c.label || '').trim(), kind: c.kind === 'khau-tru' ? 'khau-tru' : 'thu-nhap', taxable: c.taxable !== false, insurance: !!c.insurance })).filter(c => c.label);
+    const custom = arr(cfg.custom).map((c, i) => ({ key: c.key || `c_${Date.now().toString(36)}${i}`, label: String(c.label || '').trim(), kind: c.kind === 'khau-tru' ? 'khau-tru' : 'thu-nhap', taxable: c.taxable !== false, insurance: !!c.insurance, formula: String(c.formula || '').trim() })).filter(c => c.label);
+    const check = validateTemplate(kind, { custom });
+    if (!check.ok) throw new Error(`Công thức chưa hợp lệ: ${Object.entries(check.errors).map(([k, m]) => `${custom.find(c => c.key === k)?.label || k}: ${m}`).join('; ')}`);
     saved[kind] = { hidden: arr(cfg.columns).filter(c => c.visible === false).map(c => c.key), custom };
     store.transaction(() => { store.saveSetting('bangLuong.templates', saved); log('Mẫu bảng lương', 'Lưu mẫu bảng lương', `${kind === 'cong-nhat' ? 'Lương công nhật' : 'Lương tháng'} · ${custom.length} cột nhập tay`); });
     return templates()[kind];
+  }
+
+  /* ---------- pha 4: công thức kiểu Excel (bộ phân tích riêng, không dùng eval) ---------- */
+  const FORMULA_VARS = [
+    { key: 'LUONG_HD', label: 'Lương theo hợp đồng (tháng)', unit: 'đ', group: 'hop-dong' },
+    { key: 'DON_GIA_NGAY', label: 'Đơn giá ngày (công nhật)', unit: 'đ', group: 'hop-dong' },
+    { key: 'THAM_NIEN_THANG', label: 'Thâm niên tính đến cuối tháng', unit: 'tháng', group: 'hop-dong' },
+    { key: 'SO_NPT', label: 'Số người phụ thuộc đang giảm trừ', unit: 'người', group: 'hop-dong' },
+    { key: 'CONG_CHUAN', label: 'Công chuẩn tháng', unit: 'công', group: 'cong' },
+    { key: 'CONG_HL', label: 'Công hưởng lương', unit: 'công', group: 'cong' },
+    { key: 'NGAY_DI_LAM', label: 'Ngày đi làm thực tế', unit: 'công', group: 'cong' },
+    { key: 'NGAY_CONG_TRINH', label: 'Ngày có mặt ở công trình', unit: 'ngày', group: 'cong' },
+    { key: 'GIO_OT_150', label: 'Giờ làm thêm ngày thường', unit: 'giờ', group: 'cong' },
+    { key: 'GIO_OT_200', label: 'Giờ làm thêm ngày nghỉ tuần', unit: 'giờ', group: 'cong' },
+    { key: 'GIO_OT_300', label: 'Giờ làm thêm ngày lễ', unit: 'giờ', group: 'cong' },
+    { key: 'GIO_DEM', label: 'Giờ làm đêm trong ca', unit: 'giờ', group: 'cong' },
+    { key: 'LAN_MUON', label: 'Số lần đi muộn, về sớm', unit: 'lần', group: 'cong' },
+    { key: 'PHUT_MUON', label: 'Tổng phút đi muộn, về sớm', unit: 'phút', group: 'cong' },
+    { key: 'NGAY_VANG', label: 'Ngày vắng không lý do', unit: 'ngày', group: 'cong' },
+    { key: 'KPI', label: 'Điểm KPI của kỳ', unit: '%', group: 'ket-qua' },
+    { key: 'DOANH_SO', label: 'Doanh số của kỳ', unit: 'đ', group: 'ket-qua' },
+    { key: 'SAN_LUONG', label: 'Sản lượng của kỳ', unit: 'sp', group: 'ket-qua' },
+    { key: 'LUONG_THEO_CONG', label: 'Lương theo công (trước biến đổi)', unit: 'đ', group: 'thu-nhap' },
+    { key: 'TIEN_LAM_THEM', label: 'Tiền làm thêm giờ', unit: 'đ', group: 'thu-nhap' },
+    { key: 'TONG_PHU_CAP', label: 'Tổng phụ cấp', unit: 'đ', group: 'thu-nhap' },
+    { key: 'LUONG_TOI_THIEU_VUNG', label: 'Lương tối thiểu vùng nơi làm việc', unit: 'đ', group: 'tham-so' },
+    { key: 'LUONG_CO_SO', label: 'Lương cơ sở', unit: 'đ', group: 'tham-so' }
+  ];
+  const FORMULA_FUNCS = [
+    { name: 'IF', syntax: 'IF(điều kiện; giá trị nếu đúng; giá trị nếu sai)', hint: 'Ví dụ IF([PHUT_MUON]<=30; 500000; 0)' },
+    { name: 'MIN', syntax: 'MIN(a; b; …)', hint: 'Giá trị nhỏ nhất' }, { name: 'MAX', syntax: 'MAX(a; b; …)', hint: 'Giá trị lớn nhất' },
+    { name: 'SUM', syntax: 'SUM(a; b; …)', hint: 'Tổng' }, { name: 'ROUND', syntax: 'ROUND(số; số chữ số)', hint: 'Làm tròn; số chữ số âm để tròn hàng nghìn: ROUND(x; -3)' },
+    { name: 'ROUNDUP', syntax: 'ROUNDUP(số; số chữ số)', hint: 'Làm tròn lên' }, { name: 'ROUNDDOWN', syntax: 'ROUNDDOWN(số; số chữ số)', hint: 'Làm tròn xuống' },
+    { name: 'AND', syntax: 'AND(điều kiện 1; điều kiện 2; …)', hint: 'Đúng khi tất cả đúng' }, { name: 'OR', syntax: 'OR(điều kiện 1; điều kiện 2; …)', hint: 'Đúng khi có một điều kiện đúng' },
+    { name: 'NOT', syntax: 'NOT(điều kiện)', hint: 'Phủ định' }, { name: 'ABS', syntax: 'ABS(số)', hint: 'Giá trị tuyệt đối' },
+    { name: 'THUE_TNCN', syntax: 'THUE_TNCN(thu nhập tính thuế)', hint: 'Thuế theo biểu lũy tiến 5 bậc của tham số đang áp dụng' }
+  ];
+  const VAR_KEYS = new Set(FORMULA_VARS.map(v => v.key)), FUNC_NAMES = new Set(FORMULA_FUNCS.map(f => f.name));
+  class FormulaError extends Error { constructor(message, at) { super(message); this.at = at; } }
+  function tokenize(src) {
+    const s = String(src || ''), out = []; let i = 0;
+    while (i < s.length) {
+      const c = s[i];
+      if (/\s/.test(c)) { i++; continue; }
+      if (/[0-9.]/.test(c)) { let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++; const txt = s.slice(i, j); if (!/^(\d+(\.\d+)?|\.\d+)$/.test(txt)) throw new FormulaError(`Số không hợp lệ “${txt}” (dùng dấu chấm cho phần thập phân)`, i); let v = Number(txt); if (s[j] === '%') { v /= 100; j++; } out.push({ type: 'num', value: v, at: i }); i = j; continue; }
+      if (c === '[') { const j = s.indexOf(']', i); if (j < 0) throw new FormulaError('Thiếu dấu ] để đóng tên biến', i); const name = s.slice(i + 1, j).trim(); if (!name) throw new FormulaError('Tên biến trống trong []', i); out.push({ type: 'ref', value: name, at: i }); i = j + 1; continue; }
+      if (/[A-Za-z_]/.test(c)) { let j = i; while (j < s.length && /[A-Za-z0-9_]/.test(s[j])) j++; out.push({ type: 'id', value: s.slice(i, j).toUpperCase(), at: i }); i = j; continue; }
+      const two = s.slice(i, i + 2);
+      if (['<=', '>=', '<>'].includes(two)) { out.push({ type: 'op', value: two, at: i }); i += 2; continue; }
+      if ('+-*/^=<>'.includes(c)) { out.push({ type: 'op', value: c, at: i }); i++; continue; }
+      if (c === '(' || c === ')') { out.push({ type: c, value: c, at: i }); i++; continue; }
+      if (c === ',' || c === ';') { out.push({ type: 'sep', value: c, at: i }); i++; continue; }
+      throw new FormulaError(`Ký tự không hợp lệ “${c}”`, i);
+    }
+    return out;
+  }
+  function parseAst(src) {
+    const tk = tokenize(src); let k = 0;
+    if (!tk.length) throw new FormulaError('Công thức trống', 0);
+    const peek = () => tk[k], next = () => tk[k++];
+    const expect = (type, msg) => { const t = next(); if (!t || t.type !== type) throw new FormulaError(msg, t ? t.at : String(src).length); return t; };
+    const cmp = () => { let a = add(); while (peek()?.type === 'op' && ['=', '<>', '<', '>', '<=', '>='].includes(peek().value)) { const op = next().value; a = { t: 'bin', op, a, b: add() }; } return a; };
+    const add = () => { let a = mul(); while (peek()?.type === 'op' && ['+', '-'].includes(peek().value)) { const op = next().value; a = { t: 'bin', op, a, b: mul() }; } return a; };
+    const mul = () => { let a = pow(); while (peek()?.type === 'op' && ['*', '/'].includes(peek().value)) { const op = next().value; a = { t: 'bin', op, a, b: pow() }; } return a; };
+    const pow = () => { const a = unary(); if (peek()?.type === 'op' && peek().value === '^') { next(); return { t: 'bin', op: '^', a, b: pow() }; } return a; };
+    const unary = () => { if (peek()?.type === 'op' && (peek().value === '-' || peek().value === '+')) { const op = next().value; const a = unary(); return op === '-' ? { t: 'neg', a } : a; } return primary(); };
+    const primary = () => {
+      const t = next();
+      if (!t) throw new FormulaError('Công thức kết thúc giữa chừng', String(src).length);
+      if (t.type === 'num') return { t: 'num', v: t.value };
+      if (t.type === 'ref') return { t: 'ref', name: t.value, at: t.at };
+      if (t.type === '(') { const e = cmp(); expect(')', 'Thiếu dấu ) đóng ngoặc'); return e; }
+      if (t.type === 'id') {
+        if (t.value === 'TRUE') return { t: 'num', v: 1 };
+        if (t.value === 'FALSE') return { t: 'num', v: 0 };
+        if (!FUNC_NAMES.has(t.value)) throw new FormulaError(VAR_KEYS.has(t.value) ? `Biến phải đặt trong ngoặc vuông: [${t.value}]` : `Không có hàm ${t.value}`, t.at);
+        expect('(', `Thiếu dấu ( sau ${t.value}`);
+        const args = [];
+        if (peek()?.type !== ')') { args.push(cmp()); while (peek()?.type === 'sep') { next(); args.push(cmp()); } }
+        expect(')', `Thiếu dấu ) đóng hàm ${t.value}`);
+        const arity = { IF: [2, 3], ROUND: [1, 2], ROUNDUP: [1, 2], ROUNDDOWN: [1, 2], NOT: [1, 1], ABS: [1, 1], THUE_TNCN: [1, 1] }[t.value];
+        if (arity && (args.length < arity[0] || args.length > arity[1])) throw new FormulaError(`Hàm ${t.value} cần ${arity[0] === arity[1] ? arity[0] : `${arity[0]}–${arity[1]}`} đối số`, t.at);
+        if (!arity && !args.length) throw new FormulaError(`Hàm ${t.value} cần ít nhất một đối số`, t.at);
+        return { t: 'call', name: t.value, args, at: t.at };
+      }
+      throw new FormulaError(`Không mong đợi “${t.value}”`, t.at);
+    };
+    const ast = cmp();
+    if (k < tk.length) throw new FormulaError(`Thừa “${tk[k].value}” ở cuối công thức`, tk[k].at);
+    return ast;
+  }
+  function astRefs(ast, out = new Set()) { if (!ast) return out; if (ast.t === 'ref') out.add(ast.name); ['a', 'b'].forEach(k => ast[k] && astRefs(ast[k], out)); arr(ast.args).forEach(a => astRefs(a, out)); return out; }
+  function parseFormula(text) {
+    try { const ast = parseAst(text), refs = [...astRefs(ast)]; return { ok: true, ast, vars: refs.filter(r => VAR_KEYS.has(r)), cols: refs.filter(r => !VAR_KEYS.has(r)) }; }
+    catch (e) { return { ok: false, error: e.message, at: e.at ?? 0, vars: [], cols: [] }; }
+  }
+  function evalAst(ast, get, P) {
+    const ev = n => evalAst(n, get, P), round = (x, d, mode) => { const f = 10 ** d, y = x * f; return (mode === 'up' ? Math.sign(y) * Math.ceil(Math.abs(y)) : mode === 'down' ? Math.trunc(y) : Math.round(y)) / f; };
+    switch (ast.t) {
+      case 'num': return ast.v;
+      case 'ref': return get(ast.name);
+      case 'neg': return -ev(ast.a);
+      case 'bin': {
+        const a = ev(ast.a), b = ev(ast.b);
+        switch (ast.op) {
+          case '+': return a + b; case '-': return a - b; case '*': return a * b;
+          case '/': if (b === 0) throw new FormulaError('Chia cho 0', 0); return a / b;
+          case '^': return a ** b; case '=': return a === b ? 1 : 0; case '<>': return a !== b ? 1 : 0;
+          case '<': return a < b ? 1 : 0; case '>': return a > b ? 1 : 0; case '<=': return a <= b ? 1 : 0; case '>=': return a >= b ? 1 : 0;
+        }
+        break;
+      }
+      case 'call': {
+        const A = ast.args;
+        switch (ast.name) {
+          case 'IF': return ev(A[0]) ? ev(A[1]) : (A[2] ? ev(A[2]) : 0);
+          case 'AND': return A.every(x => ev(x)) ? 1 : 0;
+          case 'OR': return A.some(x => ev(x)) ? 1 : 0;
+          case 'NOT': return ev(A[0]) ? 0 : 1;
+          case 'MIN': return Math.min(...A.map(ev)); case 'MAX': return Math.max(...A.map(ev)); case 'SUM': return A.map(ev).reduce((t, x) => t + x, 0);
+          case 'ABS': return Math.abs(ev(A[0]));
+          case 'ROUND': return round(ev(A[0]), A[1] ? ev(A[1]) : 0); case 'ROUNDUP': return round(ev(A[0]), A[1] ? ev(A[1]) : 0, 'up'); case 'ROUNDDOWN': return round(ev(A[0]), A[1] ? ev(A[1]) : 0, 'down');
+          case 'THUE_TNCN': return taxBrackets(Math.max(0, ev(A[0])), P.brackets).amount;
+        }
+      }
+    }
+    throw new FormulaError('Công thức không hợp lệ', 0);
+  }
+  function validateTemplate(kind, cfg = {}) {
+    const custom = arr(cfg.custom), keys = new Set(custom.map(c => c.key)), errors = {}, deps = {};
+    custom.forEach(c => {
+      if (!String(c.formula || '').trim()) return;
+      const r = parseFormula(c.formula);
+      if (!r.ok) { errors[c.key] = `${r.error} (vị trí ${Number(r.at) + 1})`; return; }
+      const unknown = r.cols.filter(x => !keys.has(x));
+      if (unknown.length) { errors[c.key] = `Không có biến hoặc cột: ${unknown.map(x => `[${x}]`).join(', ')}`; return; }
+      if (r.cols.includes(c.key)) { errors[c.key] = 'Công thức không được tham chiếu chính cột này'; return; }
+      deps[c.key] = r.cols.filter(x => custom.find(y => y.key === x)?.formula);
+    });
+    const state = {}, visit = (k, path) => { if (state[k] === 2) return; if (state[k] === 1) { const cycle = [...path.slice(path.indexOf(k)), k]; cycle.forEach(x => { if (!errors[x]) errors[x] = `Vòng lặp tham chiếu: ${cycle.map(y => custom.find(z => z.key === y)?.label || y).join(' → ')}`; }); return; } state[k] = 1; arr(deps[k]).forEach(d => visit(d, [...path, k])); state[k] = 2; };
+    Object.keys(deps).forEach(k => visit(k, []));
+    return { ok: !Object.keys(errors).length, errors };
   }
 
   /* ---------- đoạn hợp đồng ---------- */
@@ -170,7 +314,7 @@
     }
     return { amount: R(sum), rows };
   }
-  function computeLine(employeeId, month, adjust = {}) {
+  function computeLine(employeeId, month, adjust = {}, opts = {}) {
     const C = CC(), emp = person(employeeId);
     if (!C || !emp) throw new Error('Thiếu dữ liệu chấm công hoặc nhân sự.');
     const dates = C.monthDates(month), lastDay = dates[dates.length - 1], P = params(lastDay), region = regionOf(employeeId);
@@ -243,16 +387,46 @@
     store.list('decisions').filter(d => d.employeeId === employeeId && d.kind === 'khen-thuong' && d.status === 'da-duyet' && String(d.effectiveDate).slice(0, 7) === month && Number(d.amount) > 0)
       .forEach(d => { income.bonusDecision += Number(d.amount); ex('thu-nhap', `Khen thưởng ${d.code}`, String(d.content || '').slice(0, 80), Number(d.amount)); });
     // điều chỉnh tay và cột nhập tay
-    const adj = adjust || {}, tpl = templates()[segs[0]?.kind || 'thang'];
+    const adj = adjust || {}, tpl = opts.template || templates()[segs[0]?.kind || 'thang'];
     income.bonusOther = Number(adj.bonusOther || 0);
     if (income.bonusOther) ex('thu-nhap', 'Thưởng khác', adj.note || 'Nhập tay trên bảng lương', income.bonusOther);
     let customIncome = 0, customExempt = 0, customDeduct = 0;
+    // biến cho công thức (pha 4)
+    const allDays = Object.values(days), lastSegF = segs[segs.length - 1];
+    const fvars = {
+      LUONG_HD: lastSegF ? (lastSegF.kind === 'cong-nhat' ? lastSegF.dailyRate * 26 : lastSegF.salary) : 0, DON_GIA_NGAY: lastSegF?.dailyRate || 0,
+      THAM_NIEN_THANG: emp.startDate ? Math.max(0, (Number(month.slice(0, 4)) - Number(emp.startDate.slice(0, 4))) * 12 + Number(month.slice(5, 7)) - Number(emp.startDate.slice(5, 7)) + (Number(emp.startDate.slice(8, 10)) <= 15 ? 1 : 0)) : 0,
+      SO_NPT: arr(emp.dependents).filter(d => (d.from || '0000-00') <= month && (!d.to || d.to >= month)).length,
+      CONG_CHUAN: standard, CONG_HL: r2(paidDays), NGAY_DI_LAM: r2(workDays), NGAY_CONG_TRINH: projectDays,
+      GIO_OT_150: r2(income.otItems.filter(x => x.kind === 150).reduce((t, x) => t + x.hours, 0)), GIO_OT_200: r2(income.otItems.filter(x => x.kind === 200).reduce((t, x) => t + x.hours, 0)), GIO_OT_300: r2(income.otItems.filter(x => x.kind === 300).reduce((t, x) => t + x.hours, 0)),
+      GIO_DEM: r2(allDays.reduce((t, r) => t + (r.work > 0 ? r.nightMin / 60 : 0), 0)), LAN_MUON: allDays.filter(r => r.lateMin).length + allDays.filter(r => r.earlyMin).length, PHUT_MUON: allDays.reduce((t, r) => t + r.lateMin + r.earlyMin, 0), NGAY_VANG: allDays.filter(r => r.symbols.includes('V')).length,
+      KPI: Number(result(employeeId, month)?.kpi || 0), DOANH_SO: Number(result(employeeId, month)?.sales || 0), SAN_LUONG: Number(result(employeeId, month)?.output || 0),
+      LUONG_THEO_CONG: R(income.salary), TIEN_LAM_THEM: R(income.ot), TONG_PHU_CAP: R(income.allowances.reduce((t, a) => t + a.amount, 0)),
+      LUONG_TOI_THIEU_VUNG: P.minWage[region] || 0, LUONG_CO_SO: P.baseWage
+    };
+    const colVals = {}, colErr = {}, visiting = new Set();
+    const colValue = key => {
+      if (key in colVals) return colVals[key];
+      const col = tpl.custom.find(c => c.key === key);
+      if (!col) throw new FormulaError(`Không có biến hoặc cột [${key}]`, 0);
+      if (!String(col.formula || '').trim()) return (colVals[key] = Number(adj.custom?.[key] || 0));
+      if (visiting.has(key)) throw new FormulaError('Vòng lặp tham chiếu', 0);
+      visiting.add(key);
+      try { const r = parseFormula(col.formula); if (!r.ok) throw new FormulaError(r.error, r.at); colVals[key] = R(evalAst(r.ast, name => (VAR_KEYS.has(name) ? fvars[name] : colValue(name)), P)); }
+      catch (e) { colErr[key] = e.message; colVals[key] = 0; }
+      finally { visiting.delete(key); }
+      return colVals[key];
+    };
+    tpl.custom.forEach(col => colValue(col.key));
+    if (Object.keys(colErr).length) flags.push('loi-cong-thuc');
     tpl.custom.forEach(col => {
-      const v = Number(adj.custom?.[col.key] || 0);
+      const v = Number(colVals[col.key] || 0);
+      if (colErr[col.key]) { ex(col.kind === 'khau-tru' ? 'khau-tru' : 'thu-nhap', col.label, `Lỗi công thức: ${colErr[col.key]}`, 0); return; }
       if (!v) return;
-      income.custom.push({ key: col.key, label: col.label, kind: col.kind, amount: v });
-      if (col.kind === 'khau-tru') { customDeduct += v; ex('khau-tru', col.label, 'Cột nhập tay', v); }
-      else { customIncome += v; if (!col.taxable) customExempt += v; ex('thu-nhap', col.label, `Cột nhập tay${col.taxable ? '' : ' · không chịu thuế'}`, v); }
+      const fx = String(col.formula || '').trim();
+      income.custom.push({ key: col.key, label: col.label, kind: col.kind, amount: v, formula: fx });
+      if (col.kind === 'khau-tru') { customDeduct += v; ex('khau-tru', col.label, fx ? `= ${fx}` : 'Cột nhập tay', v); }
+      else { customIncome += v; if (!col.taxable) customExempt += v; ex('thu-nhap', col.label, `${fx ? `= ${fx}` : 'Cột nhập tay'}${col.taxable ? '' : ' · không chịu thuế'}`, v); }
     });
     // lương biến đổi theo hình thức lương (pha 3) và truy lĩnh / truy thu
     income.variable = []; income.retro = [];
@@ -365,7 +539,7 @@
       income, allowanceTotal, gross, exempt, taxableIncome,
       insurance: { applies, reason, base: R(base), capBHXH, capBHTN, region, unpaidWorkDays, nv, dn },
       dependents: deps, deduction, assessable, tax, advance, advanceItems, deductOther, customDeduct, net, employerCost: R(gross + dn.total),
-      variableTotal: R(variableTotal), retroTotal: R(retroTotal), formCode, pieceMode: lastC?.pieceMode || '',
+      variableTotal: R(variableTotal), retroTotal: R(retroTotal), formCode, pieceMode: lastC?.pieceMode || '', formulaVars: fvars, formulaErrors: colErr,
       flags, explain, adjust: clone(adj), computedAt: new Date().toISOString()
     };
   }
@@ -731,6 +905,34 @@
       .sort((a, b) => String(a.code).localeCompare(String(b.code), 'vi', { numeric: true }));
   }
 
+  function testFormula(kind, cfg = {}, employeeId, month) {
+    const custom = arr(cfg.custom).map(c => ({ ...c, kind: c.kind === 'khau-tru' ? 'khau-tru' : 'thu-nhap', taxable: c.taxable !== false, formula: String(c.formula || '').trim() }));
+    const check = validateTemplate(kind, { custom });
+    const base = templates()[kind] || templates().thang;
+    const line = computeLine(employeeId, month, {}, { template: { ...base, custom } });
+    const used = new Set(); custom.forEach(c => { if (c.formula) { const r = parseFormula(c.formula); r.vars.forEach(v => used.add(v)); } });
+    return { ok: check.ok, errors: check.errors, columns: custom.map(c => ({ key: c.key, label: c.label, formula: c.formula, value: Number(arr(line.income.custom).find(x => x.key === c.key)?.amount || 0), error: line.formulaErrors?.[c.key] || check.errors[c.key] || '' })),
+      vars: Object.fromEntries([...used].map(k => [k, line.formulaVars?.[k] ?? 0])), line };
+  }
+  function syncResults(month, source, { overwrite = false } = {}) {
+    requireHR();
+    const field = { crm: 'sales', kpi: 'kpi', 'san-xuat': 'output' }[source];
+    if (!field) throw new Error('Nguồn đồng bộ không hợp lệ.');
+    const label = { crm: 'CRM', kpi: 'Đánh giá KPI', 'san-xuat': 'Sản xuất' }[source];
+    const seeded = text => { let h = 2166136261; for (const ch of text) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000; };
+    let updated = 0, skipped = 0;
+    const stamp = new Date(), note = `Đồng bộ từ ${label} (mô phỏng) lúc ${String(stamp.getHours()).padStart(2, '0')}:${String(stamp.getMinutes()).padStart(2, '0')} ${u.date(u.today())}`;
+    resultNeeds(month).filter(n => n.field === field).forEach(n => {
+      if (n.has && n.result?.source === 'tay' && !overwrite) { skipped++; return; }
+      const r = seeded(`${n.employee.code}|${month}|${source}`);
+      const value = field === 'sales' ? Math.round((300 + r * 1200)) * 1000000 : field === 'kpi' ? Math.round(85 + r * 30) : Math.round(1800 + r * 900);
+      saveResult({ employeeId: n.employee.id, month, [field]: value, note }, 'he-thong');
+      updated++;
+    });
+    log('Kết quả kỳ', `Đồng bộ ${label}`, `${fm(month)} · cập nhật ${updated}, giữ nguyên ${skipped} số nhập tay`);
+    return { updated, skipped, source };
+  }
+
   /* ---------- dữ liệu mẫu: kỳ 11/2026 ---------- */
   function ensureDemo() {
     if (Number(store.setting('bangLuong.demoVersion', 0)) >= 1) return;
@@ -769,7 +971,8 @@
     canSee, canApprove, canMarkPaid, currentStep,
     payslip, myPayslips, sendPayslips, payslipThread, bankRows, lockedMonths,
     variable, saveVariable, results, result, saveResult, importResults, resultNeeds, pieceJobs, saveJob, removeJob, jobSplit, advances,
-    createBonusSheet, allocation, insuranceRows, taxRows
+    createBonusSheet, allocation, insuranceRows, taxRows,
+    FORMULA_VARS, FORMULA_FUNCS, parseFormula, validateTemplate, testFormula, syncResults
   };
 
   try { migrate(); migrateV2(); ensureDemo(); } catch (error) { console.error('Bảng lương: không khởi tạo được dữ liệu', error); }
