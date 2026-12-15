@@ -43,76 +43,61 @@
   }
 }
 
-/* ---------- 3. Hero choreography & ambient loops ---------- */
+/* ---------- 3. Hero hub 15 ứng dụng & đường nối timeline ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .js .hero-canvas :is(.visual-card, .hero-icon-cluster) {
+  .js .hero-hub .hub-core {
     transition:
       opacity var(--dur-motion-mid) var(--ease-out),
-      translate var(--dur-motion-slow) var(--ease-spring),
-      scale var(--dur-motion-slow) var(--ease-spring),
+      transform var(--dur-motion-slow) var(--ease-spring),
       box-shadow var(--dur-motion-mid) var(--ease-out);
   }
 
-  .js .hero-canvas :is(.visual-card, .hero-icon-cluster):not(.is-in) {
+  .js .hero-hub .hub-core:not(.is-in) {
     opacity: 0;
-    translate: 0 24px;
-    scale: .96;
+    transform: scale(.86);
   }
 
-  .js .hero-canvas :is(.visual-card, .hero-icon-cluster).float {
-    animation: aceo-float var(--float-dur, 6.8s) ease-in-out var(--float-delay, 0s) infinite;
-    will-change: translate;
+  .js .hero-hub .hub-node {
+    transition:
+      opacity var(--dur-motion-fast) var(--ease-out),
+      transform var(--dur-motion-mid) var(--ease-spring),
+      border-color var(--dur-motion-fast) var(--ease-out),
+      box-shadow var(--dur-motion-fast) var(--ease-out);
   }
 
-  .js .hero-project-card.is-in {
-    animation: aceo-breathe 4s ease-in-out infinite;
+  .js .hero-hub .hub-node:not(.is-in) {
+    opacity: 0;
+    transform: scale(.86);
   }
 
-  .js .hero-project-card.is-in.float {
-    animation:
-      aceo-float var(--float-dur, 7.2s) ease-in-out var(--float-delay, 0s) infinite,
-      aceo-breathe 4s ease-in-out infinite;
+  .js .hero-hub .hub-node:hover {
+    transform: translateY(-2px);
   }
 
-  .js .network-lines path,
+  .js .hero-hub.is-ready .hub-ray-pulses line {
+    animation: aceo-ray-out 3.4s cubic-bezier(.25, .1, .25, 1) var(--ray-delay, 0s) infinite;
+  }
+
   .js .scene-connections path {
     animation: aceo-dash-flow 3.2s linear infinite;
   }
 
-  .js .network-lines circle,
   .js .scene-connections circle {
     transform-box: fill-box;
     transform-origin: center;
     animation: aceo-node-pulse 3.6s ease-in-out infinite;
   }
 
-  .js .hero-project-card .project-participants .chip-success {
-    transform-origin: center;
-    transition:
-      opacity var(--dur-motion-fast) var(--ease-out),
-      scale var(--dur-motion-mid) var(--ease-spring),
-      translate var(--dur-motion-mid) var(--ease-spring);
-  }
-
-  .js .hero-project-card .project-participants .chip-success:not(.is-popped) {
-    opacity: 0;
-    scale: .72;
-    translate: 0 8px;
-  }
-
-  .js .hero-report .mini-columns i,
   .js .time-report .mini-columns i {
     transform-origin: bottom center;
     transition: scale var(--dur-motion-slow) var(--ease-out);
   }
-
-  .js .hero-report:not(.is-in) .mini-columns i {
-    scale: 1 0;
-  }
 }
 
-.js .hero-project-card .data-progress i {
-  width: var(--progress, 0%);
+@media (prefers-reduced-motion: no-preference) and (min-width: 761px) {
+  .js .hero-hub.is-ready .hub-core {
+    animation: aceo-hub-pulse 4.8s ease-in-out infinite;
+  }
 }
 
 /* ---------- 4. Tab phòng ban + sơ đồ quy trình 5 bước ---------- */
@@ -365,33 +350,26 @@
 }
 
 /* ---------- Keyframes ---------- */
-@keyframes aceo-float {
-  0%, 100% {
-    translate: 0 0;
-    animation-timing-function: ease-out;
-  }
-  25% {
-    translate: 0 -6px;
-    animation-timing-function: ease-in-out;
-  }
-  75% {
-    translate: 0 6px;
-    animation-timing-function: ease-in;
-  }
-}
-
-@keyframes aceo-breathe {
+@keyframes aceo-hub-pulse {
   0%, 100% {
     box-shadow:
-      var(--shadow-card),
-      0 0 0 0 color-mix(in srgb, var(--c-sunrise) 24%, transparent);
+      0 0 0 10px color-mix(in srgb, var(--c-card) 58%, transparent),
+      0 0 0 22px color-mix(in srgb, var(--c-sunrise) 10%, transparent),
+      var(--shadow-float);
   }
   50% {
     box-shadow:
-      var(--shadow-float),
-      0 0 0 10px color-mix(in srgb, var(--c-sunrise) 0%, transparent),
-      0 0 26px 2px color-mix(in srgb, var(--c-ember) 22%, transparent);
+      0 0 0 12px color-mix(in srgb, var(--c-card) 70%, transparent),
+      0 0 0 28px color-mix(in srgb, var(--c-sunrise) 16%, transparent),
+      var(--shadow-float);
   }
+}
+
+@keyframes aceo-ray-out {
+  0% { stroke-dashoffset: 100; opacity: 0; }
+  12% { opacity: .88; }
+  72% { opacity: .5; }
+  100% { stroke-dashoffset: -16; opacity: 0; }
 }
 
 @keyframes aceo-dash-flow {
@@ -435,22 +413,28 @@
     scroll-behavior: auto !important;
   }
 
-  .js .hero-canvas :is(.visual-card, .hero-icon-cluster).float,
-  .js .hero-project-card.is-in,
-  .js .network-lines path,
+  .js .hero-hub .hub-core,
+  .js .hero-hub .hub-ray-pulses line,
   .js .scene-connections path,
-  .js .network-lines circle,
   .js .scene-connections circle,
   .js .flow-turn-svg path {
     animation: none !important;
   }
 
+  .js .hero-hub .hub-ray-pulses line {
+    opacity: 0 !important;
+  }
+
   .js .reveal,
-  .js .hero-canvas :is(.visual-card, .hero-icon-cluster),
-  .js .hero-project-card .project-participants .chip-success,
   .js .flow-step.is-running {
     translate: none !important;
     scale: none !important;
+  }
+
+  .js .hero-hub .hub-core,
+  .js .hero-hub .hub-node,
+  .js .hero-hub .hub-node:hover {
+    transform: none !important;
   }
 
   .js .case-card:hover,
@@ -493,23 +477,14 @@
   color: color-mix(in srgb, var(--c-ember) 85%, var(--c-deep));
 }
 
-/* Quỹ đạo Lark: vòng xoay và bong bóng xoay ngược để glyph luôn đứng thẳng. */
+/* Hiệu ứng hover thẻ 15 phân hệ. */
 @media (prefers-reduced-motion: no-preference) {
-  .lark-orbit-ring {
-    animation: lark-revolve var(--orbit-duration) linear infinite var(--orbit-direction, normal);
-  }
-  .lark-orbit-bubble {
-    animation: lark-counter-revolve var(--orbit-duration) linear infinite var(--orbit-direction, normal);
-  }
   .js .module-card {
     transition: opacity 460ms var(--ease-out) var(--reveal-delay, 0ms),
       translate 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 200ms var(--ease-out);
   }
   .module-card:hover { translate: 0 -4px; border-color: var(--c-ember); box-shadow: var(--shadow-float); }
 }
-@keyframes lark-revolve { to { transform: rotate(360deg); } }
-@keyframes lark-counter-revolve { to { transform: rotate(-360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .lark-orbit-ring, .lark-orbit-bubble { animation: none; }
   .module-card:hover { translate: none; }
 }

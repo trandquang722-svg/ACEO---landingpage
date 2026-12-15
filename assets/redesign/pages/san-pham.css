@@ -82,7 +82,7 @@
   font-size: 1.2rem;
 }
 
-/* 6 nhóm bài toán: lưới 3 cột thẻ trắng trên nền trắng */
+/* Các bài toán quản trị: lưới 3 cột thẻ trắng trên nền trắng */
 .content-page .page-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -185,60 +185,6 @@
 
 .content-page .page-panel a:not(.button):hover {
   color: var(--c-ember-hover);
-}
-
-/* Bộ lọc nhóm phân hệ dạng viên thuốc trắng trên nền Lark */
-.content-page .page-jump {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin-top: 26px;
-}
-
-.content-page .page-jump a,
-.content-page .page-chip {
-  padding: 9px 16px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--lark-border-soft);
-  background: var(--c-card);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--c-ink) 5%, transparent);
-  font: inherit;
-  font-size: .875rem;
-  font-weight: 600;
-  color: var(--c-ink);
-  transition:
-    background-color 180ms var(--ease-out),
-    border-color 180ms var(--ease-out),
-    color 180ms var(--ease-out),
-    box-shadow 180ms var(--ease-out);
-}
-
-.content-page .page-jump a:hover,
-.content-page .page-chip:hover {
-  background: var(--c-surface);
-  border-color: color-mix(in srgb, var(--c-ember) 40%, var(--c-border));
-  color: var(--lark-accent);
-}
-
-.content-page .page-chip[aria-pressed="true"] {
-  background: var(--c-ember);
-  color: var(--c-card);
-  border-color: var(--c-ember);
-  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--c-ember) 65%, transparent);
-}
-
-.content-page .page-chip[aria-pressed="true"]:hover {
-  background: var(--c-ember-hover);
-  border-color: var(--c-ember-hover);
-  color: var(--c-card);
-}
-
-#product-count {
-  margin-top: 16px;
-  font-size: .875rem;
-  font-weight: 500;
-  color: var(--c-ink-2);
 }
 
 /* Lưới thẻ trắng 15 phân hệ kiểu Lark (3 cột × 5 hàng = 15 phân hệ + thẻ B2B nổi bật cuối lưới) */
@@ -402,11 +348,6 @@
   border: 1px solid color-mix(in srgb, var(--c-border) 68%, var(--c-card));
 }
 
-.content-page .product-module[hidden],
-.content-page .product-filters[hidden] {
-  display: none;
-}
-
 /* Video hướng dẫn & CTA cuối */
 .content-page .page-panel.video-placeholder {
   max-width: 880px;
@@ -489,16 +430,6 @@
     padding: 28px 20px;
     border-radius: 20px;
   }
-
-  .content-page .page-jump {
-    gap: 8px;
-  }
-
-  .content-page .page-jump a,
-  .content-page .page-chip {
-    padding: 8px 13px;
-    font-size: .8125rem;
-  }
 }
 
 @media (max-width: 600px) {
@@ -508,8 +439,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .content-page .page-jump a,
-  .content-page .page-chip,
   .content-page .page-panel {
     transition: none;
   }

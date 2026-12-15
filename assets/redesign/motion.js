@@ -245,7 +245,6 @@
   function initReveal() {
     const groupSelectors = [
       'main > section:not(.hero) .section-head',
-      '.orbit-legend',
       '.value-strip',
       '.timeline-list',
       '.open-bento',
@@ -305,78 +304,19 @@
     targets.forEach((el) => io.observe(el));
   }
 
-  /* 3. Hero: bay vào spring + float 6-8s + tiến độ 0->68% + chip 1.6s + lặp 12s */
+  /* 3. Hero hub: tâm ACEO hiện trước, 15 nút phân hệ lần lượt tỏa ra + tia sáng */
   function initHero() {
-    const canvas = document.querySelector('.hero-canvas');
-    if (!canvas) return;
+    const hub = document.querySelector('.hero-hub');
+    if (!hub) return;
 
-    const rawCards = Array.from(canvas.querySelectorAll('.visual-card, .hero-icon-cluster'));
-    const projectCard = canvas.querySelector('.hero-project-card');
-    const cards = projectCard
-      ? [projectCard, ...rawCards.filter((c) => c !== projectCard)]
-      : rawCards;
+    const core = hub.querySelector('.hub-core');
+    const nodes = Array.from(hub.querySelectorAll('.hub-node'));
 
-    cards.forEach((card, i) => {
-      const dur = (6 + ((i * 7) % 5) * 0.48).toFixed(2);
-      card.style.setProperty('--float-dur', `${dur}s`);
-      card.style.setProperty('--float-delay', `${i * 280}ms`);
-      setTimeout(() => card.classList.add('is-in'), 120 + i * 90);
+    if (core) setTimeout(() => core.classList.add('is-in'), 60);
+    nodes.forEach((node, i) => {
+      setTimeout(() => node.classList.add('is-in'), 120 + i * 42);
     });
-
-    const floatStart = 120 + cards.length * 90 + 520;
-    setTimeout(() => {
-      cards.forEach((c) => c.classList.add('float'));
-    }, floatStart);
-
-    if (!projectCard) return;
-    const progressWrap = projectCard.querySelector('.data-progress');
-    const progressText = projectCard.querySelector('.progress-copy strong');
-    const joinChip = projectCard.querySelector('.project-participants .chip-success, .chip-success');
-    const targetPct = parseInt((progressText?.textContent || progressWrap?.style.getPropertyValue('--progress') || '68'), 10) || 68;
-
-    let rafId = 0;
-    let chipTimer = 0;
-    let startTimer = 0;
-    let inView = true;
-
-    const animateProgress = (from, to, duration) => {
-      cancelAnimationFrame(rafId);
-      const t0 = performance.now();
-      const tick = (now) => {
-        const p = Math.min(1, (now - t0) / duration);
-        const val = from + (to - from) * easeOutCubic(p);
-        if (progressWrap) progressWrap.style.setProperty('--progress', `${val.toFixed(1)}%`);
-        if (progressText) progressText.textContent = `${Math.round(val)}%`;
-        if (p < 1) rafId = requestAnimationFrame(tick);
-      };
-      rafId = requestAnimationFrame(tick);
-    };
-
-    const runMiniScript = () => {
-      clearTimeout(chipTimer);
-      clearTimeout(startTimer);
-      cancelAnimationFrame(rafId);
-      if (progressWrap) progressWrap.style.setProperty('--progress', '0%');
-      if (progressText) progressText.textContent = '0%';
-      if (joinChip) joinChip.classList.remove('is-popped');
-
-      startTimer = setTimeout(() => animateProgress(0, targetPct, 1150), 260);
-      chipTimer = setTimeout(() => {
-        if (joinChip) joinChip.classList.add('is-popped');
-      }, 1600);
-    };
-
-    runMiniScript();
-
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver((entries) => {
-        inView = entries[0].isIntersecting;
-      }, { threshold: 0.15 }).observe(canvas);
-    }
-
-    setInterval(() => {
-      if (inView && !document.hidden) runMiniScript();
-    }, 12000);
+    setTimeout(() => hub.classList.add('is-ready'), 260);
   }
 
   /* 4. Tab phòng ban: gạch chân trượt + quy trình 5 bước chạy sáng 1->5 lặp */
@@ -563,11 +503,11 @@
     const sceneCards = Array.from(scene?.querySelectorAll('.visual-card') || []);
 
     const stepsMeta = [
-      { focus: ['.time-mail'], caption: 'Thư, công văn chuyển thẳng thành đầu việc' },
-      { focus: ['.time-document'], caption: 'Phê duyệt báo giá và văn bản trực tuyến', desc: 'Kế thừa dữ liệu khách hàng từ CRM, trình phê duyệt mức chiết khấu trực tuyến trên Web hoặc ứng dụng di động.', tag: 'Phê duyệt đúng hạn mức' },
-      { focus: ['.time-task'], caption: 'Xác nhận đơn hàng và giữ tồn kho khả dụng', desc: 'Đơn đặt hàng liên thông kho hàng, tự động giữ tồn khả dụng theo từng mã hàng để tránh sai lệch.', tag: 'Khớp tồn kho khả dụng' },
-      { focus: ['.time-mail', '.time-task'], caption: 'Phối hợp dự án chung cùng doanh nghiệp đối tác', desc: 'Mời doanh nghiệp đối tác dùng ACEO vào chung dự án và đầu việc; dữ liệu nội bộ của mỗi bên luôn tách biệt.', tag: 'Kết nối doanh nghiệp mở' },
-      { focus: ['.time-report'], caption: 'Báo cáo tuần tự động tổng hợp từ đầu việc', desc: 'Báo cáo ngày và tuần tự động kế thừa tiến độ thực thi từ từng đầu việc, sẵn sàng cho buổi giao ban.', tag: 'Tự động tổng hợp' },
+      { focus: ['.time-mail'], caption: 'Email, công văn chuyển thẳng thành đầu việc' },
+      { focus: ['.time-document'], caption: 'Duyệt báo giá và văn bản ngay trên máy', desc: 'Lấy sẵn thông tin từ sổ khách hàng, trình sếp duyệt mức giảm giá ngay trên máy tính hoặc điện thoại.', tag: 'Duyệt đúng hạn mức' },
+      { focus: ['.time-task'], caption: 'Chốt đơn hàng và giữ hàng còn bán được', desc: 'Đơn hàng và kho nối với nhau, tự giữ hàng còn bán được theo từng mã hàng để tránh lệch số.', tag: 'Khớp hàng còn bán được' },
+      { focus: ['.time-mail', '.time-task'], caption: 'Làm chung dự án với khách hàng, nhà cung cấp', desc: 'Mời khách hàng, nhà cung cấp dùng ACEO vào làm chung dự án; giấy tờ nội bộ của mỗi bên luôn tách riêng.', tag: 'Làm chung với đối tác' },
+      { focus: ['.time-report'], caption: 'Báo cáo ngày, tuần tự gom từ đầu việc', desc: 'Báo cáo ngày và tuần tự gom từ từng đầu việc đã làm, sẵn sàng ngay trước giờ họp giao ban.', tag: 'Tự gom từ đầu việc' },
     ];
 
     entries.forEach((item, i) => {
