@@ -503,11 +503,11 @@
     const sceneCards = Array.from(scene?.querySelectorAll('.visual-card') || []);
 
     const stepsMeta = [
-      { focus: ['.time-mail'], caption: 'Email, công văn chuyển thẳng thành đầu việc' },
-      { focus: ['.time-document'], caption: 'Duyệt báo giá và văn bản ngay trên máy', desc: 'Lấy sẵn thông tin từ sổ khách hàng, trình sếp duyệt mức giảm giá ngay trên máy tính hoặc điện thoại.', tag: 'Duyệt đúng hạn mức' },
-      { focus: ['.time-task'], caption: 'Chốt đơn hàng và giữ hàng còn bán được', desc: 'Đơn hàng và kho nối với nhau, tự giữ hàng còn bán được theo từng mã hàng để tránh lệch số.', tag: 'Khớp hàng còn bán được' },
-      { focus: ['.time-mail', '.time-task'], caption: 'Làm chung dự án với khách hàng, nhà cung cấp', desc: 'Mời khách hàng, nhà cung cấp dùng ACEO vào làm chung dự án; giấy tờ nội bộ của mỗi bên luôn tách riêng.', tag: 'Làm chung với đối tác' },
-      { focus: ['.time-report'], caption: 'Báo cáo ngày, tuần tự gom từ đầu việc', desc: 'Báo cáo ngày và tuần tự gom từ từng đầu việc đã làm, sẵn sàng ngay trước giờ họp giao ban.', tag: 'Tự gom từ đầu việc' },
+      { focus: ['.time-mail'], caption: 'Email và văn bản chuyển thẳng thành đầu việc' },
+      { focus: ['.time-document'], caption: 'Phê duyệt báo giá và văn bản trực tuyến', desc: 'Tự động lấy thông tin khách hàng đã lưu, trình quản lý phê duyệt chiết khấu trên máy tính hoặc điện thoại.', tag: 'Phê duyệt đúng hạn mức' },
+      { focus: ['.time-task'], caption: 'Xác nhận đơn hàng và giữ hàng tồn kho', desc: 'Đơn đặt hàng đồng bộ trực tiếp với kho hàng, tự động giữ hàng theo từng mã để tránh sai lệch tồn kho.', tag: 'Đồng bộ tồn kho' },
+      { focus: ['.time-mail', '.time-task'], caption: 'Phối hợp dự án cùng khách hàng, nhà cung cấp', desc: 'Mời khách hàng, nhà cung cấp cùng dùng ACEO vào chung dự án; dữ liệu nội bộ của mỗi bên luôn tách riêng.', tag: 'Phối hợp đối tác' },
+      { focus: ['.time-report'], caption: 'Báo cáo ngày, tuần tự động tổng hợp', desc: 'Báo cáo ngày và tuần tự động tổng hợp từ tiến độ từng đầu việc, sẵn sàng trước giờ họp giao ban.', tag: 'Tự động tổng hợp' },
     ];
 
     entries.forEach((item, i) => {
