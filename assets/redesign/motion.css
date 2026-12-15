@@ -48,28 +48,41 @@
   .js .hero-hub .hub-core {
     transition:
       opacity var(--dur-motion-mid) var(--ease-out),
-      transform var(--dur-motion-slow) var(--ease-spring),
-      box-shadow var(--dur-motion-mid) var(--ease-out);
+      transform var(--dur-motion-slow) var(--ease-out);
   }
 
   .js .hero-hub .hub-core:not(.is-in) {
     opacity: 0;
-    transform: scale(.86);
+    transform: scale(.92);
   }
 
-  .js .hero-hub .hub-node {
+  .js .hero-hub .hub-curves,
+  .js .hero-hub .hub-dots,
+  .js .hero-hub .hub-source-arc,
+  .js .hero-hub .hub-source-links,
+  .js .hero-hub .hub-arc-nodes {
+    transition: opacity var(--dur-motion-mid) var(--ease-out);
+  }
+
+  .js .hero-hub:not(.is-ready) .hub-curves,
+  .js .hero-hub:not(.is-ready) .hub-dots,
+  .js .hero-hub:not(.is-ready) .hub-source-arc,
+  .js .hero-hub:not(.is-ready) .hub-source-links,
+  .js .hero-hub:not(.is-ready) .hub-arc-nodes {
+    opacity: 0;
+  }
+
+  .js .hero-hub .hub-pill,
+  .js .hero-hub .hub-source {
     transition:
       opacity var(--dur-motion-fast) var(--ease-out),
-      transform var(--dur-motion-mid) var(--ease-spring);
+      transform var(--dur-motion-mid) var(--ease-out);
   }
 
-  .js .hero-hub .hub-node:not(.is-in) {
+  .js .hero-hub .hub-pill:not(.is-in),
+  .js .hero-hub .hub-source:not(.is-in) {
     opacity: 0;
-    transform: scale(.86);
-  }
-
-  .js .hero-hub.is-ready .hub-ray-pulses line {
-    animation: aceo-ray-out 3.4s cubic-bezier(.25, .1, .25, 1) var(--ray-delay, 0s) infinite;
+    transform: scale(.94);
   }
 
   .js .scene-connections path {
@@ -85,12 +98,6 @@
   .js .time-report .mini-columns i {
     transform-origin: bottom center;
     transition: scale var(--dur-motion-slow) var(--ease-out);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) and (min-width: 761px) {
-  .js .hero-hub.is-ready .hub-core {
-    animation: aceo-hub-pulse 4.8s ease-in-out infinite;
   }
 }
 
@@ -344,28 +351,6 @@
 }
 
 /* ---------- Keyframes ---------- */
-@keyframes aceo-hub-pulse {
-  0%, 100% {
-    box-shadow:
-      0 0 0 10px color-mix(in srgb, var(--c-card) 58%, transparent),
-      0 0 0 22px color-mix(in srgb, var(--c-sunrise) 10%, transparent),
-      var(--shadow-float);
-  }
-  50% {
-    box-shadow:
-      0 0 0 12px color-mix(in srgb, var(--c-card) 70%, transparent),
-      0 0 0 28px color-mix(in srgb, var(--c-sunrise) 16%, transparent),
-      var(--shadow-float);
-  }
-}
-
-@keyframes aceo-ray-out {
-  0% { stroke-dashoffset: 100; opacity: 0; }
-  12% { opacity: .88; }
-  72% { opacity: .5; }
-  100% { stroke-dashoffset: -16; opacity: 0; }
-}
-
 @keyframes aceo-dash-flow {
   from { stroke-dashoffset: 0; }
   to { stroke-dashoffset: -30; }
@@ -407,16 +392,10 @@
     scroll-behavior: auto !important;
   }
 
-  .js .hero-hub .hub-core,
-  .js .hero-hub .hub-ray-pulses line,
   .js .scene-connections path,
   .js .scene-connections circle,
   .js .flow-turn-svg path {
     animation: none !important;
-  }
-
-  .js .hero-hub .hub-ray-pulses line {
-    opacity: 0 !important;
   }
 
   .js .reveal,
@@ -426,7 +405,8 @@
   }
 
   .js .hero-hub .hub-core,
-  .js .hero-hub .hub-node {
+  .js .hero-hub .hub-pill,
+  .js .hero-hub .hub-source {
     transform: none !important;
   }
 

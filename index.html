@@ -20,8 +20,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap&amp;subset=vietnamese" rel="stylesheet">
   <link rel="stylesheet" href="assets/redesign/tokens.css?v=a88bac20">
   <link rel="stylesheet" href="assets/redesign/tokens-xanh.css?v=4dbd122e">
-  <link rel="stylesheet" href="assets/redesign/site.css?v=8c79959b">
-  <link rel="stylesheet" href="assets/redesign/motion.css?v=b1e472b6">
+  <link rel="stylesheet" href="assets/redesign/site.css?v=9714d461">
+  <link rel="stylesheet" href="assets/redesign/motion.css?v=0ce5cc2c">
 </head>
 <body id="top">
 <!-- shared:sprite:start -->
@@ -307,7 +307,7 @@
 <section class="hero home-hero home-color" data-block="1" aria-labelledby="hero-title">
   <div class="container">
     <div class="hero-copy">
-      <h1 id="hero-title"><span>Phần mềm quản trị doanh nghiệp Việt</span><span class="gradient-text">Nâng tầng doanh nghiệp Việt</span></h1>
+      <h1 id="hero-title"><span>Phần mềm quản trị doanh nghiệp Việt</span><span class="gradient-text">Nâng tầm doanh nghiệp Việt</span></h1>
       <p class="lead">15 ứng dụng quản trị trên một hệ thống giúp làm việc minh bạch. Theo dõi tiến độ, phê duyệt trên điện thoại và phối hợp với đối tác.</p>
       <div class="button-row">
         <a class="button primary" href="lien-he.html">Đăng ký tư vấn &amp; dùng thử <span aria-hidden="true">→</span></a>
@@ -317,6 +317,7 @@
     </div>
 
     <div class="hero-canvas hero-hub visual-surface" role="region" aria-label="15 ứng dụng ACEO đồng bộ trên một hệ thống">
+      <p class="sr-only">Kết nối thông tin từ 5 nguồn đầu vào: Trục liên thông văn bản quốc gia, Doanh nghiệp dùng Gmail, Doanh nghiệp dùng Zalo, Doanh nghiệp dùng ACEO và Các nguồn thông tin khác qua Email ACEO vào hệ thống 15 ứng dụng đồng bộ:</p>
       <ol class="sr-only">
         <li>Email ACEO</li>
         <li>Lịch làm việc</li>
@@ -330,114 +331,229 @@
         <li>Quản lý hợp đồng</li>
         <li>Quản lý kho hàng</li>
         <li>Sổ thu chi</li>
-        <li>Quản lý mua sắm (Dự kiến trước 02/2027)</li>
+        <li>Quản lý mua sắm (Sắp có, dự kiến trước 02/2027)</li>
         <li>Quản lý người ra vào</li>
-        <li>Quản lý nhân sự (Dự kiến trước 02/2027)</li>
+        <li>Quản lý nhân sự (Sắp có, dự kiến trước 02/2027)</li>
       </ol>
-      <svg class="hero-hub-rays" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-        <ellipse class="hub-ring hub-ring-inner" cx="500" cy="500" rx="205" ry="215" vector-effect="non-scaling-stroke"/>
-        <ellipse class="hub-ring hub-ring-outer" cx="500" cy="500" rx="395" ry="410" vector-effect="non-scaling-stroke"/>
-        <g class="hub-ray-base">
-          <line x1="500" y1="500" x2="500" y2="90" vector-effect="non-scaling-stroke"/>
-          <line x1="500" y1="500" x2="661" y2="126" vector-effect="non-scaling-stroke"/>
-          <line x1="500" y1="500" x2="794" y2="226" vector-effect="non-scaling-stroke"/>
-          <line x1="500" y1="500" x2="876" y2="373" vector-effect="non-scaling-stroke"/>
-          <line x1="500" y1="500" x2="893" y2="543" vector-effect="non-scaling-stroke"/>
-          <line x1="500" y1="500" x2="842" y2="705" vector-effect="non-scaling-stroke"/>
-          <line x1="500" y1="500" x2="732" y2="832" vector-effect="non-scaling-stroke"/>
-          <line x1="500" y1="500" x2="582" y2="901" vector-effect="non-scaling-stroke"/>
-          <line x1="500" y1="500" x2="418" y2="901" vector-effect="non-scaling-stroke"/>
-          <line x1="500" y1="500" x2="268" y2="832" vector-effect="non-scaling-stroke"/>
-          <line x1="500" y1="500" x2="158" y2="705" vector-effect="non-scaling-stroke"/>
-          <line x1="500" y1="500" x2="107" y2="543" vector-effect="non-scaling-stroke"/>
-          <line x1="500" y1="500" x2="124" y2="373" vector-effect="non-scaling-stroke"/>
-          <line x1="500" y1="500" x2="206" y2="226" vector-effect="non-scaling-stroke"/>
-          <line x1="500" y1="500" x2="339" y2="126" vector-effect="non-scaling-stroke"/>
+
+      <svg class="hub-svg" viewBox="0 0 1580 1080" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <g class="hub-mesh">
+          <g class="hub-mesh-lines">
+            <line x1="60" y1="88" x2="210" y2="54"/>
+            <line x1="210" y1="54" x2="345" y2="118"/>
+            <line x1="210" y1="54" x2="155" y2="215"/>
+            <line x1="60" y1="88" x2="155" y2="215"/>
+            <line x1="345" y1="118" x2="490" y2="70"/>
+            <line x1="490" y1="70" x2="640" y2="148"/>
+            <line x1="640" y1="148" x2="520" y2="250"/>
+            <line x1="90" y1="785" x2="235" y2="835"/>
+            <line x1="235" y1="835" x2="145" y2="968"/>
+            <line x1="90" y1="785" x2="145" y2="968"/>
+            <line x1="235" y1="835" x2="395" y2="935"/>
+            <line x1="145" y1="968" x2="395" y2="935"/>
+            <line x1="395" y1="935" x2="565" y2="875"/>
+            <line x1="395" y1="935" x2="620" y2="1015"/>
+            <line x1="565" y1="875" x2="620" y2="1015"/>
+            <line x1="620" y1="1015" x2="770" y2="950"/>
+            <line x1="1270" y1="92" x2="1430" y2="62"/>
+            <line x1="1430" y1="62" x2="1520" y2="188"/>
+            <line x1="1270" y1="92" x2="1385" y2="235"/>
+            <line x1="1520" y1="188" x2="1385" y2="235"/>
+            <line x1="1145" y1="310" x2="1270" y2="395"/>
+            <line x1="1145" y1="310" x2="1175" y2="475"/>
+            <line x1="1270" y1="395" x2="1175" y2="475"/>
+            <line x1="1165" y1="615" x2="1285" y2="690"/>
+            <line x1="1165" y1="615" x2="1135" y2="765"/>
+            <line x1="1285" y1="690" x2="1135" y2="765"/>
+            <line x1="1380" y1="845" x2="1515" y2="895"/>
+            <line x1="1380" y1="845" x2="1315" y2="995"/>
+            <line x1="1515" y1="895" x2="1455" y2="1030"/>
+            <line x1="1315" y1="995" x2="1455" y2="1030"/>
+          </g>
+          <g class="hub-mesh-dots">
+            <circle cx="60" cy="88" r="3.5"/><circle cx="210" cy="54" r="4"/><circle cx="345" cy="118" r="3"/>
+            <circle cx="155" cy="215" r="3"/><circle cx="490" cy="70" r="3.5"/><circle cx="640" cy="148" r="4"/>
+            <circle cx="520" cy="250" r="2.5"/><circle cx="90" cy="785" r="3"/><circle cx="235" cy="835" r="4"/>
+            <circle cx="145" cy="968" r="3.5"/><circle cx="395" cy="935" r="4"/><circle cx="565" cy="875" r="3"/>
+            <circle cx="620" cy="1015" r="3.5"/><circle cx="770" cy="950" r="3"/><circle cx="1270" cy="92" r="3"/>
+            <circle cx="1430" cy="62" r="4"/><circle cx="1520" cy="188" r="3.5"/><circle cx="1385" cy="235" r="3"/>
+            <circle cx="1145" cy="310" r="3"/><circle cx="1270" cy="395" r="2.5"/><circle cx="1175" cy="475" r="3"/>
+            <circle cx="1165" cy="615" r="3"/><circle cx="1285" cy="690" r="2.5"/><circle cx="1135" cy="765" r="3"/>
+            <circle cx="1380" cy="845" r="3.5"/><circle cx="1515" cy="895" r="4"/><circle cx="1315" cy="995" r="3.5"/>
+            <circle cx="1455" cy="1030" r="3"/>
+          </g>
         </g>
-        <g class="hub-ray-pulses">
-          <line x1="500" y1="500" x2="500" y2="90" pathLength="100" vector-effect="non-scaling-stroke" style="--ray-delay:0s"/>
-          <line x1="500" y1="500" x2="661" y2="126" pathLength="100" vector-effect="non-scaling-stroke" style="--ray-delay:.22s"/>
-          <line x1="500" y1="500" x2="794" y2="226" pathLength="100" vector-effect="non-scaling-stroke" style="--ray-delay:.44s"/>
-          <line x1="500" y1="500" x2="876" y2="373" pathLength="100" vector-effect="non-scaling-stroke" style="--ray-delay:.66s"/>
-          <line x1="500" y1="500" x2="893" y2="543" pathLength="100" vector-effect="non-scaling-stroke" style="--ray-delay:.88s"/>
-          <line x1="500" y1="500" x2="842" y2="705" pathLength="100" vector-effect="non-scaling-stroke" style="--ray-delay:1.1s"/>
-          <line x1="500" y1="500" x2="732" y2="832" pathLength="100" vector-effect="non-scaling-stroke" style="--ray-delay:1.32s"/>
-          <line x1="500" y1="500" x2="582" y2="901" pathLength="100" vector-effect="non-scaling-stroke" style="--ray-delay:1.54s"/>
-          <line x1="500" y1="500" x2="418" y2="901" pathLength="100" vector-effect="non-scaling-stroke" style="--ray-delay:1.76s"/>
-          <line x1="500" y1="500" x2="268" y2="832" pathLength="100" vector-effect="non-scaling-stroke" style="--ray-delay:1.98s"/>
-          <line x1="500" y1="500" x2="158" y2="705" pathLength="100" vector-effect="non-scaling-stroke" style="--ray-delay:2.2s"/>
-          <line x1="500" y1="500" x2="107" y2="543" pathLength="100" vector-effect="non-scaling-stroke" style="--ray-delay:2.42s"/>
-          <line x1="500" y1="500" x2="124" y2="373" pathLength="100" vector-effect="non-scaling-stroke" style="--ray-delay:2.64s"/>
-          <line x1="500" y1="500" x2="206" y2="226" pathLength="100" vector-effect="non-scaling-stroke" style="--ray-delay:2.86s"/>
-          <line x1="500" y1="500" x2="339" y2="126" pathLength="100" vector-effect="non-scaling-stroke" style="--ray-delay:3.08s"/>
+
+        <circle class="hub-disc-halo" cx="845" cy="540" r="310"/>
+        <circle class="hub-disc" cx="845" cy="540" r="302"/>
+        <circle class="hub-inner-ring" cx="845" cy="540" r="192"/>
+
+        <path class="hub-source-arc" d="M546 115 A690 690 0 0 0 546 965"/>
+        <g class="hub-source-links">
+          <line x1="463" y1="188" x2="497" y2="188"/>
+          <line x1="389" y1="364" x2="423" y2="364"/>
+          <line x1="366" y1="540" x2="400" y2="540"/>
+          <line x1="389" y1="716" x2="423" y2="716"/>
+          <line x1="463" y1="892" x2="497" y2="892"/>
+        </g>
+        <g class="hub-arc-nodes">
+          <circle class="hub-arc-ring" cx="497" cy="188" r="13"/><circle class="hub-arc-dot" cx="497" cy="188" r="8"/>
+          <circle class="hub-arc-ring" cx="423" cy="364" r="13"/><circle class="hub-arc-dot" cx="423" cy="364" r="8"/>
+          <circle class="hub-arc-ring" cx="400" cy="540" r="13"/><circle class="hub-arc-dot" cx="400" cy="540" r="8"/>
+          <circle class="hub-arc-ring" cx="423" cy="716" r="13"/><circle class="hub-arc-dot" cx="423" cy="716" r="8"/>
+          <circle class="hub-arc-ring" cx="497" cy="892" r="13"/><circle class="hub-arc-dot" cx="497" cy="892" r="8"/>
+        </g>
+
+        <g class="hub-curves">
+          <line x1="624" y1="540" x2="653" y2="540"/>
+          <path d="M739 380 C832 141 886 48 1006 48"/>
+          <path d="M797 354 C892 188 949 124 1069 124"/>
+          <path d="M860 349 C951 241 1005 199 1120 199"/>
+          <path d="M922 364 C1006 300 1054 275 1162 275"/>
+          <path d="M975 398 C1051 364 1095 351 1193 351"/>
+          <path d="M1014 448 C1084 432 1124 426 1214 426"/>
+          <path d="M1034 508 C1101 504 1139 502 1225 502"/>
+          <path d="M1034 572 C1101 576 1139 578 1225 578"/>
+          <path d="M1014 632 C1084 648 1124 654 1214 654"/>
+          <path d="M975 682 C1051 716 1095 729 1193 729"/>
+          <path d="M922 716 C1006 780 1054 805 1162 805"/>
+          <path d="M860 731 C951 839 1005 881 1120 881"/>
+          <path d="M797 726 C892 892 949 956 1069 956"/>
+          <path d="M739 700 C832 939 886 1032 1006 1032"/>
+        </g>
+
+        <g class="hub-dots">
+          <g transform="translate(653 540)"><circle r="19" fill="#FFC61A"/><text>01</text></g>
+          <g transform="translate(739 380)"><circle r="19" fill="#F4856E"/><text>02</text></g>
+          <g transform="translate(797 354)"><circle r="19" fill="#F4AD53"/><text>03</text></g>
+          <g transform="translate(860 349)"><circle r="19" fill="#7BD9A8"/><text>04</text></g>
+          <g transform="translate(922 364)"><circle r="19" fill="#F57078"/><text>05</text></g>
+          <g transform="translate(975 398)"><circle r="19" fill="#67D2C5"/><text>06</text></g>
+          <g transform="translate(1014 448)"><circle r="19" fill="#F572B8"/><text>07</text></g>
+          <g transform="translate(1034 508)"><circle r="19" fill="#B991F7"/><text>08</text></g>
+          <g transform="translate(1034 572)"><circle r="19" fill="#8FA4F5"/><text>09</text></g>
+          <g transform="translate(1014 632)"><circle r="19" fill="#E7B95D"/><text>10</text></g>
+          <g transform="translate(975 682)"><circle r="19" fill="#9BD655"/><text>11</text></g>
+          <g transform="translate(922 716)"><circle r="19" fill="#F6926E"/><text>12</text></g>
+          <g transform="translate(860 731)"><circle r="19" fill="#F28AC2"/><text>13</text></g>
+          <g transform="translate(797 726)"><circle r="19" fill="#6BC0F5"/><text>14</text></g>
+          <g transform="translate(739 700)"><circle r="19" fill="#A198FA"/><text>15</text></g>
         </g>
       </svg>
 
-      <div class="hub-core">
-        <img src="assets/images/brand/logo-aceo.png" alt="" width="56" height="54">
-        <strong>ACEO</strong>
+      <div class="hub-core" aria-hidden="true">
+        <img src="assets/images/brand/logo-aceo.png" alt="" width="120" height="114">
+        <span class="hub-core-tagline">NÂNG TẦM<br>DOANH NGHIỆP VIỆT</span>
       </div>
 
-      <div class="hub-nodes" aria-hidden="true">
-        <div class="hub-node" title="Email ACEO" style="--x:50%;--y:9%">
-          <span class="app-icon office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail"/></svg></span>
-          <span class="hub-node-text"><span class="hub-node-name">Email ACEO</span></span>
+      <div class="hub-sources" aria-hidden="true">
+        <div class="hub-source" style="--x:7.85%;--y:17.41%">
+          <div class="hub-source-body">
+            <span class="hub-source-label">Trục liên thông văn bản quốc gia</span>
+            <span class="hub-source-badge src-network"><svg class="ico" viewBox="0 0 24 24"><use href="#i-network"/></svg></span>
+          </div>
         </div>
-        <div class="hub-node" title="Lịch làm việc" style="--x:66.1%;--y:12.6%">
-          <span class="app-icon office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg></span>
-          <span class="hub-node-text"><span class="hub-node-name">Lịch làm việc</span></span>
+        <div class="hub-source" style="--x:3.16%;--y:33.70%">
+          <div class="hub-source-body">
+            <span class="hub-source-label">Doanh nghiệp dùng Gmail</span>
+            <span class="hub-source-badge src-mail"><svg class="ico" viewBox="0 0 24 24"><use href="#i-mail"/></svg></span>
+          </div>
         </div>
-        <div class="hub-node" title="Tủ tài liệu" style="--x:79.4%;--y:22.6%">
-          <span class="app-icon office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg></span>
-          <span class="hub-node-text"><span class="hub-node-name">Tủ tài liệu</span></span>
+        <div class="hub-source" style="--x:1.71%;--y:50.00%">
+          <div class="hub-source-body">
+            <span class="hub-source-label">Doanh nghiệp dùng Zalo</span>
+            <span class="hub-source-badge src-chat"><svg class="ico" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" d="M8.5 11.5h7M8.5 14.5h4.5"/></svg></span>
+          </div>
         </div>
-        <div class="hub-node" title="Xử lý văn bản" style="--x:87.6%;--y:37.3%">
-          <span class="app-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-document"/></svg></span>
-          <span class="hub-node-text"><span class="hub-node-name">Xử lý văn bản</span></span>
+        <div class="hub-source" style="--x:3.16%;--y:66.30%">
+          <div class="hub-source-body">
+            <span class="hub-source-label">Doanh nghiệp dùng ACEO</span>
+            <span class="hub-source-badge src-aceo"><img src="assets/images/brand/logo-aceo.png" alt="" width="28" height="27"></span>
+          </div>
         </div>
-        <div class="hub-node" title="Triển khai công việc" style="--x:89.3%;--y:54.3%">
-          <span class="app-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-checklist"/></svg></span>
-          <span class="hub-node-text"><span class="hub-node-name">Triển khai công việc</span></span>
+        <div class="hub-source" style="--x:7.85%;--y:82.59%">
+          <div class="hub-source-body">
+            <span class="hub-source-label">Các nguồn thông tin khác</span>
+            <span class="hub-source-badge src-other"><svg class="ico" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.5 10.87c.64.48 1 1.24 1 2.04V16h5v-.09c0-.8.36-1.56 1-2.04A6 6 0 0 0 12 3Z"/></svg></span>
+          </div>
         </div>
-        <div class="hub-node" title="Quản lý báo cáo công việc" style="--x:84.2%;--y:70.5%">
-          <span class="app-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg></span>
-          <span class="hub-node-text"><span class="hub-node-name">Báo cáo công việc</span></span>
+      </div>
+
+      <div class="hub-pills" aria-hidden="true">
+        <div class="hub-pill hub-pill-left" style="--x:26.58%;--y:50.00%;--pill-bg:#FFC61A">
+          <span class="hub-pill-cap"><svg class="ico" viewBox="0 0 24 24"><use href="#i-mail"/></svg></span>
+          <span class="hub-pill-num">01</span>
+          <span class="hub-pill-body"><span class="hub-pill-name">Email ACEO</span></span>
         </div>
-        <div class="hub-node" title="Chăm sóc khách hàng" style="--x:73.2%;--y:83.2%">
-          <span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-crm"/></svg></span>
-          <span class="hub-node-text"><span class="hub-node-name">Chăm sóc KH</span></span>
+        <div class="hub-pill" style="--x:62.91%;--y:4.44%;--pill-bg:#FF9E8A">
+          <span class="hub-pill-cap"><svg class="ico" viewBox="0 0 24 24"><use href="#i-calendar"/></svg></span>
+          <span class="hub-pill-num">02</span>
+          <span class="hub-pill-body"><span class="hub-pill-name">Lịch làm việc</span></span>
         </div>
-        <div class="hub-node" title="Quản lý báo giá" style="--x:58.2%;--y:90.1%">
-          <span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-quote"/></svg></span>
-          <span class="hub-node-text"><span class="hub-node-name">Báo giá</span></span>
+        <div class="hub-pill" style="--x:66.90%;--y:11.48%;--pill-bg:#F9BA6B">
+          <span class="hub-pill-cap"><svg class="ico" viewBox="0 0 24 24"><use href="#i-folder"/></svg></span>
+          <span class="hub-pill-num">03</span>
+          <span class="hub-pill-body"><span class="hub-pill-name">Tủ tài liệu</span></span>
         </div>
-        <div class="hub-node" title="Quản lý đơn đặt hàng" style="--x:41.8%;--y:90.1%">
-          <span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cart"/></svg></span>
-          <span class="hub-node-text"><span class="hub-node-name">Đơn đặt hàng</span></span>
+        <div class="hub-pill" style="--x:70.13%;--y:18.43%;--pill-bg:#A3E6C3">
+          <span class="hub-pill-cap"><svg class="ico" viewBox="0 0 24 24"><use href="#i-document"/></svg></span>
+          <span class="hub-pill-num">04</span>
+          <span class="hub-pill-body"><span class="hub-pill-name">Xử lý văn bản</span></span>
         </div>
-        <div class="hub-node" title="Quản lý hợp đồng" style="--x:26.8%;--y:83.2%">
-          <span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-contract"/></svg></span>
-          <span class="hub-node-text"><span class="hub-node-name">Hợp đồng</span></span>
+        <div class="hub-pill" style="--x:72.78%;--y:25.46%;--pill-bg:#FF8C92">
+          <span class="hub-pill-cap"><svg class="ico" viewBox="0 0 24 24"><use href="#i-checklist"/></svg></span>
+          <span class="hub-pill-num">05</span>
+          <span class="hub-pill-body"><span class="hub-pill-name">Triển khai công việc</span></span>
         </div>
-        <div class="hub-node" title="Quản lý kho hàng" style="--x:15.8%;--y:70.5%">
-          <span class="app-icon finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warehouse"/></svg></span>
-          <span class="hub-node-text"><span class="hub-node-name">Kho hàng</span></span>
+        <div class="hub-pill" style="--x:74.75%;--y:32.50%;--pill-bg:#8CE0D4">
+          <span class="hub-pill-cap"><svg class="ico" viewBox="0 0 24 24"><use href="#i-chart"/></svg></span>
+          <span class="hub-pill-num">06</span>
+          <span class="hub-pill-body"><span class="hub-pill-name">Quản lý báo cáo công việc</span></span>
         </div>
-        <div class="hub-node" title="Sổ thu chi" style="--x:10.7%;--y:54.3%">
-          <span class="app-icon finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wallet"/></svg></span>
-          <span class="hub-node-text"><span class="hub-node-name">Sổ thu chi</span></span>
+        <div class="hub-pill" style="--x:76.08%;--y:39.44%;--pill-bg:#FF92CC">
+          <span class="hub-pill-cap"><svg class="ico" viewBox="0 0 24 24"><use href="#i-crm"/></svg></span>
+          <span class="hub-pill-num">07</span>
+          <span class="hub-pill-body"><span class="hub-pill-name">Chăm sóc khách hàng</span></span>
         </div>
-        <div class="hub-node has-soon" title="Quản lý mua sắm (Sắp có, dự kiến trước 02/2027)" style="--x:12.4%;--y:37.3%">
-          <span class="app-icon finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bag"/></svg></span>
-          <span class="hub-node-text"><span class="hub-node-name">Mua sắm</span><span class="hub-node-soon">Sắp có</span></span>
+        <div class="hub-pill" style="--x:76.77%;--y:46.48%;--pill-bg:#CCA8FF">
+          <span class="hub-pill-cap"><svg class="ico" viewBox="0 0 24 24"><use href="#i-quote"/></svg></span>
+          <span class="hub-pill-num">08</span>
+          <span class="hub-pill-body"><span class="hub-pill-name">Quản lý báo giá</span></span>
         </div>
-        <div class="hub-node" title="Quản lý người ra vào" style="--x:20.6%;--y:22.6%">
-          <span class="app-icon people"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-door"/></svg></span>
-          <span class="hub-node-text"><span class="hub-node-name">Người ra vào</span></span>
+        <div class="hub-pill" style="--x:76.77%;--y:53.52%;--pill-bg:#A6B8FA">
+          <span class="hub-pill-cap"><svg class="ico" viewBox="0 0 24 24"><use href="#i-cart"/></svg></span>
+          <span class="hub-pill-num">09</span>
+          <span class="hub-pill-body"><span class="hub-pill-name">Quản lý đơn đặt hàng</span></span>
         </div>
-        <div class="hub-node has-soon" title="Quản lý nhân sự (Sắp có, dự kiến trước 02/2027)" style="--x:33.9%;--y:12.6%">
-          <span class="app-icon people"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg></span>
-          <span class="hub-node-text"><span class="hub-node-name">Quản lý nhân sự</span><span class="hub-node-soon">Sắp có</span></span>
+        <div class="hub-pill" style="--x:76.08%;--y:60.56%;--pill-bg:#F0CA78">
+          <span class="hub-pill-cap"><svg class="ico" viewBox="0 0 24 24"><use href="#i-contract"/></svg></span>
+          <span class="hub-pill-num">10</span>
+          <span class="hub-pill-body"><span class="hub-pill-name">Quản lý hợp đồng</span></span>
+        </div>
+        <div class="hub-pill" style="--x:74.75%;--y:67.50%;--pill-bg:#AEE06E">
+          <span class="hub-pill-cap"><svg class="ico" viewBox="0 0 24 24"><use href="#i-warehouse"/></svg></span>
+          <span class="hub-pill-num">11</span>
+          <span class="hub-pill-body"><span class="hub-pill-name">Quản lý kho hàng</span></span>
+        </div>
+        <div class="hub-pill" style="--x:72.78%;--y:74.54%;--pill-bg:#FFA888">
+          <span class="hub-pill-cap"><svg class="ico" viewBox="0 0 24 24"><use href="#i-wallet"/></svg></span>
+          <span class="hub-pill-num">12</span>
+          <span class="hub-pill-body"><span class="hub-pill-name">Sổ thu chi</span></span>
+        </div>
+        <div class="hub-pill has-soon" style="--x:70.13%;--y:81.57%;--pill-bg:#F8A6D2">
+          <span class="hub-pill-cap"><svg class="ico" viewBox="0 0 24 24"><use href="#i-bag"/></svg></span>
+          <span class="hub-pill-num">13</span>
+          <span class="hub-pill-body"><span class="hub-pill-name">Quản lý mua sắm</span><span class="hub-pill-soon">Sắp có</span></span>
+        </div>
+        <div class="hub-pill" style="--x:66.90%;--y:88.52%;--pill-bg:#8CD0FA">
+          <span class="hub-pill-cap"><svg class="ico" viewBox="0 0 24 24"><use href="#i-door"/></svg></span>
+          <span class="hub-pill-num">14</span>
+          <span class="hub-pill-body"><span class="hub-pill-name">Quản lý người ra vào</span></span>
+        </div>
+        <div class="hub-pill has-soon" style="--x:62.91%;--y:95.56%;--pill-bg:#B4AEFF">
+          <span class="hub-pill-cap"><svg class="ico" viewBox="0 0 24 24"><use href="#i-people"/></svg></span>
+          <span class="hub-pill-num">15</span>
+          <span class="hub-pill-body"><span class="hub-pill-name">Quản lý nhân sự</span><span class="hub-pill-soon">Sắp có</span></span>
         </div>
       </div>
     </div>
@@ -1917,6 +2033,6 @@
   </div>
 </aside>
 
-<script src="assets/redesign/motion.js?v=bee0df4b" defer></script>
+<script src="assets/redesign/motion.js?v=ac900ac0" defer></script>
 </body>
 </html>

@@ -304,19 +304,23 @@
     targets.forEach((el) => io.observe(el));
   }
 
-  /* 3. Hero hub: tâm ACEO hiện trước, 15 nút phân hệ lần lượt tỏa ra + tia sáng */
+  /* 3. Hero hub: vòng tròn trung tâm hiện trước, nguồn & 15 ứng dụng lần lượt hiện */
   function initHero() {
     const hub = document.querySelector('.hero-hub');
     if (!hub) return;
 
     const core = hub.querySelector('.hub-core');
-    const nodes = Array.from(hub.querySelectorAll('.hub-node'));
+    const sources = Array.from(hub.querySelectorAll('.hub-source'));
+    const pills = Array.from(hub.querySelectorAll('.hub-pill'));
 
-    if (core) setTimeout(() => core.classList.add('is-in'), 60);
-    nodes.forEach((node, i) => {
-      setTimeout(() => node.classList.add('is-in'), 120 + i * 42);
+    if (core) setTimeout(() => core.classList.add('is-in'), 50);
+    setTimeout(() => hub.classList.add('is-ready'), 140);
+    sources.forEach((source, i) => {
+      setTimeout(() => source.classList.add('is-in'), 140 + i * 48);
     });
-    setTimeout(() => hub.classList.add('is-ready'), 260);
+    pills.forEach((pill, i) => {
+      setTimeout(() => pill.classList.add('is-in'), 160 + i * 32);
+    });
   }
 
   /* 4. Tab phòng ban: gạch chân trượt + quy trình 5 bước chạy sáng 1->5 lặp */
