@@ -60,18 +60,12 @@
   .js .hero-hub .hub-node {
     transition:
       opacity var(--dur-motion-fast) var(--ease-out),
-      transform var(--dur-motion-mid) var(--ease-spring),
-      border-color var(--dur-motion-fast) var(--ease-out),
-      box-shadow var(--dur-motion-fast) var(--ease-out);
+      transform var(--dur-motion-mid) var(--ease-spring);
   }
 
   .js .hero-hub .hub-node:not(.is-in) {
     opacity: 0;
     transform: scale(.86);
-  }
-
-  .js .hero-hub .hub-node:hover {
-    transform: translateY(-2px);
   }
 
   .js .hero-hub.is-ready .hub-ray-pulses line {
@@ -432,8 +426,7 @@
   }
 
   .js .hero-hub .hub-core,
-  .js .hero-hub .hub-node,
-  .js .hero-hub .hub-node:hover {
+  .js .hero-hub .hub-node {
     transform: none !important;
   }
 
@@ -477,14 +470,30 @@
   color: color-mix(in srgb, var(--c-ember) 85%, var(--c-deep));
 }
 
-/* Hiệu ứng hover thẻ 15 phân hệ. */
+/* Quỹ đạo 15 ứng dụng (#modules) & hiệu ứng hover thẻ 15 phân hệ. */
 @media (prefers-reduced-motion: no-preference) {
+  .lark-orbit-ring {
+    animation: lark-revolve var(--orbit-duration) linear infinite var(--orbit-direction, normal);
+  }
+  .lark-orbit-bubble {
+    animation: lark-counter-revolve var(--orbit-duration) linear infinite var(--orbit-direction, normal);
+  }
+  .lark-orbit:hover .lark-orbit-ring,
+  .lark-orbit:hover .lark-orbit-bubble {
+    animation-play-state: paused;
+  }
   .js .module-card {
     transition: opacity 460ms var(--ease-out) var(--reveal-delay, 0ms),
       translate 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 200ms var(--ease-out);
   }
   .module-card:hover { translate: 0 -4px; border-color: var(--c-ember); box-shadow: var(--shadow-float); }
 }
+@keyframes lark-revolve { to { transform: rotate(360deg); } }
+@keyframes lark-counter-revolve { to { transform: rotate(-360deg); } }
 @media (prefers-reduced-motion: reduce) {
+  .lark-orbit-ring,
+  .lark-orbit-bubble {
+    animation: none !important;
+  }
   .module-card:hover { translate: none; }
 }
