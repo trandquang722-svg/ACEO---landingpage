@@ -125,11 +125,40 @@
     if (!raw) return { code: '', name: 'Không có công', color: 'var(--aceo-text-muted)', paidPct: 0, group: 'khac' };
     const api = cc();
     const info = api?.symbolInfo?.(raw);
+    if (info && info.color && !(!raw.includes('+') && raw.endsWith('/2') && info.name === raw)) return info;
+    if (!raw.includes('+') && raw.endsWith('/2')) {
+      const baseInfo = api?.symbolInfo?.(raw.slice(0, -2));
+      if (baseInfo && baseInfo.color) return { ...baseInfo, code: raw };
+    }
     if (info && info.color) return info;
-    const base = raw.replace(/\/2$/, '');
-    const baseInfo = api?.symbolInfo?.(base);
-    if (baseInfo && baseInfo.color) return { ...baseInfo, code: raw };
     return { code: raw, name: raw, color: 'var(--aceo-brand)', paidPct: 0, group: 'khac' };
+  }
+  const PLAIN_CONG_SYMBOLS = new Set(['X', 'X/2', 'V', 'V/2']);
+  function daySymbolsList(day) {
+    const syms = arr(day?.symbols).filter(Boolean);
+    if (syms.length) return syms;
+    return day?.label ? String(day.label).split('+').filter(Boolean) : [];
+  }
+  function hasDayCongData(day) {
+    return Boolean(day && day.employed !== false && daySymbolsList(day).length > 0);
+  }
+  function daySymbolsDesc(day) {
+    const syms = daySymbolsList(day);
+    if (!syms.length) return '';
+    return syms.map(s => {
+      const info = resolveSymbol(s);
+      return info.name && info.name !== info.code ? info.name : info.code;
+    }).join(' + ');
+  }
+  function dayCellTooltip(day, dateStr) {
+    const dow = u.day(dateStr).getDay();
+    const flags = arr(day?.flags);
+    const label = day?.label || '';
+    const desc = label ? daySymbolsDesc(day) : '';
+    const symPart = label
+      ? `${label}${desc && desc !== label ? ` (${desc})` : ''} · ${u.number(day?.paid || 0)} công HL`
+      : (day?.employed === false ? 'Ngoài thời gian làm việc' : day?.inProgress ? 'Đang trong ca' : day?.shift ? 'Chưa phát sinh công' : 'Không ca');
+    return `${u.date(dateStr)} (${DOW_SHORT[dow]}) · ${symPart}${day?.firstIn || day?.lastOut ? ` · ${day.firstIn || '--'}–${day.lastOut || '--'}` : ''}${flags.length ? ` · ${flags.map(f => FLAG_META[f]?.label || f).join(', ')}` : ''}`;
   }
   function symbolChipHTML(code, extraClass = '') {
     const info = resolveSymbol(code);
@@ -143,6 +172,28 @@
     }
     if (day?.label) return symbolChipHTML(day.label);
     return '<span class="cc-empty-dash">—</span>';
+  }
+  function dayCellCongHTML(day) {
+    if (!hasDayCongData(day)) return '<span class="cc-empty-dash">—</span>';
+    const syms = daySymbolsList(day);
+    const numText = u.number(day.paid || 0);
+    const isComposite = syms.length > 1;
+    const showTag = isComposite || !PLAIN_CONG_SYMBOLS.has(syms[0]);
+    const tagText = isComposite ? (day.label || syms.join('+')) : syms[0];
+    const colorSym = syms.find(s => !PLAIN_CONG_SYMBOLS.has(s)) || syms[0];
+    const info = resolveSymbol(colorSym);
+    const stack = showTag && (isComposite || numText.length + tagText.length >= 5);
+    return `<span class="cc-cong-chip${showTag ? ' has-tag' : ''}${stack ? ' is-stack' : ''}" style="--cc-sym-c:${esc(info.color)}"><span class="cc-cong-val">${esc(numText)}</span>${showTag ? `<span class="cc-cong-tag">${esc(tagText)}</span>` : ''}</span>`;
+  }
+  function dayCellContentHTML(day, mode = state.viewMode, opts = {}) {
+    if (mode === 'cong') return dayCellCongHTML(day);
+    if (mode === 'hours') {
+      const otDay = opts.showOt === false ? 0 : (Number(day?.ot?.h150 || 0) + Number(day?.ot?.h200 || 0) + Number(day?.ot?.h300 || 0));
+      return Number(day?.workedMin) > 0
+        ? `<span class="cc-hours-val">${formatHours(day.workedMin)}</span>${otDay > 0 ? `<span class="cc-hours-ot">+${u.number(otDay)}g</span>` : ''}`
+        : (day?.label ? symbolChipHTML(day.label, 'is-compact') : '<span class="cc-empty-dash">—</span>');
+    }
+    return dayCellSymbolsHTML(day);
   }
   function scopedEmployees(month) {
     const api = cc();
@@ -193,7 +244,7 @@
     logSource: '',
     logPointId: '',
     missingKind: '',
-    viewMode: 'symbol',
+    viewMode: 'cong',
     pageNum: 1,
     pageSize: 50,
     forceShowEmptyMatrix: false
@@ -621,12 +672,12 @@
         const cls = ['cc-cal-cell', isOff ? 'is-off' : '', isHol ? 'is-hol' : '', isToday ? 'is-today' : ''].filter(Boolean).join(' ');
         const projShort = day.projectId ? projectCode(day.projectId) : '';
         calCells.push(`
-          <button type="button" class="${cls}" data-cal-date="${d}" title="Bấm xem chi tiết ngày ${u.date(d)}">
+          <button type="button" class="${cls}" data-cal-date="${d}" title="${esc(dayCellTooltip(day, d))} · Bấm xem chi tiết">
             <div class="cc-cal-head">
               <span>${Number(d.slice(8))}</span>
               ${isHol ? '<span class="small" style="color:var(--aceo-warning)">Lễ</span>' : ''}
             </div>
-            <div>${day.label ? dayCellSymbolsHTML(day) : '<span class="cc-empty-dash">—</span>'}</div>
+            <div>${dayCellContentHTML(day, state.viewMode, { showOt: false })}</div>
             ${day.firstIn || day.lastOut ? `<div class="cc-cal-times">${esc(day.firstIn || '--:--')}–${esc(day.lastOut || '--:--')}</div>` : ''}
             ${otDay > 0 ? `<div class="cc-cal-meta">+${u.number(otDay)}g OT</div>` : ''}
             ${projShort ? `<div class="small muted" style="font-size:10px">${esc(projShort)}</div>` : ''}
@@ -1389,8 +1440,12 @@
   /* ========== POPUP: CHÚ GIẢI KÝ HIỆU ========== */
   function openSymbolLegendPopover(trigger) {
     const syms = arr(cc()?.symbols?.());
+    const congNote = state.viewMode === 'cong'
+      ? `<div class="cc-legend-mode-note"><strong>Chế độ Số công:</strong> <strong>1</strong> = đủ công · <strong>0,5</strong> = nửa công · <strong>0</strong> = không công. Chữ nhỏ cạnh số là loại ngày nghỉ / công tác (P, NB, R, L, CT, NV, KL, Ô, TS…); đi làm thường (X, X/2) và vắng (V) chỉ hiện số.</div>`
+      : '';
     ui.openPopover(trigger, `
-      <div class="popover-title">Chú giải ký hiệu chấm công (${syms.length})</div>
+      <div class="popover-title">Chú giải ${state.viewMode === 'cong' ? 'số công & ký hiệu' : 'ký hiệu chấm công'} (${syms.length})</div>
+      ${congNote}
       <div class="cc-legend-grid">
         ${syms.map(s => `
           <div class="cc-legend-item">
@@ -1402,7 +1457,8 @@
       </div>
       <div class="popover-foot small muted">
         <span style="display:inline-block;width:7px;height:7px;border-radius:99px;background:var(--aceo-danger);margin-right:4px"></span>Có cảnh báo/thiếu chấm ·
-        <span style="display:inline-block;width:7px;height:7px;border-radius:99px;background:var(--aceo-brand);margin:0 4px 0 6px"></span>Có đơn từ
+        <span style="display:inline-block;width:7px;height:7px;border-radius:99px;background:var(--aceo-brand);margin:0 4px 0 6px"></span>Có đơn từ ·
+        <span class="cc-legend-edit-mark"></span>Đã điều chỉnh tay
       </div>
     `, { width: 390, align: 'right' });
   }
@@ -1534,6 +1590,7 @@
         <div class="ws-toolbar-right">
           ${state.tab === 'tong-hop' ? `
             <div class="cc-seg" role="group" aria-label="Chế độ hiển thị">
+              <button type="button" class="cc-seg-btn${state.viewMode === 'cong' ? ' active' : ''}" data-cc-mode="cong">Số công</button>
               <button type="button" class="cc-seg-btn${state.viewMode === 'symbol' ? ' active' : ''}" data-cc-mode="symbol">Ký hiệu</button>
               <button type="button" class="cc-seg-btn${state.viewMode === 'hours' ? ' active' : ''}" data-cc-mode="hours">Số giờ</button>
             </div>
@@ -1703,6 +1760,7 @@
             label: `${d.slice(8)}/${d.slice(5, 7)}`,
             value: r => {
               const day = r.days?.[d];
+              if (state.viewMode === 'cong') return hasDayCongData(day) ? Number(day.paid || 0) : '';
               return state.viewMode === 'hours' ? (Number(day?.workedMin) > 0 ? Math.round(day.workedMin / 6) / 10 : (day?.label || '')) : (day?.label || '');
             }
           })),
@@ -1770,13 +1828,8 @@
           const cls = ['cc-day-cell', dow === 0 ? 'cc-day-off' : '', isHol ? 'cc-day-hol' : '', d === todayStr ? 'cc-day-today' : ''].filter(Boolean).join(' ');
           const flags = arr(day.flags);
           const reqs = arr(day.requests);
-          const otDay = Number(day.ot?.h150 || 0) + Number(day.ot?.h200 || 0) + Number(day.ot?.h300 || 0);
-          const content = state.viewMode === 'hours'
-            ? (Number(day.workedMin) > 0
-              ? `<span class="cc-hours-val">${formatHours(day.workedMin)}</span>${otDay > 0 ? `<span class="cc-hours-ot">+${u.number(otDay)}g</span>` : ''}`
-              : (day.label ? symbolChipHTML(day.label, 'is-compact') : '<span class="cc-empty-dash">—</span>'))
-            : dayCellSymbolsHTML(day);
-          const tip = `${u.date(d)} (${DOW_SHORT[dow]}) · ${day.label || 'Không ca'}${day.firstIn || day.lastOut ? ` · ${day.firstIn || '--'}–${day.lastOut || '--'}` : ''}${flags.length ? ` · ${flags.map(f => FLAG_META[f]?.label || f).join(', ')}` : ''}`;
+          const content = dayCellContentHTML(day, state.viewMode);
+          const tip = dayCellTooltip(day, d);
           return `<td class="${cls}" tabindex="0" data-day-cell data-emp="${esc(emp.id)}" data-date="${d}" title="${esc(tip)}">${content}${day.edit ? '<span class="cc-dot-edit" title="Đã điều chỉnh tay"></span>' : ''}${flags.length ? '<span class="cc-dot-flag"></span>' : ''}${reqs.length ? '<span class="cc-dot-req"></span>' : ''}</td>`;
         }).join('');
 
@@ -1812,7 +1865,7 @@
 
       card.innerHTML = `
         <div class="cc-matrix-scroll" data-cc-scroll>
-          <table class="cc-matrix-table${state.viewMode === 'hours' ? ' is-hours' : ''}">
+          <table class="cc-matrix-table${state.viewMode === 'hours' ? ' is-hours' : state.viewMode === 'cong' ? ' is-cong' : ''}">
             <thead>
               <tr>
                 <th class="cc-pin-code">MÃ</th>
@@ -1832,6 +1885,13 @@
             <tbody>${bodyRows}</tbody>
           </table>
         </div>
+        ${state.viewMode === 'cong' ? `
+          <div class="cc-legend-strip" data-cc-cong-legend>
+            <span><strong>Số công:</strong> <strong>1</strong> = đủ công · <strong>0,5</strong> = nửa công · <strong>0</strong> = không công</span>
+            <span>· Chữ nhỏ là loại ngày nghỉ/công tác (P, NB, R, L, CT, NV, KL, Ô, TS…)</span>
+            <span>· <strong>—</strong> = không ca / chưa đến ngày</span>
+          </div>
+        ` : ''}
         ${renderPagerFooter(card, rows.length, `<span class="cc-footer-pill">Tổng công HL: <strong>${u.number(sumPaid)}</strong></span><span class="cc-footer-pill">Tổng OT: <strong>${u.number(sumOT)}g</strong></span>${sumMissing ? `<span class="cc-footer-pill" style="color:var(--aceo-danger)">Thiếu chấm: <strong>${sumMissing}</strong></span>` : ''}`)}
       `;
 

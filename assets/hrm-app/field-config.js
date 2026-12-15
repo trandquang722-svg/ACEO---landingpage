@@ -10,6 +10,22 @@
 
   const { store, ui, util: u, session } = H;
   const { esc, arr, clone, fold } = u;
+  const PAY_MASK = '•••';
+  const PAY_MASK_TITLE = 'Chỉ người có quyền lương được xem';
+  const payMaskHTML = () => `<span class="pay-masked" title="${PAY_MASK_TITLE}">${PAY_MASK}</span>`;
+  function recordEmployeeId(objectKey, record) {
+    if (!record) return '';
+    return objectKey === 'employee' ? (record.id || '') : (record.employeeId || '');
+  }
+  function canSeeRecordPay(objectKey, record) {
+    const empId = recordEmployeeId(objectKey, record);
+    if (!empId) return session.isHR;
+    return H.hoSo?.canSeePay ? H.hoSo.canSeePay(empId) : (empId === session.employeeId || !!H.hoSo?.canSeeSalary?.(empId));
+  }
+  function canSeePayId(empId) {
+    if (!empId) return session.isHR;
+    return H.hoSo?.canSeePay ? H.hoSo.canSeePay(empId) : (empId === session.employeeId || !!H.hoSo?.canSeeSalary?.(empId));
+  }
 
   const DECISION_KINDS = {
     'khen-thuong': { label: 'Khen thưởng', catalog: 'hinh_thuc_khen_thuong' },
@@ -379,6 +395,8 @@
     const baseMap = new Map(cleanBase.map(f => [f.name, f]));
     const configuredNames = new Set(cfg.fields.map(f => f.name));
     const kind = ctx?.kind || '';
+    const targetEmpId = ctx?.employeeId || (ctx?.record ? recordEmployeeId(objectKey, ctx.record) : '');
+    const hideMoney = Boolean(targetEmpId && !canSeePayId(targetEmpId));
 
     const buckets = new Map();
     cfg.groups.forEach(g => buckets.set(g.id, { id: g.id, label: g.label, items: [] }));
@@ -386,6 +404,7 @@
     cfg.fields.forEach(cf => {
       if (!cf.lockVisible && !cf.visible) return;
       if (!matchesDecisionKind(objectKey, cf, kind)) return;
+      if (hideMoney && cf.type === 'money') return;
       const bucket = buckets.get(cf.group) || buckets.values().next().value;
       if (!bucket) return;
 
@@ -450,6 +469,7 @@
 
     if (field.type === 'date') return u.date(raw);
     if (field.type === 'money') {
+      if (!canSeeRecordPay(objectKey, record)) return PAY_MASK;
       const n = Number(raw);
       return Number.isFinite(n) ? u.money(n) : String(raw);
     }
@@ -499,9 +519,12 @@
       const bucket = buckets.get(cf.group);
       if (!bucket) return;
 
+      const isMoneyMasked = cf.type === 'money' && !canSeeRecordPay(objectKey, rec);
       const customFmt = typeof format === 'function' ? format(cf, rec) : undefined;
       let val;
-      if (customFmt !== undefined) {
+      if (isMoneyMasked) {
+        val = PAY_MASK;
+      } else if (customFmt !== undefined) {
         val = customFmt === null || customFmt === '' ? '—' : String(customFmt);
       } else {
         val = formatValue(cf, rec, objectKey, ctx);
@@ -510,6 +533,7 @@
         name: cf.name,
         label: cf.label,
         value: val,
+        masked: isMoneyMasked || val === PAY_MASK,
         full: cf.full !== undefined ? Boolean(cf.full) : cf.type === 'textarea'
       });
     });
@@ -532,7 +556,7 @@
         <div class="detail-grid fc-detail-grid">
           ${sec.rows.map(row => {
             const isEmpty = !row.value || row.value === '—';
-            let bodyHtml = esc(row.value || '—');
+            let bodyHtml = row.masked || row.value === PAY_MASK ? payMaskHTML() : esc(row.value || '—');
             if (row.name === 'avatarColor' && /^#[0-9a-f]{3,8}$/i.test(row.value)) {
               bodyHtml = `<span class="fc-color-swatch"><span class="fc-color-dot" style="background:${esc(row.value)}"></span><span>${esc(row.value)}</span></span>`;
             }
@@ -552,11 +576,22 @@
     const cfg = get(objectKey);
     return cfg.fields
       .filter(f => !f.system && f.visible && f.inList)
-      .map(f => ({
-        key: f.name,
-        label: f.label,
-        value: record => formatValue(f, record, objectKey)
-      }));
+      .map(f => {
+        if (f.type === 'money') {
+          return {
+            key: f.name,
+            label: f.label,
+            visible: rows => (rows.length ? rows.some(r => canSeeRecordPay(objectKey, r)) : (session.isHR || !!H.hoSo?.canSeeSalary?.(session.employeeId))),
+            value: record => (canSeeRecordPay(objectKey, record) ? formatValue(f, record, objectKey) : PAY_MASK),
+            render: record => (canSeeRecordPay(objectKey, record) ? esc(formatValue(f, record, objectKey)) : payMaskHTML())
+          };
+        }
+        return {
+          key: f.name,
+          label: f.label,
+          value: record => formatValue(f, record, objectKey)
+        };
+      });
   }
 
   /* =========================================================================

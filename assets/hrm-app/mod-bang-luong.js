@@ -17,6 +17,13 @@
   const released = s => ['da-duyet', 'da-chi'].includes(s?.status);
   const visibleSheets = month => arr(H.bangLuong?.sheets?.(month)).filter(s => H.bangLuong?.canSee?.(s));
   const canWorkspace = () => session.isHR || visibleSheets().length > 0;
+  const MASK = '•••';
+  const MASK_TITLE = 'Chỉ người có quyền lương được xem';
+  const canSeePay = id => (typeof H.bangLuong?.canSeePay === 'function' ? !!H.bangLuong.canSeePay(id) : (H.hoSo?.canSeePay ? !!H.hoSo.canSeePay(id) : (!!id && (id === session.employeeId || !!H.hoSo?.canSeeSalary?.(id)))));
+  const canSeeSheetPay = s => (typeof H.bangLuong?.canSeeSheetPay === 'function' ? !!H.bangLuong.canSeeSheetPay(s) : (!!s && !s.totals?.payMasked && arr(s.lines).every(l => !l.payMasked && canSeePay(l.employeeId))));
+  const isMoneyGroup = g => ['thu-nhap', 'khau-tru', 'thuc-linh', 'doanh-nghiep'].includes(g);
+  const maskHTML = () => `<span class="bl-masked" title="${esc(MASK_TITLE)}">${MASK}</span>`;
+  const kindLabel = k => H.bangLuong?.TEMPLATE_KINDS?.[k] || (k === 'cong-nhat' ? 'Lương công nhật' : 'Lương tháng');
   const flags = {
     'hd-nhap': 'Hợp đồng còn nháp', 'thieu-mst': 'Thiếu mã số thuế', 'thieu-tk': 'Thiếu tài khoản ngân hàng',
     'duoi-toi-thieu': 'Lương đóng BH dưới tối thiểu vùng', 'khong-dong-bh': 'Không đóng bảo hiểm',
@@ -106,25 +113,25 @@
   function tabsHTML(tabs) {
     return `<div class="bl-tabs" role="tablist">${tabs.map(t => `<button type="button" role="tab" aria-selected="${state.tab === t.id}" class="bl-tab${state.tab === t.id ? ' bl-active' : ''}" data-bl-tab="${esc(t.id)}">${ui.icon(t.icon || 'file')}<span>${esc(t.label)}${t.count === undefined ? '' : ` (${t.count})`}</span></button>`).join('')}</div>`;
   }
-  const metrics = items => `<div class="bl-metrics">${items.map(x => `<article class="bl-metric"><small>${esc(x.label)}</small><strong class="bl-number">${esc(x.value)}</strong>${x.hint ? `<small>${esc(x.hint)}</small>` : ''}</article>`).join('')}</div>`;
+  const metrics = items => `<div class="bl-metrics">${items.map(x => `<article class="bl-metric"><small>${esc(x.label)}</small><strong class="bl-number">${x.masked ? maskHTML() : esc(x.value)}</strong>${x.hint ? `<small>${esc(x.hint)}</small>` : ''}</article>`).join('')}</div>`;
   const totalsOf = sheets => sheets.reduce((sum, s) => {
     ['gross', 'insNV', 'tax', 'net', 'employerCost', 'headcount'].forEach(k => { sum[k] += num(s.totals?.[k]); }); return sum;
   }, { gross: 0, insNV: 0, tax: 0, net: 0, employerCost: 0, headcount: 0 });
   function sheetActions(s) {
-    const hr = session.isHR, approve = s.status === 'cho-duyet' && !!H.bangLuong?.canApprove?.(s);
+    const hr = session.isHR, approve = s.status === 'cho-duyet' && !!H.bangLuong?.canApprove?.(s), payOk = canSeeSheetPay(s);
     const approveLabel = hr && H.bangLuong?.currentStep?.(s)?.step?.employeeId !== session.employeeId ? 'Duyệt thay' : 'Duyệt';
-    return `<div class="bl-actions" data-bl-sheet="${esc(s.id)}">${button('open-sheet', 'Mở bảng lương', 'eye')}${button('recompute', 'Tính lại', 'refresh', !editable(s))}${button('submit', 'Gửi duyệt', 'send', !editable(s))}<span class="bl-divider"></span>${button('approve', approveLabel, 'approve', !approve, 'bl-positive')}${button('reject', 'Từ chối', 'reject', !approve, 'bl-negative')}${button('paid', 'Đánh dấu đã chi', 'check', !canPay(s))}<span class="bl-divider"></span>${button('send', 'Gửi phiếu lương (mô phỏng)', 'send', !hr || !released(s))}${button('bank', 'Xuất file ngân hàng', 'download', !released(s))}</div>`;
+    return `<div class="bl-actions" data-bl-sheet="${esc(s.id)}">${button('open-sheet', 'Mở bảng lương', 'eye')}${button('recompute', 'Tính lại', 'refresh', !editable(s))}${button('submit', 'Gửi duyệt', 'send', !editable(s))}<span class="bl-divider"></span>${button('approve', approveLabel, 'approve', !approve, 'bl-positive')}${button('reject', 'Từ chối', 'reject', !approve, 'bl-negative')}${button('paid', 'Đánh dấu đã chi', 'check', !canPay(s))}<span class="bl-divider"></span>${button('send', 'Gửi phiếu lương (mô phỏng)', 'send', !hr || !released(s))}${button('bank', payOk ? 'Xuất file ngân hàng' : MASK_TITLE, 'download', !released(s) || !payOk)}</div>`;
   }
   // API là nơi quyết định quyền cuối cùng. Kế toán được nhận diện theo chức danh/phòng, không mở cho mọi người duyệt.
   function canPay(s) {
     if (H.bangLuong?.canMarkPaid) return H.bangLuong.canMarkPaid(s);
     const e = session.employee || {}, title = store.catalog('chuc_vu').find(t => t.id === e.titleId)?.name || '';
-    return s.status === 'da-duyet' && (session.isHR || /ke toan/.test(u.fold(`${title} ${department(e.departmentId)}`)));
+    return s.status === 'da-duyet' && canSeeSheetPay(s) && (session.isHR || /ke toan/.test(u.fold(`${title} ${department(e.departmentId)}`)));
   }
   function sheetRows(sheets) {
     return sheets.map(s => {
-      const step = H.bangLuong?.currentStep?.(s);
-      return `<tr><td><a href="#/${pathFor(`ky-luong/${encodeURIComponent(s.id)}`, s.month)}">${esc(s.code || s.id)}</a>${s.type === 'thuong' ? '<small class="bl-badge bl-success">Thưởng</small>' : ''}</td><td><strong>${esc(s.type === 'thuong' ? s.name : H.store.catalog('khoi_luong').find(b => b.id === s.blockId)?.name || s.name)}</strong> ${badge(s.status)}<small class="bl-muted bl-step-line">${step ? `Đang chờ: ${esc(step.step.label)} · ${esc(person(step.step.employeeId).name || '')}` : s.status === 'da-chi' ? `Đã chi ${esc(H.util.date(s.paidAt))}${s.sentAt ? ' · đã gửi phiếu' : ''}` : s.status === 'da-duyet' ? `Duyệt xong ${esc(H.util.date(s.approvedAt))}, chờ chi` : s.status === 'tu-choi' ? 'Bị từ chối, cần sửa và gửi lại' : 'Chưa gửi duyệt'}</small></td>${['headcount', 'gross', 'insNV', 'tax', 'net', 'employerCost'].map(k => `<td class="bl-number${k === 'net' ? ' bl-net-text' : ''}">${esc(k === 'headcount' ? number(s.totals?.[k]) : money(s.totals?.[k]))}</td>`).join('')}<td class="bl-pin-actions bl-sheet-actions">${sheetActions(s)}</td></tr>`;
+      const step = H.bangLuong?.currentStep?.(s), payOk = canSeeSheetPay(s);
+      return `<tr><td><a href="#/${pathFor(`ky-luong/${encodeURIComponent(s.id)}`, s.month)}">${esc(s.code || s.id)}</a>${s.type === 'thuong' ? '<small class="bl-badge bl-success">Thưởng</small>' : ''}</td><td><strong>${esc(s.type === 'thuong' ? s.name : H.store.catalog('khoi_luong').find(b => b.id === s.blockId)?.name || s.name)}</strong> ${badge(s.status)}<small class="bl-muted bl-step-line">${step ? `Đang chờ: ${esc(step.step.label)} · ${esc(person(step.step.employeeId).name || '')}` : s.status === 'da-chi' ? `Đã chi ${esc(H.util.date(s.paidAt))}${s.sentAt ? ' · đã gửi phiếu' : ''}` : s.status === 'da-duyet' ? `Duyệt xong ${esc(H.util.date(s.approvedAt))}, chờ chi` : s.status === 'tu-choi' ? 'Bị từ chối, cần sửa và gửi lại' : 'Chưa gửi duyệt'}</small></td>${['headcount', 'gross', 'insNV', 'tax', 'net', 'employerCost'].map(k => `<td class="bl-number${k === 'net' && payOk ? ' bl-net-text' : ''}">${k === 'headcount' ? esc(number(s.totals?.[k])) : (payOk && s.totals?.[k] != null ? esc(money(s.totals?.[k])) : maskHTML())}</td>`).join('')}<td class="bl-pin-actions bl-sheet-actions">${sheetActions(s)}</td></tr>`;
     }).join('');
   }
   function periodPage() {
@@ -184,12 +191,17 @@
     }
     return key.split('.').reduce((value, part) => value?.[part], line);
   }
-  function templateFor(line) { return H.bangLuong?.templates?.()?.[line.kind] || {}; }
+  function templateFor(sheetOrLine, maybeLine) {
+    if (typeof H.bangLuong?.templateForLine === 'function') return H.bangLuong.templateForLine(sheetOrLine, maybeLine) || {};
+    const line = maybeLine || sheetOrLine;
+    return H.bangLuong?.templates?.()?.[line?.kind || 'thang'] || {};
+  }
   function matrixValue(sheet, line, column) {
+    if (isMoneyGroup(column.group) && (line.payMasked || !canSeePay(line.employeeId))) return null;
     if (!column.key.startsWith('custom:')) return columnValue(line, column.key);
     const key = column.key.slice(7), value = columnValue(line, column.key);
     if (value != null) return value;
-    const cfg = arr(templateFor(line).custom).find(c => c.key === key);
+    const cfg = arr(templateFor(sheet, line).custom).find(c => c.key === key);
     // Không lấy số nhập tay cũ làm kết quả cho cột đã chuyển sang công thức.
     if (!cfg) return undefined;
     // Engine có thể bỏ khoản bằng 0 khỏi income.custom (kể cả lỗi công thức).
@@ -201,9 +213,18 @@
       { key: 'tax', label: 'Thuế TNCN', group: 'khau-tru' }, { key: 'net', label: 'Thực lĩnh', group: 'thuc-linh' }
     ];
     const standard = arr(H.bangLuong?.COLUMNS).length ? H.bangLuong?.COLUMNS : fallbackColumns;
-    const kinds = [...new Set(arr(sheet.lines).map(l => l.kind))], templates = H.bangLuong?.templates?.() || {};
-    const cols = standard.filter(c => !['code', 'name', 'employeeId'].includes(aliases[c.key] || c.key)).filter(c => kinds.some(k => !arr(templates[k]?.columns).some(t => t.key === c.key && t.visible === false)) || !kinds.length);
-    kinds.forEach(k => arr(templates[k]?.custom).forEach(c => {
+    const usedTemplates = [];
+    arr(sheet.lines).forEach(l => {
+      const tpl = templateFor(sheet, l);
+      if (tpl && !usedTemplates.some(x => (x.id && x.id === tpl.id) || (!x.id && x.kind === tpl.kind))) usedTemplates.push(tpl);
+    });
+    if (!usedTemplates.length) usedTemplates.push(H.bangLuong?.templates?.()?.thang || {});
+    const cols = standard.filter(c => !['code', 'name', 'employeeId'].includes(aliases[c.key] || c.key)).filter(c => usedTemplates.some(t => !arr(t?.columns).some(tc => tc.key === c.key && tc.visible === false)));
+    usedTemplates.forEach(t => arr(t?.custom).forEach(c => {
+      if (!cols.some(x => x.key === `custom:${c.key}`)) cols.push({ key: `custom:${c.key}`, label: c.label, group: c.kind === 'khau-tru' ? 'khau-tru' : 'thu-nhap', customKind: c.kind });
+    }));
+    // Giữ các cột tùy chỉnh đã lưu trên bảng lương đã duyệt/đã chi ngay cả khi mẫu đã bị xóa.
+    arr(sheet.lines).forEach(l => arr(l.income?.custom).forEach(c => {
       if (!cols.some(x => x.key === `custom:${c.key}`)) cols.push({ key: `custom:${c.key}`, label: c.label, group: c.kind === 'khau-tru' ? 'khau-tru' : 'thu-nhap', customKind: c.kind });
     }));
     // Luôn có thực lĩnh, kể cả mẫu cũ chưa khai báo.
@@ -216,28 +237,37 @@
     const sheet = H.bangLuong?.sheet?.(state.sheetId);
     if (!sheet || !H.bangLuong?.canSee?.(sheet)) { mount(ui.empty('Không thể mở bảng lương', 'Bảng không tồn tại hoặc bạn chưa được phân quyền xem.')); return; }
     state.month = sheet.month;
-    const lines = arr(sheet.lines), columns = columnsFor(sheet), t = sheet.totals || {};
+    const lines = arr(sheet.lines), t = sheet.totals || {};
+    const anyPayVisible = lines.some(l => !l.payMasked && canSeePay(l.employeeId));
+    const allPayVisible = canSeeSheetPay(sheet);
+    const rawColumns = columnsFor(sheet);
+    // Cột tiền ẩn hẳn khi toàn bộ dòng đều là người khác không có quyền xem lương.
+    const columns = anyPayVisible ? rawColumns : rawColumns.filter(c => !isMoneyGroup(c.group));
+    const visibleGroups = anyPayVisible ? groups : groups.filter(g => !isMoneyGroup(g.key));
     const tests = [
       { id: 'all', label: 'Tất cả', test: () => true },
       { id: 'adjusted', label: 'Có điều chỉnh', test: l => !!sheet.adjustments?.[l.employeeId] },
       { id: 'segments', label: 'Chia đoạn hợp đồng', test: l => arr(l.segments).length > 1 },
       { id: 'no-ins', label: 'Không đóng BH', test: l => l.insurance?.applies === false },
       { id: 'missing', label: 'Thiếu MST / TK', test: l => arr(l.flags).some(f => ['thieu-mst', 'thieu-tk'].includes(f)) },
-      { id: 'advance', label: 'Có tạm ứng', test: l => num(l.advance) > 0 || arr(l.advanceItems).length > 0 },
-      { id: 'variable', label: 'Có lương biến đổi', test: l => num(l.variableTotal) !== 0 || arr(l.income?.variable).length > 0 }
+      { id: 'advance', label: 'Có tạm ứng', test: l => !l.payMasked && (num(l.advance) > 0 || arr(l.advanceItems).length > 0) },
+      { id: 'variable', label: 'Có lương biến đổi', test: l => !l.payMasked && (num(l.variableTotal) !== 0 || arr(l.income?.variable).length > 0) }
     ];
+    const payNotice = allPayVisible ? '' : `<div class="bl-banner">${ui.icon('info')}<span>Số tiền của nhân sự khác được ẩn theo phân quyền lương. Bạn vẫn xem đủ ngày công${anyPayVisible ? ', dòng của chính mình' : ''} và thao tác duyệt bước của khối.</span></div>`;
     header(`BẢNG LƯƠNG · ${sheet.name}`, { monthly: false, count: lines.length, onSearch: filterRows, right: `<a class="button" href="#/${pathFor('ky-luong')}">‹ Kỳ lương</a>${textButton('approval', 'Quy trình & duyệt', true)}` });
-    const root = mount(`${sheet.type === 'thuong' ? '' : closedBanner()}<div class="bl-sheet-meta"><span>${esc(sheet.code)} · ${monthLabel(sheet.month)}</span>${badge(sheet.status)}<span class="bl-muted">Tính lúc: ${esc(u.dateTime(sheet.computedAt))}</span><div class="bl-meta-actions">${sheetActions(sheet)}</div></div>${metrics([
-      { label: 'Tổng thu nhập', value: money(t.gross) }, { label: 'Khấu trừ BH + thuế', value: money(num(t.insNV) + num(t.tax)) },
-      { label: 'Thực lĩnh', value: money(t.net) }, { label: 'Chi phí doanh nghiệp', value: money(t.employerCost) }
-    ])}${tabsHTML(tests.map(x => ({ ...x, count: lines.filter(x.test).length })))}<div class="bl-tools"><strong>Nhóm cột</strong>${(sheet.type === 'thuong' ? [] : groups).map(g => `<label><input type="checkbox" data-bl-group-toggle="${g.key}" ${state.hiddenGroups.has(g.key) ? '' : 'checked'} ${g.key === 'thuc-linh' ? 'disabled' : ''}>${g.label}</label>`).join('')}<span class="bl-muted" data-bl-row-count></span></div><div class="bl-scroll bl-matrix-scroll" tabindex="0" role="region" aria-label="Bảng lương chi tiết, cuộn ngang để xem các nhóm cột"><table class="bl-table bl-matrix"><thead><tr class="bl-group-head"><th rowspan="2" class="bl-pin-code" scope="col">Mã</th><th rowspan="2" class="bl-pin-person" scope="col">Nhân sự</th>${groups.map(g => { const count = columns.filter(c => c.group === g.key).length; return count ? `<th colspan="${count}" scope="colgroup" class="bl-group-${g.tone}" data-bl-group="${g.key}">${g.label}</th>` : ''; }).join('')}<th rowspan="2" scope="col" class="bl-pin-actions">THAO TÁC</th></tr><tr class="bl-column-head">${columns.map(c => `<th scope="col" data-bl-group="${esc(c.group)}">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${lines.map((line, i) => {
-      const emp = person(line.employeeId), lineFlags = arr(line.flags);
-      return `<tr data-bl-line-index="${i}" data-bl-employee="${esc(line.employeeId)}"><td class="bl-pin-code"><button type="button" class="bl-link" data-bl-action="payslip">${esc(emp.code || line.employeeId)}</button></td><td class="bl-pin-person"><button type="button" class="bl-link" data-bl-action="payslip">${esc(emp.name || line.employeeId)}</button><small class="bl-muted">${esc(department(emp.departmentId))}${lineFlags.length ? ` <span class="bl-dot" title="${esc(lineFlags.map(f => flags[f] || f).join(' · '))}" aria-label="${esc(lineFlags.map(f => flags[f] || f).join(' · '))}">● ${lineFlags.length}</span>` : ''}</small></td>${columns.map(c => {
+    const root = mount(`${sheet.type === 'thuong' ? '' : closedBanner()}${payNotice}<div class="bl-sheet-meta"><span>${esc(sheet.code)} · ${monthLabel(sheet.month)}</span>${badge(sheet.status)}<span class="bl-muted">Tính lúc: ${esc(u.dateTime(sheet.computedAt))}</span><div class="bl-meta-actions">${sheetActions(sheet)}</div></div>${metrics([
+      { label: 'Tổng thu nhập', value: money(t.gross), masked: !allPayVisible }, { label: 'Khấu trừ BH + thuế', value: money(num(t.insNV) + num(t.tax)), masked: !allPayVisible },
+      { label: 'Thực lĩnh', value: money(t.net), masked: !allPayVisible }, { label: 'Chi phí doanh nghiệp', value: money(t.employerCost), masked: !allPayVisible }
+    ])}${tabsHTML(tests.map(x => ({ ...x, count: lines.filter(x.test).length })))}<div class="bl-tools"><strong>Nhóm cột</strong>${(sheet.type === 'thuong' ? [] : visibleGroups).map(g => `<label><input type="checkbox" data-bl-group-toggle="${g.key}" ${state.hiddenGroups.has(g.key) ? '' : 'checked'} ${g.key === 'thuc-linh' ? 'disabled' : ''}>${g.label}</label>`).join('')}<span class="bl-muted" data-bl-row-count></span></div><div class="bl-scroll bl-matrix-scroll" tabindex="0" role="region" aria-label="Bảng lương chi tiết, cuộn ngang để xem các nhóm cột"><table class="bl-table bl-matrix"><thead><tr class="bl-group-head"><th rowspan="2" class="bl-pin-code" scope="col">Mã</th><th rowspan="2" class="bl-pin-person" scope="col">Nhân sự</th>${visibleGroups.map(g => { const count = columns.filter(c => c.group === g.key).length; return count ? `<th colspan="${count}" scope="colgroup" class="bl-group-${g.tone}" data-bl-group="${g.key}">${g.label}</th>` : ''; }).join('')}<th rowspan="2" scope="col" class="bl-pin-actions">THAO TÁC</th></tr><tr class="bl-column-head">${columns.map(c => `<th scope="col" data-bl-group="${esc(c.group)}">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${lines.map((line, i) => {
+      const emp = person(line.employeeId), lineFlags = arr(line.flags), linePayOk = !line.payMasked && canSeePay(line.employeeId);
+      return `<tr class="${linePayOk ? '' : 'bl-row-masked'}" data-bl-line-index="${i}" data-bl-employee="${esc(line.employeeId)}"><td class="bl-pin-code">${linePayOk ? `<button type="button" class="bl-link" data-bl-action="payslip">${esc(emp.code || line.employeeId)}</button>` : `<span>${esc(emp.code || line.employeeId)}</span>`}</td><td class="bl-pin-person">${linePayOk ? `<button type="button" class="bl-link" data-bl-action="payslip">${esc(emp.name || line.employeeId)}</button>` : `<strong>${esc(emp.name || line.employeeId)}</strong>`}<small class="bl-muted">${esc(department(emp.departmentId))}${lineFlags.length ? ` <span class="bl-dot" title="${esc(lineFlags.map(f => flags[f] || f).join(' · '))}" aria-label="${esc(lineFlags.map(f => flags[f] || f).join(' · '))}">● ${lineFlags.length}</span>` : ''}</small></td>${columns.map(c => {
+        if (isMoneyGroup(c.group) && !linePayOk) return `<td class="bl-number" data-bl-group="${esc(c.group)}">${maskHTML()}</td>`;
         const value = matrixValue(sheet, line, c);
         const text = typeof value === 'string';
-        return `<td class="${text ? '' : 'bl-number'}${c.group === 'thuc-linh' ? ' bl-net-text' : ''}" data-bl-group="${esc(c.group)}">${esc(value === undefined || value === null ? '—' : text ? value : c.group === 'cong' ? number(value) : money(value))}</td>`;
-      }).join('')}<td class="bl-pin-actions"><div class="bl-actions">${button('payslip', 'Xem phiếu lương', 'eye')}${button('adjust', 'Điều chỉnh khoản', 'edit', !adjustable(sheet))}${button('print', 'In phiếu lương', 'print')}</div></td></tr>`;
+        return `<td class="${text ? '' : 'bl-number'}${c.group === 'thuc-linh' ? ' bl-net-text' : ''}" data-bl-group="${esc(c.group)}">${value === null && isMoneyGroup(c.group) ? maskHTML() : esc(value === undefined || value === null ? '—' : text ? value : c.group === 'cong' ? number(value) : money(value))}</td>`;
+      }).join('')}<td class="bl-pin-actions"><div class="bl-actions">${button('payslip', linePayOk ? 'Xem phiếu lương' : MASK_TITLE, 'eye', !linePayOk)}${button('adjust', 'Điều chỉnh khoản', 'edit', !adjustable(sheet) || !linePayOk)}${button('print', linePayOk ? 'In phiếu lương' : MASK_TITLE, 'print', !linePayOk)}</div></td></tr>`;
     }).join('')}</tbody><tfoot><tr><th class="bl-pin-code">TỔNG</th><th class="bl-pin-person">${lines.length} nhân sự</th>${columns.map(c => {
+      if (isMoneyGroup(c.group) && !allPayVisible) return `<td class="bl-number" data-bl-group="${esc(c.group)}">${maskHTML()}</td>`;
       const values = lines.map(l => matrixValue(sheet, l, c));
       const isNumeric = values.length && values.every(v => typeof v === 'number');
       return `<td class="bl-number" data-bl-group="${esc(c.group)}">${isNumeric ? esc(c.group === 'cong' ? number(values.reduce((s, v) => s + v, 0)) : money(values.reduce((s, v) => s + v, 0))) : '—'}</td>`;
@@ -266,14 +296,15 @@
 
   /* Phiếu lương, chế độ xem ↔ điều chỉnh và trao đổi trong cùng popup. */
   function mayReadSlip(sheet, employeeId) {
+    if (!sheet || !employeeId || !canSeePay(employeeId)) return false;
     if (H.bangLuong?.canSee?.(sheet)) return true;
     return employeeId === session.employeeId && released(sheet) && arr(H.bangLuong?.myPayslips?.()).some(p => p.sheet?.id === sheet.id && p.line?.employeeId === employeeId);
   }
-  function slipDetails(group, line, open = false) {
+  function slipDetails(group, sheet, line, open = false) {
     // Lương biến đổi, truy lĩnh/thu và tạm ứng đã có trong line.explain (engine); ở đây chỉ bổ sung cột công thức bằng 0 chưa có trong explain.
     const rows = [];
     // Khoản công thức bằng 0 có thể không được engine đưa vào explain.
-    if (['thu-nhap', 'khau-tru'].includes(group) && line.kind !== 'thuong') arr(templateFor(line).custom).filter(c => c.kind === group && String(c.formula || '').trim() && !arr(line.explain).some(r => r.group === group && r.label === c.label)).forEach(c => {
+    if (['thu-nhap', 'khau-tru'].includes(group) && line.kind !== 'thuong') arr(templateFor(sheet, line).custom).filter(c => c.kind === group && String(c.formula || '').trim() && !arr(line.explain).some(r => r.group === group && r.label === c.label)).forEach(c => {
       rows.push({ label: c.label, note: c.formula, amount: columnValue(line, `custom:${c.key}`) ?? 0 });
     });
     return rows.length ? `<details class="bl-slip-details"${open ? ' open' : ''}><summary>Cột công thức bằng 0 trong kỳ</summary><table class="bl-explain"><tbody>${rows.map(r => `<tr><td>${esc(r.label)}${r.note ? `<small>${esc(r.note)}</small>` : ''}</td><td class="bl-number">${esc(money(r.amount))}</td></tr>`).join('')}</tbody></table></details>` : '';
@@ -321,8 +352,8 @@
     if (f.includes('khau tru khac')) return 70;
     return 99;
   }
-  function slipPartition(line) {
-    const customCfg = arr(templateFor(line).custom);
+  function slipPartition(sheet, line) {
+    const customCfg = arr(templateFor(sheet, line).custom);
     const explain = arr(line.explain).map(row => {
       const cfg = customCfg.find(c => c.label === row.label && c.kind === row.group);
       const formula = arr(line.income?.custom).find(c => c.label === row.label)?.formula || cfg?.formula;
@@ -384,7 +415,7 @@
   }
   function slipHTML(sheet, line, { print = false } = {}) {
     const emp = person(line.employeeId), block = arr(H.bangLuong?.blocks?.()).find(b => b.id === sheet.blockId);
-    const { explain, incomeRows, deductRows, taxRows, employerRows, congRows, otherRows, totalA, totalB } = slipPartition(line);
+    const { explain, incomeRows, deductRows, taxRows, employerRows, congRows, otherRows, totalA, totalB } = slipPartition(sheet, line);
     const netDisplay = num(line.net);
     if (Math.abs((totalA - totalB) - netDisplay) > 1) {
       console.warn('[ACEO HRM · Phiếu lương] Lệch kiểm tra Tổng A − Tổng B so với Thực lĩnh:', {
@@ -397,7 +428,7 @@
     return `<article class="bl-slip"><header class="bl-slip-heading"><strong>${esc(store.data.company?.name || 'ACEO')}</strong><h2>${sheet.type === 'thuong' ? 'PHIẾU THƯỞNG' : 'PHIẾU LƯƠNG'} THÁNG ${monthLabel(sheet.month)}</h2><span>${esc(sheet.type === 'thuong' ? sheet.name : line.kind === 'cong-nhat' ? 'Lương công nhật' : 'Lương tháng')} · ${esc(sheet.code || '')}</span></header><div class="bl-slip-identity"><div><small>Nhân sự</small><strong>${esc(emp.name || line.employeeId)}</strong><span>${esc(emp.code || '')}</span></div><div><small>Phòng ban / Khối</small><strong>${esc(department(emp.departmentId))}</strong><span>${esc(block?.name || sheet.name)}</span></div><div><small>Hợp đồng</small><strong>${esc(arr(line.contractCodes).join(', ') || 'Chưa có hợp đồng hiệu lực')}</strong><span>Mã số thuế: ${esc(emp.taxCode || 'Chưa bổ sung')}</span></div></div><div class="bl-flags">${warningChips(line)}</div>${metrics([
       { label: 'Công chuẩn', value: line.kind === 'cong-nhat' ? 'Không áp dụng' : number(line.standard) },
       { label: 'Công hưởng lương', value: number(line.paidDays) }, { label: 'Ngày đi làm', value: number(line.workDays) }, { label: 'Ngày ở công trình', value: number(line.projectDays) }
-    ])}${arr(line.segments).length > 1 ? `<section class="bl-slip-section"><h3>Lương chia theo từng đoạn hợp đồng</h3><p class="bl-muted">Mỗi đoạn áp dụng mức lương có hiệu lực trong khoảng ngày tương ứng.</p><div class="bl-scroll"><table class="bl-table bl-slip-table"><thead><tr><th>Khoảng ngày</th><th>Hợp đồng / Phụ lục</th><th>Mức lương / Đơn giá ngày</th><th>Công hưởng</th><th>Thành tiền</th></tr></thead><tbody>${arr(line.segments).map(s => `<tr><td>${esc(u.date(s.from))} – ${esc(u.date(s.to))}</td><td>${esc(s.contractCode || s.label || '')}${s.appendixCode ? `<small class="bl-muted">${esc(s.appendixCode)}</small>` : ''}</td><td class="bl-number">${esc(money((s.kind || line.kind) === 'cong-nhat' ? s.dailyRate : s.salary))}</td><td class="bl-number">${number(s.paidDays)}</td><td class="bl-number">${esc(money(s.amount))}</td></tr>`).join('')}</tbody></table></div></section>` : ''}${!explain.length ? '<p class="bl-muted">Chưa có diễn giải chi tiết. Vui lòng tính lại bảng lương để cập nhật.</p>' : ''}<section class="bl-slip-section bl-slip-block bl-slip-income"><h3 class="bl-slip-block-title">A. CÁC KHOẢN THU NHẬP (+)</h3><table class="bl-explain bl-slip-items"><tbody>${slipItemRowsHTML(incomeRows, '+', 'Không có khoản thu nhập chi tiết trong kỳ.')}</tbody><tfoot><tr class="bl-slip-subtotal"><td class="bl-slip-sign" aria-hidden="true"></td><th>Tổng thu nhập (A)</th><td class="bl-number">${esc(money(totalA))}</td></tr></tfoot></table>${slipDetails('thu-nhap', line, print)}</section><section class="bl-slip-section bl-slip-block bl-slip-deduct"><h3 class="bl-slip-block-title">B. CÁC KHOẢN KHẤU TRỪ (−)</h3><table class="bl-explain bl-slip-items"><tbody>${slipItemRowsHTML(deductRows, '−', 'Không có khoản khấu trừ trong kỳ.')}</tbody><tfoot><tr class="bl-slip-subtotal"><td class="bl-slip-sign" aria-hidden="true"></td><th>Tổng khấu trừ (B)</th><td class="bl-number">${esc(money(totalB))}</td></tr></tfoot></table>${slipDetails('khau-tru', line, print)}</section><section class="bl-net bl-slip-net" aria-label="Thực lĩnh"><div class="bl-slip-net-main"><small>THỰC LĨNH = A − B</small><strong class="bl-number">${esc(money(netDisplay))}</strong></div><div class="bl-slip-net-calc"><span>Tổng thu nhập (A)<b class="bl-number">${esc(money(totalA))}</b></span><span>Tổng khấu trừ (B)<b class="bl-number">− ${esc(money(totalB))}</b></span></div></section><div class="bl-slip-extras">${taxRows.length ? `<details class="bl-slip-collapsible"${openAttr}><summary><span>Cách tính thuế TNCN</span><span class="bl-slip-summary-val bl-number">${esc(money(line.tax?.amount))}</span></summary><div class="bl-slip-collapsible-body">${slipExplainTableHTML(taxRows)}</div></details>` : ''}<details class="bl-slip-collapsible"${openAttr}><summary><span>Cơ sở tính bảo hiểm &amp; thuế</span></summary><div class="bl-slip-collapsible-body"><div class="bl-facts"><span>Lương đóng bảo hiểm <b class="bl-number">${esc(money(line.insurance?.base))}</b></span><span>Thu nhập chịu thuế <b class="bl-number">${esc(money(line.taxableIncome))}</b></span><span>Giảm trừ bản thân <b class="bl-number">${esc(money(line.deduction?.self))}</b></span><span>Giảm trừ người phụ thuộc (${Array.isArray(line.dependents) ? line.dependents.length : num(line.dependents)}) <b class="bl-number">${esc(money(line.deduction?.dependents))}</b></span><span>Giảm trừ bảo hiểm <b class="bl-number">${esc(money(line.deduction?.insurance))}</b></span><span>Thu nhập tính thuế <b class="bl-number">${esc(money(line.assessable))}</b></span></div>${line.insurance?.reason ? `<p class="bl-muted">${esc(line.insurance.reason)}</p>` : ''}<p>Phương pháp thuế: <strong>${taxMethodText}</strong></p>${arr(line.tax?.brackets).length ? `<div class="bl-scroll"><table class="bl-table bl-slip-table"><thead><tr><th>Bậc</th><th>Phần thu nhập tính thuế</th><th>Thuế suất</th><th>Tiền thuế</th></tr></thead><tbody>${arr(line.tax.brackets).map((b, i) => `<tr><td>${i + 1}</td><td>${esc(money(b.from))} → ${b.to == null || !Number.isFinite(Number(b.to)) ? 'Không giới hạn' : esc(money(b.to))}</td><td class="bl-number">${number(num(b.rate) * 100)}%</td><td class="bl-number">${esc(money(b.amount))}</td></tr>`).join('')}</tbody><tfoot><tr><th colspan="3">Tổng thuế TNCN</th><td class="bl-number">${esc(money(line.tax?.amount))}</td></tr></tfoot></table></div>` : ''}</div></details>${showEmployer ? `<details class="bl-slip-collapsible bl-slip-employer"${openAttr}><summary><span>Doanh nghiệp đóng thêm — không trừ vào lương của bạn</span><span class="bl-slip-summary-val bl-number">${esc(money(line.insurance?.dn?.total))}</span></summary><div class="bl-slip-collapsible-body">${employerRows.length ? slipExplainTableHTML(employerRows) : ''}<div class="bl-facts bl-employer"><span>Doanh nghiệp đóng thêm (BH &amp; KPCĐ)<b class="bl-number">${esc(money(line.insurance?.dn?.total))}</b></span><span>Tổng chi phí doanh nghiệp<b class="bl-number">${esc(money(line.employerCost))}</b></span></div></div></details>` : ''}${congRows.length ? `<details class="bl-slip-collapsible"${openAttr}><summary><span>Cách ghi nhận công</span><span class="bl-slip-summary-val bl-number">${esc(number(line.paidDays))} công</span></summary><div class="bl-slip-collapsible-body">${slipExplainTableHTML(congRows, true)}</div></details>` : ''}${otherRows.length ? `<details class="bl-slip-collapsible"${openAttr}><summary><span>Chi tiết khác</span></summary><div class="bl-slip-collapsible-body">${slipExplainTableHTML(otherRows)}</div></details>` : ''}</div><p class="bl-muted bl-slip-bank">Ngân hàng: ${esc(emp.bankName || 'Chưa bổ sung')} · Tài khoản: ${esc(emp.bankAccount || 'Chưa bổ sung')}</p>${sheet.adjustments?.[line.employeeId]?.note ? `<p class="bl-adjust-note"><strong>Ghi chú điều chỉnh:</strong> ${esc(sheet.adjustments[line.employeeId].note)}</p>` : ''}</article>`;
+    ])}${arr(line.segments).length > 1 ? `<section class="bl-slip-section"><h3>Lương chia theo từng đoạn hợp đồng</h3><p class="bl-muted">Mỗi đoạn áp dụng mức lương có hiệu lực trong khoảng ngày tương ứng.</p><div class="bl-scroll"><table class="bl-table bl-slip-table"><thead><tr><th>Khoảng ngày</th><th>Hợp đồng / Phụ lục</th><th>Mức lương / Đơn giá ngày</th><th>Công hưởng</th><th>Thành tiền</th></tr></thead><tbody>${arr(line.segments).map(s => `<tr><td>${esc(u.date(s.from))} – ${esc(u.date(s.to))}</td><td>${esc(s.contractCode || s.label || '')}${s.appendixCode ? `<small class="bl-muted">${esc(s.appendixCode)}</small>` : ''}</td><td class="bl-number">${esc(money((s.kind || line.kind) === 'cong-nhat' ? s.dailyRate : s.salary))}</td><td class="bl-number">${number(s.paidDays)}</td><td class="bl-number">${esc(money(s.amount))}</td></tr>`).join('')}</tbody></table></div></section>` : ''}${!explain.length ? '<p class="bl-muted">Chưa có diễn giải chi tiết. Vui lòng tính lại bảng lương để cập nhật.</p>' : ''}<section class="bl-slip-section bl-slip-block bl-slip-income"><h3 class="bl-slip-block-title">A. CÁC KHOẢN THU NHẬP (+)</h3><table class="bl-explain bl-slip-items"><tbody>${slipItemRowsHTML(incomeRows, '+', 'Không có khoản thu nhập chi tiết trong kỳ.')}</tbody><tfoot><tr class="bl-slip-subtotal"><td class="bl-slip-sign" aria-hidden="true"></td><th>Tổng thu nhập (A)</th><td class="bl-number">${esc(money(totalA))}</td></tr></tfoot></table>${slipDetails('thu-nhap', sheet, line, print)}</section><section class="bl-slip-section bl-slip-block bl-slip-deduct"><h3 class="bl-slip-block-title">B. CÁC KHOẢN KHẤU TRỪ (−)</h3><table class="bl-explain bl-slip-items"><tbody>${slipItemRowsHTML(deductRows, '−', 'Không có khoản khấu trừ trong kỳ.')}</tbody><tfoot><tr class="bl-slip-subtotal"><td class="bl-slip-sign" aria-hidden="true"></td><th>Tổng khấu trừ (B)</th><td class="bl-number">${esc(money(totalB))}</td></tr></tfoot></table>${slipDetails('khau-tru', sheet, line, print)}</section><section class="bl-net bl-slip-net" aria-label="Thực lĩnh"><div class="bl-slip-net-main"><small>THỰC LĨNH = A − B</small><strong class="bl-number">${esc(money(netDisplay))}</strong></div><div class="bl-slip-net-calc"><span>Tổng thu nhập (A)<b class="bl-number">${esc(money(totalA))}</b></span><span>Tổng khấu trừ (B)<b class="bl-number">− ${esc(money(totalB))}</b></span></div></section><div class="bl-slip-extras">${taxRows.length ? `<details class="bl-slip-collapsible"${openAttr}><summary><span>Cách tính thuế TNCN</span><span class="bl-slip-summary-val bl-number">${esc(money(line.tax?.amount))}</span></summary><div class="bl-slip-collapsible-body">${slipExplainTableHTML(taxRows)}</div></details>` : ''}<details class="bl-slip-collapsible"${openAttr}><summary><span>Cơ sở tính bảo hiểm &amp; thuế</span></summary><div class="bl-slip-collapsible-body"><div class="bl-facts"><span>Lương đóng bảo hiểm <b class="bl-number">${esc(money(line.insurance?.base))}</b></span><span>Thu nhập chịu thuế <b class="bl-number">${esc(money(line.taxableIncome))}</b></span><span>Giảm trừ bản thân <b class="bl-number">${esc(money(line.deduction?.self))}</b></span><span>Giảm trừ người phụ thuộc (${Array.isArray(line.dependents) ? line.dependents.length : num(line.dependents)}) <b class="bl-number">${esc(money(line.deduction?.dependents))}</b></span><span>Giảm trừ bảo hiểm <b class="bl-number">${esc(money(line.deduction?.insurance))}</b></span><span>Thu nhập tính thuế <b class="bl-number">${esc(money(line.assessable))}</b></span></div>${line.insurance?.reason ? `<p class="bl-muted">${esc(line.insurance.reason)}</p>` : ''}<p>Phương pháp thuế: <strong>${taxMethodText}</strong></p>${arr(line.tax?.brackets).length ? `<div class="bl-scroll"><table class="bl-table bl-slip-table"><thead><tr><th>Bậc</th><th>Phần thu nhập tính thuế</th><th>Thuế suất</th><th>Tiền thuế</th></tr></thead><tbody>${arr(line.tax.brackets).map((b, i) => `<tr><td>${i + 1}</td><td>${esc(money(b.from))} → ${b.to == null || !Number.isFinite(Number(b.to)) ? 'Không giới hạn' : esc(money(b.to))}</td><td class="bl-number">${number(num(b.rate) * 100)}%</td><td class="bl-number">${esc(money(b.amount))}</td></tr>`).join('')}</tbody><tfoot><tr><th colspan="3">Tổng thuế TNCN</th><td class="bl-number">${esc(money(line.tax?.amount))}</td></tr></tfoot></table></div>` : ''}</div></details>${showEmployer ? `<details class="bl-slip-collapsible bl-slip-employer"${openAttr}><summary><span>Doanh nghiệp đóng thêm — không trừ vào lương của bạn</span><span class="bl-slip-summary-val bl-number">${esc(money(line.insurance?.dn?.total))}</span></summary><div class="bl-slip-collapsible-body">${employerRows.length ? slipExplainTableHTML(employerRows) : ''}<div class="bl-facts bl-employer"><span>Doanh nghiệp đóng thêm (BH &amp; KPCĐ)<b class="bl-number">${esc(money(line.insurance?.dn?.total))}</b></span><span>Tổng chi phí doanh nghiệp<b class="bl-number">${esc(money(line.employerCost))}</b></span></div></div></details>` : ''}${congRows.length ? `<details class="bl-slip-collapsible"${openAttr}><summary><span>Cách ghi nhận công</span><span class="bl-slip-summary-val bl-number">${esc(number(line.paidDays))} công</span></summary><div class="bl-slip-collapsible-body">${slipExplainTableHTML(congRows, true)}</div></details>` : ''}${otherRows.length ? `<details class="bl-slip-collapsible"${openAttr}><summary><span>Chi tiết khác</span></summary><div class="bl-slip-collapsible-body">${slipExplainTableHTML(otherRows)}</div></details>` : ''}</div><p class="bl-muted bl-slip-bank">Ngân hàng: ${esc(emp.bankName || 'Chưa bổ sung')} · Tài khoản: ${esc(emp.bankAccount || 'Chưa bổ sung')}</p>${sheet.adjustments?.[line.employeeId]?.note ? `<p class="bl-adjust-note"><strong>Ghi chú điều chỉnh:</strong> ${esc(sheet.adjustments[line.employeeId].note)}</p>` : ''}</article>`;
   }
   function printSlip(sheetId, employeeId) {
     const sheet = H.bangLuong?.sheet?.(sheetId);
@@ -428,6 +459,7 @@
       const emp = person(selectedId);
       view.setTitle(`${mode === 'edit' ? 'ĐIỀU CHỈNH' : 'PHIẾU'} ${sheet.type === 'thuong' ? 'THƯỞNG' : 'LƯƠNG'} · ${emp.name || selectedId}`, `Tháng ${monthLabel(sheet.month)} · ${emp.code || ''}`, badge(sheet.status));
       navIds = H.bangLuong?.canSee?.(sheet) ? arr(sheet.lines).filter(l => {
+        if (!mayReadSlip(sheet, l.employeeId)) return false;
         const row = $$('[data-bl-employee]', ui.main()).find(r => r.dataset.blEmployee === l.employeeId);
         return !row || !row.hidden || l.employeeId === selectedId;
       }).map(l => l.employeeId) : [selectedId];
@@ -437,7 +469,7 @@
       if (mode === 'edit' && adjustable(sheet)) {
         const adjustment = sheet.adjustments?.[selectedId] || {};
         retro = clone(arr(adjustment.retro));
-        const allCustom = arr(templateFor(line).custom);
+        const allCustom = arr(templateFor(sheet, line).custom);
         custom = allCustom.filter(c => !String(c.formula || '').trim());
         view.setContent('<div class="bl-banner">Lưu điều chỉnh sẽ tính lại phiếu lương của nhân sự này.</div><div data-bl-adjust-form></div>');
         const fields = [
@@ -524,10 +556,10 @@
     function draw() {
       sheet = H.bangLuong?.sheet?.(sheetId);
       if (!sheet || !H.bangLuong?.canSee?.(sheet)) { view.close(); return; }
-      const step = H.bangLuong?.currentStep?.(sheet), canApprove = sheet.status === 'cho-duyet' && H.bangLuong?.canApprove?.(sheet);
+      const step = H.bangLuong?.currentStep?.(sheet), canApprove = sheet.status === 'cho-duyet' && H.bangLuong?.canApprove?.(sheet), payOk = canSeeSheetPay(sheet);
       const override = session.isHR && step?.step?.employeeId !== session.employeeId;
       view.setTitle(`DUYỆT · ${sheet.name}`, `${sheet.code || ''} · ${monthLabel(sheet.month)}`, badge(sheet.status));
-      view.setContent(`<div class="bl-page">${approvalHTML(sheet)}${metrics([{ label: 'Số nhân sự', value: number(sheet.totals?.headcount) }, { label: 'Thực lĩnh', value: money(sheet.totals?.net) }])}${canApprove && override ? '<div class="bl-banner">Bạn đang dùng quyền HR để duyệt thay bước hiện tại.</div>' : ''}${editable(sheet) || canApprove || (session.isHR && !released(sheet)) ? `<label class="bl-field"><span>Ghi chú ${intent === 'reject' ? '(bắt buộc khi từ chối)' : ''}</span><textarea data-bl-approval-note rows="3" placeholder="Ghi lý do hoặc nội dung cần trao đổi"></textarea></label>` : ''}<h3>Lịch sử xử lý</h3>${ui.timeline(sheet.history)}</div>`);
+      view.setContent(`<div class="bl-page">${approvalHTML(sheet)}${metrics([{ label: 'Số nhân sự', value: number(sheet.totals?.headcount) }, { label: 'Thực lĩnh', value: money(sheet.totals?.net), masked: !payOk }])}${canApprove && override ? '<div class="bl-banner">Bạn đang dùng quyền HR để duyệt thay bước hiện tại.</div>' : ''}${editable(sheet) || canApprove || (session.isHR && !released(sheet)) ? `<label class="bl-field"><span>Ghi chú ${intent === 'reject' ? '(bắt buộc khi từ chối)' : ''}</span><textarea data-bl-approval-note rows="3" placeholder="Ghi lý do hoặc nội dung cần trao đổi"></textarea></label>` : ''}<h3>Lịch sử xử lý</h3>${ui.timeline(sheet.history)}</div>`);
       view.setFooter(textButton('approval-close', 'Đóng'), `${editable(sheet) ? textButton('submit', 'Gửi duyệt', true) : ''}${canApprove ? textButton('reject', 'Từ chối') + textButton('approve', override ? 'Duyệt thay' : 'Duyệt bước này', true) : ''}${session.isHR && ['cho-duyet', 'tu-choi'].includes(sheet.status) ? textButton('reopen', 'Mở lại để điều chỉnh') : ''}`);
     }
     view.el.addEventListener('click', safe(async e => {
@@ -574,16 +606,19 @@
   }
   function overviewPage() {
     if (!requireAPI(ui.main(), ['sheets', 'canSee'])) return;
-    const sheets = visibleSheets(state.month), total = totalsOf(sheets), previousMonth = shiftMonth(state.month, -1), previous = totalsOf(visibleSheets(previousMonth));
-    const comparison = key => previous[key] ? `So ${monthLabel(previousMonth)}: ${number((total[key] - previous[key]) / previous[key] * 100)}%` : `Chưa có số so sánh tháng ${monthLabel(previousMonth)}`;
-    const max = Math.max(1, ...sheets.map(s => num(s.totals?.net)));
+    const sheets = visibleSheets(state.month), total = totalsOf(sheets), previousMonth = shiftMonth(state.month, -1), prevSheets = visibleSheets(previousMonth), previous = totalsOf(prevSheets);
+    const payOk = sheets.every(canSeeSheetPay), prevPayOk = prevSheets.every(canSeeSheetPay);
+    const comparison = key => !payOk || !prevPayOk ? '' : previous[key] ? `So ${monthLabel(previousMonth)}: ${number((total[key] - previous[key]) / previous[key] * 100)}%` : `Chưa có số so sánh tháng ${monthLabel(previousMonth)}`;
+    const max = Math.max(1, ...sheets.filter(canSeeSheetPay).map(s => num(s.totals?.net)));
     const lines = sheets.flatMap(s => arr(s.lines));
     const employerInsurance = lines.reduce((s, l) => s + num(l.insurance?.dn?.total), 0);
     header('TỔNG QUAN BẢNG LƯƠNG', { search: false, right: `<a class="button primary" href="#/${pathFor('ky-luong')}">Mở kỳ lương</a>` });
-    mount(`${closedBanner()}${metrics([
-      { label: 'Tổng thu nhập', value: money(total.gross), hint: comparison('gross') }, { label: 'Thực lĩnh', value: money(total.net), hint: comparison('net') },
-      { label: 'Chi phí doanh nghiệp', value: money(total.employerCost), hint: comparison('employerCost') }, { label: 'Số nhân sự', value: number(total.headcount), hint: `${sheets.length} bảng lương trong phạm vi được xem` }
-    ])}<div class="bl-dashboard"><section class="bl-panel"><h3>Thực lĩnh theo khối</h3>${sheets.map(s => `<a class="bl-bar-row" href="#/${pathFor(`ky-luong/${encodeURIComponent(s.id)}`, s.month)}"><span>${esc(s.name)}</span><meter min="0" max="${max}" value="${Math.max(0, num(s.totals?.net))}" aria-label="Thực lĩnh ${esc(s.name)}"></meter><strong class="bl-number">${esc(money(s.totals?.net))}</strong></a>`).join('') || ui.empty('Chưa có bảng lương tháng này')}</section><section class="bl-panel"><h3>Thuế & bảo hiểm phải nộp</h3><div class="bl-facts bl-facts-column"><span>Thuế TNCN<b class="bl-number">${esc(money(total.tax))}</b></span><span>Bảo hiểm người lao động<b class="bl-number">${esc(money(total.insNV))}</b></span><span>BH & KPCĐ doanh nghiệp<b class="bl-number">${esc(money(employerInsurance))}</b></span><span>Tổng thuế, bảo hiểm & KPCĐ<b class="bl-number">${esc(money(total.tax + total.insNV + employerInsurance))}</b></span></div></section><section class="bl-panel bl-span-all"><h3>Tiến độ duyệt & chi lương</h3>${sheets.map(s => `<div class="bl-progress-row"><a href="#/${pathFor(`ky-luong/${encodeURIComponent(s.id)}`, s.month)}"><strong>${esc(s.name)}</strong></a>${badge(s.status)}${approvalHTML(s)}<div>${sheetActions(s)}</div></div>`).join('') || ui.empty('Chưa có tiến trình phê duyệt')}</section></div>`);
+    mount(`${closedBanner()}${!payOk && sheets.length ? `<div class="bl-banner">${ui.icon('info')}<span>Số tiền tổng của các bảng lương chứa nhân sự khác được ẩn theo phân quyền lương.</span></div>` : ''}${metrics([
+      { label: 'Tổng thu nhập', value: money(total.gross), hint: comparison('gross'), masked: !payOk && sheets.length > 0 },
+      { label: 'Thực lĩnh', value: money(total.net), hint: comparison('net'), masked: !payOk && sheets.length > 0 },
+      { label: 'Chi phí doanh nghiệp', value: money(total.employerCost), hint: comparison('employerCost'), masked: !payOk && sheets.length > 0 },
+      { label: 'Số nhân sự', value: number(total.headcount), hint: `${sheets.length} bảng lương trong phạm vi được xem` }
+    ])}<div class="bl-dashboard"><section class="bl-panel"><h3>Thực lĩnh theo khối</h3>${sheets.map(s => { const ok = canSeeSheetPay(s); return `<a class="bl-bar-row" href="#/${pathFor(`ky-luong/${encodeURIComponent(s.id)}`, s.month)}"><span>${esc(s.name)}</span><meter min="0" max="${ok ? max : 1}" value="${ok ? Math.max(0, num(s.totals?.net)) : 0}" aria-label="Thực lĩnh ${esc(s.name)}"></meter><strong class="bl-number">${ok ? esc(money(s.totals?.net)) : maskHTML()}</strong></a>`; }).join('') || ui.empty('Chưa có bảng lương tháng này')}</section><section class="bl-panel"><h3>Thuế & bảo hiểm phải nộp</h3><div class="bl-facts bl-facts-column"><span>Thuế TNCN<b class="bl-number">${payOk || !sheets.length ? esc(money(total.tax)) : maskHTML()}</b></span><span>Bảo hiểm người lao động<b class="bl-number">${payOk || !sheets.length ? esc(money(total.insNV)) : maskHTML()}</b></span><span>BH & KPCĐ doanh nghiệp<b class="bl-number">${payOk || !sheets.length ? esc(money(employerInsurance)) : maskHTML()}</b></span><span>Tổng thuế, bảo hiểm & KPCĐ<b class="bl-number">${payOk || !sheets.length ? esc(money(total.tax + total.insNV + employerInsurance)) : maskHTML()}</b></span></div></section><section class="bl-panel bl-span-all"><h3>Tiến độ duyệt & chi lương</h3>${sheets.map(s => `<div class="bl-progress-row"><a href="#/${pathFor(`ky-luong/${encodeURIComponent(s.id)}`, s.month)}"><strong>${esc(s.name)}</strong></a>${badge(s.status)}${approvalHTML(s)}<div>${sheetActions(s)}</div></div>`).join('') || ui.empty('Chưa có tiến trình phê duyệt')}</section></div>`);
   }
   function alertsPage() {
     if (!requireAPI(ui.main(), ['sheets', 'canSee'])) return;
@@ -609,7 +644,10 @@
     const matches = a => u.fold(`${person(a.line?.employeeId).code || ''} ${person(a.line?.employeeId).name || ''} ${a.sheet?.name || ''} ${a.detail}`).includes(u.fold(state.search));
     const renderRows = () => {
       const tbody = $('[data-bl-alert-body]', ui.main()); if (!tbody) return;
-      tbody.innerHTML = alerts.filter(matches).map(a => `<tr data-bl-sheet="${esc(a.sheet?.id || '')}" data-bl-employee="${esc(a.line?.employeeId || '')}"><td>${a.line ? `<strong>${esc(person(a.line.employeeId).name || a.line.employeeId)}</strong><small class="bl-muted">${esc(person(a.line.employeeId).code || '')} · ${esc(department(person(a.line.employeeId).departmentId))}</small>` : esc(a.sheet?.name)}</td><td>${esc(a.detail)}</td><td>${esc(a.sheet?.name || 'Chưa có bảng lương')}</td><td class="bl-pin-actions"><div class="bl-actions">${a.sheet ? a.line ? button('payslip', 'Xem phiếu lương', 'eye') : button('approval', 'Mở quy trình duyệt', 'approve') : '<span class="bl-muted">Tạo kỳ lương để xử lý</span>'}${a.sheet ? button('open-sheet', 'Mở bảng lương', 'file') : ''}</div></td></tr>`).join('') || '<tr><td colspan="4">Không có cảnh báo phù hợp.</td></tr>';
+      tbody.innerHTML = alerts.filter(matches).map(a => {
+        const linePayOk = a.line ? canSeePay(a.line.employeeId) : true;
+        return `<tr data-bl-sheet="${esc(a.sheet?.id || '')}" data-bl-employee="${esc(a.line?.employeeId || '')}"><td>${a.line ? `<strong>${esc(person(a.line.employeeId).name || a.line.employeeId)}</strong><small class="bl-muted">${esc(person(a.line.employeeId).code || '')} · ${esc(department(person(a.line.employeeId).departmentId))}</small>` : esc(a.sheet?.name)}</td><td>${esc(a.detail)}</td><td>${esc(a.sheet?.name || 'Chưa có bảng lương')}</td><td class="bl-pin-actions"><div class="bl-actions">${a.sheet ? a.line ? button('payslip', linePayOk ? 'Xem phiếu lương' : MASK_TITLE, 'eye', !linePayOk) : button('approval', 'Mở quy trình duyệt', 'approve') : '<span class="bl-muted">Tạo kỳ lương để xử lý</span>'}${a.sheet ? button('open-sheet', 'Mở bảng lương', 'file') : ''}</div></td></tr>`;
+      }).join('') || '<tr><td colspan="4">Không có cảnh báo phù hợp.</td></tr>';
     };
     header('CẢNH BÁO BẢNG LƯƠNG', { count: alerts.length, onSearch: renderRows, right: textButton('refresh', 'Tải lại') });
     mount(`<p class="bl-muted">Kiểm tra dữ liệu trước khi gửi duyệt. Bảng lương chờ từ 3 ngày được nhắc xử lý.</p><div class="bl-scroll"><table class="bl-table"><thead><tr><th>Nhân sự / Bảng lương</th><th>Nội dung cần kiểm tra</th><th>Khối / Bảng lương</th><th class="bl-pin-actions">THAO TÁC</th></tr></thead><tbody data-bl-alert-body></tbody></table></div>`); renderRows();
@@ -666,21 +704,31 @@
     const ready = isJobs ? typeof H.bangLuong?.pieceJobs === 'function' : ['resultNeeds', 'results'].every(k => typeof H.bangLuong?.[k] === 'function');
     const scope = scopeIds(state.month), needs = ready && !isJobs ? arr(H.bangLuong?.resultNeeds?.(state.month)).filter(n => session.isHR || scope.has(n.employee?.id)) : [];
     const jobs = ready && isJobs ? arr(H.bangLuong?.pieceJobs?.(state.month)).filter(j => session.isHR || (arr(j.memberIds).length && arr(j.memberIds).every(id => scope.has(id)))) : [];
+    const anyJobPay = jobs.some(j => !j.payMasked);
     const records = new Map(ready && !isJobs ? arr(H.bangLuong?.results?.(state.month)).filter(r => session.isHR || scope.has(r.employeeId)).map(r => [r.employeeId, r]) : []);
     const rows = needs.filter(n => n.field === field);
     const matches = text => u.fold(text).includes(u.fold(state.search));
     header('KẾT QUẢ KỲ', { count: isJobs ? jobs.length : rows.length, onSearch: drawRows, right: isJobs ? (session.isHR ? textButton('job-add', 'Tạo khoán tổ', true) : '') : `${session.isHR ? syncButtons() + textButton('results-import', 'Import Excel/CSV') : ''}${textButton('results-template', 'Xuất mẫu')}` });
-    const root = mount(`${tabsHTML(resultTabs.map(t => ({ ...t, count: t.id === 'jobs' ? (isJobs && ready ? jobs.length : undefined) : !isJobs && ready ? needs.filter(n => n.field === t.id).length : undefined })))}<div class="bl-banner">${ui.icon('info')}<span>Đồng bộ mô phỏng: Doanh số từ CRM · Điểm KPI từ Đánh giá KPI · Sản lượng từ Sản xuất. Số nhập tay được giữ lại nếu chưa chọn ghi đè.</span></div>${!ready ? phase3Empty() : isJobs ? `<div class="bl-scroll"><table class="bl-table bl-jobs-table"><thead><tr>${['Mã', 'Công trình', 'Tổ / Hạng mục', 'Khối lượng × đơn giá', 'Thành tiền', 'Số người', 'Trạng thái'].map(t => `<th>${t}</th>`).join('')}<th class="bl-pin-actions">THAO TÁC</th></tr></thead><tbody data-bl-results-body></tbody></table></div>` : `<p class="bl-muted">${esc(selected.label)} (${selected.unit}) · Số Việt Nam: 1.234,5. Nhấn Enter hoặc rời ô để lưu. Tệp Excel cần lưu thành CSV trước khi import.${session.isHR ? '' : ' Bạn đang xem số liệu trong phạm vi được phân quyền.'}</p><div class="bl-scroll"><table class="bl-table bl-results-table"><thead><tr>${['Mã', 'Nhân sự', 'Phòng', 'Hình thức lương', `${selected.label} (${selected.unit})`, 'Ghi chú', 'Nguồn'].map(t => `<th>${t}</th>`).join('')}<th class="bl-pin-actions">THAO TÁC</th></tr></thead><tbody data-bl-results-body></tbody></table></div>`}`);
+    const jobHeaders = anyJobPay ? ['Mã', 'Công trình', 'Tổ / Hạng mục', 'Khối lượng × đơn giá', 'Thành tiền', 'Số người', 'Trạng thái'] : ['Mã', 'Công trình', 'Tổ / Hạng mục', 'Khối lượng', 'Số người', 'Trạng thái'];
+    const root = mount(`${tabsHTML(resultTabs.map(t => ({ ...t, count: t.id === 'jobs' ? (isJobs && ready ? jobs.length : undefined) : !isJobs && ready ? needs.filter(n => n.field === t.id).length : undefined })))}<div class="bl-banner">${ui.icon('info')}<span>Đồng bộ mô phỏng: Doanh số từ CRM · Điểm KPI từ Đánh giá KPI · Sản lượng từ Sản xuất. Số nhập tay được giữ lại nếu chưa chọn ghi đè.</span></div>${!ready ? phase3Empty() : isJobs ? `<div class="bl-scroll"><table class="bl-table bl-jobs-table"><thead><tr>${jobHeaders.map(t => `<th>${t}</th>`).join('')}<th class="bl-pin-actions">THAO TÁC</th></tr></thead><tbody data-bl-results-body></tbody></table></div>` : `<p class="bl-muted">${esc(selected.label)} (${selected.unit}) · Số Việt Nam: 1.234,5. Nhấn Enter hoặc rời ô để lưu. Tệp Excel cần lưu thành CSV trước khi import.${session.isHR ? '' : ' Bạn đang xem số liệu trong phạm vi được phân quyền.'}</p><div class="bl-scroll"><table class="bl-table bl-results-table"><thead><tr>${['Mã', 'Nhân sự', 'Phòng', 'Hình thức lương', `${selected.label} (${selected.unit})`, 'Ghi chú', 'Nguồn'].map(t => `<th>${t}</th>`).join('')}<th class="bl-pin-actions">THAO TÁC</th></tr></thead><tbody data-bl-results-body></tbody></table></div>`}`);
     function drawRows() {
       const body = $('[data-bl-results-body]', ui.main()); if (!body) return;
       if (isJobs) {
-        body.innerHTML = jobs.filter(j => matches(`${j.code} ${j.team} ${j.item} ${projectName(j.projectId)}`)).map(j => `<tr data-bl-job="${esc(j.id)}"><td>${esc(j.code || '—')}</td><td>${esc(projectName(j.projectId))}</td><td><strong>${esc(j.team)}</strong><small class="bl-muted">${esc(j.item)}</small></td><td class="bl-number">${esc(number(j.quantity))} ${esc(j.unit)} × ${esc(money(j.unitPrice))}</td><td class="bl-number">${esc(money(j.amount))}</td><td class="bl-number">${arr(j.memberIds).length}</td><td><span class="bl-badge bl-${j.status === 'nghiem-thu' ? 'success' : 'neutral'}">${j.status === 'nghiem-thu' ? 'Đã nghiệm thu' : 'Nháp'}</span></td><td class="bl-pin-actions"><div class="bl-actions">${button('job-view', 'Xem khoán tổ', 'eye')}${button('job-edit', 'Sửa khoán tổ', 'edit', !session.isHR)}${button('job-remove', 'Xóa khoán tổ', 'trash', !session.isHR, 'bl-negative')}</div></td></tr>`).join('') || '<tr><td colspan="8">Chưa có khoán tổ phù hợp trong tháng này.</td></tr>';
+        const colsCount = jobHeaders.length + 1;
+        body.innerHTML = jobs.filter(j => matches(`${j.code} ${j.team} ${j.item} ${projectName(j.projectId)}`)).map(j => {
+          const payOk = !j.payMasked;
+          const qtyCell = anyJobPay
+            ? `<td class="bl-number">${esc(number(j.quantity))} ${esc(j.unit)} × ${payOk ? esc(money(j.unitPrice)) : maskHTML()}</td><td class="bl-number">${payOk ? esc(money(j.amount)) : maskHTML()}</td>`
+            : `<td class="bl-number">${esc(number(j.quantity))} ${esc(j.unit)}</td>`;
+          return `<tr data-bl-job="${esc(j.id)}"><td>${esc(j.code || '—')}</td><td>${esc(projectName(j.projectId))}</td><td><strong>${esc(j.team)}</strong><small class="bl-muted">${esc(j.item)}</small></td>${qtyCell}<td class="bl-number">${arr(j.memberIds).length}</td><td><span class="bl-badge bl-${j.status === 'nghiem-thu' ? 'success' : 'neutral'}">${j.status === 'nghiem-thu' ? 'Đã nghiệm thu' : 'Nháp'}</span></td><td class="bl-pin-actions"><div class="bl-actions">${button('job-view', 'Xem khoán tổ', 'eye')}${button('job-edit', 'Sửa khoán tổ', 'edit', !session.isHR)}${button('job-remove', 'Xóa khoán tổ', 'trash', !session.isHR, 'bl-negative')}</div></td></tr>`;
+        }).join('') || `<tr><td colspan="${colsCount}">Chưa có khoán tổ phù hợp trong tháng này.</td></tr>`;
         return;
       }
       body.innerHTML = rows.filter(n => matches(`${n.employee.code} ${n.employee.name} ${department(n.employee.departmentId)}`)).map(n => {
         const emp = n.employee, rec = records.get(emp.id), has = !!rec && rec[field] != null && rec[field] !== '';
         const sheet = visibleSheets(state.month).find(s => s.type !== 'thuong' && arr(s.lines).some(l => l.employeeId === emp.id));
-        return `<tr data-bl-result-person="${esc(emp.id)}" data-bl-employee="${esc(emp.id)}" data-bl-sheet="${esc(sheet?.id || '')}"><td>${esc(emp.code)}</td><td><strong>${esc(emp.name)}</strong></td><td>${esc(department(emp.departmentId))}</td><td>${esc(formLabels[n.form] || n.form)}</td><td><input class="bl-inline-number" type="text" inputmode="decimal" data-bl-result-value aria-label="${esc(selected.label)} của ${esc(emp.name)}" value="${has ? esc(viNumber(rec[field])) : ''}" placeholder="Chưa nhập" ${!session.isHR || !H.bangLuong?.saveResult ? 'disabled' : ''}><small data-bl-result-status class="${has ? 'bl-muted' : 'bl-missing'}" role="status">${has ? 'Đã nhập' : 'Chưa nhập'}</small></td><td><input class="bl-inline-note" type="text" data-bl-result-note aria-label="Ghi chú của ${esc(emp.name)}" value="${esc(rec?.note || '')}" ${!session.isHR || !H.bangLuong?.saveResult ? 'disabled' : ''}></td><td data-bl-result-source>${esc(sourceLabels[rec?.source] || '—')}</td><td class="bl-pin-actions"><div class="bl-actions">${button('payslip', 'Xem phiếu tạm tính', 'eye', !sheet)}</div></td></tr>`;
+        const slipOk = !!sheet && canSeePay(emp.id);
+        return `<tr data-bl-result-person="${esc(emp.id)}" data-bl-employee="${esc(emp.id)}" data-bl-sheet="${esc(sheet?.id || '')}"><td>${esc(emp.code)}</td><td><strong>${esc(emp.name)}</strong></td><td>${esc(department(emp.departmentId))}</td><td>${esc(formLabels[n.form] || n.form)}</td><td><input class="bl-inline-number" type="text" inputmode="decimal" data-bl-result-value aria-label="${esc(selected.label)} của ${esc(emp.name)}" value="${has ? esc(viNumber(rec[field])) : ''}" placeholder="Chưa nhập" ${!session.isHR || !H.bangLuong?.saveResult ? 'disabled' : ''}><small data-bl-result-status class="${has ? 'bl-muted' : 'bl-missing'}" role="status">${has ? 'Đã nhập' : 'Chưa nhập'}</small></td><td><input class="bl-inline-note" type="text" data-bl-result-note aria-label="Ghi chú của ${esc(emp.name)}" value="${esc(rec?.note || '')}" ${!session.isHR || !H.bangLuong?.saveResult ? 'disabled' : ''}></td><td data-bl-result-source>${esc(sourceLabels[rec?.source] || '—')}</td><td class="bl-pin-actions"><div class="bl-actions">${button('payslip', slipOk ? 'Xem phiếu tạm tính' : MASK_TITLE, 'eye', !slipOk)}</div></td></tr>`;
       }).join('') || '<tr><td colspan="8">Chưa có nhân sự cần nhập số liệu ở tab này trong phạm vi được xem.</td></tr>';
     }
     drawRows();
@@ -764,13 +812,16 @@
       const ids = arr(form.values().memberIds);
       $('[data-bl-coefficients]', view.body).innerHTML = ids.map(member => `<label class="bl-coefficient"><span>${esc(person(member).code)} · ${esc(person(member).name)}</span><input type="text" inputmode="decimal" class="bl-inline-number" data-bl-coefficient="${esc(member)}" value="${esc(viNumber(coefficients[member] ?? 1))}" aria-label="Hệ số của ${esc(person(member).name)}" ${editing ? '' : 'disabled'}></label>`).join('') || '<p class="bl-muted">Chọn thành viên để nhập hệ số.</p>';
     }
+    const jobPayOk = session.isHR || !original.payMasked;
     function preview() {
       const host = $('[data-bl-job-preview]', view.body), job = draft();
       if (typeof H.bangLuong?.jobSplit !== 'function') { host.innerHTML = phase3Empty('Chưa có bảng chia khoán'); return; }
-      if (![job.quantity, job.unitPrice].every(v => Number.isFinite(v) && v >= 0) || !Object.values(job.coefficients).every(v => Number.isFinite(v) && v > 0)) { host.innerHTML = '<p class="bl-missing">Nhập khối lượng, đơn giá không âm và hệ số lớn hơn 0 theo định dạng Việt Nam.</p>'; return; }
+      if (jobPayOk && (![job.quantity, job.unitPrice].every(v => Number.isFinite(v) && v >= 0) || !Object.values(job.coefficients).every(v => Number.isFinite(v) && v > 0))) { host.innerHTML = '<p class="bl-missing">Nhập khối lượng, đơn giá không âm và hệ số lớn hơn 0 theo định dạng Việt Nam.</p>'; return; }
       try {
-        const split = arr(H.bangLuong?.jobSplit?.({ ...job }));
-        host.innerHTML = `<p>Giá trị khoán: <strong class="bl-number">${esc(money(job.quantity * job.unitPrice))}</strong> · Chia theo công ở công trình × hệ số.</p>${tableHTML([{ key: 'name', label: 'Thành viên' }, { key: 'workDays', label: 'Công ở công trình', number: true }, { key: 'coefficient', label: 'Hệ số', number: true }, { key: 'points', label: 'Điểm', number: true }, { key: 'share', label: 'Tiền được chia', money: true }], split.map(r => ({ ...r, name: `${person(r.employeeId).code || ''} · ${person(r.employeeId).name || r.employeeId}` })), 'Chưa có dữ liệu chia khoán. Chọn công trình và thành viên có công trong tháng.')}`;
+        const split = arr(H.bangLuong?.jobSplit?.(jobPayOk ? { ...job } : existing?.id || original));
+        const anyShare = split.some(r => !r.payMasked && canSeePay(r.employeeId));
+        const cols = [{ key: 'name', label: 'Thành viên' }, { key: 'workDays', label: 'Công ở công trình', number: true }, { key: 'coefficient', label: 'Hệ số', number: true }, { key: 'points', label: 'Điểm', number: true }, ...(anyShare ? [{ key: 'share', label: 'Tiền được chia', money: true }] : [])];
+        host.innerHTML = `<p>Giá trị khoán: <strong class="bl-number">${jobPayOk ? esc(money(job.quantity * job.unitPrice)) : maskHTML()}</strong> · Chia theo công ở công trình × hệ số.</p>${tableHTML(cols, split.map(r => ({ ...r, name: `${person(r.employeeId).code || ''} · ${person(r.employeeId).name || r.employeeId}` })), 'Chưa có dữ liệu chia khoán. Chọn công trình và thành viên có công trong tháng.')}`;
       } catch (e) { host.innerHTML = `<p class="bl-missing">${esc(e.message || 'Chưa thể xem trước bảng chia khoán.')}</p>`; }
     }
     function draw(nextEdit) {
@@ -781,13 +832,14 @@
       const fields = [
         { name: 'projectId', label: 'Công trình', type: 'select', required: true, options: store.catalog('cong_trinh').map(p => ({ value: p.id, label: p.name })) },
         { name: 'team', label: 'Tên tổ', required: true }, { name: 'item', label: 'Hạng mục', required: true }, { name: 'unit', label: 'Đơn vị', required: true },
-        { name: 'quantity', label: 'Khối lượng', required: true, hint: 'Ví dụ 1.234,5' }, { name: 'unitPrice', label: 'Đơn giá (đ)', required: true },
+        { name: 'quantity', label: 'Khối lượng', required: true, hint: 'Ví dụ 1.234,5' },
+        ...(jobPayOk || editing ? [{ name: 'unitPrice', label: 'Đơn giá (đ)', required: true }] : []),
         { name: 'memberIds', label: 'Thành viên', type: 'multiselect', full: true, required: true, options: store.list('employees').filter(p => p.status !== 'nghi-viec' || arr(original.memberIds).includes(p.id)).sort((x, y) => { const rank = p => (arr(original.memberIds).includes(p.id) ? 0 : (H.bangLuong?.blockFor?.(p.id)?.code === 'CT' ? 1 : 2)); return rank(x) - rank(y) || String(x.code).localeCompare(String(y.code), 'vi', { numeric: true }); }).map(p => ({ value: p.id, label: `${p.code} · ${p.name}` })) },
         { name: 'status', label: 'Trạng thái', type: 'select', required: true, options: [{ value: 'nhap', label: 'Nháp' }, { value: 'nghiem-thu', label: 'Đã nghiệm thu' }] },
         { name: 'note', label: 'Ghi chú', type: 'textarea', full: true }
       ].map(f => ({ type: 'text', ...f, disabled: !editing }));
-      form = ui.formBuilder($('[data-bl-job-form]', view.body), fields, { ...original, quantity: viNumber(original.quantity), unitPrice: viNumber(original.unitPrice) });
-      ['quantity', 'unitPrice'].forEach(k => { $(`[name="${k}"]`, form.el).inputMode = 'decimal'; });
+      form = ui.formBuilder($('[data-bl-job-form]', view.body), fields, { ...original, quantity: viNumber(original.quantity), unitPrice: jobPayOk ? viNumber(original.unitPrice) : '' });
+      ['quantity', 'unitPrice'].forEach(k => { const el = $(`[name="${k}"]`, form.el); if (el) el.inputMode = 'decimal'; });
       form.el.addEventListener('input', safe(() => preview()));
       form.el.addEventListener('change', safe(e => { if (e.target.name === 'memberIds') { readCoefficients(); coefficientRows(); } preview(); }));
       coefficientRows(); preview();
@@ -813,12 +865,15 @@
     draw(!existing || edit);
   }
   function tableHTML(columns, rows, empty = 'Chưa có dữ liệu trong tháng này.') {
-    return `<div class="bl-scroll"><table class="bl-table bl-report-table"><thead><tr>${columns.map(c => `<th>${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${columns.map(c => `<td class="${c.money || c.number ? 'bl-number' : ''}">${c.html ? c.html(r) : esc(r[c.key] == null || r[c.key] === '' ? '—' : c.money ? money(r[c.key]) : c.number ? number(r[c.key]) : r[c.key])}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${columns.length}">${esc(empty)}</td></tr>`}</tbody></table></div>`;
+    const allMasked = rows.length > 0 && rows.every(r => r.payMasked);
+    const activeCols = allMasked ? columns.filter(c => !c.money) : columns;
+    return `<div class="bl-scroll"><table class="bl-table bl-report-table"><thead><tr>${activeCols.map(c => `<th>${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${activeCols.map(c => {
+      const hideCell = (c.money || c.maskIfPayMasked) && (r.payMasked || (c.money && r[c.key] === null));
+      return `<td class="${c.money || c.number ? 'bl-number' : ''}">${hideCell ? maskHTML() : c.html ? c.html(r) : esc(r[c.key] == null || r[c.key] === '' ? '—' : c.money ? money(r[c.key]) : c.number ? number(r[c.key]) : r[c.key])}</td>`;
+    }).join('')}</tr>`).join('') || `<tr><td colspan="${activeCols.length}">${esc(empty)}</td></tr>`}</tbody></table></div>`;
   }
   function reportAllowed() {
-    const sheets = arr(H.bangLuong?.sheets?.(state.month));
-    // Báo cáo tổng tháng không có employeeId để lọc: chỉ mở khi thấy đủ các bảng.
-    return session.isHR || (sheets.length > 0 && sheets.every(s => H.bangLuong?.canSee?.(s)));
+    return session.isHR || visibleSheets(state.month).length > 0;
   }
   function reportData() {
     if (!reportAllowed()) return null;
@@ -842,17 +897,20 @@
     } else {
       if (typeof H.bangLuong?.bankRows !== 'function') return null;
       rows = visibleSheets(state.month).filter(released).flatMap(s => arr(H.bangLuong?.bankRows?.(s.id)).map(r => ({ ...r, sheetName: s.name })));
-      columns = [simple('code', 'Mã'), simple('name', 'Nhân sự'), simple('bankName', 'Ngân hàng'), simple('bankAccount', 'Số tài khoản', { value: r => r.bankAccount ? `'${r.bankAccount}` : '' }), moneyCol('amount', 'Số tiền'), simple('note', 'Nội dung'), simple('sheetName', 'Bảng lương / thưởng')];
+      columns = [simple('code', 'Mã'), simple('name', 'Nhân sự'), simple('bankName', 'Ngân hàng', { maskIfPayMasked: true }), simple('bankAccount', 'Số tài khoản', { maskIfPayMasked: true, value: r => r.bankAccount ? `'${r.bankAccount}` : '' }), moneyCol('amount', 'Số tiền'), simple('note', 'Nội dung'), simple('sheetName', 'Bảng lương / thưởng')];
     }
-    return { rows, columns, allocation };
+    const canExport = rows.length > 0 && rows.every(r => !r.payMasked) && (state.tab !== 'allocation' || !allocation?.total?.payMasked);
+    return { rows, columns, allocation, canExport };
   }
   function reportsPage() {
     if (!reportTabs.some(t => t.id === state.tab)) state.tab = 'allocation';
-    header('BÁO CÁO LƯƠNG', { search: false, right: reportAllowed() ? textButton('report-export', 'Xuất CSV') : '' });
-    if (!reportAllowed()) { mount(`${tabsHTML(reportTabs)}${ui.empty('Chưa đủ quyền xem báo cáo tháng', 'Báo cáo tổng tháng dành cho HR hoặc người được xem toàn bộ bảng lương trong tháng đã chọn.')}`); return; }
     const data = reportData();
-    const total = data?.rows.reduce((sum, r) => sum + num(r.employerCost), 0) || 0;
-    mount(`${tabsHTML(reportTabs)}${!data ? phase3Empty('Báo cáo chưa sẵn sàng') : `${state.tab === 'allocation' ? `<section class="bl-panel"><h3>Tỷ trọng chi phí theo công trình</h3><p class="bl-muted">Tổng chi phí DN: ${esc(money(total))}</p>${data.rows.map(r => `<div class="bl-bar-row"><span>${esc(r.name)}</span><meter min="0" max="100" value="${total > 0 ? Math.max(0, num(r.employerCost) / total * 100) : 0}" aria-label="Tỷ trọng chi phí ${esc(r.name)}"></meter><strong class="bl-number">${number(total > 0 ? num(r.employerCost) / total * 100 : 0)}% · ${esc(money(r.employerCost))}</strong></div>`).join('') || '<p class="bl-muted">Chưa có chi phí được phân bổ.</p>'}</section>` : ''}${state.tab === 'bank' ? '<p class="bl-muted">Gộp các bảng lương và thưởng đã duyệt / đã chi trong tháng; mỗi khoản chi giữ nội dung và bảng nguồn.</p>' : ''}${tableHTML(data.columns, data.rows)}`}`);
+    header('BÁO CÁO LƯƠNG', { search: false, right: data?.canExport ? textButton('report-export', 'Xuất CSV') : '' });
+    if (!reportAllowed()) { mount(`${tabsHTML(reportTabs)}${ui.empty('Chưa đủ quyền xem báo cáo tháng', 'Báo cáo lương dành cho HR hoặc người có quyền xem bảng lương trong tháng đã chọn.')}`); return; }
+    const allocPayOk = state.tab === 'allocation' && !data?.allocation?.total?.payMasked && arr(data?.rows).every(r => !r.payMasked);
+    const total = allocPayOk ? (data?.rows.reduce((sum, r) => sum + num(r.employerCost), 0) || 0) : 0;
+    const maskedBanner = data && !data.canExport && data.rows.length ? `<div class="bl-banner">${ui.icon('info')}<span>Số tiền của nhân sự khác được ẩn theo phân quyền lương. Chỉ xuất CSV khi bạn có quyền xem lương toàn bộ dòng xuất.</span></div>` : '';
+    mount(`${tabsHTML(reportTabs)}${maskedBanner}${!data ? phase3Empty('Báo cáo chưa sẵn sàng') : `${state.tab === 'allocation' ? `<section class="bl-panel"><h3>Tỷ trọng chi phí theo công trình</h3><p class="bl-muted">Tổng chi phí DN: ${allocPayOk ? esc(money(total)) : maskHTML()}</p>${data.rows.map(r => `<div class="bl-bar-row"><span>${esc(r.name)}</span><meter min="0" max="100" value="${allocPayOk && total > 0 ? Math.max(0, num(r.employerCost) / total * 100) : 0}" aria-label="Tỷ trọng chi phí ${esc(r.name)}"></meter><strong class="bl-number">${allocPayOk ? `${number(total > 0 ? num(r.employerCost) / total * 100 : 0)}% · ${esc(money(r.employerCost))}` : `${esc(number(r.days))} công · ${maskHTML()}`}</strong></div>`).join('') || '<p class="bl-muted">Chưa có chi phí được phân bổ.</p>'}</section>` : ''}${state.tab === 'bank' ? '<p class="bl-muted">Gộp các bảng lương và thưởng đã duyệt / đã chi trong tháng; mỗi khoản chi giữ nội dung và bảng nguồn.</p>' : ''}${tableHTML(data.columns, data.rows)}`}`);
   }
   function openBonus() {
     if (!session.isHR) return;
@@ -909,8 +967,19 @@
       const blocks = arr(H.bangLuong?.blocks?.());
       mount(`<section class="bl-panel"><div class="bl-section-header"><div><h2>Khối & quy trình duyệt</h2><p class="bl-muted">Mỗi khối lập một bảng lương. Quy trình mới áp dụng khi tạo hoặc gửi duyệt theo bộ xử lý dữ liệu.</p></div>${textButton('add-block', 'Thêm khối', true)}</div><div class="bl-scroll"><table class="bl-table"><thead><tr><th>Mã</th><th>Tên khối</th><th>Phòng ban</th><th>Các bước duyệt</th><th class="bl-pin-actions">THAO TÁC</th></tr></thead><tbody>${blocks.map(b => `<tr data-bl-block="${esc(b.id)}"><td>${esc(b.code)}</td><td><button type="button" class="bl-link" data-bl-action="view-block">${esc(b.name)}</button></td><td>${esc(arr(b.departmentIds).map(department).join(', '))}</td><td>${arr(b.approvalFlow).map((s, i) => `${i + 1}. ${esc(s.label)} · ${esc(person(s.employeeId).name || 'Chưa chọn')}`).join('<br>')}</td><td class="bl-pin-actions"><div class="bl-actions">${button('view-block', 'Xem khối & quy trình', 'eye')}${button('edit-block', 'Sửa khối & quy trình', 'edit')}</div></td></tr>`).join('')}</tbody></table></div>${!blocks.length ? ui.empty('Chưa có khối lương', 'Thêm khối và chọn phòng ban trước khi tạo kỳ lương.') : ''}</section>`);
     } else {
-      const templates = H.bangLuong?.templates?.() || {};
-      mount(`<section class="bl-panel"><h2>Mẫu bảng lương</h2><p class="bl-muted">Bật/tắt cột chuẩn, thêm cột thu nhập hoặc khấu trừ bằng số nhập tay hay công thức. Cột Lương biến đổi và Truy lĩnh/thu hiển thị theo mẫu của từng hình thức lương.</p><div class="bl-template-cards">${['thang', 'cong-nhat'].map(k => `<article class="bl-panel" data-bl-kind="${k}"><h3>${k === 'thang' ? 'Lương tháng' : 'Lương công nhật'}</h3><p>${arr(templates[k]?.columns).filter(c => c.visible !== false).length} cột chuẩn đang hiện · ${arr(templates[k]?.custom).length} cột tùy chỉnh (${arr(templates[k]?.custom).filter(c => String(c.formula || '').trim()).length} công thức)</p><div class="bl-actions">${textButton('view-template', 'Xem mẫu')}${textButton('edit-template', 'Chỉnh sửa mẫu', true)}</div></article>`).join('')}</div><p><a href="#/ho-so/cai-dat/danh-muc/loai_phu_cap">Danh mục phụ cấp →</a></p></section>`);
+      const list = typeof H.bangLuong?.templateList === 'function' ? arr(H.bangLuong.templateList()) : ['thang', 'cong-nhat'].map(k => ({ id: k, name: kindLabel(k), kind: k, blockIds: [], isDefault: true, ...(H.bangLuong?.templates?.()?.[k] || {}) }));
+      const blocks = arr(H.bangLuong?.blocks?.());
+      const blockLabel = ids => {
+        const names = arr(ids).map(id => blocks.find(b => b.id === id)?.name || id);
+        return names.length ? esc(names.join(', ')) : '<span class="bl-muted">Mọi khối</span>';
+      };
+      mount(`<section class="bl-panel"><div class="bl-section-header"><div><h2>Mẫu bảng lương</h2><p class="bl-muted">Tạo, chỉnh sửa cột chuẩn, cột nhập tay hoặc công thức theo hình thức và khối áp dụng. Khi tính lương, hệ thống chọn mẫu có khối tương ứng; nếu không có sẽ dùng mẫu mặc định của hình thức đó.</p></div>${textButton('add-template', 'Thêm mẫu', true)}</div><div class="bl-scroll"><table class="bl-table bl-templates-table"><thead><tr><th>Tên mẫu</th><th>Hình thức</th><th>Áp dụng cho khối</th><th>Cột chuẩn</th><th>Cột tùy chỉnh / công thức</th><th class="bl-pin-actions bl-tpl-actions">THAO TÁC</th></tr></thead><tbody>${list.map(t => {
+        const stdCount = arr(t.columns).filter(c => c.visible !== false).length;
+        const customCount = arr(t.custom).length;
+        const fxCount = arr(t.custom).filter(c => String(c.formula || '').trim()).length;
+        const delHint = t.isDefault ? 'Đặt mẫu khác cùng hình thức làm mặc định trước khi xóa' : 'Xóa mẫu';
+        return `<tr data-bl-template="${esc(t.id)}" data-bl-kind="${esc(t.kind)}"><td><button type="button" class="bl-link" data-bl-action="view-template">${esc(t.name)}</button> ${t.isDefault ? '<span class="bl-badge bl-success">Mặc định</span>' : ''}</td><td>${esc(kindLabel(t.kind))}</td><td>${blockLabel(t.blockIds)}</td><td>${stdCount} cột đang hiện</td><td>${customCount} cột (${fxCount} công thức)</td><td class="bl-pin-actions bl-tpl-actions"><div class="bl-actions">${button('view-template', 'Xem mẫu', 'eye')}${button('edit-template', 'Sửa mẫu', 'edit')}${button('set-default-template', t.isDefault ? 'Đang là mặc định' : 'Đặt làm mặc định', 'check', !!t.isDefault, 'bl-positive')}${button('delete-template', delHint, 'trash', !!t.isDefault, 'bl-negative')}</div></td></tr>`;
+      }).join('')}</tbody></table></div><p class="bl-help"><a href="#/ho-so/cai-dat/danh-muc/loai_phu_cap">Danh mục phụ cấp →</a></p></section>`);
     }
   }
   function openParams(from, edit = false) {
@@ -1030,9 +1099,63 @@
     }));
     draw(!existing || edit);
   }
-  function openTemplate(kind, edit = false) {
+  function openCreateTemplate() {
     if (!session.isHR) return;
-    const original = clone(H.bangLuong?.templates?.()?.[kind] || { columns: H.bangLuong?.COLUMNS || fallbackColumns, custom: [] });
+    const list = arr(H.bangLuong?.templateList?.());
+    const blocks = arr(H.bangLuong?.blocks?.());
+    const view = ui.recordPopup({ size: 'md', title: 'THÊM MẪU BẢNG LƯƠNG', subtitle: 'Sao chép từ mẫu có sẵn hoặc tạo mẫu trống theo hình thức lương' });
+    view.setContent('<div data-bl-tpl-create-form></div>');
+    const kindOptions = Object.entries(H.bangLuong?.TEMPLATE_KINDS || { thang: 'Lương tháng', 'cong-nhat': 'Lương công nhật' }).map(([value, label]) => ({ value, label }));
+    const fields = [
+      { name: 'mode', label: 'Cách khởi tạo', type: 'radio', required: true, full: true, options: [{ value: 'copy', label: 'Sao chép từ mẫu có sẵn' }, { value: 'blank', label: 'Mẫu trống theo hình thức lương' }] },
+      { name: 'copyFromId', label: 'Sao chép từ mẫu', type: 'select', full: true, options: list.map(t => ({ value: t.id, label: `${t.name} (${kindLabel(t.kind)})${t.isDefault ? ' · Mặc định' : ''}` })) },
+      { name: 'name', label: 'Tên mẫu bảng lương', type: 'text', required: true, full: true, placeholder: 'Ví dụ: Mẫu lương nhà máy 3 ca' },
+      { name: 'kind', label: 'Hình thức lương', type: 'select', required: true, full: true, options: kindOptions },
+      { name: 'blockIds', label: 'Áp dụng cho khối', type: 'multiselect', full: true, hint: 'Để trống nếu áp dụng cho mọi khối (khi đặt làm mặc định).', options: blocks.map(b => ({ value: b.id, label: `${b.code} · ${b.name}` })) },
+      { name: 'isDefault', label: 'Mẫu mặc định', type: 'toggle', toggleLabel: 'Đặt làm mẫu mặc định cho hình thức này', full: true }
+    ];
+    const form = ui.formBuilder($('[data-bl-tpl-create-form]', view.body), fields, { mode: list.length ? 'copy' : 'blank', copyFromId: list[0]?.id || '', name: '', kind: list[0]?.kind || 'thang', blockIds: [], isDefault: false });
+    function syncMode(e) {
+      const v = form.values(), copy = v.mode === 'copy' && list.length > 0;
+      const copyWrap = $('[data-field="copyFromId"]', form.el);
+      if (copyWrap) copyWrap.hidden = !copy;
+      const copyEl = $('[name="copyFromId"]', form.el);
+      if (copyEl) copyEl.disabled = !copy;
+      if (copy && (!e || e.target?.name === 'mode' || e.target?.name === 'copyFromId')) {
+        const src = list.find(t => t.id === v.copyFromId);
+        const kindEl = $('[name="kind"]', form.el);
+        if (src && kindEl) kindEl.value = src.kind;
+      }
+    }
+    form.el.addEventListener('change', syncMode);
+    syncMode();
+    view.setFooter(textButton('tpl-create-close', 'Đóng'), textButton('tpl-create-save', 'Tạo & mở trình soạn', true));
+    view.el.addEventListener('click', safe(async e => {
+      const btn = e.target.closest('[data-bl-action]'); if (!btn || btn.disabled) return;
+      if (btn.dataset.blAction === 'tpl-create-close') { view.close(); return; }
+      if (btn.dataset.blAction !== 'tpl-create-save') return;
+      const errors = form.validate(); if (Object.keys(errors).length) return;
+      const v = form.values(), name = String(v.name || '').trim();
+      if (v.mode === 'copy' && !v.copyFromId) { ui.toast('Chọn mẫu nguồn để sao chép.', 'error'); return; }
+      if (!name) { ui.toast('Nhập tên mẫu bảng lương.', 'error'); return; }
+      if (list.some(t => u.fold(t.name) === u.fold(name))) { ui.toast('Tên mẫu bảng lương đã tồn tại.', 'error'); return; }
+      const payload = { name, kind: v.kind || 'thang', blockIds: arr(v.blockIds), isDefault: !!v.isDefault, ...(v.mode === 'copy' && v.copyFromId ? { copyFromId: v.copyFromId } : {}) };
+      btn.disabled = true;
+      const out = await write('createTemplate', () => H.bangLuong?.createTemplate?.(payload), 'Đã tạo mẫu bảng lương.');
+      if (out.ok) {
+        view.close();
+        refreshPage();
+        if (out.value?.id) openTemplate(out.value.id, true);
+      } else btn.disabled = false;
+    }));
+  }
+  function openTemplate(templateIdOrKind, edit = false) {
+    if (!session.isHR) return;
+    const found = H.bangLuong?.templateById?.(templateIdOrKind) || H.bangLuong?.templates?.()?.[templateIdOrKind];
+    const original = clone(found || { id: templateIdOrKind, name: kindLabel(templateIdOrKind), kind: templateIdOrKind === 'cong-nhat' ? 'cong-nhat' : 'thang', blockIds: [], isDefault: false, columns: H.bangLuong?.COLUMNS || fallbackColumns, custom: [] });
+    const kind = original.kind || (templateIdOrKind === 'cong-nhat' ? 'cong-nhat' : 'thang');
+    const tplId = original.id || kind;
+    const allBlocks = arr(H.bangLuong?.blocks?.());
     const view = ui.recordPopup({ size: 'xl', title: 'MẪU BẢNG LƯƠNG' });
     const examples = [
       { label: 'Thưởng chuyên cần theo phút muộn', formula: 'IF([PHUT_MUON]<=30; 500000; 0)', kind: 'thu-nhap' },
@@ -1052,11 +1175,14 @@
     }
     function draft() {
       readCustom();
+      const nameInput = $('[data-bl-tpl-name]', view.body);
+      const name = nameInput ? nameInput.value.trim() : original.name;
+      const blockIds = $$('[data-bl-tpl-block]:checked', view.body).map(x => x.dataset.blTplBlock);
       const columns = arr(original.columns).map(c => {
         const input = $$('[data-bl-standard]', view.body).find(x => x.dataset.blStandard === c.key);
         return { ...c, visible: c.key === 'net' || (input ? input.checked : c.visible !== false) };
       });
-      return { ...clone(original), columns, custom: custom.map(c => ({ ...c, taxable: c.kind === 'thu-nhap' && c.taxable, insurance: c.kind === 'thu-nhap' && c.insurance })) };
+      return { ...clone(original), name, kind, blockIds, columns, custom: custom.map(c => ({ ...c, taxable: c.kind === 'thu-nhap' && c.taxable, insurance: c.kind === 'thu-nhap' && c.insurance })) };
     }
     function customRows() {
       $('[data-bl-custom-body]', view.body).innerHTML = custom.map((c, i) => `<tr data-bl-custom-row="${i}"><td><input type="text" data-bl-custom-label aria-label="Tên cột ${i + 1}" value="${esc(c.label || '')}" ${editing ? '' : 'disabled'}><small class="bl-muted">Mã tham chiếu: ${esc(c.key)}</small></td><td><select data-bl-custom-kind aria-label="Loại khoản ${i + 1}" ${editing ? '' : 'disabled'}><option value="thu-nhap" ${c.kind !== 'khau-tru' ? 'selected' : ''}>Thu nhập</option><option value="khau-tru" ${c.kind === 'khau-tru' ? 'selected' : ''}>Khấu trừ</option></select><label class="bl-formula-check"><input type="checkbox" data-bl-custom-tax aria-label="Chịu thuế cột ${i + 1}" ${c.taxable ? 'checked' : ''} ${editing ? '' : 'disabled'}>Chịu thuế</label><label class="bl-formula-check"><input type="checkbox" data-bl-custom-ins aria-label="Đóng bảo hiểm cột ${i + 1}" ${c.insurance ? 'checked' : ''} ${editing ? '' : 'disabled'}>Đóng BH</label></td><td><label class="bl-formula-label" for="bl-formula-${i}">Công thức <small>(trống = nhập tay)</small></label><textarea id="bl-formula-${i}" data-bl-formula="${esc(c.key)}" rows="3" spellcheck="false" aria-describedby="bl-formula-error-${i}" placeholder="Ví dụ: IF([PHUT_MUON]<=30; 500000; 0)" ${editing ? '' : 'readonly'}>${esc(c.formula || '')}</textarea><small id="bl-formula-error-${i}" class="bl-formula-error" data-bl-formula-error role="status"></small></td><td class="bl-pin-actions">${button('custom-remove', 'Bỏ cột tùy chỉnh', 'trash', !editing, 'bl-negative')}</td></tr>`).join('') || '<tr><td colspan="4" class="bl-muted">Chưa có cột tùy chỉnh. Thêm cột hoặc chọn một ví dụ bên dưới.</td></tr>';
@@ -1071,6 +1197,15 @@
     function validate() {
       clearTimeout(timer);
       const cfg = draft(), errors = {}, parsed = {}, messages = [];
+      const others = arr(H.bangLuong?.templateList?.()).filter(t => t.id !== tplId);
+      if (!cfg.name) messages.push('Vui lòng nhập tên mẫu bảng lương.');
+      else if (others.some(t => u.fold(t.name) === u.fold(cfg.name))) messages.push('Tên mẫu bảng lương đã tồn tại.');
+      const conflict = others.find(t => t.kind === kind && arr(t.blockIds).some(b => arr(cfg.blockIds).includes(b)));
+      if (conflict) {
+        const bId = arr(cfg.blockIds).find(b => arr(conflict.blockIds).includes(b));
+        const bName = allBlocks.find(b => b.id === bId)?.name || bId;
+        messages.push(`Khối “${bName}” đã được gán cho mẫu “${conflict.name}”.`);
+      }
       const hasFormula = cfg.custom.some(c => c.formula);
       const parserReady = typeof H.bangLuong?.parseFormula === 'function', validatorReady = typeof H.bangLuong?.validateTemplate === 'function';
       if (hasFormula && (!parserReady || !validatorReady)) messages.push('Bộ kiểm tra công thức đang được cập nhật. Vui lòng thử lại trước khi lưu hoặc tính thử.');
@@ -1139,7 +1274,7 @@
       if (typeof H.bangLuong?.testFormula !== 'function') { output.innerHTML = '<p class="bl-muted">Chức năng tính thử đang được cập nhật. Vui lòng thử lại sau.</p>'; return; }
       try {
         // Luôn truyền bản nháp vừa đọc từ giao diện, không dùng mẫu đã lưu.
-        const result = H.bangLuong?.testFormula?.(kind, checked.cfg, employeeId, testMonth);
+        const result = H.bangLuong?.testFormula?.(tplId, checked.cfg, employeeId, testMonth);
         if (!result) throw new Error('Chưa nhận được kết quả tính thử.');
         const columns = checked.cfg.custom.filter(c => c.formula), used = new Set();
         Object.values(checked.parsed).forEach(p => arr(p?.vars).forEach(key => used.add(key)));
@@ -1156,23 +1291,25 @@
     function draw(nextEdit) {
       clearTimeout(timer); editing = !!nextEdit && session.isHR;
       custom = clone(arr(original.custom));
-      view.setTitle(`MẪU BẢNG LƯƠNG · ${kind === 'cong-nhat' ? 'CÔNG NHẬT' : 'LƯƠNG THÁNG'}`);
+      view.setTitle(`MẪU BẢNG LƯƠNG · ${original.name || kindLabel(kind)}`, kindLabel(kind), original.isDefault ? '<span class="bl-badge bl-success">Mặc định</span>' : '');
       view.setBack(editing ? { label: 'Quay lại xem mẫu', onClick: () => draw(false) } : null);
-      view.setContent(`<div class="bl-formula-workspace"><section class="bl-panel"><h3>Cột chuẩn</h3><p class="bl-muted">Mã, Nhân sự, Thực lĩnh và Thao tác luôn được giữ trên bảng.</p><div class="bl-standard-columns">${groups.map(g => `<fieldset><legend>${g.label}</legend>${arr(original.columns).filter(c => c.group === g.key || (!c.group && (H.bangLuong?.COLUMNS || fallbackColumns).find(x => x.key === c.key)?.group === g.key)).map(c => `<label><input type="checkbox" data-bl-standard="${esc(c.key)}" ${c.visible !== false || c.key === 'net' ? 'checked' : ''} ${!editing || c.key === 'net' ? 'disabled' : ''}>${esc(c.label || c.key)}</label>`).join('')}</fieldset>`).join('')}</div></section><section class="bl-panel"><div class="bl-section-header"><h3>Cột tùy chỉnh · nhập tay hoặc công thức</h3>${editing ? textButton('custom-add', 'Thêm cột') : ''}</div><p class="bl-muted">Để trống công thức để nhập số tiền trong popup Điều chỉnh. Có công thức sẽ tự tính. Cờ thuế và bảo hiểm chỉ áp dụng cho thu nhập. Sau khi đổi mẫu, tính lại bảng chưa gửi duyệt để cập nhật.</p><p class="bl-muted">Dùng + − * / ^ và so sánh. Phân cách đối số bằng dấu ;, số thập phân dùng dấu chấm (0.01 = 1%). Bấm biến hoặc hàm bên cạnh để chèn.</p><div class="bl-formula-layout"><div class="bl-formula-editor"><div class="bl-scroll"><table class="bl-table bl-editor-table bl-formula-table"><thead><tr><th>Tên cột</th><th>Loại khoản & cờ</th><th>Công thức</th><th class="bl-pin-actions">THAO TÁC</th></tr></thead><tbody data-bl-custom-body></tbody></table></div><p data-bl-template-status role="status" aria-live="polite"></p><h4>Thêm nhanh từ ví dụ</h4><div class="bl-formula-examples">${examples.map((x, i) => `<button type="button" class="bl-formula-example" data-bl-example="${i}" ${editing ? '' : 'disabled'}><strong>+ ${esc(x.label)}</strong><small>${esc(x.formula)}</small></button>`).join('')}</div></div><aside class="bl-formula-palette" data-bl-palette aria-label="Biến, hàm và cột tham chiếu"></aside></div></section><section class="bl-panel"><h3>Tính thử trước khi lưu</h3><p class="bl-muted">Dùng cấu hình đang hiển thị, kể cả công thức và cờ thuế / bảo hiểm chưa lưu. Không thay đổi bảng lương.</p><div class="bl-formula-test-controls"><label>Tháng<input type="month" data-bl-test-month value="${esc(testMonth)}"></label><label>Nhân sự<select data-bl-test-person></select></label>${textButton('formula-test', 'Tính thử', true)}</div><div data-bl-test-output aria-live="polite"><p class="bl-muted">Chọn nhân sự rồi bấm Tính thử.</p></div></section></div>`);
+      view.setContent(`<div class="bl-formula-workspace"><section class="bl-panel"><h3>Thông tin mẫu</h3><div class="bl-tpl-meta"><label class="bl-tpl-field"><span>Tên mẫu</span><input type="text" data-bl-tpl-name value="${esc(original.name || '')}" ${editing ? '' : 'disabled'}></label><div class="bl-tpl-field"><span>Hình thức lương</span><div class="bl-tpl-static">${esc(kindLabel(kind))} ${original.isDefault ? '<span class="bl-badge bl-success">Mặc định</span>' : ''}</div></div><div class="bl-tpl-field bl-tpl-blocks-field"><span>Áp dụng cho khối <small class="bl-muted">(không chọn = mọi khối)</small></span><div class="bl-tpl-blocks">${allBlocks.map(b => `<label><input type="checkbox" data-bl-tpl-block="${esc(b.id)}" ${arr(original.blockIds).includes(b.id) ? 'checked' : ''} ${editing ? '' : 'disabled'}>${esc(b.name)}</label>`).join('') || '<span class="bl-muted">Chưa có khối lương.</span>'}</div></div></div></section><section class="bl-panel"><h3>Cột chuẩn</h3><p class="bl-muted">Mã, Nhân sự, Thực lĩnh và Thao tác luôn được giữ trên bảng.</p><div class="bl-standard-columns">${groups.map(g => `<fieldset><legend>${g.label}</legend>${arr(original.columns).filter(c => c.group === g.key || (!c.group && (H.bangLuong?.COLUMNS || fallbackColumns).find(x => x.key === c.key)?.group === g.key)).map(c => `<label><input type="checkbox" data-bl-standard="${esc(c.key)}" ${c.visible !== false || c.key === 'net' ? 'checked' : ''} ${!editing || c.key === 'net' ? 'disabled' : ''}>${esc(c.label || c.key)}</label>`).join('')}</fieldset>`).join('')}</div></section><section class="bl-panel"><div class="bl-section-header"><h3>Cột tùy chỉnh · nhập tay hoặc công thức</h3>${editing ? textButton('custom-add', 'Thêm cột') : ''}</div><p class="bl-muted">Để trống công thức để nhập số tiền trong popup Điều chỉnh. Có công thức sẽ tự tính. Cờ thuế và bảo hiểm chỉ áp dụng cho thu nhập. Sau khi đổi mẫu, tính lại bảng chưa gửi duyệt để cập nhật.</p><p class="bl-muted">Dùng + − * / ^ và so sánh. Phân cách đối số bằng dấu ;, số thập phân dùng dấu chấm (0.01 = 1%). Bấm biến hoặc hàm bên cạnh để chèn.</p><div class="bl-formula-layout"><div class="bl-formula-editor"><div class="bl-scroll"><table class="bl-table bl-editor-table bl-formula-table"><thead><tr><th>Tên cột</th><th>Loại khoản & cờ</th><th>Công thức</th><th class="bl-pin-actions">THAO TÁC</th></tr></thead><tbody data-bl-custom-body></tbody></table></div><p data-bl-template-status role="status" aria-live="polite"></p><h4>Thêm nhanh từ ví dụ</h4><div class="bl-formula-examples">${examples.map((x, i) => `<button type="button" class="bl-formula-example" data-bl-example="${i}" ${editing ? '' : 'disabled'}><strong>+ ${esc(x.label)}</strong><small>${esc(x.formula)}</small></button>`).join('')}</div></div><aside class="bl-formula-palette" data-bl-palette aria-label="Biến, hàm và cột tham chiếu"></aside></div></section><section class="bl-panel"><h3>Tính thử trước khi lưu</h3><p class="bl-muted">Dùng cấu hình đang hiển thị, kể cả công thức và cờ thuế / bảo hiểm chưa lưu. Không thay đổi bảng lương.</p><div class="bl-formula-test-controls"><label>Tháng<input type="month" data-bl-test-month value="${esc(testMonth)}"></label><label>Nhân sự<select data-bl-test-person></select></label>${textButton('formula-test', 'Tính thử', true)}</div><div data-bl-test-output aria-live="polite"><p class="bl-muted">Chọn nhân sự rồi bấm Tính thử.</p></div></section></div>`);
       view.setFooter(textButton('template-close', 'Đóng'), textButton(editing ? 'template-save' : 'template-edit', editing ? 'Lưu mẫu bảng lương' : 'Chỉnh sửa mẫu', true));
       customRows(); testPeople();
     }
     ['focusin', 'select', 'keyup', 'click', 'focusout'].forEach(name => view.body.addEventListener(name, safe(rememberCursor)));
     view.body.addEventListener('mousedown', e => { if (e.target.closest('[data-bl-insert]')) e.preventDefault(); });
     view.body.addEventListener('input', safe(e => {
-      if (!editing || !e.target.closest('[data-bl-custom-row]') && !e.target.matches('[data-bl-standard]')) return;
+      if (!editing) return;
+      if (e.target.matches('[data-bl-tpl-name]')) { scheduleValidation(); return; }
+      if (!e.target.closest('[data-bl-custom-row]') && !e.target.matches('[data-bl-standard]')) return;
       if (e.target.matches('[data-bl-custom-label]')) { readCustom(); palette(); }
       rememberCursor(e); scheduleValidation();
     }));
     view.body.addEventListener('change', safe(e => {
       if (e.target.matches('[data-bl-test-month]')) { testMonth = e.target.value; testPeople(); stalePreview(); }
       if (e.target.matches('[data-bl-test-person]')) stalePreview();
-      if (editing && e.target.matches('[data-bl-custom-kind], [data-bl-custom-tax], [data-bl-custom-ins], [data-bl-standard]')) scheduleValidation();
+      if (editing && e.target.matches('[data-bl-custom-kind], [data-bl-custom-tax], [data-bl-custom-ins], [data-bl-standard], [data-bl-tpl-block]')) scheduleValidation();
     }));
     view.el.addEventListener('rp:close', () => clearTimeout(timer));
     view.el.addEventListener('click', safe(async e => {
@@ -1204,7 +1341,7 @@
       const checked = validate(); if (!checked.ok) return;
       const data = clone(checked.cfg);
       saving = true; btn.disabled = true;
-      const out = await write('saveTemplate', () => H.bangLuong?.saveTemplate?.(kind, data), 'Đã lưu mẫu bảng lương.');
+      const out = await write('saveTemplate', () => H.bangLuong?.saveTemplate?.(tplId, data), 'Đã lưu mẫu bảng lương.');
       saving = false;
       if (out.ok) { view.close(); refreshPage(); } else validate();
     }));
@@ -1231,7 +1368,10 @@
       return;
     }
     const rowHit = !e.target.closest('[data-bl-action], button, a, input, select, textarea, label') && e.target.closest('.bl-matrix tbody tr[data-bl-employee]');
-    if (rowHit && state.sheetId) { openPayslip(state.sheetId, rowHit.dataset.blEmployee, 'view'); return; }
+    if (rowHit && state.sheetId) {
+      if (canSeePay(rowHit.dataset.blEmployee)) openPayslip(state.sheetId, rowHit.dataset.blEmployee, 'view');
+      return;
+    }
     const btn = e.target.closest('[data-bl-action]'); if (!btn || btn.disabled) return;
     const action = btn.dataset.blAction;
     const id = btn.closest('[data-bl-sheet]')?.dataset.blSheet || state.sheetId;
@@ -1261,6 +1401,7 @@
     if (action === 'report-export') {
       const data = reportData();
       if (!data) { ui.toast('Báo cáo chưa sẵn sàng hoặc bạn chưa đủ quyền xem tháng này.', 'info'); return; }
+      if (!data.canExport) { ui.toast('Chỉ xuất file khi bạn có quyền xem lương của toàn bộ nhân sự trong báo cáo.', 'error'); return; }
       const columns = data.columns.map(c => ['bhxhNo', 'taxCode'].includes(c.key) ? { ...c, value: r => r[c.key] ? `'${r[c.key]}` : '' } : c);
       ui.downloadCSV(`ACEO-luong-${state.tab}-${state.month}.csv`, columns, data.rows); return;
     }
@@ -1276,9 +1417,11 @@
     if (['approval', 'submit', 'approve', 'reject'].includes(action)) { openApproval(id, action); return; }
     if (action === 'bank') {
       const sheet = H.bangLuong?.sheet?.(id);
-      if (!sheet || !H.bangLuong?.canSee?.(sheet) || !released(sheet)) { ui.toast('Cần quyền xem và bảng đã duyệt để xuất file ngân hàng.', 'error'); return; }
+      const canBank = typeof H.bangLuong?.canExportBank === 'function' ? H.bangLuong.canExportBank(id) : (!!sheet && H.bangLuong?.canSee?.(sheet) && released(sheet) && canSeeSheetPay(sheet));
+      if (!sheet || !canBank) { ui.toast('Cần bảng đã duyệt và quyền xem lương toàn bộ nhân sự trong bảng để xuất file ngân hàng.', 'error'); return; }
       if (!requireAPI(ui.main(), ['bankRows'])) return;
       const rows = arr(H.bangLuong?.bankRows?.(id));
+      if (!rows.length || rows.some(r => r.payMasked)) { ui.toast('Không thể xuất file khi có nhân sự không thuộc quyền xem lương của bạn.', 'error'); return; }
       ui.downloadCSV(`ACEO-chi-luong-${sheet.month}-${sheet.code || 'bang-luong'}.csv`, [
         { key: 'code', label: 'Mã nhân sự' }, { key: 'name', label: 'Họ và tên' }, { key: 'bankName', label: 'Ngân hàng' },
         { key: 'bankAccount', label: 'Số tài khoản', value: r => r.bankAccount ? `'${r.bankAccount}` : '' },
@@ -1302,7 +1445,33 @@
     }
     if (action === 'add-block') openBlock(null, true);
     if (action === 'view-block' || action === 'edit-block') openBlock(btn.closest('[data-bl-block]')?.dataset.blBlock, action === 'edit-block');
-    if (action === 'view-template' || action === 'edit-template') openTemplate(btn.closest('[data-bl-kind]')?.dataset.blKind, action === 'edit-template');
+    if (action === 'add-template') { openCreateTemplate(); return; }
+    const tplId = btn.closest('[data-bl-template]')?.dataset.blTemplate || btn.closest('[data-bl-kind]')?.dataset.blKind;
+    if (action === 'view-template' || action === 'edit-template') { openTemplate(tplId, action === 'edit-template'); return; }
+    if (action === 'set-default-template') {
+      if (!session.isHR || !tplId) return;
+      const out = await write('setDefaultTemplate', () => H.bangLuong?.setDefaultTemplate?.(tplId), t => `Đã đặt “${t?.name || ''}” làm mẫu mặc định cho ${kindLabel(t?.kind)}.`);
+      if (out.ok) refreshPage();
+      return;
+    }
+    if (action === 'delete-template') {
+      if (!session.isHR || !tplId) return;
+      const tpl = H.bangLuong?.templateById?.(tplId);
+      if (!tpl) { ui.toast('Không tìm thấy mẫu bảng lương.', 'error'); return; }
+      if (tpl.isDefault) { ui.toast(`Không thể xóa mẫu mặc định của ${kindLabel(tpl.kind)}. Hãy đặt mẫu khác cùng hình thức làm mặc định trước.`, 'error'); return; }
+      const usage = H.bangLuong?.sheetsUsingTemplate?.(tplId) || { unapproved: [], approved: [] };
+      const parts = [`Xóa mẫu “${tpl.name}” (${kindLabel(tpl.kind)})?`];
+      if (arr(usage.unapproved).length) {
+        parts.push(`Cảnh báo: ${usage.unapproved.length} bảng lương chưa duyệt đang dùng mẫu này: ${usage.unapproved.map(s => `${s.code} (${s.name})`).join(', ')}. Các bảng này sẽ dùng mẫu mặc định khi tính lại.`);
+      }
+      if (arr(usage.approved).length) {
+        parts.push(`${usage.approved.length} bảng đã duyệt/đã chi vẫn giữ nguyên số liệu đã lưu.`);
+      }
+      if (!await ui.confirmDialog({ title: 'Xóa mẫu bảng lương', message: parts.join(' '), confirmLabel: 'Xóa mẫu', danger: true })) return;
+      const out = await write('deleteTemplate', () => H.bangLuong?.deleteTemplate?.(tplId), 'Đã xóa mẫu bảng lương.');
+      if (out.ok) refreshPage();
+      return;
+    }
   }
   function routePage(page, ctx = {}) {
     try {

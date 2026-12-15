@@ -409,6 +409,8 @@
       return t ? `${d} ${t}` : d;
     },
     money: value => `${Number(value || 0).toLocaleString('vi-VN')} ₫`,
+    payMask: '•••',
+    payMaskTitle: 'Chỉ người có quyền lương được xem',
     number: value => Number(value || 0).toLocaleString('vi-VN', { maximumFractionDigits: 2 }),
     isWorkingDay(value, calendar = state.calendar) {
       return !arr(calendar.weeklyOff).map(Number).includes(day(value).getDay()) && !arr(calendar.holidays).some(h => (typeof h === 'string' ? h : h.date) === value);
@@ -593,6 +595,7 @@
   const ui = {
     icon, avatar, esc, $, $$,
     main: () => $('#main'),
+    payMask: () => `<span class="pay-masked" title="${util.payMaskTitle}">${util.payMask}</span>`,
     badge: (status, label) => `<span class="badge ${esc(status)}">${esc(label || statusNames[status] || status)}</span>`,
     empty: (title = 'Không tìm thấy kết quả nào', description = '', action = '') =>
       `<div class="empty">${icon('file')}<h3>${esc(title)}</h3>${description ? `<p>${esc(description)}</p>` : ''}${action}</div>`,
@@ -656,8 +659,10 @@
       return `<div class="timeline">${arr(history).slice().reverse().map(h => `<div class="timeline-item">${avatar(h.by)}<div><p><strong>${esc(store.get('employees', h.by)?.name || 'Hệ thống')}</strong> · ${esc(h.action)}</p><small>${util.date(h.at)} ${esc(String(h.at || '').slice(11, 16))}</small>${h.note ? `<div class="timeline-note">${esc(h.note)}</div>` : ''}</div></div>`).join('') || ui.empty('Chưa có lịch sử')}</div>`;
     },
     downloadCSV(filename, columns, rows) {
+      const safeRows = arr(rows);
+      const cols = arr(columns).filter(c => !c.visible || c.visible(safeRows));
       const quote = v => `"${String(v ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
-      const data = '\ufeff' + [columns.map(c => quote(c.label)).join(','), ...rows.map(row => columns.map(c => quote(c.value ? c.value(row) : row[c.key])).join(','))].join('\r\n');
+      const data = '\ufeff' + [cols.map(c => quote(c.label)).join(','), ...safeRows.map(row => cols.map(c => quote(c.value ? c.value(row) : row[c.key])).join(','))].join('\r\n');
       const url = URL.createObjectURL(new Blob([data], { type: 'text/csv;charset=utf-8' }));
       const a = document.createElement('a');
       a.href = url;
@@ -1128,8 +1133,9 @@
 
   ui.dataTable = function (container, options) {
     const columns = options.columns || [], selection = new Set();
+    const visibleColumns = rows => columns.filter(c => !c.visible || c.visible(rows));
     let query = '', sortKey = '', direction = 1, page = 1, pageSize = options.pageSize || 10, filters = {}, visibleRows = [];
-    container.innerHTML = `<div class="panel"><div class="table-toolbar"><label class="input-search">${icon('search')}<input type="search" data-table-search placeholder="${esc(options.searchPlaceholder || 'Tìm kiếm…')}" aria-label="Tìm trong bảng"></label>${arr(options.filters).map((f, i) => `<label class="filter-label">${f.type === 'date' ? esc(f.label) + ' ' : ''}${f.type === 'date' ? `<input class="filter-date" type="date" data-filter="${i}" aria-label="${esc(f.label)}">` : `<select class="filter-select" data-filter="${i}" aria-label="${esc(f.label)}"><option value="">${esc(f.label)}</option>${arr(f.options).map(x => `<option value="${esc(x.value ?? x.id ?? x)}">${esc(x.label ?? x.name ?? x)}</option>`).join('')}</select>`}</label>`).join('')}<div class="table-toolbar-right">${options.importSpec ? `<button class="button small" type="button" data-import>${icon('upload')}Nhập liệu excel</button><button class="button small" type="button" data-table-template>${icon('download')}Tải file excel mẫu</button>` : ''}${options.export !== false ? `<button class="button small" type="button" data-export>${icon('download')}Xuất dữ liệu</button>` : ''}</div></div><div class="bulk-bar" hidden></div><div class="table-scroll"><table><thead><tr><th scope="col" class="stt-cell">STT</th>${options.selectable === false ? '' : '<th class="check-cell"><input type="checkbox" data-select-all aria-label="Chọn tất cả trang này"></th>'}${columns.map((c, i) => `<th data-col="${esc(c.key)}"${c.className ? ` class="${esc(c.className)}"` : ''}><button type="button" data-sort="${i}">${esc(c.label)}${c.sortable === false ? '' : icon('sort')}</button></th>`).join('')}${arr(options.rowActions).length ? '<th class="row-actions-cell" scope="col">THAO TÁC</th>' : ''}</tr></thead><tbody></tbody></table></div><div data-empty></div><div class="table-footer"><span data-count></span><div class="pagination"><select data-page-size aria-label="Số dòng mỗi trang">${[10, 20, 50].map(n => `<option value="${n}" ${n === pageSize ? 'selected' : ''}>${n} / trang</option>`).join('')}</select><button class="icon-button" data-first aria-label="Trang đầu">«</button><button class="icon-button" data-prev aria-label="Trang trước">‹</button><span data-page></span><button class="icon-button" data-next aria-label="Trang sau">›</button><button class="icon-button" data-last aria-label="Trang cuối">»</button></div></div></div>`;
+    container.innerHTML = `<div class="panel"><div class="table-toolbar"><label class="input-search">${icon('search')}<input type="search" data-table-search placeholder="${esc(options.searchPlaceholder || 'Tìm kiếm…')}" aria-label="Tìm trong bảng"></label>${arr(options.filters).map((f, i) => `<label class="filter-label">${f.type === 'date' ? esc(f.label) + ' ' : ''}${f.type === 'date' ? `<input class="filter-date" type="date" data-filter="${i}" aria-label="${esc(f.label)}">` : `<select class="filter-select" data-filter="${i}" aria-label="${esc(f.label)}"><option value="">${esc(f.label)}</option>${arr(f.options).map(x => `<option value="${esc(x.value ?? x.id ?? x)}">${esc(x.label ?? x.name ?? x)}</option>`).join('')}</select>`}</label>`).join('')}<div class="table-toolbar-right">${options.importSpec ? `<button class="button small" type="button" data-import>${icon('upload')}Nhập liệu excel</button><button class="button small" type="button" data-table-template>${icon('download')}Tải file excel mẫu</button>` : ''}${options.export !== false ? `<button class="button small" type="button" data-export>${icon('download')}Xuất dữ liệu</button>` : ''}</div></div><div class="bulk-bar" hidden></div><div class="table-scroll"><table><thead></thead><tbody></tbody></table></div><div data-empty></div><div class="table-footer"><span data-count></span><div class="pagination"><select data-page-size aria-label="Số dòng mỗi trang">${[10, 20, 50].map(n => `<option value="${n}" ${n === pageSize ? 'selected' : ''}>${n} / trang</option>`).join('')}</select><button class="icon-button" data-first aria-label="Trang đầu">«</button><button class="icon-button" data-prev aria-label="Trang trước">‹</button><span data-page></span><button class="icon-button" data-next aria-label="Trang sau">›</button><button class="icon-button" data-last aria-label="Trang cuối">»</button></div></div></div>`;
 
     function selectedUI() {
       const all = $('[data-select-all]', container);
@@ -1145,23 +1151,30 @@
       $('[data-clear-selected]', bulk).onclick = () => { selection.clear(); render(); };
       options.onSelection?.([...selection]);
     }
-    function exportRows(rows) { ui.downloadCSV(options.filename || 'aceo-du-lieu.csv', columns, rows); }
+    function exportRows(rows) { ui.downloadCSV(options.filename || 'aceo-du-lieu.csv', visibleColumns(rows), rows); }
     function render() {
       const source = typeof options.rows === 'function' ? options.rows() : arr(options.rows);
+      const searchCols = visibleColumns(source);
       visibleRows = source.filter(row =>
-        (!query || fold(options.searchText ? options.searchText(row) : columns.map(c => (c.value ? c.value(row) : row[c.key])).join(' ')).includes(fold(query))) &&
+        (!query || fold(options.searchText ? options.searchText(row) : searchCols.map(c => (c.value ? c.value(row) : row[c.key])).join(' ')).includes(fold(query))) &&
         arr(options.filters).every((f, i) => !filters[i] || (f.test ? f.test(row, filters[i]) : String(row[f.key]) === filters[i]))
       );
+      const cols = visibleColumns(visibleRows);
       if (sortKey) {
-        const col = columns.find(c => c.key === sortKey);
-        visibleRows.sort((a, b) => {
-          const av = col.value ? col.value(a) : a[sortKey], bv = col.value ? col.value(b) : b[sortKey];
-          return (typeof av === 'number' && typeof bv === 'number' ? av - bv : String(av ?? '').localeCompare(String(bv ?? ''), 'vi', { numeric: true })) * direction;
-        });
+        const col = cols.find(c => c.key === sortKey);
+        if (col) {
+          visibleRows.sort((a, b) => {
+            const av = col.value ? col.value(a) : a[sortKey], bv = col.value ? col.value(b) : b[sortKey];
+            return (typeof av === 'number' && typeof bv === 'number' ? av - bv : String(av ?? '').localeCompare(String(bv ?? ''), 'vi', { numeric: true })) * direction;
+          });
+        }
       }
       page = Math.max(1, Math.min(page, Math.ceil(visibleRows.length / pageSize) || 1));
       const rows = visibleRows.slice((page - 1) * pageSize, page * pageSize);
-      $('tbody', container).innerHTML = rows.map((r, i) => `<tr data-row="${i}" tabindex="0" aria-label="Mở ${esc(r.code || r.name || 'chi tiết')}"><td class="stt-cell">${(page - 1) * pageSize + i + 1}</td>${options.selectable === false ? '' : `<td class="check-cell"><input type="checkbox" data-select="${i}" ${selection.has(r.id) ? 'checked' : ''} aria-label="Chọn ${esc(r.code || r.name || 'bản ghi')}"></td>`}${columns.map(c => `<td data-col="${esc(c.key)}" class="${[options.onRow && ['code', 'name'].includes(c.key) ? 'record-main-cell' : '', c.className || ''].filter(Boolean).join(' ')}">${options.onRow && ['code', 'name'].includes(c.key) ? `<button type="button" class="record-link" data-record-open="${i}">${c.render ? c.render(r) : esc(c.value ? c.value(r) : r[c.key])}</button>` : c.render ? c.render(r) : esc(c.value ? c.value(r) : r[c.key])}</td>`).join('')}${arr(options.rowActions).length ? `<td class="row-actions-cell">${ui.rowActionsHTML(options.rowActions, r, i)}</td>` : ''}</tr>`).join('');
+      $('thead', container).innerHTML = `<tr><th scope="col" class="stt-cell">STT</th>${options.selectable === false ? '' : '<th class="check-cell"><input type="checkbox" data-select-all aria-label="Chọn tất cả trang này"></th>'}${cols.map((c, i) => `<th data-col="${esc(c.key)}"${c.className ? ` class="${esc(c.className)}"` : ''}><button type="button" data-sort="${i}">${esc(c.label)}${c.sortable === false ? '' : icon('sort')}</button></th>`).join('')}${arr(options.rowActions).length ? '<th class="row-actions-cell" scope="col">THAO TÁC</th>' : ''}</tr>`;
+      $('tbody', container).innerHTML = rows.map((r, i) => `<tr data-row="${i}" tabindex="0" aria-label="Mở ${esc(r.code || r.name || 'chi tiết')}"><td class="stt-cell">${(page - 1) * pageSize + i + 1}</td>${options.selectable === false ? '' : `<td class="check-cell"><input type="checkbox" data-select="${i}" ${selection.has(r.id) ? 'checked' : ''} aria-label="Chọn ${esc(r.code || r.name || 'bản ghi')}"></td>`}${cols.map(c => `<td data-col="${esc(c.key)}" class="${[options.onRow && ['code', 'name'].includes(c.key) ? 'record-main-cell' : '', c.className || ''].filter(Boolean).join(' ')}">${options.onRow && ['code', 'name'].includes(c.key) ? `<button type="button" class="record-link" data-record-open="${i}">${c.render ? c.render(r) : esc(c.value ? c.value(r) : r[c.key])}</button>` : c.render ? c.render(r) : esc(c.value ? c.value(r) : r[c.key])}</td>`).join('')}${arr(options.rowActions).length ? `<td class="row-actions-cell">${ui.rowActionsHTML(options.rowActions, r, i)}</td>` : ''}</tr>`).join('');
+      $$('[data-sort]', container).forEach(b => { b.onclick = () => { const c = cols[Number(b.dataset.sort)]; if (!c || c.sortable === false) return; direction = sortKey === c.key ? -direction : 1; sortKey = c.key; render(); }; });
+      if ($('[data-select-all]', container)) $('[data-select-all]', container).onchange = e => { visibleRows.slice((page - 1) * pageSize, page * pageSize).forEach(r => (e.target.checked ? selection.add(r.id) : selection.delete(r.id))); render(); };
       ui.bindRowActions($('tbody', container), options.rowActions || [], rows);
       $$('[data-record-open]', container).forEach(button => { button.onclick = event => { event.stopPropagation(); options.onRow?.(rows[Number(button.dataset.recordOpen)]); }; });
       $('[data-empty]', container).innerHTML = rows.length ? '' : ui.emptyInline('Không tìm thấy kết quả nào');
@@ -1181,8 +1194,6 @@
     }
     $('[data-table-search]', container).oninput = e => { query = e.target.value; page = 1; render(); };
     $$('[data-filter]', container).forEach(el => { el.onchange = () => { filters[el.dataset.filter] = el.value; page = 1; render(); }; });
-    $$('[data-sort]', container).forEach(b => { b.onclick = () => { const c = columns[Number(b.dataset.sort)]; if (c.sortable === false) return; direction = sortKey === c.key ? -direction : 1; sortKey = c.key; render(); }; });
-    if ($('[data-select-all]', container)) $('[data-select-all]', container).onchange = e => { visibleRows.slice((page - 1) * pageSize, page * pageSize).forEach(r => (e.target.checked ? selection.add(r.id) : selection.delete(r.id))); render(); };
     $('[data-page-size]', container).onchange = e => { pageSize = Number(e.target.value); page = 1; render(); };
     $('[data-prev]', container).onclick = () => { page--; render(); };
     $('[data-next]', container).onclick = () => { page++; render(); };
@@ -1324,8 +1335,9 @@
       }
       if (searchQuery.trim()) {
         const q = fold(searchQuery.trim());
+        const searchCols = availableColumns(rows);
         rows = rows.filter(r => {
-          const text = config.searchText ? config.searchText(r) : config.columns.map(c => (c.value ? c.value(r) : r[c.key])).join(' ');
+          const text = config.searchText ? config.searchText(r) : searchCols.map(c => (c.value ? c.value(r) : r[c.key])).join(' ');
           return fold(text).includes(q);
         });
       }
@@ -1348,9 +1360,14 @@
       return rows;
     }
 
-    function activeColumns() {
-      const visible = config.columns.filter(c => !hiddenCols.has(c.key));
-      return visible.length ? visible : config.columns.slice(0, 1);
+    function availableColumns(rows = currentVisibleRows) {
+      return config.columns.filter(c => !c.visible || c.visible(rows));
+    }
+
+    function activeColumns(rows = currentVisibleRows) {
+      const avail = availableColumns(rows);
+      const visible = avail.filter(c => !hiddenCols.has(c.key));
+      return visible.length ? visible : avail.slice(0, 1);
     }
 
     function renderTabs(allBase) {
@@ -1469,18 +1486,18 @@
     }
 
     function exportCurrent(onlySelected = false) {
-      const cols = activeColumns();
       const rows = onlySelected ? currentVisibleRows.filter(r => selection.has(r.rootId || r.id)) : currentVisibleRows;
+      const cols = activeColumns(rows);
       ui.downloadCSV(config.filename || 'aceo-du-lieu.csv', cols, rows);
       ui.toast(`Đã xuất ${rows.length} bản ghi ra file CSV.`);
     }
 
     function renderTable() {
-      const cols = activeColumns();
       let rows = filteredRows(false);
       if (config.transformRows) rows = config.transformRows(rows);
+      const cols = activeColumns(rows);
       if (sortKey) {
-        const col = config.columns.find(c => c.key === sortKey);
+        const col = cols.find(c => c.key === sortKey);
         if (col) {
           rows = rows.slice().sort((a, b) => {
             const av = col.value ? col.value(a) : a[sortKey], bv = col.value ? col.value(b) : b[sortKey];
@@ -1640,7 +1657,8 @@
     $('[data-ws-adv-toggle]', container).onclick = () => { advOpen = !advOpen; renderAdvBar(); };
     $('[data-ws-cols-toggle]', container).onclick = e => {
       e.stopPropagation();
-      const pop = openPopover(e.currentTarget, `<div class="popover-title">Hiển thị cột</div><div class="popover-cols">${config.columns.map(c => `<label class="popover-check"><input type="checkbox" data-col-key="${esc(c.key)}" ${!hiddenCols.has(c.key) ? 'checked' : ''}><span>${esc(c.label)}</span></label>`).join('')}</div><div class="popover-foot"><button type="button" class="link-btn small" data-cols-reset>Hiện tất cả</button></div>`, { width: 220 });
+      const availCols = availableColumns(currentVisibleRows);
+      const pop = openPopover(e.currentTarget, `<div class="popover-title">Hiển thị cột</div><div class="popover-cols">${availCols.map(c => `<label class="popover-check"><input type="checkbox" data-col-key="${esc(c.key)}" ${!hiddenCols.has(c.key) ? 'checked' : ''}><span>${esc(c.label)}</span></label>`).join('')}</div><div class="popover-foot"><button type="button" class="link-btn small" data-cols-reset>Hiện tất cả</button></div>`, { width: 220 });
       $$('[data-col-key]', pop).forEach(cb => {
         cb.onchange = () => {
           const k = cb.dataset.colKey;
@@ -1805,6 +1823,7 @@
    * Activity History Drawer for Settings & Catalog changes.
    */
   ui.openActivityDrawer = function (moduleId = activeModule) {
+    if (!session.isHR) { ui.toast('Cần quyền HR / Quản trị.', 'error'); return; }
     const view = ui.drawer({
       title: 'Lịch sử hoạt động',
       subtitle: `${modules.get(moduleId)?.label || 'HRM'} · Nhật ký thay đổi cài đặt & danh mục`,
@@ -2605,7 +2624,8 @@
     const input = $('[data-global-query]', view.el), result = $('[data-global-results]', view.el);
     function search() {
       const q = fold(input.value.trim());
-      const employees = store.list('employees').filter(e => fold(`${e.code} ${e.name}`).includes(q) && (session.isHR || session.isManager || e.id === session.employeeId)).slice(0, 6);
+      const canSeeEmp = e => (HRM.hoSo?.canSeeEmployee ? HRM.hoSo.canSeeEmployee(e) : (session.isHR || e.id === session.employeeId || (session.isManager && (e.departmentId === session.employee.departmentId || e.managerId === session.employeeId))));
+      const employees = store.list('employees').filter(e => canSeeEmp(e) && fold(`${e.code} ${e.name}`).includes(q)).slice(0, 6);
       const requests = store.list('requests').filter(r => session.canSee(r) && fold(`${r.code} ${store.get('employees', r.employeeId)?.name} ${r.description}`).includes(q)).slice(0, 8);
       result.innerHTML = `<div class="search-heading">NHÂN VIÊN</div>${employees.map(e => `<a class="search-result" href="#/ho-so/chi-tiet/${esc(e.id)}">${avatar(e)}<span>${esc(e.name)}<small>${esc(e.code)} · ${esc(store.catalog('phong_ban').find(d => d.id === e.departmentId)?.name || '')}</small></span></a>`).join('')}<div class="search-heading">ĐƠN TỪ</div>${requests.map(r => `<a class="search-result" href="#/don-tu/chi-tiet/${esc(r.id)}">${icon('file')}<span>${esc(r.code)} · ${esc(store.get('employees', r.employeeId)?.name)}<small>${esc(r.description || 'Xem chi tiết')}</small></span>${ui.badge(r.status)}</a>`).join('')}${!employees.length && !requests.length ? ui.emptyInline('Không tìm thấy kết quả nào') : ''}`;
       $$('a', result).forEach(a => { a.onclick = view.close; });

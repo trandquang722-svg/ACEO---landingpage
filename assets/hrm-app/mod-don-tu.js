@@ -155,14 +155,27 @@
   const other = () => settings('cai-dat-khac');
   const startDate = request => request.data?.from || request.data?.date || request.data?.lastDay || '';
   const endDate = request => request.data?.to || startDate(request);
+  const PAY_MASK = u.payMask || '•••';
+  const PAY_MASK_TITLE = u.payMaskTitle || 'Chỉ người có quyền lương được xem';
+  const payMaskHTML = () => (ui.payMask ? ui.payMask() : `<span class="pay-masked" title="${PAY_MASK_TITLE}">${PAY_MASK}</span>`);
+  const canSeePay = id => !!id && (H.hoSo?.canSeePay ? H.hoSo.canSeePay(id) : (id === session.employeeId || !!H.hoSo?.canSeeSalary?.(id)));
+  function canSeeRequestMoney(request) {
+    if (!request) return false;
+    const orig = store.get('requests', request.rootId || request.id) || request;
+    return orig.employeeId === session.employeeId || canSeePay(orig.employeeId) || session.isCurrentApprover(orig);
+  }
   const active = r => ['cho-duyet', 'da-duyet'].includes(r.status);
   const duration = request =>
     request.type === 'xin-nghi' || request.type === 'che-do' ? `${u.number(request.data?.days)} ngày`
       : ['lam-them', 'tang-ca'].includes(request.type) ? `${u.number(request.data?.hours)} giờ`
         : request.type === 'vang-mat' ? `${u.number(Math.max(0, u.hours(request.data?.fromTime, request.data?.toTime) || 0))} giờ`
           : ['cong-tac', 'dang-ky-ca'].includes(request.type) ? `${u.workingDays(startDate(request), endDate(request))} ngày`
-            : request.type === 'tam-ung' ? `${u.money(request.data?.amount)} · trừ lương ${String(request.data?.deductMonth || '').split('-').reverse().join('/')}`
+            : request.type === 'tam-ung' ? `${canSeeRequestMoney(request) ? u.money(request.data?.amount) : PAY_MASK} · trừ lương ${String(request.data?.deductMonth || '').split('-').reverse().join('/')}`
               : '—';
+  const durationHTML = request =>
+    request.type === 'tam-ung'
+      ? `${canSeeRequestMoney(request) ? esc(u.money(request.data?.amount)) : payMaskHTML()} · trừ lương ${esc(String(request.data?.deductMonth || '').split('-').reverse().join('/'))}`
+      : esc(duration(request));
   const dateLabel = r => u.date(startDate(r)) + (endDate(r) !== startDate(r) ? ` – ${u.date(endDate(r))}` : '');
   const person = id => store.get('employees', id);
   const visible = () => store.list('requests').filter(r => session.canSee(r));
@@ -406,6 +419,7 @@
     if (r.status !== 'cho-duyet' || isClosed(r)) return false;
     const anyApproved = arr(r.approvalSteps).some(s => s.status === 'da-duyet');
     if (anyApproved && !session.isHR) return false;
+    if ((r.type === 'tam-ung' || (r.type === 'cong-tac' && arr(r.data?.costs).length)) && !canSeeRequestMoney(r)) return false;
     return session.isHR || r.createdBy === session.employeeId || r.employeeId === session.employeeId;
   }
 
@@ -468,7 +482,7 @@
       const amount = Number(d.amount || 0), contract = store.list('contracts').filter(c => c.employeeId === r.employeeId && c.status === 'hieu-luc').sort((a, b) => String(b.startDate).localeCompare(String(a.startDate)))[0];
       const salary = Number(contract?.salaryFormId === 'HTL05' ? Number(contract.dailyRate || contract.baseSalary) * 26 : contract?.baseSalary || 0), cap = salary * Number(s.ty_le_toi_da || 0) / 100;
       if (!(amount > 0)) errors.amount = 'Nhập số tiền tạm ứng.';
-      else if (cap > 0 && amount > cap) errors.amount = `Tối đa ${s.ty_le_toi_da}% lương cơ bản: ${u.money(cap)}.`;
+      else if (cap > 0 && amount > cap) errors.amount = canSeePay(r.employeeId) ? `Tối đa ${s.ty_le_toi_da}% lương cơ bản: ${u.money(cap)}.` : `Vượt hạn mức tạm ứng (${s.ty_le_toi_da}% lương cơ bản).`;
       if (!/^\d{4}-\d{2}$/.test(d.deductMonth || '')) errors.deductMonth = 'Chọn tháng khấu trừ.';
       const count = store.list('requests').filter(x => x.id !== r.id && x.type === 'tam-ung' && x.employeeId === r.employeeId && active(x) && x.data?.deductMonth === d.deductMonth).length;
       if (Number(s.so_lan_toi_da_moi_thang) > 0 && count >= Number(s.so_lan_toi_da_moi_thang)) errors.deductMonth = `Đã có ${count} đơn tạm ứng trừ vào tháng này (tối đa ${s.so_lan_toi_da_moi_thang}).`;
@@ -850,20 +864,24 @@
     if (overlaps.length) warnings.push(`Trùng thời gian với đơn: ${overlaps.map(row => row.code).join(', ')}. Kiểm tra trước khi duyệt.`);
     const warningsHTML = warnings.length ? `<div class="info-banner warning">${ui.icon('alert')}<div>${[...new Set(warnings)].map(esc).join('<br>')}</div></div>` : '';
     const field = (label, value, full = false) => `<div class="detail-field${full ? ' full' : ''}"><label>${esc(label)}</label><div>${value}</div></div>`;
+    const canMoney = canSeeRequestMoney(r);
     let extra = '';
     const schema = fieldsFor(r.type, r.employeeId);
     schema.forEach(f => {
       if (d[f.name] === undefined || d[f.name] === '' || (r.type === 'xin-nghi' && ['fromTime', 'toTime'].includes(f.name) && d.part !== 'theo-gio')) return;
-      let value = d[f.name];
+      let value = d[f.name], htmlVal = null;
       if (f.type === 'select') { const opts = arr(f.options); value = opts.find(o => String(o.value) === String(value))?.label || Object.values(store.data.catalogs).flat().find(x => x.id === value)?.name || value; }
       if (f.type === 'radio') value = arr(f.options).find(o => o.value === value)?.label || value;
       if (f.type === 'employee') value = person(value)?.name || '—';
       if (f.type === 'date') value = u.date(value);
-      if (f.type === 'money' && value !== '' && value != null) value = u.money(value);
+      if (f.type === 'money' && value !== '' && value != null) {
+        if (canMoney) value = u.money(value);
+        else { value = PAY_MASK; htmlVal = payMaskHTML(); }
+      }
       if (f.type === 'month' && /^\d{4}-\d{2}$/.test(value || '')) value = `Tháng ${value.slice(5)}/${value.slice(0, 4)}`;
       if (f.type === 'toggle') value = value ? 'Có' : 'Không';
       if (f.type === 'multiselect') value = arr(value).map(v => arr(f.options).find(o => String(o.value) === String(v))?.label || v).join(', ');
-      extra += field(f.label, esc(value));
+      extra += field(f.label, htmlVal ?? esc(value));
     });
 
     const stepperHtml = `<div class="approval-stepper rp-horizontal-steps">
@@ -894,7 +912,7 @@
       <div data-detail-info>
         <div class="detail-grid">
           ${field('Thời gian', esc(dateLabel(r)))}
-          ${field('Thời lượng', esc(duration(r)))}
+          ${field('Thời lượng', durationHTML(r))}
           ${field('Người duyệt hiện tại', esc(person(step?.approverId || r.approverId)?.name || 'Chưa có'))}
           ${field('Người tạo', esc(person(r.createdBy)?.name || '—'))}
           ${extra}
@@ -903,7 +921,7 @@
           ${field('Mô tả', esc(r.description || 'Không có mô tả').replace(/\n/g, '<br>'), true)}
           ${requestAttachments(r).length ? field('Đính kèm', requestAttachments(r).map((file, i) => `<button type="button" class="chip request-file-chip" data-request-file="${i}">📎 ${esc(file.name)}</button>`).join(' '), true) : ''}
         </div>
-        ${r.type === 'cong-tac' && arr(d.costs).length ? `<hr class="section-divider"><h3>Công tác phí</h3><div class="table-scroll"><table><thead><tr><th>Chi phí</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>${d.costs.map(c => `<tr><td>${esc(catalogName('cong_tac_phi', c.costId))}</td><td>${u.number(c.qty)}</td><td>${u.money(c.amount)}</td><td>${u.money(c.qty * c.amount)}</td></tr>`).join('')}</tbody></table></div><p style="text-align:right"><strong>Tổng: ${u.money(d.costs.reduce((sum, c) => sum + c.qty * c.amount, 0))}</strong></p>` : ''}
+        ${r.type === 'cong-tac' && arr(d.costs).length ? `<hr class="section-divider"><h3>Công tác phí</h3><div class="table-scroll"><table><thead><tr><th>Chi phí</th><th>SL</th>${canMoney ? '<th>Đơn giá</th><th>Thành tiền</th>' : ''}</tr></thead><tbody>${d.costs.map(c => `<tr><td>${esc(catalogName('cong_tac_phi', c.costId))}</td><td>${u.number(c.qty)}</td>${canMoney ? `<td>${u.money(c.amount)}</td><td>${u.money(c.qty * c.amount)}</td>` : ''}</tr>`).join('')}</tbody></table></div><p style="text-align:right"><strong>Tổng: ${canMoney ? u.money(d.costs.reduce((sum, c) => sum + c.qty * c.amount, 0)) : payMaskHTML()}</strong></p>` : ''}
       </div>
       ${stepperHtml}<h3>Lịch sử xử lý</h3><div data-detail-history>${ui.timeline(r.history)}</div>
     `;
@@ -1041,7 +1059,7 @@
       { key: 'type', label: 'Loại đơn', value: r => types[r.type]?.label || r.type, render: r => `<span class="cell-type">${typeMarker(r.type)}${esc(types[r.type]?.short || r.type)}</span>` },
       { key: 'employeeId', label: 'Nhân viên', value: r => person(r.employeeId)?.name || r.employeeId, render: r => `<div class="cell-person">${ui.avatar(r.employeeId)}<span>${esc(person(r.employeeId)?.name || r.employeeId)}<small>${esc(catalogName('phong_ban', person(r.employeeId)?.departmentId))}</small></span></div>` },
       { key: 'date', label: 'Thời gian', value: r => startDate(r), render: r => `<span style="font-size:12.5px">${esc(dateLabel(r))}</span>` },
-      { key: 'duration', label: 'Ngày / giờ', value: duration },
+      { key: 'duration', label: 'Ngày / giờ', value: duration, render: durationHTML },
       { key: 'reason', label: 'Lý do', value: r => catalogName(types[r.type]?.reason || 'ly_do_xin_nghi', r.data?.reasonId), render: r => `<div class="cell-ellipsis" title="${esc(catalogName(types[r.type]?.reason || 'ly_do_xin_nghi', r.data?.reasonId))}">${esc(catalogName(types[r.type]?.reason || 'ly_do_xin_nghi', r.data?.reasonId))}</div>` },
       {
         key: 'approverId', label: 'Người duyệt',
@@ -1582,7 +1600,7 @@
     H.refresh();
   }
 
-  H.donTu = { requestActions, quickTransition, canEdit, types, definitions, settings, normalizeData, validate, saveRequest, transition, processClosures, canProxy, shiftFor, splitRows, requestForm, detailDrawer, periodKey, workflowFor, buildApprovalSteps, saveWorkflow };
+  H.donTu = { requestActions, quickTransition, canEdit, canSeeRequestMoney, types, definitions, settings, normalizeData, validate, saveRequest, transition, processClosures, canProxy, shiftFor, splitRows, requestForm, detailDrawer, periodKey, workflowFor, buildApprovalSteps, saveWorkflow };
 
   H.registerModule({
     id: 'don-tu',

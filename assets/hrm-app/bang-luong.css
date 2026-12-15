@@ -324,3 +324,22 @@ small.bl-muted { display: block; margin-top: var(--aceo-space-1); }
   .bl-slip .bl-slip-collapsible > summary { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .bl-slip .bl-slip-collapsible > summary > span:first-child::before { display: none; }
 }
+
+/* Quy tắc ẩn lương (R) và quản lý danh sách mẫu bảng lương */
+.bl-masked { color: var(--aceo-text-muted); letter-spacing: 0.08em; cursor: help; user-select: none; }
+.bl-matrix tbody tr.bl-row-masked { cursor: default; }
+.bl-templates-table { min-width: 780px; }
+.bl-table .bl-tpl-actions { width: 156px; min-width: 156px; }
+.bl-tpl-meta { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--aceo-space-3); align-items: start; }
+.bl-tpl-field { display: grid; gap: var(--aceo-space-1); min-width: 0; }
+.bl-tpl-field > span { font-size: var(--aceo-text-sm); font-weight: var(--aceo-weight-semibold); color: var(--aceo-text-secondary); }
+.bl-tpl-field input[type="text"] { width: 100%; height: var(--aceo-input-h-md); padding: var(--aceo-pad-input); border: 1px solid var(--aceo-border-input); border-radius: var(--aceo-radius-sm); background: var(--aceo-surface); color: var(--aceo-text); font: inherit; }
+.bl-tpl-field input[type="text"]:disabled { background: var(--aceo-surface-muted); color: var(--aceo-text-secondary); }
+.bl-tpl-static { display: flex; align-items: center; flex-wrap: wrap; gap: var(--aceo-space-2); min-height: var(--aceo-input-h-md); }
+.bl-tpl-blocks-field { grid-column: 1 / -1; }
+.bl-tpl-blocks { display: flex; flex-wrap: wrap; gap: var(--aceo-space-2) var(--aceo-space-4); padding: var(--aceo-space-2) var(--aceo-space-3); border: 1px solid var(--aceo-border-soft); border-radius: var(--aceo-radius-sm); background: var(--aceo-surface-alt); }
+.bl-tpl-blocks label { display: inline-flex; align-items: center; gap: var(--aceo-space-1); white-space: nowrap; }
+.bl-tpl-blocks input { accent-color: var(--aceo-brand); }
+@media (max-width: 760px) {
+  .bl-tpl-meta { grid-template-columns: minmax(0, 1fr); }
+}

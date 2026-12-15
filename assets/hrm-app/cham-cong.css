@@ -419,7 +419,9 @@
 }
 
 .cc-matrix-table.is-hours .cc-th-day,
-.cc-matrix-table.is-hours .cc-day-cell {
+.cc-matrix-table.is-hours .cc-day-cell,
+.cc-matrix-table.is-cong .cc-th-day,
+.cc-matrix-table.is-cong .cc-day-cell {
   width: 44px;
   min-width: 44px;
 }
@@ -532,6 +534,53 @@
 .cc-sym-chip.is-lg {
   padding: 4px 10px;
   font-size: var(--aceo-text-sm);
+}
+
+/* Numeric Attendance Chip (Chế độ Số công) */
+.cc-cong-chip {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  min-width: 24px;
+  max-width: 100%;
+  padding: 2px 4px;
+  border-radius: var(--aceo-radius-sm);
+  line-height: 1.15;
+  color: var(--cc-sym-c, var(--aceo-brand));
+  background: color-mix(in srgb, var(--cc-sym-c, var(--aceo-brand)) 13%, var(--aceo-surface));
+  border: 1px solid color-mix(in srgb, var(--cc-sym-c, var(--aceo-brand)) 30%, var(--aceo-surface));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cc-cong-chip.is-stack {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 1px 2px;
+  line-height: 1.05;
+}
+
+.cc-cong-val {
+  font-size: var(--aceo-text-xs);
+  font-weight: var(--aceo-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.cc-cong-tag {
+  font-size: 9px;
+  font-weight: var(--aceo-weight-semibold);
+  opacity: 0.85;
+  letter-spacing: -0.01em;
+}
+
+.cc-cong-chip.is-stack .cc-cong-tag {
+  font-size: 8.5px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cc-hours-val {
@@ -719,7 +768,47 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Inline Legend Strip (Chế độ Số công) */
+.cc-legend-strip {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  padding: 5px 12px;
+  border-top: 1px solid var(--aceo-border-soft);
+  background: var(--aceo-surface-alt);
+  font-size: var(--aceo-text-xs);
+  color: var(--aceo-text-secondary);
+  line-height: 1.35;
+}
+
+.cc-legend-strip strong {
+  color: var(--aceo-text);
+  font-weight: var(--aceo-weight-semibold);
+}
+
 /* ========== SYMBOL LEGEND POPOVER ========== */
+.cc-legend-mode-note {
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  border-radius: var(--aceo-radius-sm);
+  background: var(--aceo-brand-soft);
+  color: var(--aceo-brand-soft-text);
+  font-size: var(--aceo-text-xs);
+  line-height: 1.4;
+}
+
+.cc-legend-edit-mark {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-top: 7px solid var(--aceo-warning);
+  border-right: 7px solid transparent;
+  margin: 0 4px 0 6px;
+  vertical-align: middle;
+}
+
 .cc-legend-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

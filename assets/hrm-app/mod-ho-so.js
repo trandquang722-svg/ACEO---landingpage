@@ -66,25 +66,95 @@
     return Object.fromEntries(definitions[group].map(d => [d.key, store.setting(`hoSo.${group}.${d.key}`, d.default)]));
   }
   const regions = ['Vùng I', 'Vùng II', 'Vùng III', 'Vùng IV'];
+  const PAY_MASK = '•••';
+  const PAY_MASK_TITLE = 'Chỉ người có quyền lương được xem';
+  const payMaskHTML = () => `<span class="pay-masked" title="${PAY_MASK_TITLE}">${PAY_MASK}</span>`;
+
+  function defaultSalaryPermissions() {
+    const list = [{ subject: 'role:hr', departments: ['*'] }];
+    const seen = new Set();
+    const activeEmps = store.list('employees').filter(e => e.status !== 'nghi-viec');
+    const titles = cat('chuc_vu');
+    const positions = cat('vi_tri_cong_viec');
+    const depts = cat('phong_ban');
+    const titleOf = e => titles.find(t => t.id === e.titleId);
+    const posOf = e => positions.find(p => p.id === e.positionId);
+    const deptOf = e => depts.find(d => d.id === e.departmentId);
+    const isDirector = text => { const f = u.fold(text); return /\bgiam doc\b/.test(f) && !/\bpho\b/.test(f); };
+    const isChiefAcc = text => /\bke toan truong\b/.test(u.fold(text));
+    const isFinanceDept = text => /\b(ke toan|tai chinh)\b/.test(u.fold(text));
+    const isDeptHead = text => /\btruong phong\b/.test(u.fold(text));
+
+    activeEmps.forEach(e => {
+      if (isDirector(titleOf(e)?.name) || isDirector(posOf(e)?.name)) seen.add(e.id);
+    });
+    let foundChiefAcc = false;
+    activeEmps.forEach(e => {
+      if (isChiefAcc(titleOf(e)?.name) || isChiefAcc(posOf(e)?.name)) { seen.add(e.id); foundChiefAcc = true; }
+    });
+    if (!foundChiefAcc) {
+      activeEmps.forEach(e => {
+        if (isDeptHead(titleOf(e)?.name) && isFinanceDept(deptOf(e)?.name)) { seen.add(e.id); foundChiefAcc = true; }
+      });
+    }
+    if (!foundChiefAcc) {
+      cat('khoi_luong').forEach(b => {
+        arr(b.approvalFlow).forEach(st => {
+          if (isChiefAcc(st.label) && activeEmps.some(e => e.id === st.employeeId)) seen.add(st.employeeId);
+        });
+      });
+    }
+    seen.forEach(id => list.push({ subject: `person:${id}`, departments: ['*'] }));
+    return list;
+  }
+
+  function salaryPermissionRules() {
+    const saved = store.setting('hoSo.salaryPermissions');
+    return arr(saved === undefined ? defaultSalaryPermissions() : saved);
+  }
+
+  function isLegacyDefaultSalaryPermissions(rules) {
+    return Array.isArray(rules) && rules.length === 1 &&
+      rules[0]?.subject === 'role:hr' &&
+      Array.isArray(rules[0]?.departments) && rules[0].departments.length === 1 && rules[0].departments[0] === '*';
+  }
 
   function ensureDefaults() {
     store.transaction(() => {
       if (!Array.isArray(store.data.catalogs.lich_su_cong_viec)) Object.entries(kinds).forEach(([kind, k]) => store.insert('catalogs.lich_su_cong_viec', { id: `HSBD-${kind}`, code: kind.toUpperCase(), name: k.label, kind, active: true }));
-      if (store.setting('hoSo.salaryPermissions') === undefined) store.saveSetting('hoSo.salaryPermissions', [{ subject: 'role:hr', departments: ['*'] }]);
+      const savedPerms = store.setting('hoSo.salaryPermissions');
+      if (savedPerms === undefined) {
+        store.saveSetting('hoSo.salaryPermissions', defaultSalaryPermissions());
+        if (!store.setting('hoSo.salaryPermissionsV2')) store.saveSetting('hoSo.salaryPermissionsV2', true);
+      } else if (!store.setting('hoSo.salaryPermissionsV2')) {
+        if (isLegacyDefaultSalaryPermissions(savedPerms)) store.saveSetting('hoSo.salaryPermissions', defaultSalaryPermissions());
+        store.saveSetting('hoSo.salaryPermissionsV2', true);
+      }
       if (store.setting('hoSo.workplaceRegions') === undefined) store.saveSetting('hoSo.workplaceRegions', Object.fromEntries(cat('noi_lam_viec').map(w => [w.id, regions[0]])));
     });
   }
 
-  const canSeeEmployee = e => !!e && (session.isHR || e.id === session.employeeId || (session.isManager && (e.departmentId === session.employee.departmentId || e.managerId === session.employeeId)));
-  const visibleEmployees = () => store.list('employees').filter(canSeeEmployee);
-
   function canSeeSalary(employeeId) {
     const e = person(employeeId);
-    if (!e || !canSeeEmployee(e)) return false;
-    return arr(store.setting('hoSo.salaryPermissions', [{ subject: 'role:hr', departments: ['*'] }])).some(r =>
+    if (!e) return false;
+    return salaryPermissionRules().some(r =>
       [session.employeeId, `person:${session.employeeId}`, `role:${session.role}`].includes(r.subject) &&
       (arr(r.departments).includes('*') || arr(r.departments).includes(e.departmentId)));
   }
+
+  function canSeePay(employeeId) {
+    if (!employeeId) return false;
+    return employeeId === session.employeeId || canSeeSalary(employeeId);
+  }
+
+  function canSeeAnySalary() {
+    return salaryPermissionRules().some(r =>
+      [session.employeeId, `person:${session.employeeId}`, `role:${session.role}`].includes(r.subject) &&
+      arr(r.departments).length > 0);
+  }
+
+  const canSeeEmployee = e => !!e && (session.isHR || e.id === session.employeeId || canSeeSalary(e.id) || (session.isManager && (e.departmentId === session.employee.departmentId || e.managerId === session.employeeId)));
+  const visibleEmployees = () => store.list('employees').filter(canSeeEmployee);
 
   const canEditEmployee = e => session.isHR || (e?.id === session.employeeId && settings('employee').selfEdit);
 
@@ -303,13 +373,19 @@
     if (!canEditEmployee(record) || (!record && !session.isHR)) return fail('Bạn không có quyền sửa hồ sơ này.');
     if (record && !popup) return employeeDetail(record.id, null, true);
     const s = settings('employee'), personal = !session.isHR;
+    const allowMoney = record ? canSeePay(record.id) : canSeeAnySalary();
     const baseFields = employeeFields();
-    const fields = (H.fieldConfig?.resolveForm ? H.fieldConfig.resolveForm('employee', baseFields) : baseFields).filter(f => !personal || !f.name || privateFields.includes(f.name));
+    const fields = (H.fieldConfig?.resolveForm ? H.fieldConfig.resolveForm('employee', baseFields, { employeeId: record?.id || '' }) : baseFields)
+      .filter(f => (!personal || !f.name || privateFields.includes(f.name)) && (allowMoney || f.type !== 'money'));
     const values = record || { code: nextCode('employees', s.codePrefix, s.codeDigits), startDate: u.today(), status: 'thu-viec', leaveQuota: 0, avatarColor: '#0A74BB' };
     if (onboarding && !personal) fields.push(selectField('procedureId', 'Mẫu thủ tục tiếp nhận', 'thu_tuc_tiep_nhan', true));
     let savedId;
     const dialog = formDialog(record ? 'Chỉnh sửa hồ sơ nhân sự' : onboarding ? 'Tiếp nhận nhân sự' : 'Thêm nhân sự', fields, { ...values, procedureId: cat('thu_tuc_tiep_nhan').find(r => r.active !== false)?.id }, (v, errors, view) => {
       v = { ...clone(values), ...v };
+      if (!allowMoney && record) {
+        const moneyKeys = new Set(['insuranceSalary', ...arr(H.fieldConfig?.get?.('employee')?.fields).filter(f => f.type === 'money').map(f => f.name)]);
+        moneyKeys.forEach(k => { if (Object.prototype.hasOwnProperty.call(record, k)) v[k] = clone(record[k]); else delete v[k]; });
+      }
       Object.keys(v).forEach(k => { if (typeof v[k] === 'string') v[k] = v[k].trim(); });
       if (!v.name) errors.name = 'Nhập họ tên.';
       if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) errors.email = 'Email không hợp lệ.';
@@ -393,7 +469,7 @@
   function decisionActions() {
     return [
       { id: 'view', icon: 'eye', label: 'Xem', tone: 'blue', onClick: d => decisionDetail(d.id) },
-      { id: 'edit', icon: 'edit', label: 'Sửa', tone: 'blue', visible: d => session.isHR && d.status === 'nhap', onClick: d => decisionForm(d.kind, d) },
+      { id: 'edit', icon: 'edit', label: 'Sửa', tone: 'blue', visible: d => session.isHR && d.status === 'nhap' && (!(['khen-thuong', 'ky-luat'].includes(d.kind) && Number(d.amount) > 0) || canSeeSalary(d.employeeId)), onClick: d => decisionForm(d.kind, d) },
       { id: 'send', icon: 'send', label: 'Gửi duyệt', tone: 'blue', visible: d => session.isHR && d.status === 'nhap', onClick: d => changeDecision(d, 'cho-duyet') },
       { id: 'approve', icon: 'approve', label: 'Duyệt', tone: 'green', visible: d => session.isHR && (d.status === 'cho-duyet' || (d.status === 'nhap' && !settings('decision').requireApproval)), onClick: d => changeDecision(d, 'da-duyet') },
       { id: 'cancel', icon: 'reject', label: 'Huỷ', tone: 'red', visible: d => session.isHR && (['nhap', 'cho-duyet'].includes(d.status) || (d.status === 'da-duyet' && d.managedByHoSo && !d.appliedAt && d.effectiveDate > u.today())), onClick: d => changeDecision(d, 'huy') }
@@ -576,7 +652,10 @@
   }
 
   /* ========== EMPLOYEE DETAIL & WORK TIMELINE ========== */
-  function fieldInfo(label, value) { return `<div class="detail-field"><label>${esc(label)}</label><div>${esc(value || '—')}</div></div>`; }
+  function fieldInfo(label, value) {
+    const body = value === PAY_MASK ? payMaskHTML() : esc(value || '—');
+    return `<div class="detail-field"><label>${esc(label)}</label><div>${body}</div></div>`;
+  }
 
   const timelineKindTone = {
     'khen-thuong': 'green',
@@ -655,7 +734,7 @@
       const metas = [];
       if (reasonText && reasonText !== '—' && !u.fold(summary).includes(u.fold(reasonText))) metas.push(reasonText);
       if (['khen-thuong', 'ky-luat'].includes(d.kind) && Number(d.amount) > 0) {
-        metas.push(`Mức áp dụng: ${canSeeSalary(e.id) ? u.money(d.amount) : '••••••'}`);
+        metas.push(`Mức áp dụng: ${canSeePay(e.id) ? u.money(d.amount) : PAY_MASK}`);
       }
       if (d.status === 'da-duyet' && !d.appliedAt && d.managedByHoSo && d.effectiveDate > u.today()) {
         metas.push('Đã duyệt · Chờ ngày hiệu lực');
@@ -721,15 +800,15 @@
       const diffParts = [];
       if (isRenewal && prev) {
         if (prev.typeId && prev.typeId !== c.typeId) diffParts.push(`${name('loai_hop_dong', prev.typeId)} → ${typeLabel}`);
-        if (canSeeSalary(e.id) && Number(prev.baseSalary) > 0 && Number(c.baseSalary) > 0 && Number(prev.baseSalary) !== Number(c.baseSalary)) {
+        if (canSeePay(e.id) && Number(prev.baseSalary) > 0 && Number(c.baseSalary) > 0 && Number(prev.baseSalary) !== Number(c.baseSalary)) {
           diffParts.push(`Lương CB: ${u.money(prev.baseSalary)} → ${u.money(c.baseSalary)}`);
         }
       }
       const termText = `${u.date(c.startDate)} – ${c.endDate ? u.date(c.endDate) : 'Không xác định thời hạn'}`;
       const metas = [`Trạng thái: ${contractStatuses[cState] || cState}`];
       if (c.signedDate && c.signedDate !== c.startDate) metas.push(`Ngày ký: ${u.date(c.signedDate)}`);
-      if (canSeeSalary(e.id) && Number(c.baseSalary) > 0 && !diffParts.some(p => p.startsWith('Lương CB:'))) {
-        metas.push(`Lương CB: ${u.money(c.baseSalary)}`);
+      if (Number(c.baseSalary) > 0 && !diffParts.some(p => p.startsWith('Lương CB:'))) {
+        metas.push(`Lương CB: ${canSeePay(e.id) ? u.money(isDailyContract(c) ? (c.dailyRate ?? c.baseSalary) : c.baseSalary) : PAY_MASK}`);
       }
       items.push({
         id: `con:${c.id}:start`,
@@ -891,7 +970,7 @@
           </div>
           ${it.diffText ? `<div class="hs-tl-diff">${esc(it.diffText)}</div>` : ''}
           ${it.summary ? `<p class="hs-tl-summary">${esc(it.summary)}</p>` : ''}
-          ${(it.actorLabel || it.meta) ? `<div class="hs-tl-meta">${[it.actorLabel, it.meta].filter(Boolean).map(m => `<span>${esc(m)}</span>`).join('<span class="hs-tl-sep">·</span>')}</div>` : ''}
+          ${(it.actorLabel || it.meta) ? `<div class="hs-tl-meta">${[it.actorLabel, it.meta].filter(Boolean).map(m => `<span>${esc(m).split(PAY_MASK).join(payMaskHTML())}</span>`).join('<span class="hs-tl-sep">·</span>')}</div>` : ''}
         </div>
       </li>`).join('')}</ol>`;
       $$('[data-tl-ref-id]', listEl).forEach(btn => {
@@ -930,8 +1009,8 @@
         if (field.name === 'status') return employeeStatuses[row.status];
         if (['dob', 'cccdDate', 'startDate'].includes(field.name)) return u.date(row[field.name]);
         if (field.name === 'leaveQuota') return `${u.number(row.leaveQuota)} ngày`;
-        if (field.name === 'insuranceSalary') return !canSeeSalary(row.id) ? '••••••' : Number(row.insuranceSalary) > 0 ? u.money(row.insuranceSalary) : 'Tự tính từ hợp đồng';
-        if (field.name === 'bankAccount' && !canSeeSalary(row.id)) return row.bankAccount ? '••••••' : '—';
+        if (field.name === 'insuranceSalary') return !canSeePay(row.id) ? PAY_MASK : Number(row.insuranceSalary) > 0 ? u.money(row.insuranceSalary) : 'Tự tính từ hợp đồng';
+        if (field.name === 'bankAccount' && !canSeePay(row.id)) return row.bankAccount ? PAY_MASK : '—';
         if (field.name === 'commit08') return row.commit08 ? 'Đã nộp cam kết' : 'Chưa có';
         if (field.name.endsWith('Id')) return Object.values(store.data.catalogs).flat().find(item => item.id === row[field.name])?.name || person(row[field.name])?.name;
         return undefined;
@@ -1040,9 +1119,9 @@
   const monthText = m => (/^\d{4}-\d{2}$/.test(m || '') ? `${m.slice(5)}/${m.slice(0, 4)}` : '—');
   const activeDependent = d => (d.from || '0000-00') <= thisMonth() && (!d.to || d.to >= thisMonth());
   function dependentsTab(e, container) {
-    const list = arr(e.dependents), rate = Number(H.bangLuong?.params?.()?.gtDependent || 6200000), active = list.filter(activeDependent).length, editable = session.isHR;
+    const list = arr(e.dependents), rate = Number(H.bangLuong?.params?.()?.gtDependent || 6200000), active = list.filter(activeDependent).length, editable = session.isHR, canPay = canSeePay(e.id);
     container.innerHTML = `<div class="hs-section-title"><h3>Người phụ thuộc</h3><div class="hs-tab-actions">${editable ? action('Thêm người phụ thuộc', 'add-dependent', true) : ''}</div></div>
-      <p class="info-banner">${active ? `Đang giảm trừ <strong>${active}</strong> người × ${esc(u.money(rate))} = <strong>${esc(u.money(active * rate))}</strong> mỗi tháng khi tính thuế TNCN.` : 'Chưa có người phụ thuộc đang được giảm trừ gia cảnh.'} Giảm trừ chỉ áp dụng trong khoảng tháng đã đăng ký.</p><div data-hs-dep-table></div>`;
+      <p class="info-banner">${active ? (canPay ? `Đang giảm trừ <strong>${active}</strong> người × ${esc(u.money(rate))} = <strong>${esc(u.money(active * rate))}</strong> mỗi tháng khi tính thuế TNCN.` : `Đang giảm trừ <strong>${active}</strong> người (mức giảm trừ thuế: ${payMaskHTML()}).`) : 'Chưa có người phụ thuộc đang được giảm trừ gia cảnh.'} Giảm trừ chỉ áp dụng trong khoảng tháng đã đăng ký.</p><div data-hs-dep-table></div>`;
     ui.dataTable($('[data-hs-dep-table]', container), {
       rows: () => arr(person(e.id)?.dependents),
       filename: 'aceo-nguoi-phu-thuoc.csv', selectable: false,
@@ -1128,12 +1207,12 @@
     });
   }
   function appendixPrintHTML(c, a, kind = 'phu-luc') {
-    const e = person(c.employeeId), daily = isDailyContract(c), pay = canSeeSalary(e.id);
-    const money = v => (pay ? esc(u.money(v)) : '••••••');
-    const allowances = arr(a.allowances).map(x => `${esc(name('loai_phu_cap', x.typeId))}: ${money(x.amount)}`).join('; ') || 'Không có';
+    const e = person(c.employeeId), daily = isDailyContract(c), pay = canSeePay(e.id);
+    const money = v => (pay ? esc(u.money(v)) : payMaskHTML());
+    const allowances = pay ? (arr(a.allowances).map(x => `${esc(name('loai_phu_cap', x.typeId))}: ${esc(u.money(x.amount))}`).join('; ') || 'Không có') : payMaskHTML();
     const head = `<p style="text-align:center">CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM<br><strong>Độc lập – Tự do – Hạnh phúc</strong></p>`;
-    if (kind === 'quyet-dinh') return `<article class="hs-print">${head}<h1 style="text-align:center">QUYẾT ĐỊNH</h1><p style="text-align:center">Về việc điều chỉnh lương<br>Số: QĐ-${esc(a.code)}</p><p><strong>GIÁM ĐỐC ${esc(String(store.data.company.name).toLocaleUpperCase('vi-VN'))}</strong></p><p>Căn cứ Bộ luật Lao động 2019; căn cứ hợp đồng lao động số ${esc(c.code)} và phụ lục số ${esc(a.code)};</p><p><strong>QUYẾT ĐỊNH:</strong></p><p>Điều 1. Điều chỉnh ${daily ? 'đơn giá tiền lương ngày' : 'mức lương cơ bản'} của ông/bà <strong>${esc(e.name)}</strong> (mã ${esc(e.code)}), ${esc(name('vi_tri_cong_viec', e.positionId))}, ${esc(name('phong_ban', e.departmentId))} thành <strong>${money(daily ? a.dailyRate : a.baseSalary)}${daily ? '/ngày' : '/tháng'}</strong>; phụ cấp: ${allowances}.</p><p>Điều 2. Quyết định có hiệu lực từ ngày ${esc(u.date(a.effectiveDate))}.${a.note ? ` ${esc(a.note)}` : ''}</p><p>Điều 3. Phòng Hành chính – Nhân sự, Phòng Tài chính – Kế toán và ông/bà có tên tại Điều 1 chịu trách nhiệm thi hành.</p><p style="text-align:right">Ngày ${esc(u.date(a.signedDate))}<br><strong>GIÁM ĐỐC</strong></p></article>`;
-    return `<article class="hs-print">${head}<h1 style="text-align:center">PHỤ LỤC HỢP ĐỒNG LAO ĐỘNG</h1><p style="text-align:center">Số: ${esc(a.code)}<br>Kèm theo hợp đồng lao động số ${esc(c.code)}</p><p><strong>Bên sử dụng lao động:</strong> ${esc(store.data.company.name)}</p><p><strong>Người lao động:</strong> ${esc(e.name)} · Mã ${esc(e.code)} · CCCD ${esc(e.cccd || 'chưa cập nhật')}</p><p>Hai bên thoả thuận sửa đổi nội dung tiền lương của hợp đồng như sau:</p><p>1. ${daily ? 'Đơn giá tiền lương ngày' : 'Mức lương cơ bản'}: <strong>${money(daily ? a.dailyRate : a.baseSalary)}${daily ? '/ngày' : '/tháng'}</strong>${a.gradeId ? ` (ngạch bậc ${esc(name('ngach_bac_luong', a.gradeId))})` : ''}.</p><p>2. Phụ cấp: ${allowances}.</p><p>3. Thời điểm áp dụng: từ ngày <strong>${esc(u.date(a.effectiveDate))}</strong>. Các nội dung khác của hợp đồng giữ nguyên.</p>${a.note ? `<p>Ghi chú: ${esc(a.note)}</p>` : ''}<p>Phụ lục là bộ phận không tách rời của hợp đồng lao động, lập thành 02 bản có giá trị như nhau, mỗi bên giữ 01 bản.</p><table style="width:100%;margin-top:28px;text-align:center"><tr><td><strong>NGƯỜI LAO ĐỘNG</strong></td><td><strong>NGƯỜI SỬ DỤNG LAO ĐỘNG</strong><br>Ngày ${esc(u.date(a.signedDate))}</td></tr></table></article>`;
+    if (kind === 'quyet-dinh') return `<article class="hs-print">${head}<h1 style="text-align:center">QUYẾT ĐỊNH</h1><p style="text-align:center">Về việc điều chỉnh lương<br>Số: QĐ-${esc(a.code)}</p><p><strong>GIÁM ĐỐC ${esc(String(store.data.company.name).toLocaleUpperCase('vi-VN'))}</strong></p><p>Căn cứ Bộ luật Lao động 2019; căn cứ hợp đồng lao động số ${esc(c.code)} và phụ lục số ${esc(a.code)};</p><p><strong>QUYẾT ĐỊNH:</strong></p><p>Điều 1. Điều chỉnh ${daily ? 'đơn giá tiền lương ngày' : 'mức lương cơ bản'} của ông/bà <strong>${esc(e.name)}</strong> (mã ${esc(e.code)}), ${esc(name('vi_tri_cong_viec', e.positionId))}, ${esc(name('phong_ban', e.departmentId))} thành <strong>${money(daily ? a.dailyRate : a.baseSalary)}${pay ? (daily ? '/ngày' : '/tháng') : ''}</strong>; phụ cấp: ${allowances}.</p><p>Điều 2. Quyết định có hiệu lực từ ngày ${esc(u.date(a.effectiveDate))}.${a.note ? ` ${esc(a.note)}` : ''}</p><p>Điều 3. Phòng Hành chính – Nhân sự, Phòng Tài chính – Kế toán và ông/bà có tên tại Điều 1 chịu trách nhiệm thi hành.</p><p style="text-align:right">Ngày ${esc(u.date(a.signedDate))}<br><strong>GIÁM ĐỐC</strong></p></article>`;
+    return `<article class="hs-print">${head}<h1 style="text-align:center">PHỤ LỤC HỢP ĐỒNG LAO ĐỘNG</h1><p style="text-align:center">Số: ${esc(a.code)}<br>Kèm theo hợp đồng lao động số ${esc(c.code)}</p><p><strong>Bên sử dụng lao động:</strong> ${esc(store.data.company.name)}</p><p><strong>Người lao động:</strong> ${esc(e.name)} · Mã ${esc(e.code)} · CCCD ${esc(e.cccd || 'chưa cập nhật')}</p><p>Hai bên thoả thuận sửa đổi nội dung tiền lương của hợp đồng như sau:</p><p>1. ${daily ? 'Đơn giá tiền lương ngày' : 'Mức lương cơ bản'}: <strong>${money(daily ? a.dailyRate : a.baseSalary)}${pay ? (daily ? '/ngày' : '/tháng') : ''}</strong>${pay && a.gradeId ? ` (ngạch bậc ${esc(name('ngach_bac_luong', a.gradeId))})` : ''}.</p><p>2. Phụ cấp: ${allowances}.</p><p>3. Thời điểm áp dụng: từ ngày <strong>${esc(u.date(a.effectiveDate))}</strong>. Các nội dung khác của hợp đồng giữ nguyên.</p>${a.note ? `<p>Ghi chú: ${esc(a.note)}</p>` : ''}<p>Phụ lục là bộ phận không tách rời của hợp đồng lao động, lập thành 02 bản có giá trị như nhau, mỗi bên giữ 01 bản.</p><table style="width:100%;margin-top:28px;text-align:center"><tr><td><strong>NGƯỜI LAO ĐỘNG</strong></td><td><strong>NGƯỜI SỬ DỤNG LAO ĐỘNG</strong><br>Ngày ${esc(u.date(a.signedDate))}</td></tr></table></article>`;
   }
   function appendixFiles(c, a, includeHTML = true) {
     const base = { date: a.signedDate || a.effectiveDate, size: '96 KB (mô phỏng)', kind: 'html' };
@@ -1149,14 +1228,16 @@
 
   /* ========== CONTRACTS ========== */
   function contractColumns() {
-    const amount = (c, value) => (canSeeSalary(c.employeeId) ? u.money(value) : '••••••');
+    const amount = (c, value) => (canSeePay(c.employeeId) ? u.money(value) : PAY_MASK);
+    const amountRender = (c, value) => (canSeePay(c.employeeId) ? esc(u.money(value)) : payMaskHTML());
+    const showMoneyCol = rows => (rows.length ? rows.some(c => canSeePay(c.employeeId)) : canSeeAnySalary());
     return [
       { key: 'code', label: 'Số HĐ', render: c => `<span style="color:var(--aceo-brand);font-weight:500">${esc(c.code)}</span>` },
       { key: 'employeeId', label: 'Nhân sự', value: c => person(c.employeeId)?.name, render: c => `<div class="cell-person">${ui.avatar(c.employeeId)}<span>${esc(person(c.employeeId)?.name)}<small>${esc(name('phong_ban', person(c.employeeId)?.departmentId))}</small></span></div>` },
       { key: 'typeId', label: 'Loại HĐ', value: c => name('loai_hop_dong', c.typeId) },
       { key: 'term', label: 'Từ – Đến', value: c => `${u.date(c.startDate)} – ${c.endDate ? u.date(c.endDate) : 'Không xác định'}` },
-      { key: 'baseSalary', label: 'Lương cơ bản', value: c => amount(c, c.baseSalary) },
-      { key: 'allowances', label: 'Phụ cấp', value: c => amount(c, arr(c.allowances).reduce((sum, a) => sum + Number(a.amount || 0), 0)) },
+      { key: 'baseSalary', label: 'Lương cơ bản', visible: showMoneyCol, value: c => amount(c, isDailyContract(c) ? (c.dailyRate ?? c.baseSalary) : c.baseSalary), render: c => amountRender(c, isDailyContract(c) ? (c.dailyRate ?? c.baseSalary) : c.baseSalary) },
+      { key: 'allowances', label: 'Phụ cấp', visible: showMoneyCol, value: c => amount(c, arr(c.allowances).reduce((sum, a) => sum + Number(a.amount || 0), 0)), render: c => amountRender(c, arr(c.allowances).reduce((sum, a) => sum + Number(a.amount || 0), 0)) },
       { key: 'status', label: 'Trạng thái', value: c => contractStatuses[contractState(c)], render: c => ui.badge(contractState(c), contractStatuses[contractState(c)]) },
       { key: 'warning', label: 'Cảnh báo', value: c => (expiring(c, Number(settings('contract').expiryDays)) ? `Còn ${u.diffDays(c.endDate, u.today())} ngày` : ''), render: c => (expiring(c, Number(settings('contract').expiryDays)) ? `<span class="hs-warning">Còn ${u.diffDays(c.endDate, u.today())} ngày</span>` : '') }
     ];
@@ -1165,7 +1246,8 @@
   function contractTable(container, employeeId) {
     const current = employeeId ? currentContract(person(employeeId)) : null;
     const canRenew = renewableContract(current);
-    container.innerHTML = (employeeId && session.isHR ? `<div class="hs-section-title"><h3>Hợp đồng lao động</h3><div class="hs-tab-actions">${canRenew ? action('Gia hạn hợp đồng', 'renew-contract') : ''}${action('Tạo hợp đồng', 'create-contract', true)}</div></div>` : '') + '<div data-hs-contract-table></div>';
+    const canCreate = employeeId && session.isHR && canSeeSalary(employeeId);
+    container.innerHTML = (canCreate ? `<div class="hs-section-title"><h3>Hợp đồng lao động</h3><div class="hs-tab-actions">${canRenew ? action('Gia hạn hợp đồng', 'renew-contract') : ''}${action('Tạo hợp đồng', 'create-contract', true)}</div></div>` : '') + '<div data-hs-contract-table></div>';
     const table = ui.dataTable($('[data-hs-contract-table]', container), {
       rows: () => store.list('contracts').filter(c => (!employeeId || c.employeeId === employeeId) && canSeeEmployee(person(c.employeeId))),
       columns: employeeId ? contractColumns().filter(c => c.key !== 'employeeId') : contractColumns(),
@@ -1179,7 +1261,7 @@
       ],
       onRow: c => contractDetail(c.id)
     });
-    if (employeeId && session.isHR) $('[data-hs-create-contract]', container).onclick = () => contractForm(null, employeeId);
+    if (canCreate) $('[data-hs-create-contract]', container).onclick = () => contractForm(null, employeeId);
     if (canRenew) $('[data-hs-renew-contract]', container).onclick = () => contractForm(null, employeeId, current);
     return table;
   }
@@ -1213,6 +1295,7 @@
         if (!code) return { error: 'Thiếu số hợp đồng' };
         if (seen.has(u.fold(code))) return { error: `Trùng số hợp đồng ${code} trong file` };
         if (!emp) return { error: `Không tìm thấy nhân sự ${raw.employeeCode}` };
+        if (!canSeeSalary(emp.id)) return { error: `Không có quyền lương trong phòng ban của ${emp.code}` };
         if (!type) return { error: `Không tìm thấy loại HĐ ${raw.typeCode}` };
         const startDate = validDate(raw.startDate) ? raw.startDate : u.today();
         const signedDate = validDate(raw.signedDate) ? raw.signedDate : startDate;
@@ -1304,7 +1387,8 @@
   function contractForm(record, employeeId, renewFrom, popup = null, onBack = null) {
     if (!session.isHR) return fail('Cần quyền HR.');
     if (record && (!canSeeSalary(record.employeeId) || record.status === 'cham-dut' || contractState(record) === 'het-han' || (record.status === 'hieu-luc' && !settings('contract').editActive))) return fail('Không thể sửa hợp đồng này theo quyền lương / cài đặt hiện tại.');
-    if (renewFrom && (!renewFrom.endDate || renewFrom.renewedContractId || renewFrom.status === 'cham-dut' || renewFrom.status === 'nhap')) return fail('Hợp đồng không đủ điều kiện gia hạn hoặc đã được gia hạn.');
+    if (employeeId && !canSeeSalary(employeeId)) return fail('Không có quyền lương trong phòng ban này.');
+    if (renewFrom && (!canSeeSalary(renewFrom.employeeId) || !renewFrom.endDate || renewFrom.renewedContractId || renewFrom.status === 'cham-dut' || renewFrom.status === 'nhap')) return fail('Hợp đồng không đủ điều kiện gia hạn hoặc bạn không có quyền lương.');
     if (record && !popup) return contractDetail(record.id, null, true);
     const s = settings('contract'), source = record || renewFrom;
     const values = source ? clone(source) : { employeeId: employeeId || '', startDate: u.today(), signedDate: u.today(), status: 'nhap', baseSalary: 0, allowances: [] };
@@ -1362,17 +1446,17 @@
   function contractDetail(id, existingView = null, edit = false) {
     const c = store.get('contracts', id);
     if (!c || !canSeeEmployee(person(c.employeeId))) return fail('Không có quyền xem hợp đồng.');
-    const canPay = canSeeSalary(c.employeeId), state = contractState(c);
-    const editable = session.isHR && canPay && (c.status === 'nhap' || (state === 'hieu-luc' && settings('contract').editActive));
-    const renewable = session.isHR && canPay && c.endDate && !c.renewedContractId && !['nhap', 'cham-dut'].includes(state);
+    const canPay = canSeePay(c.employeeId), canManagePay = session.isHR && canSeeSalary(c.employeeId), state = contractState(c);
+    const editable = canManagePay && (c.status === 'nhap' || (state === 'hieu-luc' && settings('contract').editActive));
+    const renewable = canManagePay && c.endDate && !c.renewedContractId && !['nhap', 'cham-dut'].includes(state);
     const view = existingView || newChildPopup();
     view.setTitle('THÔNG TIN HỢP ĐỒNG LAO ĐỘNG', c.code, ui.badge(state, contractStatuses[state]));
     view.setNav(null); view.setShortcuts({}); setRecordBack(view);
-    view.setFooter('', action('Đóng', 'close') + (editable ? action('Sửa', 'edit') : '') + (renewable ? action('Gia hạn', 'renew', true) : '') + (session.isHR && canPay && state === 'hieu-luc' ? action('Phụ lục lương', 'appendix') : '') + (session.isHR && state === 'hieu-luc' ? action('Chấm dứt', 'terminate') : '') + action('Xem bản in', 'print'));
+    view.setFooter('', action('Đóng', 'close') + (editable ? action('Sửa', 'edit') : '') + (renewable ? action('Gia hạn', 'renew', true) : '') + (canManagePay && state === 'hieu-luc' ? action('Phụ lục lương', 'appendix') : '') + (session.isHR && state === 'hieu-luc' ? action('Chấm dứt', 'terminate') : '') + action('Xem bản in', 'print'));
     view.body.innerHTML = `<div class="detail-summary"><div class="cell-person">${ui.avatar(c.employeeId, true)}<strong>${esc(person(c.employeeId)?.name)}</strong></div>${ui.badge(state, contractStatuses[state])}</div><div class="detail-grid">${[
       ['Loại hợp đồng', name('loai_hop_dong', c.typeId)], ['Ngày ký', u.date(c.signedDate)], ['Từ ngày', u.date(c.startDate)], ['Đến ngày', c.endDate ? u.date(c.endDate) : 'Không xác định thời hạn'],
-      ['Hình thức lương', name('hinh_thuc_luong', c.salaryFormId)], ['Ngạch bậc lương', canPay ? name('ngach_bac_luong', c.gradeId) : '••••••'], [isDailyContract(c) ? 'Đơn giá ngày (công nhật)' : 'Lương cơ bản', canPay ? u.money(isDailyContract(c) ? (c.dailyRate ?? c.baseSalary) : c.baseSalary) : '••••••'],
-      ['Phụ cấp', canPay ? arr(c.allowances).map(a => `${name('loai_phu_cap', a.typeId)}: ${u.money(a.amount)}`).join('; ') || 'Không có' : '••••••'],
+      ['Hình thức lương', name('hinh_thuc_luong', c.salaryFormId)], ['Ngạch bậc lương', canPay ? name('ngach_bac_luong', c.gradeId) : PAY_MASK], [isDailyContract(c) ? 'Đơn giá ngày (công nhật)' : 'Lương cơ bản', canPay ? u.money(isDailyContract(c) ? (c.dailyRate ?? c.baseSalary) : c.baseSalary) : PAY_MASK],
+      ['Phụ cấp', canPay ? arr(c.allowances).map(a => `${name('loai_phu_cap', a.typeId)}: ${u.money(a.amount)}`).join('; ') || 'Không có' : PAY_MASK],
       ['HĐ nối tiếp', store.get('contracts', c.renewedContractId)?.code], ['Gia hạn từ', store.get('contracts', c.renewedFromId)?.code]
     ].map(([k, v]) => fieldInfo(k, v)).join('')}</div>${!canPay ? '<p class="info-banner">Lương và phụ cấp được ẩn theo phạm vi truy cập.</p>' : ''}${expiring(c, Number(settings('contract').expiryDays)) ? `<p class="info-banner warning">Hợp đồng còn ${u.diffDays(c.endDate, u.today())} ngày.</p>` : ''}`;
     $('[data-hs-close]', view.el).onclick = view.close;
@@ -1394,8 +1478,8 @@
   }
 
   function contractPrintHTML(c) {
-    const e = person(c.employeeId), pay = canSeeSalary(e.id);
-    return `<article class="hs-print"><p style="text-align:center">CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM<br><strong>Độc lập – Tự do – Hạnh phúc</strong></p><h1 style="text-align:center">HỢP ĐỒNG LAO ĐỘNG</h1><p style="text-align:center">Số: ${esc(c.code)}</p><p><strong>Bên sử dụng lao động:</strong> ${esc(store.data.company.name)}</p><p><strong>Người lao động:</strong> ${esc(e.name)} · Mã ${esc(e.code)}</p><p>CCCD: ${esc(e.cccd || 'Chưa cập nhật')}</p><p>Vị trí: ${esc(name('vi_tri_cong_viec', e.positionId))} · Phòng ban: ${esc(name('phong_ban', e.departmentId))}</p><p>Địa điểm làm việc: ${esc(name('noi_lam_viec', e.workplaceId))}</p><p>Loại hợp đồng: ${esc(name('loai_hop_dong', c.typeId))}</p><p>Thời hạn: ${u.date(c.startDate)} đến ${c.endDate ? u.date(c.endDate) : 'không xác định thời hạn'}.</p><p>Hình thức lương: ${esc(name('hinh_thuc_luong', c.salaryFormId))}.</p><p>Lương cơ bản: ${pay ? u.money(c.baseSalary) : '•••••• (ẩn theo phân quyền)'}</p><p>Phụ cấp: ${pay ? arr(c.allowances).map(a => `${esc(name('loai_phu_cap', a.typeId))}: ${u.money(a.amount)}`).join('; ') || 'Không có' : '•••••• (ẩn theo phân quyền)'}</p><p>Hai bên thực hiện công việc, thanh toán tiền lương và các quyền, nghĩa vụ theo nội dung đã thoả thuận.</p><p>Ngày ký: ${u.date(c.signedDate)}</p><div style="display:flex;justify-content:space-around;margin-top:40px"><strong>ĐẠI DIỆN CÔNG TY</strong><strong>NGƯỜI LAO ĐỘNG</strong></div><p style="margin-top:65px;color:#777">Mẫu minh hoạ phục vụ chạy thử ACEO HRM.</p></article>`;
+    const e = person(c.employeeId), pay = canSeePay(e.id), daily = isDailyContract(c);
+    return `<article class="hs-print"><p style="text-align:center">CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM<br><strong>Độc lập – Tự do – Hạnh phúc</strong></p><h1 style="text-align:center">HỢP ĐỒNG LAO ĐỘNG</h1><p style="text-align:center">Số: ${esc(c.code)}</p><p><strong>Bên sử dụng lao động:</strong> ${esc(store.data.company.name)}</p><p><strong>Người lao động:</strong> ${esc(e.name)} · Mã ${esc(e.code)}</p><p>CCCD: ${esc(e.cccd || 'Chưa cập nhật')}</p><p>Vị trí: ${esc(name('vi_tri_cong_viec', e.positionId))} · Phòng ban: ${esc(name('phong_ban', e.departmentId))}</p><p>Địa điểm làm việc: ${esc(name('noi_lam_viec', e.workplaceId))}</p><p>Loại hợp đồng: ${esc(name('loai_hop_dong', c.typeId))}</p><p>Thời hạn: ${u.date(c.startDate)} đến ${c.endDate ? u.date(c.endDate) : 'không xác định thời hạn'}.</p><p>Hình thức lương: ${esc(name('hinh_thuc_luong', c.salaryFormId))}.</p><p>${daily ? 'Đơn giá ngày (công nhật)' : 'Lương cơ bản'}: ${pay ? esc(u.money(daily ? (c.dailyRate ?? c.baseSalary) : c.baseSalary)) : payMaskHTML()}</p><p>Phụ cấp: ${pay ? arr(c.allowances).map(a => `${esc(name('loai_phu_cap', a.typeId))}: ${esc(u.money(a.amount))}`).join('; ') || 'Không có' : payMaskHTML()}</p><p>Hai bên thực hiện công việc, thanh toán tiền lương và các quyền, nghĩa vụ theo nội dung đã thoả thuận.</p><p>Ngày ký: ${u.date(c.signedDate)}</p><div style="display:flex;justify-content:space-around;margin-top:40px"><strong>ĐẠI DIỆN CÔNG TY</strong><strong>NGƯỜI LAO ĐỘNG</strong></div><p style="margin-top:65px;color:#777">Mẫu minh hoạ phục vụ chạy thử ACEO HRM.</p></article>`;
   }
 
   function contractPrint(c) {
@@ -1418,8 +1502,8 @@
   }
 
   function decisionPrintHTML(d) {
-    const e = person(d.employeeId), canPay = canSeeSalary(d.employeeId);
-    return `<article class="hs-print"><p style="text-align:center">CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM<br><strong>Độc lập – Tự do – Hạnh phúc</strong></p><h1 style="text-align:center">QUYẾT ĐỊNH</h1><p style="text-align:center">Số: ${esc(d.code)}<br>Về việc: ${esc(kinds[d.kind]?.label)}</p><p><strong>${esc(store.data.company.name)}</strong></p><p>Căn cứ: ${esc(d.cf_can_cu_phap_ly || 'Điều lệ công ty và thẩm quyền quản lý nhân sự.')}</p><p>Căn cứ ${esc(name(kinds[d.kind]?.catalog || '', d.reasonId || d.formId))} và tình hình thực tế của công ty.</p><h2>QUYẾT ĐỊNH</h2><p><strong>Điều 1.</strong> ${esc(kinds[d.kind]?.label)} đối với ${esc(e?.name)} · Mã ${esc(e?.code)}.</p><p>${esc(d.content || 'Nội dung chưa cập nhật.').replace(/\n/g, '<br>')}</p>${d.toDepartmentId ? `<p>Phòng ban: ${esc(name('phong_ban', d.toDepartmentId))}</p>` : ''}${d.toTitleId ? `<p>Chức vụ: ${esc(name('chuc_vu', d.toTitleId))}</p>` : ''}${Number(d.amount) ? `<p>Mức áp dụng: ${canPay ? u.money(d.amount) : '•••••• (ẩn theo phân quyền)'}</p>` : ''}<p><strong>Điều 2.</strong> Quyết định có hiệu lực từ ngày ${u.date(d.effectiveDate)}.</p><p><strong>Điều 3.</strong> Các bộ phận liên quan và ông/bà ${esc(e?.name)} chịu trách nhiệm thi hành quyết định này.</p><p>Trạng thái: ${esc(({ nhap: 'Bản nháp', 'cho-duyet': 'Chờ duyệt', 'da-duyet': 'Đã duyệt', huy: 'Đã huỷ' })[d.status] || d.status)}</p><div style="text-align:right;margin-top:40px"><strong>NGƯỜI KÝ</strong><p style="margin-top:65px">${esc(person(d.signerId)?.name || 'Chưa cập nhật')}</p></div><p>Mẫu minh hoạ phục vụ chạy thử ACEO HRM.</p></article>`;
+    const e = person(d.employeeId), canPay = canSeePay(d.employeeId);
+    return `<article class="hs-print"><p style="text-align:center">CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM<br><strong>Độc lập – Tự do – Hạnh phúc</strong></p><h1 style="text-align:center">QUYẾT ĐỊNH</h1><p style="text-align:center">Số: ${esc(d.code)}<br>Về việc: ${esc(kinds[d.kind]?.label)}</p><p><strong>${esc(store.data.company.name)}</strong></p><p>Căn cứ: ${esc(d.cf_can_cu_phap_ly || 'Điều lệ công ty và thẩm quyền quản lý nhân sự.')}</p><p>Căn cứ ${esc(name(kinds[d.kind]?.catalog || '', d.reasonId || d.formId))} và tình hình thực tế của công ty.</p><h2>QUYẾT ĐỊNH</h2><p><strong>Điều 1.</strong> ${esc(kinds[d.kind]?.label)} đối với ${esc(e?.name)} · Mã ${esc(e?.code)}.</p><p>${esc(d.content || 'Nội dung chưa cập nhật.').replace(/\n/g, '<br>')}</p>${d.toDepartmentId ? `<p>Phòng ban: ${esc(name('phong_ban', d.toDepartmentId))}</p>` : ''}${d.toTitleId ? `<p>Chức vụ: ${esc(name('chuc_vu', d.toTitleId))}</p>` : ''}${Number(d.amount) ? `<p>Mức áp dụng: ${canPay ? esc(u.money(d.amount)) : payMaskHTML()}</p>` : ''}<p><strong>Điều 2.</strong> Quyết định có hiệu lực từ ngày ${u.date(d.effectiveDate)}.</p><p><strong>Điều 3.</strong> Các bộ phận liên quan và ông/bà ${esc(e?.name)} chịu trách nhiệm thi hành quyết định này.</p><p>Trạng thái: ${esc(({ nhap: 'Bản nháp', 'cho-duyet': 'Chờ duyệt', 'da-duyet': 'Đã duyệt', huy: 'Đã huỷ' })[d.status] || d.status)}</p><div style="text-align:right;margin-top:40px"><strong>NGƯỜI KÝ</strong><p style="margin-top:65px">${esc(person(d.signerId)?.name || 'Chưa cập nhật')}</p></div><p>Mẫu minh hoạ phục vụ chạy thử ACEO HRM.</p></article>`;
   }
 
   function employeeFileGroups(e, includeHTML = true) {
@@ -1448,12 +1532,14 @@
   function decisionForm(kind, record, employeeId, offboarding = false, popup = null, onBack = null) {
     if (!session.isHR || !kinds[kind]) return fail('Cần quyền HR và loại quyết định hợp lệ.');
     if (record && record.status !== 'nhap') return fail('Chỉ được sửa quyết định nháp.');
-    if (record && !popup) return decisionDetail(record.id, null, true);
     const reward = ['khen-thuong', 'ky-luat'].includes(kind), k = kinds[kind], s = settings('decision');
+    if (record && reward && Number(record.amount) > 0 && !canSeeSalary(record.employeeId)) return fail('Không có quyền lương để sửa quyết định có số tiền.');
+    if (record && !popup) return decisionDetail(record.id, null, true);
     const initialEmployee = employeeId || record?.employeeId;
+    const allowMoney = initialEmployee ? canSeeSalary(initialEmployee) : canSeeAnySalary();
     const values = record || { code: nextCode('decisions', s[`prefix_${kind}`], 3, true), employeeId: initialEmployee || '', effectiveDate: u.today(), signerId: s.defaultSigner || '', amount: 0, fromDepartmentId: person(initialEmployee)?.departmentId || '', content: offboarding ? 'Chấm dứt hợp đồng lao động và thực hiện bàn giao theo quy trình.' : '' };
     const baseFields = [
-      { name: 'employeeId', label: 'Nhân sự', type: 'employee', employeeFilter: canSeeEmployee, required: true, disabled: !!record || !!employeeId }, { name: 'code', label: 'Số quyết định', required: true },
+      { name: 'employeeId', label: 'Nhân sự', type: 'employee', employeeFilter: e => canSeeEmployee(e) && (!reward || canSeeSalary(e.id)), required: true, disabled: !!record || !!employeeId }, { name: 'code', label: 'Số quyết định', required: true },
       selectField('reasonId', reward ? 'Hình thức' : 'Lý do', k.catalog, true),
       { name: 'effectiveDate', label: 'Ngày hiệu lực', type: 'date', required: true },
       { name: 'signerId', label: 'Người ký', type: 'select', options: employeeOptions(), required: true }
@@ -1461,15 +1547,17 @@
     if (kind === 'dieu-chuyen') baseFields.push(selectField('fromDepartmentId', 'Phòng ban hiện tại', 'phong_ban'), selectField('toDepartmentId', 'Phòng ban mới', 'phong_ban', true));
     if (['bo-nhiem', 'mien-nhiem'].includes(kind)) baseFields.push(selectField('toTitleId', 'Chức vụ sau quyết định', 'chuc_vu', true));
     if (kind === 'tiep-nhan') baseFields.push(selectField('toDepartmentId', 'Phòng ban tiếp nhận', 'phong_ban'), selectField('toTitleId', 'Chức vụ tiếp nhận', 'chuc_vu'));
-    if (reward) baseFields.push({ name: 'amount', label: 'Số tiền (VNĐ)', type: 'money', min: 0, required: true });
+    if (reward && allowMoney) baseFields.push({ name: 'amount', label: 'Số tiền (VNĐ)', type: 'money', min: 0, required: true });
     if (offboarding) baseFields.push(selectField('procedureId', 'Thủ tục thôi việc', 'thu_tuc_thoi_viec', true));
     baseFields.push({ name: 'content', label: 'Nội dung', type: 'textarea', full: true, required: true });
-    const fields = H.fieldConfig?.resolveForm ? H.fieldConfig.resolveForm('decision', baseFields, { kind }) : baseFields;
+    const fields = (H.fieldConfig?.resolveForm ? H.fieldConfig.resolveForm('decision', baseFields, { kind, employeeId: initialEmployee || '' }) : baseFields)
+      .filter(f => allowMoney || f.type !== 'money');
     if (!record && !employeeId) { const i = fields.findIndex(f => f.name === 'employeeId'); if (i > 0) fields.unshift(fields.splice(i, 1)[0]); }
     const dialog = formDialog(record ? `Sửa quyết định ${k.label}` : `Tạo quyết định ${k.label}`, fields, { ...values, procedureId: values.procedureId || cat('thu_tuc_thoi_viec').find(r => r.active !== false)?.id }, (v, errors, view) => {
       v = { ...clone(values), ...v };
       v.kind = kind; v.code = v.code.trim();
       if (record || employeeId) v.employeeId = record?.employeeId || employeeId;
+      if (reward && Number(v.amount) > 0 && !canSeeSalary(v.employeeId)) errors.amount = 'Không có quyền lương trong phòng ban này.';
       if (kind === 'dieu-chuyen') v.fromDepartmentId = person(v.employeeId)?.departmentId;
       if (reward) v.formId = v.reasonId;
       Object.assign(errors, decisionValidation(v));
@@ -1569,6 +1657,7 @@
         if (!code) return { error: 'Thiếu số quyết định' };
         if (seen.has(u.fold(code)) || store.list('decisions').some(d => u.fold(d.code) === u.fold(code))) return { error: `Số quyết định ${code} đã tồn tại` };
         const rec = { code, kind, employeeId: empObj?.id || '', reasonId: rs?.id || '', effectiveDate: validDate(raw.effectiveDate) ? raw.effectiveDate : u.today(), signerId: signerObj?.id || '', amount: Number(String(raw.amount || 0).replace(/[^\d]/g, '')), content: raw.content || '', status: 'nhap', history: [{ at: new Date().toISOString(), by: session.employeeId, action: 'Import CSV' }] };
+        if (['khen-thuong', 'ky-luat'].includes(kind) && rec.amount > 0 && empObj && !canSeeSalary(empObj.id)) return { error: `Không có quyền lương trong phòng ban của ${empObj.code}` };
         const errs = decisionValidation(rec);
         if (Object.keys(errs).length) return { error: Object.values(errs)[0] };
         seen.add(u.fold(code));
@@ -1634,7 +1723,7 @@
   function decisionDetail(id, existingView = null, edit = false) {
     const d = store.get('decisions', id);
     if (!d || !canSeeEmployee(person(d.employeeId))) return fail('Không có quyền xem quyết định.');
-    const editable = session.isHR && d.status === 'nhap';
+    const editable = session.isHR && d.status === 'nhap' && (!(['khen-thuong', 'ky-luat'].includes(d.kind) && Number(d.amount) > 0) || canSeeSalary(d.employeeId));
     const awaitingDate = d.status === 'da-duyet' && !d.appliedAt && !!d.managedByHoSo;
     const actions = session.isHR ? (editable ? action('Sửa', 'edit') + action('Gửi duyệt', 'send', true) + (!settings('decision').requireApproval ? action('Phát hành', 'approve') : '') : d.status === 'cho-duyet' ? action('Duyệt', 'approve', true) : '') + (['nhap', 'cho-duyet'].includes(d.status) || awaitingDate ? action('Huỷ', 'cancel') : '') : '';
     const view = existingView || newChildPopup();
@@ -1643,7 +1732,7 @@
     view.setFooter('', action('Đóng', 'close') + actions);
     view.body.innerHTML = `<div class="detail-summary"><div class="cell-person">${ui.avatar(d.employeeId, true)}<strong>${esc(person(d.employeeId)?.name)}</strong></div>${ui.badge(d.status)}</div><div class="detail-grid">${[
       ['Loại quyết định', kinds[d.kind]?.label], ['Lý do / Hình thức', name(kinds[d.kind]?.catalog || '', d.reasonId)], ['Ngày hiệu lực', u.date(d.effectiveDate)], ['Người ký', person(d.signerId)?.name],
-      ...(d.amount !== undefined ? [['Số tiền', canSeeSalary(d.employeeId) ? u.money(d.amount) : '••••••']] : []),
+      ...(d.amount !== undefined ? [['Số tiền', canSeePay(d.employeeId) ? u.money(d.amount) : PAY_MASK]] : []),
       ...(d.toDepartmentId ? [['Phòng ban mới', name('phong_ban', d.toDepartmentId)]] : []), ...(d.toTitleId ? [['Chức vụ mới', name('chuc_vu', d.toTitleId)]] : [])
     ].map(([k, v]) => fieldInfo(k, v)).join('')}</div><h3>Nội dung</h3><p class="hs-prewrap">${esc(d.content)}</p>${awaitingDate ? `<div class="info-banner">Đã duyệt; biến động được áp dụng từ ${u.date(d.effectiveDate)} khi ứng dụng đang mở hoặc được mở lại.</div>` : ''}<hr class="section-divider"><h3>Lịch sử xử lý</h3>${ui.timeline(d.history)}`;
     $('[data-hs-close]', view.el).onclick = view.close;
@@ -1996,7 +2085,7 @@
     if (!session.isHR) return denied();
     ui.main().innerHTML = `<section class="settings-card">
       <header class="settings-card-head">
-        <div><h2>Phân quyền lương theo phạm vi</h2><p class="setting-desc">Mỗi dòng cấp quyền xem lương cho một người hoặc vai trò trong các phòng ban đã chọn.</p></div>
+        <div><h2>Phân quyền lương theo phạm vi</h2><p class="setting-desc">Mỗi dòng cấp quyền xem lương cho một người hoặc vai trò trong các phòng ban đã chọn. Nhân viên luôn xem được lương của chính mình.</p></div>
         ${action('Thêm phạm vi', 'add-permission')}
       </header>
       <div style="padding:18px 24px">
@@ -2005,11 +2094,11 @@
       </div>
       <footer class="settings-card-foot">
         <button class="button primary btn-cap-nhat" type="button" data-hs-save-permissions>CẬP NHẬT</button>
-        <span class="muted small">Áp dụng cho bảng, CSV, bản in và chi tiết hợp đồng.</span>
+        <span class="muted small">Áp dụng cho Hồ sơ, Đơn từ, Bảng lương, CSV, bản in và tìm kiếm.</span>
       </footer>
     </section>`;
     const subjects = [...Object.entries(session.roleLabels).map(([key, label]) => ({ value: `role:${key}`, label: `Vai trò: ${label}` })), ...employeeOptions().map(o => ({ value: `person:${o.value}`, label: o.label }))];
-    let values = arr(store.setting('hoSo.salaryPermissions', [])).map(r => ({ ...r, subject: /^(role|person):/.test(r.subject) ? r.subject : `person:${r.subject}` })), forms = [];
+    let values = salaryPermissionRules().map(r => ({ ...r, subject: /^(role|person):/.test(r.subject) ? r.subject : `person:${r.subject}` })), forms = [];
     const read = () => forms.map(([subject, scope]) => ({ ...subject.values(), ...scope.values() }));
     function render() {
       const wrap = $('[data-hs-permissions]');
@@ -2049,7 +2138,7 @@
   const catalogLink = key => ({ label: labels[key], path: `ho-so/cai-dat/danh-muc/${key.replace(/_/g, '-')}` });
   const settingsLink = group => ({ label: `Quy tắc & mã ${{ employee: 'hồ sơ', contract: 'hợp đồng', decision: 'quyết định' }[group]}`, path: `ho-so/cai-dat/${group}` });
 
-  H.hoSo = { employeeActions, contractActions, decisionActions, employeeColumns, currentContract, employeeHasData, employeeExpanded, buildWorkTimeline, kinds, definitions, settings, ensureDefaults, canSeeEmployee, canSeeSalary, nextCode, contractEndDate, minimumSalary, checkMinimumSalary, validateContract, contractState, expiring, decisionValidation, transitionDecision, processDueDecisions, procedureSnapshot, startProcedure, employeeForm, employeeDetail, contractForm, contractDetail, decisionForm, decisionDetail };
+  H.hoSo = { employeeActions, contractActions, decisionActions, employeeColumns, currentContract, employeeHasData, employeeExpanded, buildWorkTimeline, kinds, definitions, settings, ensureDefaults, defaultSalaryPermissions, canSeeEmployee, canSeeSalary, canSeePay, nextCode, contractEndDate, minimumSalary, checkMinimumSalary, validateContract, contractState, expiring, decisionValidation, transitionDecision, processDueDecisions, procedureSnapshot, startProcedure, employeeForm, employeeDetail, contractForm, contractDetail, decisionForm, decisionDetail };
   ensureDefaults();
 
   H.registerModule({
