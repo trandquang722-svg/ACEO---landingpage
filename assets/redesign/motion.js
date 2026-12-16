@@ -15,22 +15,36 @@
     else fn();
   };
 
-  /* 1. Header: thêm is-scrolled khi cuộn > 10px */
+  /* 1. Header: thêm is-scrolled khi cuộn > 10px & thanh tiến trình cuộn mảnh */
   function initHeader() {
     const header = document.querySelector('.site-header');
-    if (!header) return;
+    let progressBar = null;
+    if (!reducedMotion) {
+      progressBar = document.createElement('div');
+      progressBar.className = 'scroll-progress';
+      progressBar.setAttribute('aria-hidden', 'true');
+      document.body.prepend(progressBar);
+    }
+    if (!header && !progressBar) return;
     let ticking = false;
     const sync = () => {
-      header.classList.toggle('is-scrolled', window.scrollY > 10);
+      if (header) header.classList.toggle('is-scrolled', window.scrollY > 10);
+      if (progressBar) {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        progressBar.style.setProperty('--scroll-progress', ratio.toFixed(4));
+      }
       ticking = false;
     };
-    sync();
-    window.addEventListener('scroll', () => {
+    const schedule = () => {
       if (!ticking) {
         ticking = true;
         requestAnimationFrame(sync);
       }
-    }, { passive: true });
+    };
+    sync();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
   }
 
   /* Mega menu: disclosure desktop và accordion trong panel mobile. */
@@ -241,26 +255,20 @@
     if (Object.hasOwn(roles, location.hash)) requestAnimationFrame(() => selectRole(location.hash));
   }
 
-  /* 2. Reveal khi cuộn (stagger 60ms trong từng khối) */
+  /* 2. Reveal khi cuộn (stagger 50ms trong từng khối, chạy một lần) */
   function initReveal() {
     const groupSelectors = [
       'main > section:not(.hero) .section-head',
+      '.hero-pillars',
+      '.pain-grid',
+      '.module-card-grid',
       '.value-strip',
       '.timeline-list',
       '.open-bento',
-      '.case-track',
-      '.implementation-grid',
-      '.hero-pillars',
-      '.pain-grid',
-      '.difference-grid',
-      '.module-group-grid',
-      '.module-card-grid',
-      '.hero-metrics',
       '.method-steps',
-      '.service-offers',
+      '.case-track',
       '.trust-grid',
       '.pricing-frame',
-      '.resource-grid',
       '.final-cta .container',
     ];
     const targets = [];
@@ -270,17 +278,18 @@
         const items = group.matches('.section-head, .final-cta .container')
           ? Array.from(group.children).filter((el) => !el.matches('script, style'))
           : Array.from(group.children);
+        const mod = group.matches('.module-card-grid') ? 3 : group.matches('.pain-grid, .open-bento') ? 2 : 5;
         items.forEach((el, idx) => {
           el.classList.add('reveal');
-          el.style.setProperty('--reveal-delay', `${(idx % 5) * 60}ms`);
+          el.style.setProperty('--reveal-delay', `${(idx % mod) * 50}ms`);
           targets.push(el);
         });
       });
     });
 
-    document.querySelectorAll('.timeline-art, .pricing-note, .b2b-flow').forEach((el) => {
+    document.querySelectorAll('.timeline-art, .pricing-note, .b2b-flow, .service-summary-bar').forEach((el) => {
       el.classList.add('reveal');
-      el.style.setProperty('--reveal-delay', '100ms');
+      el.style.setProperty('--reveal-delay', '80ms');
       targets.push(el);
     });
 
@@ -297,14 +306,14 @@
         el.classList.add('is-in');
         io.unobserve(el);
         const delay = parseInt(el.style.getPropertyValue('--reveal-delay'), 10) || 0;
-        setTimeout(() => el.style.setProperty('--reveal-delay', '0ms'), delay + 650);
+        setTimeout(() => el.style.setProperty('--reveal-delay', '0ms'), delay + 550);
       });
-    }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+    }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
 
     targets.forEach((el) => io.observe(el));
   }
 
-  /* 3. Hero hub: vòng tròn trung tâm hiện trước, nguồn & 15 ứng dụng lần lượt hiện */
+  /* 3. Hero hub: vòng tròn trung tâm hiện trước, nguồn & 15 ứng dụng lần lượt hiện + nghiêng rất nhẹ trên desktop */
   function initHero() {
     const hub = document.querySelector('.hero-hub');
     if (!hub) return;
@@ -320,6 +329,47 @@
     });
     pills.forEach((pill, i) => {
       setTimeout(() => pill.classList.add('is-in'), 160 + i * 32);
+    });
+
+    const desktopHover = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1024px)');
+    if (!desktopHover.matches) return;
+
+    hub.classList.add('is-tilt-ready');
+    let rafId = 0;
+    let nextTiltX = 0;
+    let nextTiltY = 0;
+    let nextPx = 0;
+    let nextPy = 0;
+
+    const applyTilt = () => {
+      rafId = 0;
+      hub.style.setProperty('--tilt-x', `${nextTiltX.toFixed(2)}deg`);
+      hub.style.setProperty('--tilt-y', `${nextTiltY.toFixed(2)}deg`);
+      hub.style.setProperty('--px', `${nextPx.toFixed(2)}px`);
+      hub.style.setProperty('--py', `${nextPy.toFixed(2)}px`);
+    };
+
+    hub.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse' || !desktopHover.matches) return;
+      const rect = hub.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+      nextTiltX = -ny * 2.4;
+      nextTiltY = nx * 3.0;
+      nextPx = nx * 4.5;
+      nextPy = ny * 3.0;
+      hub.classList.add('is-tilting');
+      if (!rafId) rafId = requestAnimationFrame(applyTilt);
+    }, { passive: true });
+
+    hub.addEventListener('pointerleave', () => {
+      nextTiltX = 0;
+      nextTiltY = 0;
+      nextPx = 0;
+      nextPy = 0;
+      hub.classList.remove('is-tilting');
+      if (!rafId) rafId = requestAnimationFrame(applyTilt);
     });
   }
 
@@ -582,51 +632,62 @@
     }, 5000);
   }
 
-  /* 7. Số đếm: 15, 10, 70.000 chạy từ 0 (vi-VN, giữ nguyên GB / đ) */
+  /* 7. Số đếm: chạy từ 0 tới giá trị gốc (vi-VN, giữ nguyên định dạng & hậu tố) */
   function initCounters() {
-    const strip = document.querySelector('.value-strip');
-    const nodes = Array.from(strip?.querySelectorAll('.value-fact > strong') || []);
-    if (!strip || !nodes.length) return;
+    const groups = [
+      { root: document.querySelector('.hero-pillars'), nodes: Array.from(document.querySelectorAll('.hero-pillars [data-count]')) },
+      { root: document.querySelector('.value-strip'), nodes: Array.from(document.querySelectorAll('.value-strip .value-fact > strong')) },
+    ].filter((g) => g.root && g.nodes.length);
 
-    const counters = nodes.map((strong) => {
-      const textNode = Array.from(strong.childNodes).find(
+    if (!groups.length) return;
+
+    const buildCounters = (nodes) => nodes.map((el) => {
+      const textNode = Array.from(el.childNodes).find(
         (n) => n.nodeType === Node.TEXT_NODE && /\d/.test(n.nodeValue || '')
       );
       if (!textNode) return null;
-      const raw = textNode.nodeValue;
-      const target = parseInt(raw.replace(/[^\d]/g, ''), 10);
+      const original = textNode.nodeValue;
+      const target = el.dataset.count ? parseInt(el.dataset.count, 10) : parseInt(original.replace(/[^\d]/g, ''), 10);
       if (Number.isNaN(target)) return null;
-      const trailingSpace = /\s+$/.exec(raw)?.[0] || '';
-      return { textNode, target, trailingSpace };
+      const pad = parseInt(el.dataset.pad || '0', 10) || 0;
+      const trailingSpace = /\s+$/.exec(original)?.[0] || '';
+      return { textNode, original, target, pad, trailingSpace };
     }).filter(Boolean);
 
-    if (!counters.length) return;
-
-    const run = () => {
+    const runGroup = (counters) => {
       const t0 = performance.now();
-      const duration = 1100;
+      const duration = 950;
       const step = (now) => {
         const p = Math.min(1, (now - t0) / duration);
+        if (p >= 1) {
+          counters.forEach(({ textNode, original }) => { textNode.nodeValue = original; });
+          return;
+        }
         const eased = easeOutCubic(p);
-        counters.forEach(({ textNode, target, trailingSpace }) => {
-          textNode.nodeValue = `${nfVI.format(Math.round(target * eased))}${trailingSpace}`;
+        counters.forEach(({ textNode, target, pad, trailingSpace }) => {
+          const val = Math.round(target * eased);
+          const formatted = pad > 0 ? String(val).padStart(pad, '0') : nfVI.format(val);
+          textNode.nodeValue = `${formatted}${trailingSpace}`;
         });
-        if (p < 1) requestAnimationFrame(step);
+        requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     };
 
-    if (!('IntersectionObserver' in window)) {
-      run();
-      return;
-    }
-
-    const io = new IntersectionObserver((entries) => {
-      if (!entries[0].isIntersecting) return;
-      io.disconnect();
-      run();
-    }, { threshold: 0.3 });
-    io.observe(strip);
+    groups.forEach(({ root: groupRoot, nodes }) => {
+      const counters = buildCounters(nodes);
+      if (!counters.length) return;
+      if (!('IntersectionObserver' in window)) {
+        runGroup(counters);
+        return;
+      }
+      const io = new IntersectionObserver((entries) => {
+        if (!entries[0].isIntersecting) return;
+        io.disconnect();
+        runGroup(counters);
+      }, { threshold: 0.25 });
+      io.observe(groupRoot);
+    });
   }
 
   /* 8. Băng chuyền câu chuyện: nút trái/phải + kéo chuột/vuốt */

@@ -9,7 +9,21 @@
   --dur-motion-slow: 620ms;
 }
 
-/* ---------- 1. Header sticky khi cuộn > 10px ---------- */
+/* ---------- 1. Header sticky & thanh tiến trình cuộn trên cùng ---------- */
+.js .scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 60;
+  pointer-events: none;
+  background: var(--g-sunrise);
+  transform-origin: left center;
+  transform: scaleX(var(--scroll-progress, 0));
+  will-change: transform;
+}
+
 .js .site-header {
   border-bottom: 1px solid transparent;
   transition:
@@ -31,10 +45,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .js .reveal {
     opacity: 0;
-    translate: 0 20px;
+    translate: 0 16px;
     transition:
-      opacity var(--dur-3, 600ms) var(--ease-out) var(--reveal-delay, 0ms),
-      translate var(--dur-3, 600ms) var(--ease-out) var(--reveal-delay, 0ms);
+      opacity 500ms var(--ease-out) var(--reveal-delay, 0ms),
+      translate 500ms var(--ease-out) var(--reveal-delay, 0ms);
   }
 
   .js .reveal.is-in {
@@ -43,8 +57,27 @@
   }
 }
 
-/* ---------- 3. Hero hub 15 ứng dụng & đường nối timeline ---------- */
+/* ---------- 3. Hero hub 15 ứng dụng, nghiêng nhẹ theo chuột & đường nối timeline ---------- */
 @media (prefers-reduced-motion: no-preference) {
+  .js .hero-hub.is-tilt-ready {
+    transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 280ms var(--ease-out);
+    will-change: transform;
+  }
+
+  .js .hero-hub.is-tilting {
+    transition-duration: 90ms;
+  }
+
+  .js .hero-hub.is-tilt-ready .hub-pills {
+    transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+    transition: transform 220ms var(--ease-out);
+  }
+
+  .js .hero-hub.is-tilt-ready .hub-sources {
+    transform: translate3d(calc(var(--px, 0px) * -.6), calc(var(--py, 0px) * -.6), 0);
+    transition: transform 220ms var(--ease-out);
+  }
   .js .hero-hub .hub-core {
     transition:
       opacity var(--dur-motion-mid) var(--ease-out),
@@ -275,7 +308,8 @@
 }
 
 /* ---------- 7. Số đếm (tabular-nums tránh rung ngang) ---------- */
-.js .value-fact > strong {
+.js .value-fact > strong,
+.js [data-count] {
   font-variant-numeric: tabular-nums;
 }
 
@@ -314,7 +348,7 @@
   pointer-events: none;
 }
 
-/* ---------- 9. Micro-hover nút, thẻ & ngăn kéo ---------- */
+/* ---------- 9. Micro-hover nút, vệt sáng CTA, thẻ & ngăn kéo ---------- */
 .js .button {
   transition:
     background-color var(--dur-motion-fast) var(--ease-out),
@@ -328,22 +362,66 @@
   translate: 0 -1px;
 }
 
-.js .case-card,
-.js .bento-card,
-.js .implementation-card,
-.js .resource-card {
-  transition:
-    opacity var(--dur-3, 600ms) var(--ease-out) var(--reveal-delay, 0ms),
-    translate var(--dur-2, 320ms) var(--ease-out) var(--reveal-delay, 0ms),
-    box-shadow var(--dur-2, 320ms) var(--ease-out);
+@media (prefers-reduced-motion: no-preference) {
+  .js .button.primary {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .js .button.primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, .32) 50%, transparent 78%);
+    transform: translateX(-130%) skewX(-18deg);
+    transition: transform 0ms;
+  }
+
+  .js .button.primary:hover::after,
+  .js .button.primary:focus-visible::after {
+    transform: translateX(130%) skewX(-18deg);
+    transition: transform 620ms var(--ease-out);
+  }
+
+  .js :is(.case-card, .bento-card, .insight-card, .hero-pillar, .trust-card),
+  .js #implementation .method-steps > li {
+    transition:
+      opacity 500ms var(--ease-out) var(--reveal-delay, 0ms),
+      translate 220ms var(--ease-out) var(--reveal-delay, 0ms),
+      border-color 220ms var(--ease-out),
+      box-shadow 220ms var(--ease-out);
+  }
+
+  .js :is(.insight-card .app-icon, .module-card .app-icon, .hero-pillar-key, .case-arrow),
+  .js #implementation .method-number {
+    transition: transform 220ms var(--ease-out);
+  }
 }
 
-.js .case-card:hover,
-.js .resource-card:hover,
-.js .implementation-card:hover {
-  translate: 0 -3px;
-  transition-delay: 0ms;
-  box-shadow: var(--shadow-card);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .js :is(.case-card, .bento-card, .insight-card, .hero-pillar):hover,
+  .js #implementation .method-steps > li:hover {
+    translate: 0 -3px;
+    transition-delay: 0ms;
+    border-color: color-mix(in srgb, var(--c-ember) 36%, var(--c-border));
+    box-shadow: var(--shadow-float);
+  }
+
+  .js .trust-card:hover {
+    border-color: color-mix(in srgb, var(--c-ember) 28%, var(--c-border));
+    box-shadow: var(--shadow-soft);
+  }
+
+  .js :is(.insight-card, .module-card):hover .app-icon,
+  .js .hero-pillar:hover .hero-pillar-key,
+  .js #implementation .method-steps > li:hover .method-number {
+    transform: translateY(-2px) scale(1.05);
+  }
+
+  .js .case-card:hover .case-arrow {
+    transform: translate(2px, -2px);
+  }
 }
 
 .js .workflow-drawer:target .drawer-panel {
@@ -398,41 +476,38 @@
     animation: none !important;
   }
 
+  .js .scroll-progress,
+  .js .button.primary::after {
+    display: none !important;
+  }
+
   .js .reveal,
   .js .flow-step.is-running {
+    opacity: 1 !important;
     translate: none !important;
     scale: none !important;
   }
 
+  .js .hero-hub,
   .js .hero-hub .hub-core,
+  .js .hero-hub .hub-pills,
+  .js .hero-hub .hub-sources,
   .js .hero-hub .hub-pill,
   .js .hero-hub .hub-source {
     transform: none !important;
   }
 
   .js .case-card:hover,
-  .js .resource-card:hover,
-  .js .implementation-card:hover,
+  .js .bento-card:hover,
+  .js .insight-card:hover,
+  .js .hero-pillar:hover,
+  .js #implementation .method-steps > li:hover,
   .js .button:hover {
     translate: none !important;
     transform: none !important;
   }
 }
 
-/* Các khối mới kế thừa reveal; không dịch chuyển bố cục khi hover. */
-@media (prefers-reduced-motion: no-preference) {
-  .js :is(.insight-card, .module-group-card, .trust-card) {
-    transition:
-      opacity var(--dur-3, 600ms) var(--ease-out) var(--reveal-delay, 0ms),
-      translate var(--dur-3, 600ms) var(--ease-out) var(--reveal-delay, 0ms),
-      border-color var(--dur-motion-fast) var(--ease-out),
-      box-shadow var(--dur-motion-fast) var(--ease-out);
-  }
-  .js :is(.insight-card, .module-group-card, .trust-card):hover {
-    border-color: color-mix(in srgb, var(--c-ember) 28%, var(--c-border));
-    box-shadow: var(--shadow-soft);
-  }
-}
 .js .department-tabs [role="tab"]:focus-visible {
   outline: 2px solid var(--c-ember);
   outline-offset: -3px;
