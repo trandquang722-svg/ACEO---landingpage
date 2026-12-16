@@ -557,11 +557,11 @@
     const sceneCards = Array.from(scene?.querySelectorAll('.visual-card') || []);
 
     const stepsMeta = [
-      { focus: ['.time-mail'], caption: 'Email và văn bản chuyển thẳng thành đầu việc' },
-      { focus: ['.time-document'], caption: 'Phê duyệt báo giá và văn bản trực tuyến', desc: 'Tự động lấy thông tin khách hàng đã lưu, trình quản lý phê duyệt chiết khấu trên máy tính hoặc điện thoại.', tag: 'Phê duyệt đúng hạn mức' },
-      { focus: ['.time-task'], caption: 'Xác nhận đơn hàng và giữ hàng tồn kho', desc: 'Đơn đặt hàng đồng bộ trực tiếp với kho hàng, tự động giữ hàng theo từng mã để tránh sai lệch tồn kho.', tag: 'Đồng bộ tồn kho' },
-      { focus: ['.time-mail', '.time-task'], caption: 'Phối hợp dự án cùng khách hàng, nhà cung cấp', desc: 'Mời khách hàng, nhà cung cấp cùng dùng ACEO vào chung dự án; dữ liệu nội bộ của mỗi bên luôn tách riêng.', tag: 'Phối hợp đối tác' },
-      { focus: ['.time-report'], caption: 'Báo cáo ngày, tuần tự động tổng hợp', desc: 'Báo cáo ngày và tuần tự động tổng hợp từ tiến độ từng đầu việc, sẵn sàng trước giờ họp giao ban.', tag: 'Tự động tổng hợp' },
+      { focus: ['.time-mail'], caption: 'Mở email hoặc văn bản, giao ngay thành đầu việc' },
+      { focus: ['.time-document'], caption: 'Phê duyệt báo giá và văn bản khi đang đi công tác', desc: 'Báo giá lấy sẵn thông tin khách hàng đã lưu; quản lý duyệt mức chiết khấu ngay trên máy tính hoặc điện thoại.', tag: 'Duyệt đúng hạn mức' },
+      { focus: ['.time-task'], caption: 'Chốt đơn đặt hàng, giữ ngay hàng trong kho', desc: 'Đơn hàng nối thẳng sang kho, tự giữ số lượng theo từng mã để kinh doanh không bán quá tồn kho.', tag: 'Giữ hàng tự động' },
+      { focus: ['.time-mail', '.time-task'], caption: 'Làm việc chung dự án với khách hàng, nhà cung cấp', desc: 'Mời khách hàng, nhà cung cấp cùng dùng ACEO vào chung dự án; tài liệu nội bộ của mỗi bên vẫn tách riêng.', tag: 'Dự án cùng đối tác' },
+      { focus: ['.time-report'], caption: 'Báo cáo ngày, tuần lập sẵn trước giờ họp', desc: 'Số liệu báo cáo tự tổng hợp từ tiến độ từng đầu việc đã cập nhật trong ngày, sẵn sàng cho buổi họp sáng hôm sau.', tag: 'Lập sẵn báo cáo' },
     ];
 
     entries.forEach((item, i) => {
