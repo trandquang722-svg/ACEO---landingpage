@@ -93,7 +93,9 @@
   .js .hero-hub .hub-dots,
   .js .hero-hub .hub-source-arc,
   .js .hero-hub .hub-source-links,
-  .js .hero-hub .hub-arc-nodes {
+  .js .hero-hub .hub-arc-nodes,
+  .js .hero-hub .hub-mobile-connector-in,
+  .js .hero-hub .hub-mobile-connector-out {
     transition: opacity var(--dur-motion-mid) var(--ease-out);
   }
 
@@ -101,7 +103,9 @@
   .js .hero-hub:not(.is-ready) .hub-dots,
   .js .hero-hub:not(.is-ready) .hub-source-arc,
   .js .hero-hub:not(.is-ready) .hub-source-links,
-  .js .hero-hub:not(.is-ready) .hub-arc-nodes {
+  .js .hero-hub:not(.is-ready) .hub-arc-nodes,
+  .js .hero-hub:not(.is-ready) .hub-mobile-connector-in,
+  .js .hero-hub:not(.is-ready) .hub-mobile-connector-out {
     opacity: 0;
   }
 
@@ -305,6 +309,22 @@
   z-index: 6;
   border-color: color-mix(in srgb, var(--c-ember) 55%, var(--c-card));
   box-shadow: var(--shadow-float);
+}
+
+@media (max-width: 1023px) {
+  .js .timeline-card-scene.has-focus .visual-card:not(.is-focus),
+  .js .timeline-card-scene.has-focus .visual-card.is-focus {
+    scale: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .js .timeline-card-scene.has-focus .visual-card.is-focus {
+    border-color: var(--c-ember);
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--c-ember) 22%, transparent),
+      var(--shadow-card);
+  }
 }
 
 /* ---------- 7. Số đếm (tabular-nums tránh rung ngang) ---------- */

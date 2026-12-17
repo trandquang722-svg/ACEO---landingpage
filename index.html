@@ -20,8 +20,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap&amp;subset=vietnamese" rel="stylesheet">
   <link rel="stylesheet" href="assets/redesign/tokens.css?v=a88bac20">
   <link rel="stylesheet" href="assets/redesign/tokens-xanh.css?v=4dbd122e">
-  <link rel="stylesheet" href="assets/redesign/site.css?v=6ae3b8d4">
-  <link rel="stylesheet" href="assets/redesign/motion.css?v=e8665ca4">
+  <link rel="stylesheet" href="assets/redesign/site.css?v=7af80eca">
+  <link rel="stylesheet" href="assets/redesign/motion.css?v=c79e7fe1">
 </head>
 <body id="top">
 <!-- shared:sprite:start -->
@@ -296,6 +296,7 @@
       <a class="button primary compact" href="lien-he.html">Đăng ký tư vấn</a>
     </div>
     <a class="mobile-nav-fallback" href="san-pham.html">Sản phẩm</a>
+    <a class="button primary compact mobile-header-cta" href="lien-he.html?yeu-cau=dung-thu">Dùng thử</a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="header-menu" aria-label="Mở menu">
       <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path class="menu-line menu-line-top" d="M4 6h16"/><path class="menu-line menu-line-middle" d="M4 12h16"/><path class="menu-line menu-line-bottom" d="M4 18h16"/></svg>
     </button>
@@ -442,9 +443,46 @@
       </svg>
 
       <div class="hub-core" aria-hidden="true">
+        <svg class="hub-mobile-dial" viewBox="0 0 220 220" aria-hidden="true">
+          <circle class="hub-mobile-ring" cx="110" cy="110" r="86"/>
+          <g class="hub-mobile-dots">
+            <g class="hub-dot-main" transform="translate(110 24)"><circle r="11.5"/><text>01</text></g>
+            <g transform="translate(145 31.4)"><circle r="11.5"/><text>02</text></g>
+            <g transform="translate(173.9 52.5)"><circle r="11.5"/><text>03</text></g>
+            <g transform="translate(191.8 83.4)"><circle r="11.5"/><text>04</text></g>
+            <g transform="translate(195.5 119)"><circle r="11.5"/><text>05</text></g>
+            <g transform="translate(184.5 153)"><circle r="11.5"/><text>06</text></g>
+            <g transform="translate(160.5 179.6)"><circle r="11.5"/><text>07</text></g>
+            <g transform="translate(127.9 194.1)"><circle r="11.5"/><text>08</text></g>
+            <g transform="translate(92.1 194.1)"><circle r="11.5"/><text>09</text></g>
+            <g transform="translate(59.5 179.6)"><circle r="11.5"/><text>10</text></g>
+            <g transform="translate(35.5 153)"><circle r="11.5"/><text>11</text></g>
+            <g transform="translate(24.5 119)"><circle r="11.5"/><text>12</text></g>
+            <g transform="translate(28.2 83.4)"><circle r="11.5"/><text>13</text></g>
+            <g transform="translate(46.1 52.5)"><circle r="11.5"/><text>14</text></g>
+            <g transform="translate(75 31.4)"><circle r="11.5"/><text>15</text></g>
+          </g>
+        </svg>
         <img src="assets/images/brand/logo-aceo.png" alt="" width="120" height="114">
         <span class="hub-core-tagline">NÂNG TẦM<br>DOANH NGHIỆP VIỆT</span>
       </div>
+
+      <svg class="hub-mobile-connector-in" viewBox="0 0 320 26" preserveAspectRatio="none" aria-hidden="true">
+        <path class="hub-source-arc" d="M28 3 Q160 21 292 3"/>
+        <line class="hub-mobile-stem" x1="160" y1="12" x2="160" y2="26"/>
+        <circle class="hub-arc-ring" cx="76" cy="9" r="5.5"/><circle class="hub-arc-dot" cx="76" cy="9" r="3.2"/>
+        <circle class="hub-arc-ring" cx="160" cy="12" r="6"/><circle class="hub-arc-dot" cx="160" cy="12" r="3.6"/>
+        <circle class="hub-arc-ring" cx="244" cy="9" r="5.5"/><circle class="hub-arc-dot" cx="244" cy="9" r="3.2"/>
+      </svg>
+
+      <svg class="hub-mobile-connector-out" viewBox="0 0 320 22" preserveAspectRatio="none" aria-hidden="true">
+        <g class="hub-curves">
+          <path d="M144 0 C134 12 80 10 52 22"/>
+          <path d="M154 0 C150 10 124 13 110 22"/>
+          <path d="M166 0 C170 10 196 13 210 22"/>
+          <path d="M176 0 C186 12 240 10 268 22"/>
+        </g>
+      </svg>
 
       <div class="hub-sources" aria-hidden="true">
         <div class="hub-source" style="--x:7.85%;--y:17.41%">
@@ -770,7 +808,7 @@
 
     <div class="value-strip">
       <div class="value-intro">
-        <h3>Một hệ thống thay cho<br>nhiều công cụ rời rạc</h3>
+        <h3>Một hệ thống thay cho <br>nhiều công cụ rời rạc</h3>
         <p>Một mức phí trọn gói, dùng chung cho tài liệu, công việc và dòng tiền.</p>
         <a class="text-link" href="#pricing">Xem bảng giá <span aria-hidden="true">→</span></a>
       </div>
@@ -820,7 +858,7 @@
 <article class="department-panel panel-ceo" id="panel-ceo" role="tabpanel" aria-labelledby="tab-ceo" tabindex="0">
         <div class="department-copy">
           <span class="eyebrow">CHỦ DOANH NGHIỆP</span>
-          <h3>Xem tình hình các phòng<br>mà không cần gọi hỏi</h3>
+          <h3>Xem tình hình các phòng <br>mà không cần gọi hỏi</h3>
           <p class="dept-lead">Việc nào sắp trễ, giấy tờ nào chờ ký và thu chi hôm nay ra sao đều hiện sẵn khi mở máy.</p>
           <ul class="bullet-list">
             <li>Báo cáo các phòng đã tổng hợp sẵn trước giờ họp giao ban</li>
@@ -902,7 +940,7 @@
 <article class="department-panel panel-ban-dieu-hanh" id="panel-ban-dieu-hanh" role="tabpanel" aria-labelledby="tab-ban-dieu-hanh" tabindex="0">
         <div class="department-copy">
           <span class="eyebrow">BAN ĐIỀU HÀNH</span>
-          <h3>Văn bản và lịch tuần<br>thông suốt giữa các phòng</h3>
+          <h3>Văn bản và lịch tuần <br>thông suốt giữa các phòng</h3>
           <p class="dept-lead">Văn thư vào sổ một lần, lãnh đạo phê trên hệ thống, các phòng nhận việc và lịch chung ngay.</p>
           <ul class="bullet-list">
             <li>Theo sát từng văn bản suốt quá trình tiếp nhận, phê duyệt và giao phòng xử lý</li>
@@ -984,7 +1022,7 @@
 <article class="department-panel panel-quan-ly" id="panel-quan-ly" role="tabpanel" aria-labelledby="tab-quan-ly" tabindex="0">
         <div class="department-copy">
           <span class="eyebrow">TRƯỞNG PHÒNG / QUẢN LÝ</span>
-          <h3>Giao việc đúng người,<br>có sẵn báo cáo cuối tuần</h3>
+          <h3>Giao việc đúng người, <br>có sẵn báo cáo cuối tuần</h3>
           <p class="dept-lead">Mỗi đầu việc có tên người làm và hạn nộp; chiều thứ Sáu hệ thống đã chuẩn bị sẵn số liệu báo cáo.</p>
           <ul class="bullet-list">
             <li>Tách kế hoạch phòng thành từng đầu việc cụ thể cho từng nhân sự</li>
@@ -1066,7 +1104,7 @@
 <article class="department-panel panel-kinh-doanh" id="panel-kinh-doanh" role="tabpanel" aria-labelledby="tab-kinh-doanh" tabindex="0">
         <div class="department-copy">
           <span class="eyebrow">PHÒNG KINH DOANH</span>
-          <h3>Chốt báo giá nhanh,<br>lên đơn là giữ hàng trong kho</h3>
+          <h3>Chốt báo giá nhanh, <br>lên đơn là giữ hàng trong kho</h3>
           <p class="dept-lead">Thông tin khách hàng, bảng giá và lượng hàng còn trong kho nối liền nhau. Đối tác cùng dùng ACEO nhận đơn ngay trên hệ thống.</p>
           <ul class="bullet-list">
             <li>Hồ sơ khách hàng và lịch sử trao đổi lưu chung, không mất khi nhân sự nghỉ</li>
@@ -1146,13 +1184,13 @@
         </div>
       </article>
 <article class="department-panel panel-nhan-su" id="panel-nhan-su" role="tabpanel" aria-labelledby="tab-nhan-su" tabindex="0">
- <div class="department-copy"><span class="eyebrow">PHÒNG NHÂN SỰ</span><h3>Giữ gọn hồ sơ nhân sự,<br>ghi giờ ra vào bằng mã QR</h3><p class="dept-lead">Hồ sơ nhân viên lưu có phân quyền, cổng lễ tân quét mã QR thay sổ giấy, lịch chung gửi qua email công ty.</p><ul class="bullet-list"><li>Lưu hợp đồng lao động và hồ sơ nhân viên trong Tủ tài liệu, chỉ người có quyền mới xem được</li><li>Ghi giờ ra vào bằng mã QR; ứng dụng Quản lý nhân sự dự kiến ra mắt trước 02/2027</li><li>Xếp lịch chung toàn công ty và gửi thông báo nội bộ qua Email ACEO</li></ul><a class="button primary" href="lien-he.html">Đăng ký tư vấn &amp; dùng thử <span aria-hidden="true">→</span></a></div>
+ <div class="department-copy"><span class="eyebrow">PHÒNG NHÂN SỰ</span><h3>Giữ gọn hồ sơ nhân sự, <br>ghi giờ ra vào bằng mã QR</h3><p class="dept-lead">Hồ sơ nhân viên lưu có phân quyền, cổng lễ tân quét mã QR thay sổ giấy, lịch chung gửi qua email công ty.</p><ul class="bullet-list"><li>Lưu hợp đồng lao động và hồ sơ nhân viên trong Tủ tài liệu, chỉ người có quyền mới xem được</li><li>Ghi giờ ra vào bằng mã QR; ứng dụng Quản lý nhân sự dự kiến ra mắt trước 02/2027</li><li>Xếp lịch chung toàn công ty và gửi thông báo nội bộ qua Email ACEO</li></ul><a class="button primary" href="lien-he.html">Đăng ký tư vấn &amp; dùng thử <span aria-hidden="true">→</span></a></div>
  <div class="department-art"><div class="dept-flow" aria-label="Quy trình 5 bước của Phòng nhân sự"><div class="flow-compare"><span class="compare-before"><strong>Trước:</strong> Hồ sơ cất nhiều thư mục rời rạc, sổ ghi cổng tách biệt với dữ liệu nhân sự</span><span class="compare-sep" aria-hidden="true">→</span><span class="compare-after"><strong>Sau:</strong> Hồ sơ phân quyền chặt, giờ ra vào và lịch làm việc nằm cùng một chỗ</span></div><div class="flow-diagram"><div class="flow-row flow-row-top"><div class="flow-step" data-step="1"><div class="flow-step-head"><span class="step-num">01</span><span class="app-icon icon-sm office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg></span></div><h4 class="flow-step-title">Cất hồ sơ nhân sự</h4><p class="flow-step-desc">Lưu hợp đồng, giấy tờ nhân viên trong thư mục riêng có giới hạn quyền xem.</p><span class="flow-step-chip">Tủ tài liệu</span></div><span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span><div class="flow-step" data-step="2"><div class="flow-step-head"><span class="step-num">02</span><span class="app-icon icon-sm people"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-door"/></svg></span></div><h4 class="flow-step-title">Quét mã QR tại cổng</h4><p class="flow-step-desc">Ghi nhận chính xác giờ vào ra của nhân sự và khách đến làm việc.</p><span class="flow-step-chip">Quản lý người ra vào</span></div><span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span><div class="flow-step" data-step="3"><div class="flow-step-head"><span class="step-num">03</span><span class="app-icon icon-sm people"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg></span></div><h4 class="flow-step-title">Đơn từ, chấm công, tính lương</h4><p class="flow-step-desc">Quản lý hồ sơ, đơn nghỉ phép, bảng công và lương (dự kiến trước 02/2027).</p><span class="flow-step-chip">Quản lý nhân sự</span></div></div><div class="flow-turn" aria-hidden="true"><svg class="flow-turn-svg" viewBox="0 0 600 32" preserveAspectRatio="xMidYMid meet"><path d="M500 2v12a6 6 0 0 1-6 6H160a6 6 0 0 0-6 6v4"/><path class="turn-head" d="m149 24 5 6 5-6"/></svg></div><div class="flow-row flow-row-bottom"><div class="flow-step" data-step="4"><div class="flow-step-head"><span class="step-num">04</span><span class="app-icon icon-sm office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg></span></div><h4 class="flow-step-title">Xếp lịch chung toàn công ty</h4><p class="flow-step-desc">Đưa lịch họp, lịch công tác lên bảng chung và nhắc giờ tự động.</p><span class="flow-step-chip">Lịch làm việc</span></div><span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span><div class="flow-step" data-step="5"><div class="flow-step-head"><span class="step-num">05</span><span class="app-icon icon-sm office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail"/></svg></span></div><h4 class="flow-step-title">Gửi thông báo nội bộ</h4><p class="flow-step-desc">Phát hành thông báo tới từng phòng qua hòm thư tên miền doanh nghiệp.</p><span class="flow-step-chip">Email ACEO</span></div></div></div></div></div>
 </article>
 <article class="department-panel panel-tai-chinh" id="panel-tai-chinh" role="tabpanel" aria-labelledby="tab-tai-chinh" tabindex="0">
         <div class="department-copy">
           <span class="eyebrow">PHÒNG TÀI CHÍNH</span>
-          <h3>Nhập một lần,<br>kho, quỹ và công nợ luôn khớp</h3>
+          <h3>Nhập một lần, <br>kho, quỹ và công nợ luôn khớp</h3>
           <p class="dept-lead">Kinh doanh lên đơn, thủ kho xuất hàng và kế toán ghi thu chi trên cùng một mạch dữ liệu, giảm hẳn thời gian đối chiếu cuối kỳ.</p>
           <ul class="bullet-list">
             <li>Lưu chứng từ gốc với 10 GB/người dùng, khôi phục được tệp xóa nhầm trong 30 ngày</li>
@@ -1232,7 +1270,7 @@
         </div>
       </article>
 <article class="department-panel panel-nhan-vien" id="panel-nhan-vien" role="tabpanel" aria-labelledby="tab-nhan-vien" tabindex="0">
- <div class="department-copy"><span class="eyebrow">NHÂN VIÊN</span><h3>Mở máy lên là biết<br>hôm nay làm việc gì trước</h3><p class="dept-lead">Đầu việc, hạn nộp và tài liệu đính kèm nằm chung một chỗ; làm xong cập nhật ngay trên máy tính hoặc điện thoại.</p><ul class="bullet-list"><li>Mỗi đầu việc đều ghi hạn hoàn thành và đính sẵn tài liệu cần dùng</li><li>Cập nhật tiến độ ngay trên điện thoại, nhận nhắc lịch họp trước giờ hẹn</li><li>Cuối tuần không phải gõ lại báo cáo vì công việc đã làm được tổng hợp sẵn</li></ul><a class="button primary" href="lien-he.html">Đăng ký tư vấn &amp; dùng thử <span aria-hidden="true">→</span></a></div>
+ <div class="department-copy"><span class="eyebrow">NHÂN VIÊN</span><h3>Mở máy lên là biết <br>hôm nay làm việc gì trước</h3><p class="dept-lead">Đầu việc, hạn nộp và tài liệu đính kèm nằm chung một chỗ; làm xong cập nhật ngay trên máy tính hoặc điện thoại.</p><ul class="bullet-list"><li>Mỗi đầu việc đều ghi hạn hoàn thành và đính sẵn tài liệu cần dùng</li><li>Cập nhật tiến độ ngay trên điện thoại, nhận nhắc lịch họp trước giờ hẹn</li><li>Cuối tuần không phải gõ lại báo cáo vì công việc đã làm được tổng hợp sẵn</li></ul><a class="button primary" href="lien-he.html">Đăng ký tư vấn &amp; dùng thử <span aria-hidden="true">→</span></a></div>
  <div class="department-art"><div class="dept-flow" aria-label="Quy trình 5 bước của Nhân viên"><div class="flow-compare"><span class="compare-before"><strong>Trước:</strong> Việc giao trong nhóm chat dễ trôi, phải hỏi lại hạn và đi tìm file</span><span class="compare-sep" aria-hidden="true">→</span><span class="compare-after"><strong>Sau:</strong> Đủ hạn nộp, tài liệu đính sẵn, lịch tự nhắc và báo cáo tổng hợp sẵn</span></div><div class="flow-diagram"><div class="flow-row flow-row-top"><div class="flow-step" data-step="1"><div class="flow-step-head"><span class="step-num">01</span><span class="app-icon icon-sm flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-checklist"/></svg></span></div><h4 class="flow-step-title">Xem danh sách đầu việc</h4><p class="flow-step-desc">Biết ngay yêu cầu cụ thể, người làm chung và ngày phải bàn giao.</p><span class="flow-step-chip">Triển khai công việc</span></div><span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span><div class="flow-step" data-step="2"><div class="flow-step-head"><span class="step-num">02</span><span class="app-icon icon-sm office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg></span></div><h4 class="flow-step-title">Mở tài liệu đính kèm</h4><p class="flow-step-desc">Mở thẳng bản tài liệu chuẩn gắn trong công việc, không phải tìm lại.</p><span class="flow-step-chip">Tủ tài liệu</span></div><span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span><div class="flow-step" data-step="3"><div class="flow-step-head"><span class="step-num">03</span><span class="app-icon icon-sm office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg></span></div><h4 class="flow-step-title">Nhận thông báo lịch họp</h4><p class="flow-step-desc">Xem trước lịch họp, lịch công tác tuần và nhận nhắc giờ trên điện thoại.</p><span class="flow-step-chip">Lịch làm việc</span></div></div><div class="flow-turn" aria-hidden="true"><svg class="flow-turn-svg" viewBox="0 0 600 32" preserveAspectRatio="xMidYMid meet"><path d="M500 2v12a6 6 0 0 1-6 6H160a6 6 0 0 0-6 6v4"/><path class="turn-head" d="m149 24 5 6 5-6"/></svg></div><div class="flow-row flow-row-bottom"><div class="flow-step" data-step="4"><div class="flow-step-head"><span class="step-num">04</span><span class="app-icon icon-sm flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-checklist"/></svg></span></div><h4 class="flow-step-title">Báo tiến độ từng bước</h4><p class="flow-step-desc">Cập nhật kết quả công việc ngay trên máy tính hoặc lúc đi gặp khách.</p><span class="flow-step-chip">Triển khai công việc</span></div><span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M2 8h21m-5-5 5 5-5 5"/></svg></span><div class="flow-step" data-step="5"><div class="flow-step-head"><span class="step-num">05</span><span class="app-icon icon-sm flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg></span></div><h4 class="flow-step-title">Gửi báo cáo cuối tuần</h4><p class="flow-step-desc">Rà lại danh sách việc đã hoàn thành có sẵn trên hệ thống rồi gửi trưởng phòng.</p><span class="flow-step-chip">Quản lý báo cáo công việc</span></div></div></div></div></div>
 </article></div>
   </div>
@@ -1242,7 +1280,7 @@
   <div class="container">
     <div class="section-head">
       <h2 id="timeline-title">Một ngày làm việc trên ACEO</h2>
-      <p>8 giờ sáng mở email, 5 giờ chiều có sẵn báo cáo ngày.<br class="desktop-only"> Bấm từng mốc giờ để xem công việc chạy qua các ứng dụng.</p>
+      <p>8 giờ sáng mở email, 5 giờ chiều có sẵn báo cáo ngày. <br class="desktop-only">Bấm từng mốc giờ để xem công việc chạy qua các ứng dụng.</p>
       <a class="button secondary" href="lien-he.html?yeu-cau=dung-thu">Dùng thử miễn phí</a>
     </div>
 
@@ -1362,8 +1400,8 @@
 <section class="section open-section home-color band-deep" id="open" data-block="5" aria-labelledby="open-title">
   <div class="container">
     <div class="section-head">
-      <h2 id="open-title">Kết nối khách hàng, nhà cung cấp<br>ngay trên ACEO</h2>
-      <p>Mở một dự án chung và mời khách hàng hay nhà cung cấp cùng dùng ACEO vào làm việc.<br class="desktop-only"> Hai bên theo sát từng hạng mục, còn hồ sơ nội bộ của mỗi công ty vẫn nằm riêng.</p>
+      <h2 id="open-title">Kết nối khách hàng, nhà cung cấp <br>ngay trên ACEO</h2>
+      <p>Mở một dự án chung và mời khách hàng hay nhà cung cấp cùng dùng ACEO vào làm việc. <br class="desktop-only">Hai bên theo sát từng hạng mục, còn hồ sơ nội bộ của mỗi công ty vẫn nằm riêng.</p>
       <div class="button-row">
         <a class="button primary" href="lien-he.html">Đăng ký tư vấn &amp; dùng thử</a>
         <a class="button secondary" href="lien-he.html?yeu-cau=dung-thu">Dùng thử miễn phí</a>
@@ -1517,7 +1555,7 @@
     <div class="section-head">
       <p class="eyebrow">KHÁCH HÀNG THỰC TẾ &amp; TRUYỀN THÔNG</p>
       <h2 id="stories-title">Câu chuyện khách hàng</h2>
-      <p>Hình ảnh triển khai tại các đơn vị đang dùng ACEO<br class="desktop-only"> và các chương trình giao lưu cùng cộng đồng doanh nhân.</p>
+      <p>Hình ảnh triển khai tại các đơn vị đang dùng ACEO <br class="desktop-only">và các chương trình giao lưu cùng cộng đồng doanh nhân.</p>
       <a class="text-link" href="cau-chuyen-trien-khai.html">Xem tất cả câu chuyện <span aria-hidden="true">→</span></a>
     </div>
 
@@ -1578,8 +1616,8 @@
 <section class="section pricing-section home-color band-deep" id="pricing" data-block="8" aria-labelledby="pricing-title">
   <div class="container">
     <div class="section-head">
-      <h2 id="pricing-title">Giá tính theo người dùng,<br>trọn bộ 15 ứng dụng ACEO theo lộ trình</h2>
-      <p>Cả công ty dùng thử miễn phí 01 tháng trước khi ký.<br class="desktop-only"> Khi chuyển sang gói trả phí, mọi tài liệu và công việc đã nhập được giữ nguyên.</p>
+      <h2 id="pricing-title">Giá tính theo người dùng, <br>trọn bộ 15 ứng dụng ACEO theo lộ trình</h2>
+      <p>Cả công ty dùng thử miễn phí 01 tháng trước khi ký. <br class="desktop-only">Khi chuyển sang gói trả phí, mọi tài liệu và công việc đã nhập được giữ nguyên.</p>
     </div>
 
     <div class="pricing-frame">
@@ -1631,7 +1669,7 @@
       </article>
     </div>
 
-    <p class="pricing-note">Giá trên chưa bao gồm VAT. Dịch vụ khảo sát và đào tạo trực tiếp được tư vấn, báo giá riêng.<br>Không yêu cầu số người dùng tối thiểu hay thời gian đóng tối thiểu.<br>Quản lý mua sắm và Quản lý nhân sự dự kiến ra mắt trước 02/2027.</p>
+    <p class="pricing-note">Giá trên chưa bao gồm VAT. Dịch vụ khảo sát và đào tạo trực tiếp được tư vấn, báo giá riêng. <br>Không yêu cầu số người dùng tối thiểu hay thời gian đóng tối thiểu. <br>Quản lý mua sắm và Quản lý nhân sự dự kiến ra mắt trước 02/2027.</p>
     <a class="pricing-link" href="bang-gia.html">Xem bảng giá chi tiết <span aria-hidden="true">→</span></a>
   </div>
 </section>
@@ -2011,6 +2049,6 @@
   </div>
 </aside>
 
-<script src="assets/redesign/motion.js?v=a339a2f7" defer></script>
+<script src="assets/redesign/motion.js?v=169d2520" defer></script>
 </body>
 </html>

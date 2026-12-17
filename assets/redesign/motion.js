@@ -299,14 +299,25 @@
       return;
     }
 
+    const revealEl = (el) => {
+      if (el.classList.contains('is-in')) return;
+      el.classList.add('is-in');
+      io.unobserve(el);
+      const delay = parseInt(el.style.getPropertyValue('--reveal-delay'), 10) || 0;
+      setTimeout(() => el.style.setProperty('--reveal-delay', '0ms'), delay + 550);
+    };
+
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         const el = entry.target;
-        el.classList.add('is-in');
-        io.unobserve(el);
-        const delay = parseInt(el.style.getPropertyValue('--reveal-delay'), 10) || 0;
-        setTimeout(() => el.style.setProperty('--reveal-delay', '0ms'), delay + 550);
+        revealEl(el);
+        const parent = el.parentElement;
+        if (parent && parent.scrollWidth > parent.clientWidth + 2) {
+          Array.from(parent.children).forEach((sib) => {
+            if (sib.classList.contains('reveal')) revealEl(sib);
+          });
+        }
       });
     }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
 
@@ -528,10 +539,24 @@
       });
     });
 
+    const syncTabFade = () => {
+      const maxScroll = tabBar.scrollWidth - tabBar.clientWidth;
+      tabBar.classList.toggle('has-fade-left', tabBar.scrollLeft > 4);
+      tabBar.classList.toggle('is-scroll-end', maxScroll <= 2 || tabBar.scrollLeft >= maxScroll - 4);
+    };
+    tabBar.addEventListener('scroll', syncTabFade, { passive: true });
+
     activate(activeIdx);
-    window.addEventListener('resize', () => moveIndicator(activeIdx));
+    syncTabFade();
+    window.addEventListener('resize', () => {
+      moveIndicator(activeIdx);
+      syncTabFade();
+    });
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => moveIndicator(activeIdx));
+      document.fonts.ready.then(() => {
+        moveIndicator(activeIdx);
+        syncTabFade();
+      });
     }
 
     if (noAnim) return;
