@@ -299,25 +299,14 @@
       return;
     }
 
-    const revealEl = (el) => {
-      if (el.classList.contains('is-in')) return;
-      el.classList.add('is-in');
-      io.unobserve(el);
-      const delay = parseInt(el.style.getPropertyValue('--reveal-delay'), 10) || 0;
-      setTimeout(() => el.style.setProperty('--reveal-delay', '0ms'), delay + 550);
-    };
-
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         const el = entry.target;
-        revealEl(el);
-        const parent = el.parentElement;
-        if (parent && parent.scrollWidth > parent.clientWidth + 2) {
-          Array.from(parent.children).forEach((sib) => {
-            if (sib.classList.contains('reveal')) revealEl(sib);
-          });
-        }
+        el.classList.add('is-in');
+        io.unobserve(el);
+        const delay = parseInt(el.style.getPropertyValue('--reveal-delay'), 10) || 0;
+        setTimeout(() => el.style.setProperty('--reveal-delay', '0ms'), delay + 550);
       });
     }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
 
@@ -326,12 +315,26 @@
 
   /* 3. Hero hub: vòng tròn trung tâm hiện trước, nguồn & 15 ứng dụng lần lượt hiện + nghiêng rất nhẹ trên desktop */
   function initHero() {
-    const hub = document.querySelector('.hero-hub');
-    if (!hub) return;
+    const hubs = Array.from(document.querySelectorAll('.hero-hub'));
+    if (!hubs.length) return;
+
+    hubs.forEach((hub) => {
+    const updateHubScale = () => {
+      if (window.innerWidth <= 767 && hub.parentElement) {
+        const w = hub.parentElement.clientWidth;
+        if (w > 0) hub.style.setProperty('--hub-scale', (w / 1160).toFixed(4));
+      } else {
+        hub.style.removeProperty('--hub-scale');
+      }
+    };
+    updateHubScale();
+    window.addEventListener('resize', updateHubScale, { passive: true });
 
     const core = hub.querySelector('.hub-core');
     const sources = Array.from(hub.querySelectorAll('.hub-source'));
     const pills = Array.from(hub.querySelectorAll('.hub-pill'));
+    const curvesGroup = hub.querySelector('.hub-curves');
+    const dots = Array.from(hub.querySelectorAll('.hub-dots > g'));
 
     if (core) setTimeout(() => core.classList.add('is-in'), 50);
     setTimeout(() => hub.classList.add('is-ready'), 140);
@@ -342,45 +345,45 @@
       setTimeout(() => pill.classList.add('is-in'), 160 + i * 32);
     });
 
-    const desktopHover = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1024px)');
-    if (!desktopHover.matches) return;
+    // Hiệu ứng luồng sáng chạy dọc đường nối & đánh sáng từng module kiểu diagram.css
+    let curves = [];
+    if (curvesGroup && curvesGroup.parentNode) {
+      curves = Array.from(curvesGroup.children);
+      const pulseGroup = curvesGroup.cloneNode(true);
+      pulseGroup.setAttribute('class', 'hub-curves-pulse');
+      Array.from(pulseGroup.children).forEach((el, i) => {
+        el.style.animationDelay = `${(i * 0.23).toFixed(2)}s`;
+      });
+      curvesGroup.parentNode.insertBefore(pulseGroup, curvesGroup.nextSibling);
+    }
 
-    hub.classList.add('is-tilt-ready');
-    let rafId = 0;
-    let nextTiltX = 0;
-    let nextTiltY = 0;
-    let nextPx = 0;
-    let nextPy = 0;
-
-    const applyTilt = () => {
-      rafId = 0;
-      hub.style.setProperty('--tilt-x', `${nextTiltX.toFixed(2)}deg`);
-      hub.style.setProperty('--tilt-y', `${nextTiltY.toFixed(2)}deg`);
-      hub.style.setProperty('--px', `${nextPx.toFixed(2)}px`);
-      hub.style.setProperty('--py', `${nextPy.toFixed(2)}px`);
+    let hoverLock = false;
+    let pulseIdx = 0;
+    const setActiveNode = (idx, isHover) => {
+      pills.forEach((p, i) => p.classList.toggle('is-hit', i === idx));
+      curves.forEach((c, i) => c.classList.toggle('is-focus', isHover && i === idx));
+      dots.forEach((d, i) => d.classList.toggle('is-focus', isHover && i === idx));
+      hub.classList.toggle('has-hover', isHover);
     };
 
-    hub.addEventListener('pointermove', (event) => {
-      if (event.pointerType !== 'mouse' || !desktopHover.matches) return;
-      const rect = hub.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-      const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
-      nextTiltX = -ny * 2.4;
-      nextTiltY = nx * 3.0;
-      nextPx = nx * 4.5;
-      nextPy = ny * 3.0;
-      hub.classList.add('is-tilting');
-      if (!rafId) rafId = requestAnimationFrame(applyTilt);
-    }, { passive: true });
+    pills.forEach((pill, i) => {
+      pill.addEventListener('pointerenter', () => {
+        hoverLock = true;
+        setActiveNode(i, true);
+      });
+      pill.addEventListener('pointerleave', () => {
+        hoverLock = false;
+        setActiveNode(-1, false);
+      });
+    });
 
-    hub.addEventListener('pointerleave', () => {
-      nextTiltX = 0;
-      nextTiltY = 0;
-      nextPx = 0;
-      nextPy = 0;
-      hub.classList.remove('is-tilting');
-      if (!rafId) rafId = requestAnimationFrame(applyTilt);
+    if (pills.length) {
+      setInterval(() => {
+        if (hoverLock || document.hidden) return;
+        setActiveNode(pulseIdx, false);
+        pulseIdx = (pulseIdx + 1) % pills.length;
+      }, 1700);
+    }
     });
   }
 
@@ -539,24 +542,10 @@
       });
     });
 
-    const syncTabFade = () => {
-      const maxScroll = tabBar.scrollWidth - tabBar.clientWidth;
-      tabBar.classList.toggle('has-fade-left', tabBar.scrollLeft > 4);
-      tabBar.classList.toggle('is-scroll-end', maxScroll <= 2 || tabBar.scrollLeft >= maxScroll - 4);
-    };
-    tabBar.addEventListener('scroll', syncTabFade, { passive: true });
-
     activate(activeIdx);
-    syncTabFade();
-    window.addEventListener('resize', () => {
-      moveIndicator(activeIdx);
-      syncTabFade();
-    });
+    window.addEventListener('resize', () => moveIndicator(activeIdx));
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        moveIndicator(activeIdx);
-        syncTabFade();
-      });
+      document.fonts.ready.then(() => moveIndicator(activeIdx));
     }
 
     if (noAnim) return;
@@ -582,11 +571,11 @@
     const sceneCards = Array.from(scene?.querySelectorAll('.visual-card') || []);
 
     const stepsMeta = [
-      { focus: ['.time-mail'], caption: 'Mở email hoặc văn bản, giao ngay thành đầu việc' },
-      { focus: ['.time-document'], caption: 'Phê duyệt báo giá và văn bản khi đang đi công tác', desc: 'Báo giá lấy sẵn thông tin khách hàng đã lưu; quản lý duyệt mức chiết khấu ngay trên máy tính hoặc điện thoại.', tag: 'Duyệt đúng hạn mức' },
-      { focus: ['.time-task'], caption: 'Chốt đơn đặt hàng, giữ ngay hàng trong kho', desc: 'Đơn hàng nối thẳng sang kho, tự giữ số lượng theo từng mã để kinh doanh không bán quá tồn kho.', tag: 'Giữ hàng tự động' },
-      { focus: ['.time-mail', '.time-task'], caption: 'Làm việc chung dự án với khách hàng, nhà cung cấp', desc: 'Mời khách hàng, nhà cung cấp cùng dùng ACEO vào chung dự án; tài liệu nội bộ của mỗi bên vẫn tách riêng.', tag: 'Dự án cùng đối tác' },
-      { focus: ['.time-report'], caption: 'Báo cáo ngày, tuần lập sẵn trước giờ họp', desc: 'Số liệu báo cáo tự tổng hợp từ tiến độ từng đầu việc đã cập nhật trong ngày, sẵn sàng cho buổi họp sáng hôm sau.', tag: 'Lập sẵn báo cáo' },
+      { focus: ['.time-mail'], caption: 'Quét QR vào làm và xem ngay lịch việc đầu ngày' },
+      { focus: ['.time-task'], caption: 'Triển khai công việc, phối hợp đối tác và báo cáo theo từng việc', tag: 'Phối hợp & báo cáo tức thì' },
+      { focus: ['.time-document'], caption: 'Lập báo giá chuẩn và trình quản lý duyệt ngay trên điện thoại', tag: 'Duyệt đúng hạn mức' },
+      { focus: ['.time-task', '.time-mail'], caption: 'Gửi yêu cầu xuất kho cho đơn hàng trên cùng một mạch dữ liệu', tag: 'Đồng bộ kinh doanh – kho' },
+      { focus: ['.time-report'], caption: 'Từng việc đã báo cáo xong trong ngày, quét QR ra về gọn nhẹ', tag: 'Khép lại gọn nhẹ' },
     ];
 
     entries.forEach((item, i) => {
@@ -610,11 +599,39 @@
     let userStopped = false;
     let inView = false;
 
-    const select = (idx) => {
-      activeIdx = ((idx % entries.length) + entries.length) % entries.length;
+    const list = section.querySelector('.timeline-list');
+    let runner = list?.querySelector('.timeline-runner');
+    if (list && !runner) {
+      runner = document.createElement('span');
+      runner.className = 'timeline-runner';
+      runner.setAttribute('aria-hidden', 'true');
+      list.appendChild(runner);
+    }
+
+    const getOffsets = () => {
+      const firstDot = entries[0]?.querySelector('.time-dot');
+      const useDot = firstDot && firstDot.getClientRects().length > 0;
+      const baseEl = useDot ? firstDot : entries[0];
+      if (!baseEl) return entries.map(() => 0);
+      const baseTop = baseEl.getBoundingClientRect().top;
+      return entries.map((el) => {
+        const target = useDot ? el.querySelector('.time-dot') : el;
+        return target ? Math.max(0, target.getBoundingClientRect().top - baseTop) : 0;
+      });
+    };
+
+    let stepProgress = activeIdx;
+    let targetStep = null;
+    let holdUntil = 0;
+
+    const activateStep = (idx) => {
+      const next = ((idx % entries.length) + entries.length) % entries.length;
+      if (next === activeIdx && entries[next]?.classList.contains('expanded')) return;
+      activeIdx = next;
       entries.forEach((el, i) => {
         const isCurrent = i === activeIdx;
         el.classList.toggle('expanded', isCurrent);
+        el.classList.toggle('is-passed', i <= activeIdx);
         el.setAttribute('aria-expanded', String(isCurrent));
       });
 
@@ -627,6 +644,21 @@
         });
       }
       if (caption && meta.caption) caption.textContent = meta.caption;
+    };
+
+    const progressToPx = (prog) => {
+      const offsets = getOffsets();
+      const maxIdx = offsets.length - 1;
+      if (maxIdx <= 0) return 0;
+      const clamped = Math.max(0, Math.min(maxIdx, prog));
+      const i = Math.min(maxIdx - 1, Math.floor(clamped));
+      const frac = clamped - i;
+      return offsets[i] + (offsets[i + 1] - offsets[i]) * frac;
+    };
+
+    const select = (idx) => {
+      activateStep(idx);
+      targetStep = activeIdx;
     };
 
     entries.forEach((el, i) => {
@@ -643,7 +675,8 @@
       });
     });
 
-    select(activeIdx);
+    activateStep(activeIdx);
+    if (list) list.style.setProperty('--tl-progress', `${progressToPx(stepProgress).toFixed(1)}px`);
 
     if (noAnim) return;
     if ('IntersectionObserver' in window) {
@@ -652,9 +685,46 @@
       }, { threshold: 0.25 }).observe(section);
     }
 
-    setInterval(() => {
-      if (inView && !userStopped && !document.hidden) select(activeIdx + 1);
-    }, 5000);
+    let lastTime = performance.now();
+    const secPerStep = 3.5; // Thời gian chuyển giữa mỗi khối bằng nhau (3.5 giây/khối)
+
+    const tick = (now) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (list) {
+        const maxStep = entries.length - 1;
+
+        if (targetStep !== null) {
+          const diff = targetStep - stepProgress;
+          if (Math.abs(diff) < 0.01) {
+            stepProgress = targetStep;
+            targetStep = null;
+            activateStep(Math.round(stepProgress));
+          } else {
+            stepProgress += diff * Math.min(1, dt * 8);
+          }
+          list.style.setProperty('--tl-progress', `${progressToPx(stepProgress).toFixed(1)}px`);
+        } else if (inView && !userStopped && !document.hidden && maxStep > 0) {
+          if (now >= holdUntil) {
+            stepProgress += dt / secPerStep;
+            if (stepProgress >= maxStep) {
+              stepProgress = maxStep;
+              activateStep(maxStep);
+              holdUntil = now + 2200;
+              targetStep = 0;
+            } else {
+              activateStep(Math.floor(stepProgress + 0.04));
+            }
+            list.style.setProperty('--tl-progress', `${progressToPx(stepProgress).toFixed(1)}px`);
+          }
+        }
+      }
+
+      requestAnimationFrame(tick);
+    };
+
+    requestAnimationFrame(tick);
   }
 
   /* 7. Số đếm: chạy từ 0 tới giá trị gốc (vi-VN, giữ nguyên định dạng & hậu tố) */
@@ -786,7 +856,24 @@
     syncArrows();
   }
 
+  function initRotatingHeadline() {
+    const word = document.querySelector('.rotating-word');
+    if (!word || reducedMotion) return;
+    const phrases = ['Quản trị toàn diện', 'Vận hành thông minh', 'Tối ưu chi phí', 'Kết nối đội ngũ', 'Tăng trưởng bền vững'];
+    let index = 0;
+    window.setInterval(() => {
+      if (document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      word.classList.add('is-changing');
+      window.setTimeout(() => {
+        index = (index + 1) % phrases.length;
+        word.textContent = phrases[index];
+        word.classList.remove('is-changing');
+      }, 250);
+    }, 3000);
+  }
+
   onReady(() => {
+    initRotatingHeadline();
     initHeader();
     initMenu();
     initDepartments(reducedMotion);

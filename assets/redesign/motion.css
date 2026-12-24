@@ -57,27 +57,8 @@
   }
 }
 
-/* ---------- 3. Hero hub 15 ứng dụng, nghiêng nhẹ theo chuột & đường nối timeline ---------- */
+/* ---------- 3. Hero hub 15 ứng dụng & đường nối timeline ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .js .hero-hub.is-tilt-ready {
-    transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-    transition: transform 280ms var(--ease-out);
-    will-change: transform;
-  }
-
-  .js .hero-hub.is-tilting {
-    transition-duration: 90ms;
-  }
-
-  .js .hero-hub.is-tilt-ready .hub-pills {
-    transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
-    transition: transform 220ms var(--ease-out);
-  }
-
-  .js .hero-hub.is-tilt-ready .hub-sources {
-    transform: translate3d(calc(var(--px, 0px) * -.6), calc(var(--py, 0px) * -.6), 0);
-    transition: transform 220ms var(--ease-out);
-  }
   .js .hero-hub .hub-core {
     transition:
       opacity var(--dur-motion-mid) var(--ease-out),
@@ -93,9 +74,7 @@
   .js .hero-hub .hub-dots,
   .js .hero-hub .hub-source-arc,
   .js .hero-hub .hub-source-links,
-  .js .hero-hub .hub-arc-nodes,
-  .js .hero-hub .hub-mobile-connector-in,
-  .js .hero-hub .hub-mobile-connector-out {
+  .js .hero-hub .hub-arc-nodes {
     transition: opacity var(--dur-motion-mid) var(--ease-out);
   }
 
@@ -103,9 +82,7 @@
   .js .hero-hub:not(.is-ready) .hub-dots,
   .js .hero-hub:not(.is-ready) .hub-source-arc,
   .js .hero-hub:not(.is-ready) .hub-source-links,
-  .js .hero-hub:not(.is-ready) .hub-arc-nodes,
-  .js .hero-hub:not(.is-ready) .hub-mobile-connector-in,
-  .js .hero-hub:not(.is-ready) .hub-mobile-connector-out {
+  .js .hero-hub:not(.is-ready) .hub-arc-nodes {
     opacity: 0;
   }
 
@@ -120,6 +97,188 @@
   .js .hero-hub .hub-source:not(.is-in) {
     opacity: 0;
     transform: scale(.94);
+  }
+
+  /* Nền lưới chấm mờ + luồng sáng chạy dọc đường nối + hiệu ứng focus/hit kiểu diagram.css */
+  .js .hero-hub::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: radial-gradient(circle, rgba(255, 255, 255, .2) 1px, transparent 1.3px);
+    background-size: 18px 18px;
+    background-position: center;
+    -webkit-mask-image: radial-gradient(ellipse 68% 72% at 52% 50%, #000 30%, transparent 100%);
+    mask-image: radial-gradient(ellipse 68% 72% at 52% 50%, #000 30%, transparent 100%);
+  }
+
+  .js .hero-hub .hub-mesh {
+    transform-box: view-box;
+    transform-origin: 0px 880px;
+    will-change: transform;
+    animation: aceo-star-spin 288s linear infinite;
+  }
+
+  .js .hero-hub-mobile .hub-mesh {
+    transform-origin: 0px 1280px;
+  }
+
+  .js .hero-hub .hub-disc-halo {
+    animation: aceo-hub-halo 4.2s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .js .hero-hub.is-ready .hub-inner-ring {
+    animation: aceo-hub-spin 42s linear infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .js .hero-hub.is-ready .hub-source-arc {
+    animation: aceo-dash-flow 4.5s linear infinite;
+  }
+
+  .js .hero-hub.is-ready .hub-curves-pulse {
+    opacity: 1;
+    transition: opacity var(--dur-motion-mid) var(--ease-out);
+  }
+
+  .js .hero-hub:not(.is-ready) .hub-curves-pulse {
+    opacity: 0;
+  }
+
+  .js .hero-hub .hub-curves-pulse path,
+  .js .hero-hub .hub-curves-pulse line {
+    fill: none;
+    stroke: var(--mod-solid, #ffffff);
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    stroke-dasharray: 28 190;
+    filter: drop-shadow(0 0 5px var(--mod-solid, rgba(124, 203, 245, .95)));
+    animation: aceo-hub-comet 3.4s linear infinite;
+  }
+
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(1) { --mod-solid: #0EA5E9; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(2) { --mod-solid: #2563EB; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(3) { --mod-solid: #06B6D4; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(4) { --mod-solid: #4F46E5; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(5) { --mod-solid: #7C3AED; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(6) { --mod-solid: #9333EA; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(7) { --mod-solid: #F43F5E; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(8) { --mod-solid: #FF6B4A; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(9) { --mod-solid: #EA580C; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(10) { --mod-solid: #F59E0B; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(11) { --mod-solid: #10B981; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(12) { --mod-solid: #14B8A6; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(13) { --mod-solid: #22C55E; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(14) { --mod-solid: #EC4899; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(15) { --mod-solid: #D946EF; }
+
+  .js .hero-hub .hub-pill {
+    pointer-events: auto;
+    cursor: pointer;
+    transition:
+      opacity var(--dur-motion-fast) var(--ease-out),
+      transform var(--dur-motion-mid) var(--ease-out),
+      box-shadow 220ms ease,
+      border-color 220ms ease;
+  }
+
+  .js .hero-hub .hub-pill.is-hit {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, .42), 0 8px 20px rgba(7, 30, 68, .32);
+    border-color: #ffffff;
+  }
+
+  .js .hero-hub .hub-curves > *.is-focus {
+    stroke: var(--mod-solid, #ffffff);
+    stroke-width: 3.2;
+  }
+
+  @keyframes aceo-hub-comet {
+    from { stroke-dashoffset: 218; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes aceo-hub-halo {
+    0%, 100% { transform: scale(1); opacity: .9; }
+    50% { transform: scale(1.035); opacity: .45; }
+  }
+
+  @keyframes aceo-hub-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes aceo-star-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* Dòng thời gian: thanh tiến trình chuyền chạy từ từ từ 08:00 đến 17:30 */
+  .js .timeline-list::after {
+    content: "";
+    position: absolute;
+    top: 22px;
+    left: -80px;
+    width: 2.5px;
+    height: var(--tl-progress, 0px);
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--c-sunrise, #1EA7EF) 0%, var(--c-ember, #1463E6) 100%);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--c-ember) 45%, transparent);
+    pointer-events: none;
+    will-change: height;
+  }
+
+  .js .timeline-runner {
+    position: absolute;
+    top: 22px;
+    left: -83px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid var(--c-ember, #1463E6);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-ember) 28%, transparent), 0 0 10px var(--c-sunrise, #1EA7EF);
+    transform: translate3d(0, calc(var(--tl-progress, 0px) - 4px), 0);
+    pointer-events: none;
+    z-index: 3;
+    will-change: transform;
+  }
+
+  @media (max-width: 760px) {
+    .js .timeline-list::after { top: 18px; left: -40px; }
+    .js .timeline-runner { top: 18px; left: -43px; }
+  }
+
+  .js .time-entry {
+    cursor: pointer;
+    transition: background-color 260ms ease, transform 220ms var(--ease-out);
+  }
+
+  .js .time-entry .time-dot {
+    transition: transform 280ms var(--ease-out), background-color 260ms ease, box-shadow 280ms ease;
+  }
+
+  .js .time-entry.is-passed .time-dot {
+    background: var(--c-ember);
+    transform: scale(1.25);
+  }
+
+  .js .time-entry.expanded .time-dot {
+    background: var(--c-ember);
+    transform: scale(2.1);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-ember) 24%, transparent);
+  }
+
+  .js .time-entry.expanded > p,
+  .js .time-entry.expanded > .time-tag {
+    animation: aceo-tl-fade 280ms var(--ease-out) both;
+  }
+
+  @keyframes aceo-tl-fade {
+    from { opacity: 0; translate: 0 6px; }
+    to { opacity: 1; translate: 0 0; }
   }
 
   .js .scene-connections path {
@@ -311,22 +470,6 @@
   box-shadow: var(--shadow-float);
 }
 
-@media (max-width: 1023px) {
-  .js .timeline-card-scene.has-focus .visual-card:not(.is-focus),
-  .js .timeline-card-scene.has-focus .visual-card.is-focus {
-    scale: 1;
-    transform: none;
-    filter: none;
-  }
-
-  .js .timeline-card-scene.has-focus .visual-card.is-focus {
-    border-color: var(--c-ember);
-    box-shadow:
-      0 0 0 2px color-mix(in srgb, var(--c-ember) 22%, transparent),
-      var(--shadow-card);
-  }
-}
-
 /* ---------- 7. Số đếm (tabular-nums tránh rung ngang) ---------- */
 .js .value-fact > strong,
 .js [data-count] {
@@ -420,12 +563,32 @@
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .js :is(.case-card, .bento-card, .insight-card, .hero-pillar, .module-card) {
+    position: relative;
+  }
+  .js :is(.case-card, .bento-card, .insight-card, .hero-pillar, .module-card)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, #1463E6 0%, #6A4BEA 50%, #EC4899 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms var(--ease-out);
+  }
   .js :is(.case-card, .bento-card, .insight-card, .hero-pillar):hover,
   .js #implementation .method-steps > li:hover {
     translate: 0 -3px;
     transition-delay: 0ms;
-    border-color: color-mix(in srgb, var(--c-ember) 36%, var(--c-border));
+    border-color: transparent;
     box-shadow: var(--shadow-float);
+  }
+  .js :is(.case-card, .bento-card, .insight-card, .hero-pillar, .module-card):hover::after {
+    opacity: 1;
   }
 
   .js .trust-card:hover {
@@ -492,7 +655,8 @@
 
   .js .scene-connections path,
   .js .scene-connections circle,
-  .js .flow-turn-svg path {
+  .js .flow-turn-svg path,
+  .js .hero-hub .hub-mesh {
     animation: none !important;
   }
 
@@ -553,15 +717,11 @@
   .lark-orbit-bubble {
     animation: lark-counter-revolve var(--orbit-duration) linear infinite var(--orbit-direction, normal);
   }
-  .lark-orbit:hover .lark-orbit-ring,
-  .lark-orbit:hover .lark-orbit-bubble {
-    animation-play-state: paused;
-  }
   .js .module-card {
     transition: opacity 460ms var(--ease-out) var(--reveal-delay, 0ms),
       translate 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 200ms var(--ease-out);
   }
-  .module-card:hover { translate: 0 -4px; border-color: var(--c-ember); box-shadow: var(--shadow-float); }
+  .module-card:hover { translate: 0 -4px; border-color: transparent; box-shadow: var(--shadow-float); }
 }
 @keyframes lark-revolve { to { transform: rotate(360deg); } }
 @keyframes lark-counter-revolve { to { transform: rotate(-360deg); } }
