@@ -115,13 +115,13 @@
 
   .js .hero-hub .hub-mesh {
     transform-box: view-box;
-    transform-origin: 0px 880px;
+    transform-origin: 0px 1128px;
     will-change: transform;
     animation: aceo-star-spin 288s linear infinite;
   }
 
   .js .hero-hub-mobile .hub-mesh {
-    transform-origin: 0px 1280px;
+    transform-origin: 0px 1660px;
   }
 
   .js .hero-hub .hub-disc-halo {
@@ -164,17 +164,16 @@
   .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(2) { --mod-solid: #2563EB; }
   .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(3) { --mod-solid: #06B6D4; }
   .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(4) { --mod-solid: #4F46E5; }
-  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(5) { --mod-solid: #7C3AED; }
-  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(6) { --mod-solid: #9333EA; }
-  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(7) { --mod-solid: #F43F5E; }
-  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(8) { --mod-solid: #FF6B4A; }
-  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(9) { --mod-solid: #EA580C; }
-  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(10) { --mod-solid: #F59E0B; }
-  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(11) { --mod-solid: #10B981; }
-  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(12) { --mod-solid: #14B8A6; }
-  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(13) { --mod-solid: #22C55E; }
-  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(14) { --mod-solid: #EC4899; }
-  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(15) { --mod-solid: #D946EF; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(5) { --mod-solid: #9333EA; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(6) { --mod-solid: #F43F5E; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(7) { --mod-solid: #FF6B4A; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(8) { --mod-solid: #EA580C; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(9) { --mod-solid: #F59E0B; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(10) { --mod-solid: #10B981; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(11) { --mod-solid: #14B8A6; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(12) { --mod-solid: #22C55E; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(13) { --mod-solid: #EC4899; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(14) { --mod-solid: #D946EF; }
 
   .js .hero-hub .hub-pill {
     pointer-events: auto;

@@ -19,15 +19,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap&amp;subset=vietnamese" rel="stylesheet">
   <link rel="stylesheet" href="assets/redesign/tokens.css?v=a88bac20">
   <link rel="stylesheet" href="assets/redesign/tokens-xanh.css?v=4dbd122e">
-  <link rel="stylesheet" href="assets/redesign/site.css?v=a7f759a9">
-  <link rel="stylesheet" href="assets/redesign/motion.css?v=3ebb3cb1">
+  <link rel="stylesheet" href="assets/redesign/site.css?v=0fce65a7">
+  <link rel="stylesheet" href="assets/redesign/motion.css?v=9aaf68e3">
   <link rel="stylesheet" href="assets/redesign/pages/cau-chuyen.css?v=5fb0e4ee">
 </head>
 <body id="top">
 <!-- shared:sprite:start -->
 <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
-    <!-- 1. Email ACEO: thư -->
+    <!-- 1. ACEO email: thư -->
     <symbol id="i-mail" viewBox="0 0 24 24">
       <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
         <rect width="20" height="16" x="2" y="4" rx="2"/>
@@ -56,7 +56,7 @@
         <path d="m13.4 15.5.75.75 1.55-1.55"/>
       </g>
     </symbol>
-    <!-- 5. Triển khai công việc: checklist -->
+    <!-- 11. Triển khai dự án: checklist -->
     <symbol id="i-checklist" viewBox="0 0 24 24">
       <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
         <path d="m3 17 2 2 4-4"/>
@@ -66,11 +66,11 @@
         <path d="M13 18h8"/>
       </g>
     </symbol>
-    <!-- 6. Quản lý báo cáo công việc: biểu đồ cột -->
+    <!-- 13. Báo cáo: biểu đồ cột -->
     <symbol id="i-chart" viewBox="0 0 24 24">
       <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 3v18h18m-3-4V9m-5 8V5M8 17v-3"/>
     </symbol>
-    <!-- 7. Chăm sóc khách hàng: người + tim -->
+    <!-- 6. Khách hàng: người + tim -->
     <symbol id="i-crm" viewBox="0 0 24 24">
       <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
         <circle cx="9.5" cy="7.5" r="3.5"/>
@@ -78,14 +78,14 @@
         <path d="M19.5 11.4c-.7-.7-1.9-.7-2.6 0l-.4.4-.4-.4c-.7-.7-1.9-.7-2.6 0a1.85 1.85 0 0 0 0 2.6l3 3 3-3a1.85 1.85 0 0 0 0-2.6Z"/>
       </g>
     </symbol>
-    <!-- 8. Quản lý báo giá: thẻ giá -->
+    <!-- 7. Báo giá: thẻ giá -->
     <symbol id="i-quote" viewBox="0 0 24 24">
       <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
         <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42Z"/>
         <circle cx="7.5" cy="7.5" r=".75" fill="currentColor"/>
       </g>
     </symbol>
-    <!-- 9. Quản lý đơn đặt hàng: giỏ hàng -->
+    <!-- 8. Đặt hàng: giỏ hàng -->
     <symbol id="i-cart" viewBox="0 0 24 24">
       <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
         <circle cx="8" cy="21" r="1"/>
@@ -93,28 +93,28 @@
         <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
       </g>
     </symbol>
-    <!-- 10. Quản lý hợp đồng: hợp đồng + bút -->
+    <!-- 9. Hợp đồng: hợp đồng + bút -->
     <symbol id="i-contract" viewBox="0 0 24 24">
       <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
         <path d="M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004zm.123-5.776A1 1 0 0 1 14 7V2"/>
         <path d="M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516M8 18h1"/>
       </g>
     </symbol>
-    <!-- 11. Quản lý kho hàng: kho / hộp -->
+    <!-- 12. Kho hàng: kho / hộp -->
     <symbol id="i-warehouse" viewBox="0 0 24 24">
       <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
         <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73zm1 .27V12"/>
         <path d="M3.29 7 12 12l8.71-5M7.5 4.27l9 5.15"/>
       </g>
     </symbol>
-    <!-- 12. Sổ thu chi: ví -->
+    <!-- 10. Thu - Chi: ví -->
     <symbol id="i-wallet" viewBox="0 0 24 24">
       <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
         <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
         <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
       </g>
     </symbol>
-    <!-- 13. Quản lý mua sắm: túi mua -->
+    <!-- 14. Mua sắm và lệnh sản xuất: túi mua -->
     <symbol id="i-bag" viewBox="0 0 24 24">
       <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
         <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
@@ -122,7 +122,7 @@
         <path d="M16 10a4 4 0 0 1-8 0"/>
       </g>
     </symbol>
-    <!-- 14. Quản lý người ra vào: thẻ QR ra vào -->
+    <!-- Mã QR ra vào -->
     <symbol id="i-door" viewBox="0 0 24 24">
       <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
         <rect width="5" height="5" x="3" y="3" rx="1"/>
@@ -138,7 +138,7 @@
         <path d="M12 6v6l4 2"/>
       </g>
     </symbol>
-    <!-- 15. Quản lý nhân sự & biểu tượng hỗ trợ giao diện -->
+    <!-- 5. Nhân sự & biểu tượng hỗ trợ giao diện -->
     <symbol id="i-check" viewBox="0 0 24 24">
       <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
         <path d="M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.344"/>
@@ -209,24 +209,23 @@
         <button class="nav-trigger" id="nav-products" type="button" aria-expanded="false" aria-controls="mega-products" data-fallback="san-pham.html">Sản phẩm <svg class="nav-chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></button>
         <div class="mega mega-products" id="mega-products" aria-labelledby="nav-products" hidden>
           <div class="mega-products-grid">
-            <a class="mega-link" href="san-pham.html#email-aceo"><span class="app-icon office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">1. Email ACEO</span><span class="mega-description">Email theo tên miền doanh nghiệp</span></span></a>
+            <a class="mega-link" href="san-pham.html#email-aceo"><span class="app-icon office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">1. ACEO email</span><span class="mega-description">Email theo tên miền doanh nghiệp</span></span></a>
             <a class="mega-link" href="san-pham.html#lich-lam-viec"><span class="app-icon office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">2. Lịch làm việc</span><span class="mega-description">Lịch họp và lịch công tác chung</span></span></a>
             <a class="mega-link" href="san-pham.html#tu-tai-lieu"><span class="app-icon office"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">3. Tủ tài liệu</span><span class="mega-description">Lưu hồ sơ chung, phân quyền</span></span></a>
             <a class="mega-link" href="san-pham.html#van-ban-den-di"><span class="app-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-document"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">4. Xử lý văn bản</span><span class="mega-description">Trình ký và phê duyệt văn bản</span></span></a>
-            <a class="mega-link" href="san-pham.html#quan-ly-nguoi-ra-vao"><span class="app-icon people"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-door"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">5. Quản lý người ra vào</span><span class="mega-description">Ghi nhận ra vào bằng mã QR</span></span></a>
-            <a class="mega-link" href="san-pham.html#quan-ly-cham-cong"><span class="app-icon people"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">6. Quản lý nhân sự</span><span class="mega-description">Hồ sơ, đơn từ, chấm công, tính lương</span><span class="mega-badge">Trước 02/2027</span></span></a>
-            <a class="mega-link" href="san-pham.html#cham-soc-khach-hang"><span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-crm"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">7. Chăm sóc khách hàng</span><span class="mega-description">Lưu hồ sơ và lịch sử khách hàng</span></span></a>
-            <a class="mega-link" href="san-pham.html#quan-ly-bao-gia"><span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-quote"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">8. Quản lý báo giá</span><span class="mega-description">Tạo và phê duyệt báo giá</span></span></a>
-            <a class="mega-link" href="san-pham.html#quan-ly-don-dat-hang"><span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cart"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">9. Quản lý đơn đặt hàng</span><span class="mega-description">Lên đơn hàng, theo dõi giao nhận</span></span></a>
-            <a class="mega-link" href="san-pham.html#quan-ly-hop-dong"><span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-contract"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">10. Quản lý hợp đồng</span><span class="mega-description">Theo dõi hợp đồng và đợt thu tiền</span></span></a>
-            <a class="mega-link" href="san-pham.html#so-thu-chi"><span class="app-icon finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wallet"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">11. Sổ thu chi</span><span class="mega-description">Ghi thu chi, theo dõi công nợ</span></span></a>
-            <a class="mega-link" href="san-pham.html#trien-khai-cong-viec"><span class="app-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-checklist"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">12. Triển khai công việc</span><span class="mega-description">Giao việc và theo dõi tiến độ</span></span></a>
-            <a class="mega-link" href="san-pham.html#quan-ly-kho-hang"><span class="app-icon finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warehouse"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">13. Quản lý kho hàng</span><span class="mega-description">Kiểm soát nhập, xuất và tồn kho</span></span></a>
-            <a class="mega-link" href="san-pham.html#quan-ly-bao-cao-cong-viec"><span class="app-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">14. Quản lý báo cáo công việc</span><span class="mega-description">Tổng hợp báo cáo từ đầu việc</span></span></a>
-            <a class="mega-link" href="san-pham.html#quan-ly-mua-sam"><span class="app-icon finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bag"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">15. Quản lý mua sắm</span><span class="mega-description">Đề xuất và phê duyệt mua hàng</span><span class="mega-badge">Trước 02/2027</span></span></a>
+            <a class="mega-link" href="san-pham.html#quan-ly-cham-cong"><span class="app-icon people"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">5. Nhân sự</span><span class="mega-description">Ra vào bằng QR; hồ sơ, chấm công, lương trước 02/2027</span></span></a>
+            <a class="mega-link" href="san-pham.html#cham-soc-khach-hang"><span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-crm"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">6. Khách hàng</span><span class="mega-description">Lưu hồ sơ và lịch sử khách hàng</span></span></a>
+            <a class="mega-link" href="san-pham.html#quan-ly-bao-gia"><span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-quote"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">7. Báo giá</span><span class="mega-description">Tạo và phê duyệt báo giá</span></span></a>
+            <a class="mega-link" href="san-pham.html#quan-ly-don-dat-hang"><span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cart"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">8. Đặt hàng</span><span class="mega-description">Lên đơn hàng, theo dõi giao nhận</span></span></a>
+            <a class="mega-link" href="san-pham.html#quan-ly-hop-dong"><span class="app-icon sales"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-contract"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">9. Hợp đồng</span><span class="mega-description">Theo dõi hợp đồng và đợt thu tiền</span></span></a>
+            <a class="mega-link" href="san-pham.html#so-thu-chi"><span class="app-icon finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wallet"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">10. Thu - Chi</span><span class="mega-description">Ghi thu chi, theo dõi công nợ</span></span></a>
+            <a class="mega-link" href="san-pham.html#trien-khai-cong-viec"><span class="app-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-checklist"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">11. Triển khai dự án</span><span class="mega-description">Giao việc và theo dõi tiến độ</span></span></a>
+            <a class="mega-link" href="san-pham.html#quan-ly-kho-hang"><span class="app-icon finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warehouse"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">12. Kho hàng</span><span class="mega-description">Kiểm soát nhập, xuất và tồn kho</span></span></a>
+            <a class="mega-link" href="san-pham.html#quan-ly-bao-cao-cong-viec"><span class="app-icon flow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">13. Báo cáo</span><span class="mega-description">Tổng hợp báo cáo từ đầu việc</span></span></a>
+            <a class="mega-link" href="san-pham.html#quan-ly-mua-sam"><span class="app-icon finance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bag"/></svg></span><span class="mega-link-copy"><span class="mega-link-name">14. Mua sắm và lệnh sản xuất</span><span class="mega-description">Đề xuất và phê duyệt mua hàng</span><span class="mega-badge">Trước 02/2027</span></span></a>
           </div>
           <div class="mega-bottom">
-            <a class="text-link" href="san-pham.html">Xem toàn bộ 15 ứng dụng <span aria-hidden="true">→</span></a>
+            <a class="text-link" href="san-pham.html">Xem toàn bộ 14 ứng dụng <span aria-hidden="true">→</span></a>
             <a class="button secondary compact" href="lien-he.html?yeu-cau=dung-thu">Dùng thử miễn phí</a>
           </div>
         </div>
@@ -636,7 +635,7 @@
     <div class="container">
       <h2 id="cta-title">Vận hành gọn hơn, bắt đầu từ hôm nay.</h2>
       <div class="cta-promises">
-        <p><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Dùng thử miễn phí 01 tháng, 10 GB/người dùng (Quản lý mua sắm và Quản lý nhân sự dự kiến trước 02/2027).</p>
+        <p><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Dùng thử miễn phí 01 tháng, 10 GB/người dùng (Mua sắm và lệnh sản xuất, cùng phần hồ sơ, đơn từ, chấm công, tính lương của Nhân sự, dự kiến trước 02/2027).</p>
         <p><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Khảo sát quy trình và đào tạo trực tiếp tùy chọn, báo giá riêng.</p>
       </div>
       <div class="button-row">
@@ -653,23 +652,22 @@
   <div class="container">
     <div class="footer-grid">
       <div class="footer-col footer-products">
-        <h3>15 phân hệ ACEO</h3>
+        <h3>14 phân hệ ACEO</h3>
         <div class="footer-products-list">
-          <a href="san-pham.html#email-aceo">1. Email ACEO</a>
+          <a href="san-pham.html#email-aceo">1. ACEO email</a>
           <a href="san-pham.html#lich-lam-viec">2. Lịch làm việc</a>
           <a href="san-pham.html#tu-tai-lieu">3. Tủ tài liệu</a>
           <a href="san-pham.html#van-ban-den-di">4. Xử lý văn bản</a>
-          <a href="san-pham.html#quan-ly-nguoi-ra-vao">5. Quản lý người ra/vào</a>
-          <a href="san-pham.html#quan-ly-cham-cong">6. Quản lý nhân sự</a>
-          <a href="san-pham.html#cham-soc-khach-hang">7. Chăm sóc khách hàng</a>
-          <a href="san-pham.html#quan-ly-bao-gia">8. Quản lý báo giá</a>
-          <a href="san-pham.html#quan-ly-don-dat-hang">9. Quản lý đơn đặt hàng</a>
-          <a href="san-pham.html#quan-ly-hop-dong">10. Quản lý hợp đồng</a>
-          <a href="san-pham.html#so-thu-chi">11. Sổ thu chi</a>
-          <a href="san-pham.html#trien-khai-cong-viec">12. Triển khai công việc</a>
-          <a href="san-pham.html#quan-ly-kho-hang">13. Quản lý kho hàng</a>
-          <a href="san-pham.html#quan-ly-bao-cao-cong-viec">14. Quản lý báo cáo</a>
-          <a href="san-pham.html#quan-ly-mua-sam">15. Quản lý mua sắm &amp; SX</a>
+          <a href="san-pham.html#quan-ly-cham-cong">5. Nhân sự</a>
+          <a href="san-pham.html#cham-soc-khach-hang">6. Khách hàng</a>
+          <a href="san-pham.html#quan-ly-bao-gia">7. Báo giá</a>
+          <a href="san-pham.html#quan-ly-don-dat-hang">8. Đặt hàng</a>
+          <a href="san-pham.html#quan-ly-hop-dong">9. Hợp đồng</a>
+          <a href="san-pham.html#so-thu-chi">10. Thu - Chi</a>
+          <a href="san-pham.html#trien-khai-cong-viec">11. Triển khai dự án</a>
+          <a href="san-pham.html#quan-ly-kho-hang">12. Kho hàng</a>
+          <a href="san-pham.html#quan-ly-bao-cao-cong-viec">13. Báo cáo</a>
+          <a href="san-pham.html#quan-ly-mua-sam">14. Mua sắm và lệnh sản xuất</a>
         </div>
       </div>
 
