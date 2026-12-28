@@ -120,10 +120,6 @@
     animation: aceo-star-spin 288s linear infinite;
   }
 
-  .js .hero-hub-mobile .hub-mesh {
-    transform-origin: 0px 1660px;
-  }
-
   .js .hero-hub .hub-disc-halo {
     animation: aceo-hub-halo 4.2s ease-in-out infinite;
     transform-box: fill-box;
@@ -671,7 +667,6 @@
     scale: none !important;
   }
 
-  .js .hero-hub,
   .js .hero-hub .hub-core,
   .js .hero-hub .hub-pills,
   .js .hero-hub .hub-sources,

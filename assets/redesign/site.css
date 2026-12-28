@@ -1406,12 +1406,6 @@ svg text {
   white-space: nowrap;
 }
 
-@media (min-width: 768px) {
-  .hero-hub-mobile {
-    display: none;
-  }
-}
-
 @media (max-width: 1023px) and (min-width: 768px) {
   .hub-source-body {
     padding-left: 2.5cqw;
@@ -1441,147 +1435,21 @@ svg text {
 }
 
 @media (max-width: 767px) {
-  .hero-hub-desktop {
-    display: none;
-  }
-
   .home-hero .container {
     overflow-x: clip;
   }
 
-  .home-hero .hero-canvas.hero-hub-mobile {
+  /* Giữ nguyên sơ đồ như máy tính (khung 1160px), chỉ thu nhỏ theo bề ngang màn hình */
+  .home-hero .hero-canvas.hero-hub {
     width: 1160px;
     max-width: none;
-    height: 1660px;
-    aspect-ratio: auto;
-    container-type: inline-size;
     margin-top: 20px;
-    margin-bottom: calc(1660px * (var(--hub-scale, 0.3) - 1));
+    margin-bottom: calc(828px * (var(--hub-scale, 0.3) - 1));
     border-radius: calc(14px / var(--hub-scale, 0.3));
     transform-origin: top left;
     transform: scale(var(--hub-scale, 0.3));
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-  }
-
-  .hero-hub-mobile .hub-curves path,
-  .hero-hub-mobile .hub-curves line {
-    stroke-width: 4;
-  }
-
-  .hero-hub-mobile .hub-dots text {
-    font-size: 26px;
-  }
-
-  .hero-hub-mobile .hub-core {
-    left: 50%;
-    top: 58.2%;
-    width: 290px;
-    max-width: 290px;
-    gap: 12px;
-  }
-
-  .hero-hub-mobile .hub-core img {
-    width: 150px;
-  }
-
-  .hero-hub-mobile .hub-core-tagline {
-    font-size: 23px;
-    line-height: 1.18;
-    letter-spacing: 0;
-  }
-
-  .hero-hub-mobile .hub-source {
-    translate: -50% -50%;
-    width: 262px;
-    height: 190px;
-  }
-
-  .hero-hub-mobile .hub-source-body {
-    flex-direction: column-reverse;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-    padding: 16px 12px;
-    border-radius: 22px;
-    clip-path: none;
-  }
-
-  .hero-hub-mobile .hub-source-badge {
-    width: 72px;
-    height: 72px;
-    box-shadow: 0 2px 8px rgba(13, 43, 82, .12);
-  }
-
-  .hero-hub-mobile .hub-source-badge img {
-    width: 72%;
-  }
-
-  .hero-hub-mobile .hub-source-badge.src-chat img {
-    width: 86%;
-    height: 86%;
-  }
-
-  .hero-hub-mobile .hub-source-badge .ico {
-    width: 62%;
-    height: 62%;
-  }
-
-  .hero-hub-mobile .hub-source-label {
-    flex: 0 0 auto;
-    width: 100%;
-    font-size: 31px;
-    font-weight: 700;
-    line-height: 1.15;
-    text-wrap: balance;
-  }
-
-  .hero-hub-mobile .hub-pill {
-    width: 300px;
-    height: 176px;
-    padding: 6px 12px;
-    gap: 8px;
-    border-radius: 22px;
-  }
-
-  .hero-hub-mobile .hub-pill-cap {
-    width: 62px;
-    height: 62px;
-    border-radius: 14px;
-  }
-
-  .hero-hub-mobile .hub-pill-cap .ico {
-    width: 40px;
-    height: 40px;
-  }
-
-  .hero-hub-mobile .hub-pill-name {
-    font-size: 37px;
-    line-height: 1.12;
-  }
-
-  .hero-hub-mobile .hub-pill-main {
-    width: 440px;
-    height: 104px;
-    padding: 0 28px 0 14px;
-    gap: 14px;
-    border-radius: 999px;
-  }
-
-  .hero-hub-mobile .hub-pill-main .hub-pill-cap {
-    width: 76px;
-    height: 76px;
-    border-radius: 50%;
-  }
-
-  .hero-hub-mobile .hub-pill-main .hub-pill-cap .ico {
-    width: 44px;
-    height: 44px;
-  }
-
-  .hero-hub-mobile .hub-pill-main .hub-pill-name {
-    font-size: 42px;
-    line-height: 1.1;
   }
 }
 

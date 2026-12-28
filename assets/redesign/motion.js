@@ -313,14 +313,12 @@
     targets.forEach((el) => io.observe(el));
   }
 
-  /* 3. Hero hub: vòng tròn trung tâm hiện trước, nguồn & 15 ứng dụng lần lượt hiện + nghiêng rất nhẹ trên desktop */
-  function initHero() {
-    const hubs = Array.from(document.querySelectorAll('.hero-hub'));
-    if (!hubs.length) return;
-
-    hubs.forEach((hub) => {
+  /* Điện thoại: thu nhỏ nguyên sơ đồ hero (khung 1160px) theo bề ngang; chạy cả khi giảm chuyển động */
+  function initHubScale() {
+    const hub = document.querySelector('.hero-hub');
+    if (!hub) return;
     const updateHubScale = () => {
-      if (window.innerWidth <= 767 && hub.parentElement) {
+      if (window.innerWidth <= 767) {
         const w = hub.parentElement.clientWidth;
         if (w > 0) hub.style.setProperty('--hub-scale', (w / 1160).toFixed(4));
       } else {
@@ -329,7 +327,14 @@
     };
     updateHubScale();
     window.addEventListener('resize', updateHubScale, { passive: true });
+  }
 
+  /* 3. Hero hub: vòng tròn trung tâm hiện trước, nguồn & 15 ứng dụng lần lượt hiện + nghiêng rất nhẹ trên desktop */
+  function initHero() {
+    const hubs = Array.from(document.querySelectorAll('.hero-hub'));
+    if (!hubs.length) return;
+
+    hubs.forEach((hub) => {
     const core = hub.querySelector('.hub-core');
     const sources = Array.from(hub.querySelectorAll('.hub-source'));
     const pills = Array.from(hub.querySelectorAll('.hub-pill'));
@@ -880,6 +885,7 @@
     initRoleLinks();
     initTimeline(reducedMotion);
     initCarousel(reducedMotion);
+    initHubScale();
     if (reducedMotion) return;
     initReveal();
     initHero();
