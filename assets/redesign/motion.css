@@ -168,8 +168,8 @@
   .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(10) { --mod-solid: #10B981; }
   .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(11) { --mod-solid: #14B8A6; }
   .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(12) { --mod-solid: #22C55E; }
-  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(13) { --mod-solid: #EC4899; }
-  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(14) { --mod-solid: #D946EF; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(13) { --mod-solid: #D946EF; }
+  .js .hero-hub :is(.hub-curves, .hub-curves-pulse) > *:nth-child(14) { --mod-solid: #EC4899; }
 
   .js .hero-hub .hub-pill {
     pointer-events: auto;

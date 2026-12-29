@@ -1193,11 +1193,11 @@ svg text {
 }
 
 .hub-dots>g:nth-child(13) circle {
-  fill: #EC4899;
+  fill: #D946EF;
 }
 
 .hub-dots>g:nth-child(14) circle {
-  fill: #D946EF;
+  fill: #EC4899;
 }
 
 .hub-dots text {
@@ -1393,9 +1393,9 @@ svg text {
   color: inherit;
 }
 
-/* Tên dài nhất: nới viên thuốc sang trái để chữ gọn 2 dòng */
-.hub-pill:last-child {
-  translate: -57% -50%;
+/* Tên dài nhất (13): nới viên thuốc sang phải để chữ gọn 2 dòng */
+.hub-pill:nth-child(13) {
+  translate: -43% -50%;
   width: 12.2cqw;
 }
 
@@ -1434,9 +1434,9 @@ svg text {
     padding: 0;
   }
 
-  .hub-pill:last-child:not(.hub-pill-main) {
+  .hub-pill:nth-child(13):not(.hub-pill-main) {
     width: 14cqw;
-    translate: -61% -50%;
+    translate: -39% -50%;
   }
 
   .hub-pill:not(.hub-pill-main) .hub-pill-cap {
