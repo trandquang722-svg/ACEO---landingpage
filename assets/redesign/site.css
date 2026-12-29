@@ -1333,76 +1333,88 @@ svg text {
   top: var(--y);
   translate: -50% -50%;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3cqw;
-  width: 9.3cqw;
-  height: 5.1cqw;
-  padding: 0.18cqw 0.35cqw;
-  border-radius: 0.55cqw;
-  background: #ffffff;
-  border: 1px solid rgba(255, 255, 255, .85);
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
+  width: 10.5cqw;
+  height: 3.6cqw;
+  padding: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mod-solid, var(--c-ember)) 16%, #ffffff);
+  border: 0.14cqw solid #ffffff;
   box-shadow: 0 4px 12px rgba(7, 30, 68, .18);
   overflow: hidden;
-  text-align: center;
-  color: var(--c-plum);
+  color: color-mix(in srgb, var(--mod-solid, var(--c-ember)) 52%, #0b1f3f);
+}
+
+.hub-pill::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 8%;
+  height: 26%;
+  border-radius: 999px;
+  background: linear-gradient(rgba(255, 255, 255, .5), rgba(255, 255, 255, 0));
+  pointer-events: none;
 }
 
 .hub-pill-cap {
-  flex: 0 0 auto;
+  flex: 0 0 3.3cqw;
   display: grid;
   place-items: center;
-  width: 1.85cqw;
-  height: 1.85cqw;
-  border-radius: 0.4cqw;
+  width: auto;
+  height: auto;
+  border-radius: 0;
   background: var(--mod-bg, var(--c-ember));
   color: #ffffff;
 }
 
 .hub-pill-cap .ico {
-  width: 1.25cqw;
-  height: 1.25cqw;
+  width: 1.65cqw;
+  height: 1.65cqw;
   display: block;
 }
 
 .hub-pill-name {
-  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: center;
+  position: relative;
+  z-index: 1;
+  padding: 0 0.55cqw 0 0.35cqw;
+  width: auto;
   font-family: var(--font-display);
   font-size: 1cqw;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.12;
   text-wrap: balance;
-  color: var(--c-plum);
+  text-align: center;
+  color: inherit;
+}
+
+/* Tên dài nhất: nới viên thuốc sang trái để chữ gọn 2 dòng */
+.hub-pill:last-child {
+  translate: -57% -50%;
+  width: 12.2cqw;
 }
 
 .hub-pill-main {
-  flex-direction: row;
-  justify-content: flex-start;
-  gap: 0.4cqw;
-  width: 16cqw;
-  height: 3.4cqw;
-  padding: 0 0.9cqw 0 0.4cqw;
-  border-radius: 999px;
+  width: 15cqw;
+  height: 3.8cqw;
 }
 
 .hub-pill-main .hub-pill-cap {
-  width: 2.6cqw;
-  height: 2.6cqw;
-  border-radius: 50%;
+  flex-basis: 3.9cqw;
 }
 
 .hub-pill-main .hub-pill-cap .ico {
-  width: 1.45cqw;
-  height: 1.45cqw;
+  width: 1.9cqw;
+  height: 1.9cqw;
 }
 
 .hub-pill-main .hub-pill-name {
-  flex: 1 1 auto;
-  width: auto;
   font-size: 1.3cqw;
-  line-height: 1.15;
-  text-align: center;
   white-space: nowrap;
 }
 
@@ -1416,13 +1428,23 @@ svg text {
   }
 
   .hub-pill:not(.hub-pill-main) {
-    width: 10cqw;
+    width: 10.8cqw;
     height: auto;
-    min-height: 4.8cqw;
-    padding: 0.2cqw 0.25cqw;
+    min-height: 4cqw;
+    padding: 0;
+  }
+
+  .hub-pill:last-child:not(.hub-pill-main) {
+    width: 14cqw;
+    translate: -61% -50%;
+  }
+
+  .hub-pill:not(.hub-pill-main) .hub-pill-cap {
+    flex-basis: 2.9cqw;
   }
 
   .hub-pill-name {
+    padding: 0 0.45cqw 0 0.2cqw;
     font-size: max(9.5px, 1cqw);
     line-height: 1.12;
     letter-spacing: -0.015em;

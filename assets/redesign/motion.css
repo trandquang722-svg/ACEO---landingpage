@@ -182,7 +182,7 @@
   }
 
   .js .hero-hub .hub-pill.is-hit {
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, .42), 0 8px 20px rgba(7, 30, 68, .32);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--mod-solid, #ffffff) 55%, #ffffff), 0 8px 20px rgba(7, 30, 68, .32);
     border-color: #ffffff;
   }
 
